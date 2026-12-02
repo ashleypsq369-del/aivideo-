@@ -10,43 +10,74 @@ from .technical_visuals import board_background
 from .teaching_visuals import fitting_label, label, arrow
 
 
+def _chromium_flags():
+    """Return headless flags compatible with Chrome 112+ (--headless=new)."""
+    return ["--headless=new", "--disable-gpu", "--disable-background-networking",
+            "--disable-component-update", "--disable-sync", "--no-first-run",
+            "--force-device-scale-factor=1"]
+
+
 def capture_foundation_evidence(plan, outdir):
-    """Capture real command results and the starter page in the local browser."""
+    """Capture real command results and the starter page in the local browser.
+
+    Runs with a hard 25-second timeout. On any failure, marks the scene as
+    degraded and continues — a missing screenshot never blocks a render.
+    """
     from .responsive_lesson import _browser
 
-    scene = next((item for item in plan.scenes if item.visual.get("type") == "foundation_workspace"), None)
+    scene = next((item for item in plan.scenes
+                  if item.visual.get("type") == "foundation_workspace"), None)
     if scene is None:
         return False
+
     project = Path(__file__).resolve().parents[1] / "curriculum" / "assets" / "L001_starter"
     if not all((project / name).is_file() for name in ("index.html", "style.css", "script.js")):
         raise FileNotFoundError("L001 starter project is incomplete")
+
+    # ── 1. Real terminal results ──────────────────────────────────────────────
     result = subprocess.run(
-        ["powershell", "-NoProfile", "-Command", "(Get-Location).Path; Get-ChildItem -Name"],
+        ["powershell", "-NoProfile", "-Command",
+         "(Get-Location).Path; Get-ChildItem -Name"],
         cwd=project, text=True, capture_output=True, timeout=15, check=True,
     )
     lines = [line.strip() for line in result.stdout.splitlines() if line.strip()]
-    if len(lines) < 4 or not all(name in lines for name in ("index.html", "style.css", "script.js")):
+    if len(lines) < 4 or not all(name in lines
+                                  for name in ("index.html", "style.css", "script.js")):
         raise RuntimeError("L001 terminal results did not match the starter project")
     scene.visual.update(terminal_path=lines[0], terminal_files=lines[1:],
                         real_terminal_result=True)
-    image = Path(outdir).resolve() / "l001-real-browser.png"
+
+    # ── 2. Browser screenshot ─────────────────────────────────────────────────
+    image_path = Path(outdir).resolve() / "l001-real-browser.png"
     chrome = Path(os.environ.get("ProgramFiles", "")) / "Google/Chrome/Application/chrome.exe"
     browser = str(chrome) if chrome.is_file() else _browser()
-    with tempfile.TemporaryDirectory(prefix="studio-project-", ignore_cleanup_errors=True) as directory:
+
+    with tempfile.TemporaryDirectory(prefix="studio-project-",
+                                     ignore_cleanup_errors=True) as directory:
         capture = Path(directory) / "capture.png"
         try:
-            subprocess.run([browser, "--headless", "--disable-gpu", "--disable-background-networking",
-                            "--user-data-dir=" + directory, "--window-size=820,520",
-                            "--screenshot=" + str(capture), (project / "index.html").as_uri()],
-                           capture_output=True, check=True, timeout=35)
-            with Image.open(capture) as screenshot:
-                screenshot.load()
-                if screenshot.convert("RGB").getbbox() is None or len(screenshot.convert("L").getcolors(256)) < 3:
-                    raise RuntimeError("Browser returned an empty page capture")
-                screenshot.save(image)
-        except subprocess.SubprocessError as error:
-            raise RuntimeError("Local browser could not capture the starter page") from error
-    scene.visual.update(browser_capture=str(image), real_project_capture=True)
+            subprocess.run(
+                [browser, *_chromium_flags(),
+                 f"--user-data-dir={directory}",
+                 "--window-size=820,520",
+                 f"--screenshot={capture}",
+                 (project / "index.html").as_uri()],
+                capture_output=True, check=True, timeout=25,
+            )
+            if not capture.exists() or capture.stat().st_size < 1000:
+                raise RuntimeError("Browser returned no screenshot or an empty file.")
+            with Image.open(capture) as shot:
+                shot.load()
+                rgb = shot.convert("RGB")
+                if rgb.getbbox() is None or len(rgb.getcolors(256) or []) < 3:
+                    raise RuntimeError("Browser returned a blank screenshot.")
+                rgb.save(image_path)
+            scene.visual.update(browser_capture=str(image_path), real_project_capture=True)
+        except (subprocess.SubprocessError, RuntimeError, OSError) as err:
+            # Degrade gracefully — the workspace visual still draws without a screenshot
+            scene.visual.update(real_project_capture=False,
+                                _capture_error=str(err))
+
     return True
 
 
