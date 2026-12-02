@@ -81,20 +81,51 @@ def _frame(label: str, progress: float, role: str, title: str,
 
 def _make_scene(role: str, title: str, narration: str,
                 frames: list[dict], section: str) -> Scene:
-    """Convert to a models.Scene with the frame list stored in visual."""
-    # Use the first frame as the primary visual spec
-    primary = dict(frames[0]) if frames else build_visual_spec(role, title, narration)
-    # Always store the full frames list regardless of visual type
-    primary["_frames"] = frames
+    """Convert to a models.Scene with the frame list stored in visual.
 
+    The primary visual spec (what the slide renderer uses as the base) is
+    chosen by role — not blindly taken from the first frame, which is often
+    an intent/prediction card rather than the main visual.
+    """
+    # Role → preferred primary visual type
+    ROLE_PREFERRED_TYPE = {
+        "hook":             "local_cover",
+        "orientation":      "sequence",
+        "explain":          "sketch_collage",
+        "worked_example":   "demo",
+        "guided_practice":  "sequence",
+        "misconception":    "demo",
+        "knowledge_check":  "recall",
+        "recap":            "demo",
+    }
+    preferred = ROLE_PREFERRED_TYPE.get(role)
+
+    # Find the frame whose type matches the preferred type
+    primary = None
+    if preferred and frames:
+        primary = next((dict(f) for f in frames if f.get("type") == preferred), None)
+    # Fall back to first frame or build a fresh spec
+    if primary is None:
+        primary = dict(frames[0]) if frames else build_visual_spec(role, title, narration)
+
+    # Always store the full frames list
+    primary["_frames"] = frames
     primary.setdefault("manuscript_section", section)
 
-    # Ensure layered_explainer has required assets field
-    if primary.get("type") == "layered_explainer" and not primary.get("assets"):
+    # Ensure layered_explainer has all required fields
+    if primary.get("type") == "layered_explainer":
         from .composition import select_icon
-        primary["assets"] = [select_icon(title, fallback="book")]
+        from .visual_layers import INTENT_SYMBOLS
+        if not primary.get("labels") or len(primary["labels"]) < 2:
+            primary["labels"] = [title[:60], narration[:60]]
+        if not primary.get("assets"):
+            intent = primary.get("intent", "explain_how")
+            primary["assets"] = [select_icon(title,
+                                             fallback=select_icon(INTENT_SYMBOLS.get(intent, "diagram")))]
+        if not primary.get("layers") or len(set(primary.get("layers", []))) < 3:
+            primary["layers"] = ["concept illustration", "quoted evidence", "animated guide"]
+        primary.setdefault("evidence_origin", "Narration excerpt")
 
-    # Beat phrases must exist for every scene
     if not primary.get("beat_phrases"):
         primary["beat_phrases"] = beat_cues_from_narration(narration)
 
@@ -114,8 +145,11 @@ def _make_scene(role: str, title: str, narration: str,
 # ── segment 1: opening and retrieval (10 min) ─────────────────────────────────
 
 def _build_hook(pack: dict) -> list[Scene]:
-    """Section 12 opening_visual rule: show project + final behaviour, ≤30 s lead.
-    Then state the deliverable, ask a retrieval question, preview the lesson route.
+    """Section 12 opening_visual rule: ≤30 s, show project + final behaviour BEFORE code.
+
+    Split into two scenes:
+      Scene 1 (opening_visual): ≤30s — deliverable on screen, no code
+      Scene 2 (orientation):   full lesson intro — outcomes, retrieval question, route
     """
     ts = pack.get("teaching_script", {})
     opening = ts.get("part_a_opening", [])
@@ -129,34 +163,51 @@ def _build_hook(pack: dict) -> list[Scene]:
              if not re.match(r"^ask two retrieval", p, re.I)
              and not re.match(r"^if the learner cannot answer", p, re.I)]
 
-    parts = []
-    if deliverable:
-        parts.append(f"By the end of this lesson you will: {deliverable}")
-    parts.extend(clean[:2])
-    for o in outcomes[:2]:
-        if o not in " ".join(parts):
-            parts.append(o)
-    if len(" ".join(parts).split()) < MIN_WORDS["hook"] and lesson_purpose:
-        for s in _sentences(lesson_purpose)[:3]:
-            if s not in " ".join(parts):
-                parts.append(s)
+    # ── Scene 1: Opening visual ≤30s (Section 12 rule) ───────────────────────
+    # Short narration — just state what will be built, nothing else.
+    # At 2.6 wps, 30s = 78 words max. Keep it to ~20 words for padding.
+    opening_line = clean[0] if clean else f"Today we build: {deliverable}"
+    opening_narration = f"Here is what you will build today: {deliverable}"
 
-    narration = _pad(_join(*parts), MIN_WORDS["hook"], [
+    f_open_1 = _frame("deliverable_visual", 0.10, "hook", title, deliverable, {
+        "type": "local_cover",
+        "panels": [deliverable, "What you will build"],
+        "layers": ["lesson title", "deliverable"],
+    })
+    f_open_2 = _frame("project_outcome", 0.55, "hook", title, deliverable, {
+        "type": "demo",
+        "panels": [deliverable, "Complete this by the end of the lesson."],
+        "panel_headings": ["Your deliverable", "What success looks like"],
+        "layers": ["deliverable", "success criteria"],
+    })
+    f_open_3 = _frame("before_code", 0.88, "hook", title,
+                      "No code yet — just the outcome.", {
+        "type": "sequence",
+        "labels": [deliverable[:60], "No code shown yet", "Watch the whole lesson first"],
+        "layers": ["deliverable", "rule: no code yet", "preview"],
+    })
+
+    # ── Scene 2: Lesson introduction ─────────────────────────────────────────
+    # Full narration: opening instruction + outcomes + retrieval question
+    intro_parts = []
+    intro_parts.extend(clean[:2])
+    for o in outcomes[:3]:
+        if o not in " ".join(intro_parts):
+            intro_parts.append(o)
+    if len(" ".join(intro_parts).split()) < MIN_WORDS["hook"] and lesson_purpose:
+        for s in _sentences(lesson_purpose)[:2]:
+            if s not in " ".join(intro_parts):
+                intro_parts.append(s)
+    intro_narration = _pad(_join(*intro_parts), MIN_WORDS["hook"], [
         "Watch how each step connects to the next. Predict before we run any command.",
-        f"The project we build today is: {deliverable}",
         "Before we start: what do you already know about this topic?",
     ])
 
-    # Frame 1 (0.08): Opening visual — show final behaviour ≤30 s (production rule)
-    f1 = _frame("opening_visual", 0.08, "hook", title, deliverable or title, {
-        "type": "local_cover",
-        "panels": [deliverable, "What you will build today"],
-        "panel_headings": ["Lesson deliverable", ""],
-        "layers": ["lesson title", "deliverable", "outcome"],
-    })
-    # Frame 2 (0.40): Learning outcomes list
-    f2 = _frame("outcomes", 0.40, "hook", title,
-                " ".join(outcomes[:3]),  {
+    retrieval_q = clean[-1] if len(clean) > 1 else \
+        f"Before we start, tell me: what do you think {deliverable} requires you to do?"
+
+    f_intro_1 = _frame("learning_outcomes", 0.15, "orientation", title,
+                       " ".join(outcomes[:3]), {
         "type": "sequence",
         "labels": [o[:65] for o in outcomes[:5]],
         "intent": "sequence",
@@ -164,18 +215,37 @@ def _build_hook(pack: dict) -> list[Scene]:
         "beat_phrases": beat_cues_from_narration(" ".join(outcomes[:3])),
         "layers": ["outcome 1", "outcome 2", "outcome 3"],
     })
-    # Frame 3 (0.72): Retrieval question — what do you already know?
-    retrieval_q = clean[-1] if len(clean) > 1 else f"What will {deliverable} require you to do?"
-    f3 = _frame("retrieval", 0.72, "hook", title, retrieval_q, {
+    f_intro_2 = _frame("lesson_route", 0.50, "orientation", title,
+                       "Here is how the lesson is structured.", {
+        "type": "sequence",
+        "labels": [
+            "1. Concepts — understand the terms",
+            "2. Demonstration — watch step by step",
+            "3. Guided practice — predict and act",
+            "4. Debug lab — diagnose and fix",
+            "5. Independent task — build it yourself",
+        ],
+        "intent": "sequence",
+        "assets": ["tabler/map"],
+        "layers": ["segment 1", "segment 2", "segment 3"],
+    })
+    f_intro_3 = _frame("retrieval_question", 0.80, "knowledge_check", title,
+                       retrieval_q, {
         "type": "recall",
         "labels": [retrieval_q[:100], "Think before we begin."],
-        "answer_fraction": RECALL_PAUSE_SECONDS / max(8.0, len(narration.split()) / WPS),
+        "answer_fraction": RECALL_PAUSE_SECONDS / max(8.0, len(intro_narration.split()) / WPS),
         "intent": "check_understanding",
         "layers": ["question", "think time", "continue"],
     })
 
-    return [_make_scene("hook", title, narration, [f1, f2, f3],
-                        "Part A - Opening and retrieval")]
+    return [
+        _make_scene("hook", title, opening_narration,
+                    [f_open_1, f_open_2, f_open_3],
+                    "Part A - Opening and retrieval"),
+        _make_scene("orientation", f"Intro: {title[:20]}",
+                    intro_narration, [f_intro_1, f_intro_2, f_intro_3],
+                    "Part A - Opening and retrieval"),
+    ]
 
 
 # ── segment 2: concept explanation (20–25 min) ───────────────────────────────
