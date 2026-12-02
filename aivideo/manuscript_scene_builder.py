@@ -167,7 +167,13 @@ def _build_hook(pack: dict) -> list[Scene]:
     # Short narration — just state what will be built, nothing else.
     # At 2.6 wps, 30s = 78 words max. Keep it to ~20 words for padding.
     opening_line = clean[0] if clean else f"Today we build: {deliverable}"
-    opening_narration = f"Here is what you will build today: {deliverable}"
+    # Hook narration: spoken intro, NOT a copy of the deliverable text
+    opening_narration = (
+        f"Welcome to {title}. "
+        f"Today you will {deliverable[:120].lower().rstrip('.')}. "
+        "Watch the whole lesson before attempting the task. "
+        "Predict before every step."
+    )
 
     f_open_1 = _frame("deliverable_visual", 0.10, "hook", title, deliverable, {
         "type": "local_cover",
@@ -238,14 +244,15 @@ def _build_hook(pack: dict) -> list[Scene]:
         "layers": ["question", "think time", "continue"],
     })
 
-    return [
-        _make_scene("hook", title, opening_narration,
-                    [f_open_1, f_open_2, f_open_3],
-                    "Part A - Opening and retrieval"),
-        _make_scene("orientation", f"Intro: {title[:20]}",
-                    intro_narration, [f_intro_1, f_intro_2, f_intro_3],
-                    "Part A - Opening and retrieval"),
-    ]
+    hook_scene = _make_scene("hook", title, opening_narration,
+                              [f_open_1, f_open_2, f_open_3],
+                              "Part A - Opening and retrieval")
+    hook_scene.visual["deliverable"] = deliverable
+
+    orientation_scene = _make_scene("orientation", f"Lesson overview: {title[:22]}",
+                                    intro_narration, [f_intro_1, f_intro_2, f_intro_3],
+                                    "Part A - Opening and retrieval")
+    return [hook_scene, orientation_scene]
 
 
 # ── segment 2: concept explanation (20–25 min) ───────────────────────────────
@@ -523,40 +530,47 @@ def _build_demo_scenes(pack: dict) -> list[Scene]:
 # ── segment 4: guided practice (20–25 min) ───────────────────────────────────
 
 def _build_guided_scenes(pack: dict) -> list[Scene]:
-    """One scene per guided step. Each step: instruction → predict → check."""
+    """One scene per guided step. Each step gets unique coaching so scenes don't repeat."""
     ts = pack.get("teaching_script", {})
     steps = ts.get("part_d_guided", [])
     deliverable = pack.get("deliverable", "")
     all_labels = [s[:60] for s in steps]
     scenes = []
 
-    for i, step in enumerate(steps):
-        coaching = ""
-        if i == 0:
-            coaching = (
-                "Before you start: read the step, then predict what you will change "
-                "and what you expect to see when it is done."
-            )
-        elif i == len(steps) - 1:
-            coaching = (
-                "Explain your reasoning out loud. "
-                "If you cannot explain it without reading the code, go back to the concept explanation."
-            )
-        else:
-            coaching = (
-                "State what you expect before making the change. "
-                "After the change, compare the actual result with your prediction. "
-                "If they differ, inspect the evidence first."
-            )
+    # Unique coaching per step — no repeated sentences
+    COACHING = [
+        # Step 1
+        "Before you edit anything: read the step, locate the relevant file, "
+        "and state out loud what you expect to change and why.",
+        # Step 2
+        "Now make the change. Use the concept demonstrated earlier. "
+        "Keep it small — one edit at a time.",
+        # Step 3
+        "Save and reload. Compare what you see with what you predicted. "
+        "If the result is different, inspect the evidence before editing again.",
+        # Step 4
+        "Extend the change until it satisfies the full deliverable. "
+        "Check each sub-requirement before moving on.",
+        # Step 5
+        "Explain what you built in your own words. "
+        "Point to the specific line or element that proves each requirement is met.",
+    ]
 
-        narration = _pad(_join(step, coaching), MIN_WORDS["guided_practice"], [
-            "Take your time. Predict before you act.",
-            "If the result is unexpected, inspect before changing anything else.",
-            f"This step contributes directly to: {deliverable}",
-        ])
+    for i, step in enumerate(steps):
+        coaching = COACHING[i] if i < len(COACHING) else (
+            f"Complete step {i+1} and verify the result matches your prediction."
+        )
+        narration = _join(step, coaching)
 
         hint = hint_for_text(step)
         pause_frac = RECALL_PAUSE_SECONDS / max(8.0, len(narration.split()) / WPS)
+
+        # Store step metadata on scene visual for lesson_diagrams renderer
+        step_meta = {
+            "_step_num": i + 1,
+            "_total_steps": len(steps),
+            "_all_steps": [s[:60] for s in steps],
+        }
 
         f1 = _frame("step_instruction", 0.10, "guided_practice",
                     f"Step {i+1}", step[:80], {
@@ -566,15 +580,23 @@ def _build_guided_scenes(pack: dict) -> list[Scene]:
             "intent": "sequence",
             "beat_phrases": beat_cues_from_narration(step, 2),
             "layers": ["step instruction", "context", "guide"],
+            "_step_num": i + 1,
+            "_total_steps": len(steps),
+            "_all_steps": [s[:60] for s in steps],
         })
+        # Each step shows a unique progress view: completed + current
+        completed = [f"✓ {s[:45]}" for s in steps[:i]]
+        current   = [f"→ {steps[i][:45]}"]
+        upcoming  = [f"  {s[:45]}" for s in steps[i+1:i+2]]
+        step_view_labels = (completed + current + upcoming)[:4] or [step[:60]]
         f2 = _frame("step_in_context", 0.45, "guided_practice",
-                    f"Step {i+1}", f"All steps — you are on step {i+1}", {
+                    f"Step {i+1}", f"Step {i+1}: {step[:40]}", {
             "type": "sequence",
-            "labels": all_labels,
+            "labels": step_view_labels,
             "intent": "sequence",
             "assets": [hint.icon],
             "active_step": i,
-            "layers": [f"step {j+1}" for j in range(len(steps))],
+            "layers": [f"step {j+1}" for j in range(min(4, len(step_view_labels)))],
         })
         f3 = _frame("predict_check", 0.80, "knowledge_check",
                     f"Step {i+1} check", "Predict → Act → Compare", {
@@ -591,6 +613,8 @@ def _build_guided_scenes(pack: dict) -> list[Scene]:
                                   f"Step {i+1}: {step[:25]}",
                                   narration, [f1, f2, f3],
                                   "Part D - Guided practice"))
+        # Inject step metadata into the primary scene visual after creation
+        scenes[-1].visual.update(step_meta)
     return scenes
 
 

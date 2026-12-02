@@ -248,9 +248,9 @@ def draw_terminal_scene(scene, progress: float, style: str = "auto") -> Image.Im
     expected = panels[1] if len(panels) > 1 else ""
     lines = code.strip().splitlines()
 
-    # Phase 1: commands appear one by one (0.15 → 0.65)
-    cmd_p = _phase(progress, 0.15, 0.65)
-    visible_cmds = max(0, int(len(lines) * cmd_p * 1.1))
+    # Phase 1: commands appear immediately — all visible from first frame
+    cmd_p = _phase(progress, 0.0, 0.5)
+    visible_cmds = max(1, int(len(lines) * min(1.0, progress * 1.5 + 0.3)))
 
     cf = code_font(40)
     prompt_col = T["accent"]
@@ -267,8 +267,8 @@ def draw_terminal_scene(scene, progress: float, style: str = "auto") -> Image.Im
             draw.text((168, y), line, font=cf, fill=T["text"])
         y += 58
 
-    # Phase 2: output appears (0.65 → 0.90)
-    out_p = _phase(progress, 0.65, 0.90)
+    # Phase 2: output appears from 0.4
+    out_p = _phase(progress, 0.40, 0.75)
     if out_p > 0.0 and expected.strip():
         y += 20
         out_lines = expected.strip().splitlines()
@@ -616,7 +616,28 @@ def draw_hook_scene(scene, progress: float, style: str = "auto") -> Image.Image:
 # ── dispatch ──────────────────────────────────────────────────────────────────
 
 def draw_scene_visual(scene, progress: float, style: str = "auto") -> Image.Image:
-    """Route to the appropriate rich visual renderer based on teaching role and visual type."""
+    """Route to the best illustrated diagram for this scene.
+
+    Priority:
+    1. course_diagrams.diagram_for_scene — full course visual library
+       (600+ concept mappings across CL01–CL06)
+    2. scene role renderers in this file (hook, recall, guided, etc.)
+    3. Existing teaching_visuals / slides renderers (fallthrough → None)
+    """
+    # 1. Full course visual library
+    try:
+        from .course_diagrams import diagram_for_scene
+        result = diagram_for_scene(
+            scene.teaching_role or "",
+            scene.title,
+            scene.visual,
+            progress,
+            style,
+        )
+        if result is not None:
+            return result
+    except Exception:
+        pass  # Never let a diagram error block the render
     role = scene.teaching_role or ""
     vtype = scene.visual.get("type", "")
 

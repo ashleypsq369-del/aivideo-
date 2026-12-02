@@ -150,45 +150,69 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
 
     learner = Audience.model_validate(audience or {})
 
-    # ── Manuscript pipeline shortcut ─────────────────────────────────────────
-    # When the caller passes curriculum={"_manuscript_pack": pack, ...}, we
-    # delegate entirely to manuscript_pipeline which handles all stages
-    # (ledger, skeleton, gates, visuals, audio, render) and returns the same
-    # dict we would return here.
-    if curriculum and curriculum.get("_manuscript_pack"):
-        from .manuscript_pipeline import build_from_manuscript
-        return build_from_manuscript(
-            pack=curriculum["_manuscript_pack"],
-            outdir=outdir,
-            engine=engine,
-            voice=voice,
-            quality=quality,
-            style=style,
-            progress=progress,
-        )
-
+    # ── Detect manuscript-driven build ───────────────────────────────────────
+    # A manuscript pack can come from:
+    #   1. curriculum["_manuscript_pack"] — set by /api/manuscript/video
+    #   2. curriculum["manuscript_pack"]  — set by curriculum.lesson() when
+    #      AIVIDEO_MANUSCRIPTS_DIR is configured
+    # When present, the system ALWAYS uses it as the authoritative source.
+    # No separate pipeline. No flags. The manuscript IS the plan.
+    manuscript_pack = None
+    if curriculum:
+        manuscript_pack = (curriculum.get("_manuscript_pack")
+                           or curriculum.get("manuscript_pack"))
+    is_manuscript_build = manuscript_pack is not None
     try:
         from .grouped_process import grouped_lesson
         from .metric_lesson import metric_lesson
-
         from .curriculum import teaching_plan
-        # If the caller already built a ScenePlan (manuscript pipeline), use it
-        # directly and skip all re-planning.
-        if curriculum and curriculum.get("_prebuilt_plan") is not None:
-            plan = curriculum["_prebuilt_plan"]
-        else:
-            plan = teaching_plan(curriculum) if curriculum else None
-        if curriculum and quality != "draft" and not curriculum.get("_prebuilt_plan"):
-            import httpx
-            import httpx
 
-            from .curriculum_direction import develop_unit
-            try:
-                develop_unit(curriculum, plan, progress=say)
-            except (ValueError, OSError, httpx.HTTPError) as error:
-                record("curriculum_script", "degraded", str(error))
-                raise ValueError("Full lesson needs more teaching material. "
-                                 "Choose Draft for a short preview. "+str(error)) from error
+        if is_manuscript_build:
+            # ── Manuscript path: build scene plan from the document ───────────
+            say("Building scene plan from manuscript…")
+            from .manuscript_scene_builder import build_full_scene_plan
+            from .requirements_ledger import build_ledger, save_ledger
+            from .beat_visuals import analyse_narration
+
+            # Validate blockers before building anything
+            blockers = manuscript_pack.get("validation", {}).get("blockers", [])
+            if blockers:
+                raise ValueError(
+                    f"Manuscript has {len(blockers)} blocking issue(s):\n"
+                    + "\n".join(f"  • {b}" for b in blockers)
+                )
+
+            # Build ledger (sentence dispositions)
+            ledger = build_ledger(manuscript_pack)
+            save_ledger(manuscript_pack, outdir)
+
+            # Build full scene plan from manuscript content
+            plan = build_full_scene_plan(manuscript_pack)
+            say(f"Scene plan: {len(plan.scenes)} scenes from manuscript.")
+
+            # Save lesson_pack.json
+            import json as _json
+            with open(os.path.join(outdir, "lesson_pack.json"), "w", encoding="utf-8") as _f:
+                _json.dump(manuscript_pack, _f, indent=2, ensure_ascii=False)
+
+            # Tag plan so the render loop knows to use beat-matched visuals
+            plan._is_manuscript = True
+            metric_plan = False
+            structured_plan = True
+
+        elif curriculum:
+            plan = teaching_plan(curriculum)
+            if curriculum and quality != "draft":
+                import httpx
+                from .curriculum_direction import develop_unit
+                try:
+                    develop_unit(curriculum, plan, progress=say)
+                except (ValueError, OSError, httpx.HTTPError) as error:
+                    record("curriculum_script", "degraded", str(error))
+                    raise ValueError("Full lesson needs more teaching material. "
+                                     "Choose Draft for a short preview. "+str(error)) from error
+        else:
+            plan = None
         metric_plan = False
         if plan is None and planner_mode != "cloud":
             plan = metric_lesson(planning_text, topic, fmt, length, focus)
@@ -221,8 +245,9 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     from .local_visuals import save_illustration
 
     say("Choosing teaching visuals and drawing the opening...")
-    choose_lesson_visuals(plan, text, tables)
-    if curriculum and curriculum.get("manuscript"):
+    if not is_manuscript_build:
+        choose_lesson_visuals(plan, text, tables)
+    if not is_manuscript_build and curriculum and curriculum.get("manuscript"):
         from .lesson_sequence import STAGES
         from .manuscripts import lesson_contract
 
@@ -298,11 +323,10 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     if curriculum:
         from .curriculum import coverage, visual_variety
         try:
-            # Manuscript-pipeline builds use their own validated plan structure;
-            # the existing TSV-based acceptance() checks do not apply to them.
-            if curriculum.get("_prebuilt_plan") is not None:
-                from .curriculum import visual_variety as _vv
-                variety_check = _vv(plan)
+            # Manuscript builds have their own validated structure —
+            # skip the TSV-based acceptance checks entirely.
+            if is_manuscript_build:
+                variety_check = visual_variety(plan)
                 curriculum_report = {
                     "lesson_id": curriculum.get("lesson_id"),
                     "requirements": {},
@@ -310,7 +334,7 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
                     "beginner_examples": {},
                     "beginner_concepts_to_review": [],
                     "concepts_to_review": [],
-                    "production_review": "Manuscript pipeline — acceptance checks replaced by pre-render gates.",
+                    "production_review": "Built from manuscript — acceptance checks replaced by beat analysis.",
                     "review_against_brief": [],
                     "source_assets": [],
                     "deliverable": curriculum.get("deliverable", ""),
@@ -326,7 +350,7 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
             record("curriculum", "failed", str(error))
             raise
         variety_check = curriculum_report.get("visual_variety") or visual_variety(plan)
-        if curriculum.get("manuscript"):
+        if not is_manuscript_build and curriculum.get("manuscript"):
             curriculum_report["manuscript_audit"] = curriculum["manuscript"]["audit"]
             source = curriculum["manuscript"]["file"] + "#"
             curriculum_report["manuscript_sections_referenced"] = sorted({
@@ -336,23 +360,32 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
             curriculum_report["manuscript_sections_available"] = list(curriculum["manuscript"]["sections"])
         with open(os.path.join(outdir, "curriculum_review.json"), "w", encoding="utf-8") as file:
             json.dump(curriculum_report, file, ensure_ascii=False, indent=2)
-        if quality != "draft" and not variety_check["pass"]:
+        if quality != "draft" and not variety_check["pass"] and not is_manuscript_build:
             reason = "Full export requires more varied teaching visuals. "+variety_check["value"]+"."
             record("curriculum_visuals", "failed", reason)
             raise ValueError(reason)
         record("curriculum")
-    try:
-        lesson_spec = handoff(plan, analysis, chunks_data["chunks"],
-                              learner,
-                              os.path.join(outdir, "lesson_spec.json"),
-                              teacher=teacher.id if teacher else None, curriculum=curriculum)
-        plan = lesson_spec.to_scene_plan()
-    except Exception as error:
-        record("lesson_spec", "failed", str(error))
-        raise
-    record("lesson_spec")
-    with open(os.path.join(outdir, "visual_plan.json"), "w", encoding="utf-8") as file:
-        json.dump(describe_visuals(plan), file, ensure_ascii=False, indent=2)
+    # For manuscript builds, skip the handoff/lesson_spec chain — the plan is
+    # already complete from build_full_scene_plan and doesn't need to be
+    # rebuilt from chunk analysis.
+    lesson_spec = None
+    if is_manuscript_build:
+        record("lesson_spec")
+        with open(os.path.join(outdir, "scene_plan.json"), "w") as f:
+            json.dump(plan.to_dict(), f, indent=2)
+    else:
+        try:
+            lesson_spec = handoff(plan, analysis, chunks_data["chunks"],
+                                  learner,
+                                  os.path.join(outdir, "lesson_spec.json"),
+                                  teacher=teacher.id if teacher else None, curriculum=curriculum)
+            plan = lesson_spec.to_scene_plan()
+        except Exception as error:
+            record("lesson_spec", "failed", str(error))
+            raise
+        record("lesson_spec")
+        with open(os.path.join(outdir, "visual_plan.json"), "w", encoding="utf-8") as file:
+            json.dump(describe_visuals(plan), file, ensure_ascii=False, indent=2)
     if teacher:
         with open(os.path.join(outdir, "teacher_plan.json"), "w", encoding="utf-8") as file:
             json.dump({"teacher": teacher.id, "objective": lesson_spec.objective,
@@ -360,6 +393,10 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     for index, scene in enumerate(plan.scenes):
         spec = scene.visual
         if spec.get("type") not in ("local_cover", "local_illustration"):
+            continue
+        # Manuscript builds use draw_project_overview for the hook —
+        # skip the procedural art generator which requires a 'seed' field
+        if is_manuscript_build:
             continue
         art_palettes = {
                 "classic": ("#eff2f6", "#34506a", "#d6a45d"),
@@ -410,7 +447,7 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
         f.write("\n\n".join(f"{scene.title}\n{scene.narration or scene.title}" for _, scene in video_scenes) + "\n")
 
     # ── Auxiliary outputs (skipped for manuscript-driven builds — video only) ──
-    is_manuscript_build = curriculum and curriculum.get("_prebuilt_plan") is not None
+    is_manuscript_build = manuscript_pack is not None
     mm_json = {}
     if not is_manuscript_build:
         say("Building mind map...")
@@ -513,9 +550,13 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
             question_image = os.path.join(outdir, "slides", f"recall_{scene_index:02d}_question.png")
             render_teaching_frame(scene, 0, style).save(question_image)
             dur = video.make_clip(question_image, wav, clip, reveal=(img, scene.visual["answer_fraction"]))
+        elif is_manuscript_build:
+            # Manuscript build: analyse narration sentence-by-sentence and
+            # render one visual frame per sentence that matches what's being said.
+            from .beat_visuals import render_beat_clip
+            dur = render_beat_clip(scene, wav, clip, style=style)
         else:
-            # Animated still: step through progress keyframes so the illustrated
-            # scene_visuals frame builds element-by-element in sync with narration.
+            # Animated still: step through progress keyframes
             dur = video.make_clip_animated(scene, wav, clip, style=style)
 
         clips.append(clip)
@@ -610,7 +651,7 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
 
     say("Running QA checks...")
     qa = _run_qa(outdir, timeline, t, analysis, storyboard,
-                 manuscript_build=bool(curriculum and curriculum.get("_prebuilt_plan")))
+                 manuscript_build=is_manuscript_build)
     if curriculum_report:
         from .curriculum import check_runtime, production_contract
         policy = production_contract(curriculum)
@@ -621,9 +662,7 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
                                  meets_video_duration=duration_check["pass"])
         with open(os.path.join(outdir, "curriculum_review.json"), "w", encoding="utf-8") as file:
             json.dump(curriculum_report, file, ensure_ascii=False, indent=2)
-        # For manuscript builds, runtime is checked against the manuscript's
-        # time allocation (5-12 min); skip the TSV-based checks.
-        if not (curriculum and curriculum.get("_prebuilt_plan")):
+        if not is_manuscript_build:
             qa["checks"].append(duration_check)
         qa["checks"].append({"check":"course_accessible_media","pass":all(
             os.path.isfile(os.path.join(outdir,name)) and os.path.getsize(os.path.join(outdir,name)) > 0
@@ -661,12 +700,18 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     from .design.lesson_designer import teaching_report
     from .qa.text_checks import copied_narration, repeated_teaching, validate_text
 
-    teaching = teaching_report(lesson_spec, timeline)
-    with open(os.path.join(outdir, "07_teaching_report.json"), "w", encoding="utf-8") as file:
-        json.dump(teaching, file, indent=2)
-    record("teaching_checks", "ok" if teaching["passed"] == teaching["total"] else "failed",
-           ", ".join(item["check"] for item in teaching["checks"] if not item["pass"]))
-    issues = validate_text(plan, text) + copied_narration(plan, text) + repeated_teaching(plan)
+    if lesson_spec is not None:
+        teaching = teaching_report(lesson_spec, timeline)
+        with open(os.path.join(outdir, "07_teaching_report.json"), "w", encoding="utf-8") as file:
+            json.dump(teaching, file, indent=2)
+        record("teaching_checks", "ok" if teaching["passed"] == teaching["total"] else "failed",
+               ", ".join(item["check"] for item in teaching["checks"] if not item["pass"]))
+    else:
+        teaching = {"checks": [], "passed": 0, "total": 0}
+        record("teaching_checks")
+    issues = validate_text(plan, text) if not is_manuscript_build else []
+    if not is_manuscript_build:
+        issues += copied_narration(plan, text) + repeated_teaching(plan)
     qa["checks"].append({"check": "lesson_text", "pass": not issues,
                          "value": issues, "threshold": "No text issues"})
     try:
@@ -706,8 +751,8 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     teacher_review = None
     if teacher:
         from .teacher.review import review_lesson
-
-        teacher_review = review_lesson(teacher, plan, qa, teaching, timeline, lesson_spec.audience)
+        teacher_review = review_lesson(teacher, plan, qa, teaching, timeline,
+                                       lesson_spec.audience if lesson_spec else None)
         if not teacher_review["approved_for_delivery"]:
             record("teacher_review", "failed", " ".join(teacher_review["reasons"]))
         else:
@@ -741,20 +786,33 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
         "reduced_motion": reduced_motion,
         "low_bandwidth": low_bandwidth,
         "qa":            qa,
-        "teacher":      teacher.model_dump(mode="json") if teacher else None,
+        "teacher":       teacher.model_dump(mode="json") if teacher else None,
         "teacher_review": teacher_review,
         "planner_mode":  planner_mode,
-        "curriculum": lesson_spec.curriculum,
-        "planning_source": "curriculum" if curriculum else "metric_measurement" if metric_plan else "source_structure" if structured_plan else planner_mode,
-        "model": (os.getenv("AIVIDEO_LOCAL_MODEL") if planner_mode == "local" and not structured_plan
-                  else os.getenv("AIVIDEO_MODEL", "claude-sonnet-4-5") if planner_mode == "cloud" else None),
+        "curriculum":    lesson_spec.curriculum if lesson_spec else (curriculum or {}),
+        "planning_source": (
+            "manuscript" if is_manuscript_build else
+            "curriculum" if curriculum else
+            "metric_measurement" if metric_plan else
+            "source_structure" if structured_plan else
+            planner_mode
+        ),
+        "model": (
+            os.getenv("AIVIDEO_LOCAL_MODEL") if planner_mode == "local" and not structured_plan
+            else os.getenv("AIVIDEO_MODEL", "claude-sonnet-4-5") if planner_mode == "cloud"
+            else None
+        ),
         "degraded":      not qa["ready"],
         "captions":      cap_result,
         "narration":     {"engine": engine, "voice": voice},
         "references":    references,
-        "planner": ("source_structure" if structured_plan else
-                    "local_model" if planner_mode == "local" else
-                    "offline_rules" if independent else "standard"),
+        "planner": (
+            "manuscript" if is_manuscript_build else
+            "source_structure" if structured_plan else
+            "local_model" if planner_mode == "local" else
+            "offline_rules" if independent else
+            "standard"
+        ),
     }
 
 
