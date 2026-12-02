@@ -412,8 +412,17 @@ def render_scene(scene, index, total, path, style="auto", art_path=None):
             illustration_frame(art, scene.title, 1, scene.visual.get("labels", ())).save(path)
         return path
     if scene.kind == "teaching":
+        # Try the rich scene_visuals renderer first (manuscript-aware illustrated frames).
+        # Falls back to render_teaching_frame if the role/type isn't handled.
+        try:
+            from .scene_visuals import draw_scene_visual
+            img = draw_scene_visual(scene, 0.6, style)  # 0.6 = main content fully revealed
+            if img is not None:
+                img.save(path, optimize=True)
+                return path
+        except Exception:
+            pass
         from .teaching_visuals import render_teaching_frame
-
         render_teaching_frame(scene, 1, style).save(path)
         return path
 
