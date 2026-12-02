@@ -299,7 +299,15 @@ def _parse_document(doc: Document, source_file: str, manifest_entry: dict | None
 
                 # Part A
                 if h2 == "part_a":
-                    pack["teaching_script"]["part_a_opening"].append(text)
+                    # Strip the "Suggested instructor narration:" label line —
+                    # it is an authoring note, not content to narrate.
+                    if re.match(r"suggested instructor narration\s*:", text, re.I):
+                        pass  # skip the label
+                    else:
+                        # Strip surrounding quotes from quoted narration blocks.
+                        clean = text.strip('"').strip()
+                        if clean:
+                            pack["teaching_script"]["part_a_opening"].append(clean)
 
                 # Part B – concepts (H3-driven)
                 elif h2 == "part_b":
