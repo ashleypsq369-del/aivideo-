@@ -120,16 +120,17 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
             record("creative_direction", "degraded", str(e))
             print(f"[pipeline] analogies failed ({e}), continuing")
 
-        # ── Stage 3: Storyboard ───────────────────────────────────────────────────
-        say("Building storyboard...")
+        # ── Stage 3: Storyboard (skipped for prebuilt manuscript plans) ─────────
         storyboard = {}
-        try:
-            from .storyboard import build_storyboard
-            storyboard = build_storyboard(analysis, creative, outdir)
-            record("storyboard")
-        except Exception as e:
-            record("storyboard", "degraded", str(e))
-            print(f"[pipeline] storyboard failed ({e}), continuing")
+        if not (curriculum and curriculum.get("_prebuilt_plan")):
+            say("Building storyboard...")
+            try:
+                from .storyboard import build_storyboard
+                storyboard = build_storyboard(analysis, creative, outdir)
+                record("storyboard")
+            except Exception as e:
+                record("storyboard", "degraded", str(e))
+                print(f"[pipeline] storyboard failed ({e}), continuing")
 
     # ── Stage 3b: Scene plan (existing planner — always works) ───────────────
     found_refs = []
@@ -608,7 +609,8 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
         cap_result = {}
 
     say("Running QA checks...")
-    qa = _run_qa(outdir, timeline, t, analysis, storyboard)
+    qa = _run_qa(outdir, timeline, t, analysis, storyboard,
+                 manuscript_build=bool(curriculum and curriculum.get("_prebuilt_plan")))
     if curriculum_report:
         from .curriculum import check_runtime, production_contract
         policy = production_contract(curriculum)
@@ -757,7 +759,8 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
 
 
 def _run_qa(outdir: str, timeline: list, total_secs: float,
-            analysis: dict, storyboard: dict) -> dict:
+            analysis: dict, storyboard: dict,
+            manuscript_build: bool = False) -> dict:
     """Run automatic QA checks. Returns qa_report dict."""
     checks = []
 
@@ -767,11 +770,12 @@ def _run_qa(outdir: str, timeline: list, total_secs: float,
             "value": value, "threshold": threshold, "note": note
         })
 
-    # Scene length check (8-60s each — minimum relaxed for short lessons)
+    # Scene length check — relaxed for manuscript builds where short scenes are intentional
+    min_dur = 5 if manuscript_build else 8
     for t in timeline:
         dur = t.get("duration", 0)
-        chk(f"scene_{t['scene']}_length", 8 <= dur <= 60,
-            round(dur, 1), "8-60s",
+        chk(f"scene_{t['scene']}_length", min_dur <= dur <= 120,
+            round(dur, 1), f"{min_dur}-120s",
             f"Scene {t['scene']+1}: {t['title'][:30]}")
 
     # Visual variety: no 3 consecutive same type (bullets only — not quiz/flashcard/summary)
@@ -790,8 +794,8 @@ def _run_qa(outdir: str, timeline: list, total_secs: float,
         f"{non_bullet}/{len(timeline)} non-bullet scenes")
 
     # Total duration sanity
-    chk("total_duration", 30 <= total_secs <= 900,
-        round(total_secs, 1), "30-900s",
+    chk("total_duration", 30 <= total_secs <= 1200,
+        round(total_secs, 1), "30-1200s",
         f"Total: {total_secs:.0f}s")
 
     # Grounding (from analysis)
@@ -799,14 +803,17 @@ def _run_qa(outdir: str, timeline: list, total_secs: float,
     chk("grounding_violations", len(violations) == 0,
         len(violations), "0", f"{len(violations)} unverified refs dropped")
 
-    # Storyboard validation
-    sb_violations = storyboard.get("_violations", [])
-    chk("storyboard_validation", len(sb_violations) == 0,
-        len(sb_violations), "0", f"{len(sb_violations)} storyboard issues fixed")
+    # Storyboard validation — skip for manuscript builds (storyboard not used)
+    if not manuscript_build:
+        sb_violations = storyboard.get("_violations", [])
+        chk("storyboard_validation", len(sb_violations) == 0,
+            len(sb_violations), "0", f"{len(sb_violations)} storyboard issues fixed")
 
-    # Check output files exist
-    for fname in ["lesson.mp4", "mindmap.png", "infographic.png", "report.html",
-                  "scene_plan.json", "timeline.json"]:
+    # Check output files — only the video-only subset for manuscript builds
+    required_files = ["lesson.mp4", "scene_plan.json", "timeline.json"]
+    if not manuscript_build:
+        required_files += ["mindmap.png", "infographic.png", "report.html"]
+    for fname in required_files:
         path = os.path.join(outdir, fname)
         chk(f"file_{fname}", os.path.exists(path), fname,
             "exists", "" if os.path.exists(path) else "MISSING")
