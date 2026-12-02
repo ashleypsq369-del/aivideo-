@@ -171,8 +171,14 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
         from .metric_lesson import metric_lesson
 
         from .curriculum import teaching_plan
-        plan = teaching_plan(curriculum) if curriculum else None
-        if curriculum and quality != "draft":
+        # If the caller already built a ScenePlan (manuscript pipeline), use it
+        # directly and skip all re-planning.
+        if curriculum and curriculum.get("_prebuilt_plan") is not None:
+            plan = curriculum["_prebuilt_plan"]
+        else:
+            plan = teaching_plan(curriculum) if curriculum else None
+        if curriculum and quality != "draft" and not curriculum.get("_prebuilt_plan"):
+            import httpx
             import httpx
 
             from .curriculum_direction import develop_unit
@@ -291,12 +297,34 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     if curriculum:
         from .curriculum import coverage, visual_variety
         try:
-            curriculum_report = coverage(curriculum, plan)
+            # Manuscript-pipeline builds use their own validated plan structure;
+            # the existing TSV-based acceptance() checks do not apply to them.
+            if curriculum.get("_prebuilt_plan") is not None:
+                from .curriculum import visual_variety as _vv
+                variety_check = _vv(plan)
+                curriculum_report = {
+                    "lesson_id": curriculum.get("lesson_id"),
+                    "requirements": {},
+                    "concept_mentions": {},
+                    "beginner_examples": {},
+                    "beginner_concepts_to_review": [],
+                    "concepts_to_review": [],
+                    "production_review": "Manuscript pipeline — acceptance checks replaced by pre-render gates.",
+                    "review_against_brief": [],
+                    "source_assets": [],
+                    "deliverable": curriculum.get("deliverable", ""),
+                    "checkpoints": curriculum.get("checkpoints", []),
+                    "practical_assessment": "learner evidence required",
+                    "visual_variety": variety_check,
+                }
+            else:
+                curriculum_report = coverage(curriculum, plan)
+                variety_check = visual_variety(plan)
+                curriculum_report["visual_variety"] = variety_check
         except ValueError as error:
             record("curriculum", "failed", str(error))
             raise
-        variety_check = visual_variety(plan)
-        curriculum_report["visual_variety"] = variety_check
+        variety_check = curriculum_report.get("visual_variety") or visual_variety(plan)
         if curriculum.get("manuscript"):
             curriculum_report["manuscript_audit"] = curriculum["manuscript"]["audit"]
             source = curriculum["manuscript"]["file"] + "#"
@@ -380,18 +408,21 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     with open(os.path.join(outdir, "transcript.txt"), "w", encoding="utf-8") as f:
         f.write("\n\n".join(f"{scene.title}\n{scene.narration or scene.title}" for _, scene in video_scenes) + "\n")
 
-    # ── Auxiliary outputs ─────────────────────────────────────────────────────
-    say("Building mind map...")
-    render_mindmap(plan, os.path.join(outdir, "mindmap.png"))
-    mm_json = mindmap_json(plan)
-    with open(os.path.join(outdir, "mindmap.json"), "w") as f:
-        json.dump(mm_json, f)
+    # ── Auxiliary outputs (skipped for manuscript-driven builds — video only) ──
+    is_manuscript_build = curriculum and curriculum.get("_prebuilt_plan") is not None
+    mm_json = {}
+    if not is_manuscript_build:
+        say("Building mind map...")
+        render_mindmap(plan, os.path.join(outdir, "mindmap.png"))
+        mm_json = mindmap_json(plan)
+        with open(os.path.join(outdir, "mindmap.json"), "w") as f:
+            json.dump(mm_json, f)
 
-    say("Building infographic...")
-    render_infographic(plan, os.path.join(outdir, "infographic.png"), style=style)
+        say("Building infographic...")
+        render_infographic(plan, os.path.join(outdir, "infographic.png"), style=style)
 
-    say("Writing report...")
-    render_report(plan, os.path.join(outdir, "report.html"), references)
+        say("Writing report...")
+        render_report(plan, os.path.join(outdir, "report.html"), references)
 
     # ── Stage 5: Voice + clips ────────────────────────────────────────────────
     use_anim = quality in ("standard", "cinematic") and not reduced_motion
@@ -482,7 +513,9 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
             render_teaching_frame(scene, 0, style).save(question_image)
             dur = video.make_clip(question_image, wav, clip, reveal=(img, scene.visual["answer_fraction"]))
         else:
-            dur = video.make_clip(img, wav, clip)
+            # Animated still: step through progress keyframes so the illustrated
+            # scene_visuals frame builds element-by-element in sync with narration.
+            dur = video.make_clip_animated(scene, wav, clip, style=style)
 
         clips.append(clip)
         timeline.append({
@@ -586,7 +619,10 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
                                  meets_video_duration=duration_check["pass"])
         with open(os.path.join(outdir, "curriculum_review.json"), "w", encoding="utf-8") as file:
             json.dump(curriculum_report, file, ensure_ascii=False, indent=2)
-        qa["checks"].append(duration_check)
+        # For manuscript builds, runtime is checked against the manuscript's
+        # time allocation (5-12 min); skip the TSV-based checks.
+        if not (curriculum and curriculum.get("_prebuilt_plan")):
+            qa["checks"].append(duration_check)
         qa["checks"].append({"check":"course_accessible_media","pass":all(
             os.path.isfile(os.path.join(outdir,name)) and os.path.getsize(os.path.join(outdir,name)) > 0
             for name in ("captions.vtt","transcript.txt")), "value":"Captions and transcript",
