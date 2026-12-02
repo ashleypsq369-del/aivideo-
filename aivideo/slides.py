@@ -21,6 +21,7 @@ import random
 from PIL import Image, ImageDraw, ImageFont
 
 from .assets import make_visual, choose_visual_spec
+from . import style_tokens
 
 W, H = 1920, 1080
 # Left text panel: x 0..1005   Right visual panel: x 1020..1900
@@ -38,36 +39,19 @@ FONT_DIRS = [
 ]
 
 # ── themes ────────────────────────────────────────────────────────────────────
-THEMES = {
-    "auto": {
-        "bg_top":  (10, 18, 35),  "bg_mid": (15, 28, 52),  "bg_bot": (20, 35, 60),
-        "accent":  (56, 189, 248), "accent2": (251, 191, 36), "green":  (74, 222, 128),
-        "red":     (248, 113, 113), "purple": (167, 139, 250), "text":   (241, 245, 249),
-        "muted":   (148, 163, 184), "card":   (20, 32, 55),   "line":   (30, 48, 80),
-        "dark": True,
-    },
-    "classic": {
-        "bg_top":  (248, 250, 252), "bg_mid": (241, 245, 249), "bg_bot": (226, 232, 240),
-        "accent":  (37, 99, 235),   "accent2": (217, 70, 0),   "green":  (22, 163, 74),
-        "red":     (220, 38, 38),   "purple": (124, 58, 237),  "text":   (15, 23, 42),
-        "muted":   (71, 85, 105),   "card":   (255, 255, 255), "line":   (203, 213, 225),
-        "dark": False,
-    },
-    "whiteboard": {
-        "bg_top":  (255, 255, 255), "bg_mid": (253, 253, 253), "bg_bot": (248, 248, 248),
-        "accent":  (30, 100, 200),  "accent2": (220, 90, 0),   "green":  (20, 140, 60),
-        "red":     (200, 40, 40),   "purple": (110, 60, 200),  "text":   (20, 20, 30),
-        "muted":   (100, 110, 130), "card":   (245, 248, 255), "line":   (200, 210, 230),
-        "dark": False, "sketchy": True,
-    },
-    "kawaii": {
-        "bg_top":  (255, 240, 250), "bg_mid": (248, 228, 255), "bg_bot": (228, 240, 255),
-        "accent":  (219, 39, 119),  "accent2": (245, 158, 11), "green":  (16, 185, 129),
-        "red":     (239, 68, 68),   "purple": (139, 92, 246),  "text":   (30, 20, 40),
-        "muted":   (140, 110, 160), "card":   (255, 250, 255), "line":   (230, 210, 240),
-        "dark": False, "kawaii": True,
-    },
-}
+# Loaded from style_tokens.json via style_tokens.py — do not hard-code colours here.
+
+class _ThemesProxy:
+    """Dict-like proxy so that existing code using THEMES[x] keeps working."""
+    def get(self, name, default=None):
+        t = style_tokens.theme(name)
+        return t if t else default
+
+    def __getitem__(self, name):
+        return style_tokens.theme(name)
+
+
+THEMES = _ThemesProxy()
 
 ICON_COLOR_KEY = {
     "book": "accent", "health": "green", "money": "accent2",
@@ -433,7 +417,7 @@ def render_scene(scene, index, total, path, style="auto", art_path=None):
         render_teaching_frame(scene, 1, style).save(path)
         return path
 
-    T    = THEMES.get(style, THEMES["auto"])
+    T    = style_tokens.theme(style)
     img  = Image.new("RGB", (W, H))
     draw = ImageDraw.Draw(img)
     _bg(draw, T)

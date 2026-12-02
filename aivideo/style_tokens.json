@@ -1,0 +1,91 @@
+{
+  "_version": "1.0",
+  "_note": "Edit this file to change colours globally. Do not hard-code colours in renderer files.",
+  "themes": {
+    "auto": {
+      "bg_top":  [10, 18, 35],
+      "bg_mid":  [15, 28, 52],
+      "bg_bot":  [20, 35, 60],
+      "accent":  [56, 189, 248],
+      "accent2": [251, 191, 36],
+      "green":   [74, 222, 128],
+      "red":     [248, 113, 113],
+      "purple":  [167, 139, 250],
+      "text":    [241, 245, 249],
+      "muted":   [148, 163, 184],
+      "card":    [20, 32, 55],
+      "line":    [30, 48, 80],
+      "dark": true
+    },
+    "classic": {
+      "bg_top":  [248, 250, 252],
+      "bg_mid":  [241, 245, 249],
+      "bg_bot":  [226, 232, 240],
+      "accent":  [37, 99, 235],
+      "accent2": [217, 70, 0],
+      "green":   [22, 163, 74],
+      "red":     [220, 38, 38],
+      "purple":  [124, 58, 237],
+      "text":    [15, 23, 42],
+      "muted":   [71, 85, 105],
+      "card":    [255, 255, 255],
+      "line":    [203, 213, 225],
+      "dark": false
+    },
+    "whiteboard": {
+      "bg_top":  [255, 255, 255],
+      "bg_mid":  [253, 253, 253],
+      "bg_bot":  [248, 248, 248],
+      "accent":  [30, 100, 200],
+      "accent2": [220, 90, 0],
+      "green":   [20, 140, 60],
+      "red":     [200, 40, 40],
+      "purple":  [110, 60, 200],
+      "text":    [20, 20, 30],
+      "muted":   [100, 110, 130],
+      "card":    [245, 248, 255],
+      "line":    [200, 210, 230],
+      "dark": false,
+      "sketchy": true
+    },
+    "kawaii": {
+      "bg_top":  [255, 240, 250],
+      "bg_mid":  [248, 228, 255],
+      "bg_bot":  [228, 240, 255],
+      "accent":  [219, 39, 119],
+      "accent2": [245, 158, 11],
+      "green":   [16, 185, 129],
+      "red":     [239, 68, 68],
+      "purple":  [139, 92, 246],
+      "text":    [30, 20, 40],
+      "muted":   [140, 110, 160],
+      "card":    [255, 250, 255],
+      "line":    [230, 210, 240],
+      "dark": false,
+      "kawaii": true
+    }
+  },
+  "layout": {
+    "width": 1920,
+    "height": 1080,
+    "title_area":   {"x": 0, "y": 0,   "w": 1920, "h": 120},
+    "main_area":    {"x": 0, "y": 120, "w": 1920, "h": 850},
+    "caption_area": {"x": 0, "y": 970, "w": 1920, "h": 110},
+    "text_panel":   {"x": 0, "y": 120, "w": 1005, "h": 850},
+    "diagram_panel":{"x": 1020, "y": 120, "w": 900, "h": 850},
+    "corner_radius": 12
+  },
+  "typography": {
+    "title_size":   72,
+    "heading_size": 52,
+    "body_size":    36,
+    "caption_size": 28,
+    "code_size":    30,
+    "font_stack":   ["Roboto", "DejaVuSans", "Arial"]
+  },
+  "animation": {
+    "draft":     {"motion": false, "encoding_crf": 28},
+    "standard":  {"motion": true,  "encoding_crf": 23},
+    "cinematic": {"motion": true,  "encoding_crf": 18, "transitions": true}
+  }
+}
