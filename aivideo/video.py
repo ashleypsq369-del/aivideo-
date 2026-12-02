@@ -82,25 +82,112 @@ def _run(cmd):
         raise RuntimeError("ffmpeg failed:\n" + r.stderr[-1500:])
 
 
-def make_clip(image, audio, out, *, reveal=None):
+def make_clip(image, audio, out, *, reveal=None, threads=4):
     dur = audio_seconds(audio) + PAD
-    source = ["-framerate", "24", "-threads", "1", "-i", image, "-i", audio]
+    source = ["-framerate", "24", "-threads", str(threads), "-i", image, "-i", audio]
     still = f"scale=1920:1080,tpad=stop_mode=clone:stop_duration={dur:.2f}"
     if reveal:
         image_after, fraction = reveal
         at = (dur - PAD) * fraction
-        source.extend(["-framerate", "24", "-threads", "1", "-i", image_after,
-                       "-filter_complex_threads", "1", "-filter_complex",
+        source.extend(["-framerate", "24", "-threads", str(threads), "-i", image_after,
+                       "-filter_complex_threads", str(threads), "-filter_complex",
                        f"[0:v]{still}[before];[2:v]scale=1920:1080[after];"
                        f"[before][after]overlay=enable='gte(t,{at:.3f})'[v]",
                        "-map", "[v]", "-map", "1:a"])
     else:
         source.extend(["-vf", still])
-    _run([_ffmpeg(), "-y", "-loglevel", "error", "-filter_threads", "1", *source,
-          "-t", f"{dur:.2f}", "-af", f"apad=pad_dur={PAD}", "-c:v", "libx264", "-threads", "1",
-          "-preset", "veryfast", "-tune", "zerolatency",
+    _run([_ffmpeg(), "-y", "-loglevel", "error", "-filter_threads", str(threads), *source,
+          "-t", f"{dur:.2f}", "-af", f"apad=pad_dur={PAD}", "-c:v", "libx264",
+          "-threads", str(threads),
+          "-preset", "ultrafast", "-tune", "zerolatency",
           "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "24000", "-ac", "1",
           "-shortest", out])
+    return dur
+
+
+def make_clip_animated(scene, audio, out, style="auto", *, threads=4,
+                       fps=12, progress_frames=8):
+    """Encode a clip that steps through the scene's _frames list.
+
+    If scene.visual contains '_frames', each frame spec is rendered at its
+    declared progress value, holding between frame transitions.
+    Otherwise falls back to stepping progress 0→1 uniformly.
+
+    fps=12 is enough for step-reveals; use fps=24 for smooth motion.
+    """
+    from .teaching_visuals import render_teaching_frame
+
+    dur = audio_seconds(audio) + PAD
+    total_frames = round(dur * fps)
+
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(out))) as tmp:
+        frame_specs = scene.visual.get("_frames", [])
+
+        # Build keyframe (progress, path) pairs
+        if frame_specs:
+            # Use declared progress values from the frame specs
+            kf_progress = [f.get("_frame_progress", f.get("progress", 0.5))
+                           for f in frame_specs]
+            # Always start at 0 and end at 1
+            if kf_progress[0] > 0.05:
+                kf_progress = [0.0] + kf_progress
+            if kf_progress[-1] < 0.95:
+                kf_progress = kf_progress + [1.0]
+        else:
+            kf_progress = [i / max(1, progress_frames - 1)
+                           for i in range(progress_frames)]
+
+        keyframe_paths = []
+        for k, p in enumerate(kf_progress):
+            # Temporarily override visual for this frame if a spec exists
+            if frame_specs and k > 0 and k <= len(frame_specs):
+                spec_idx = min(k - 1, len(frame_specs) - 1)
+                # Apply frame-specific visual overrides temporarily
+                orig_visual = scene.visual.copy()
+                frame_spec = dict(frame_specs[spec_idx])
+                frame_spec.pop("_frame_label", None)
+                frame_spec.pop("_frame_progress", None)
+                frame_spec.pop("progress", None)
+                # Keep _frames so sub-renderers know the full context
+                frame_spec["_frames"] = frame_specs
+                scene.visual = frame_spec
+                frame = render_teaching_frame(scene, p, style)
+                scene.visual = orig_visual
+            else:
+                frame = render_teaching_frame(scene, p, style)
+
+            kpath = os.path.join(tmp, f"kf_{k:03d}.png")
+            frame.save(kpath, optimize=True)
+            keyframe_paths.append((p, kpath))
+
+        # Distribute total_frames across keyframe intervals
+        listfile = os.path.join(tmp, "frames.txt")
+        with open(listfile, "w") as f:
+            n = len(keyframe_paths)
+            for idx, (p, kpath) in enumerate(keyframe_paths):
+                # How long to hold this frame: until next keyframe's progress
+                next_p = keyframe_paths[idx + 1][0] if idx + 1 < n else 1.0
+                hold_frames = max(1, round((next_p - p) * total_frames))
+                for _ in range(hold_frames):
+                    f.write(f"file '{kpath}'\n")
+                    f.write(f"duration {1/fps:.6f}\n")
+            # Always write the last frame once more (concat demuxer requirement)
+            f.write(f"file '{keyframe_paths[-1][1]}'\n")
+
+        cmd = [
+            _ffmpeg(), "-y", "-loglevel", "error",
+            "-f", "concat", "-safe", "0", "-i", listfile,
+            "-i", audio,
+            "-t", f"{dur:.4f}",
+            "-af", f"apad=pad_dur={PAD}",
+            "-c:v", "libx264", "-threads", str(threads),
+            "-preset", "ultrafast", "-tune", "zerolatency",
+            "-pix_fmt", "yuv420p",
+            "-c:a", "aac", "-ar", "24000", "-ac", "1",
+            "-shortest", out,
+        ]
+        _run(cmd)
+
     return dur
 
 
