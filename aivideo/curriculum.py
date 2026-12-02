@@ -199,9 +199,27 @@ def lesson(key):
     with memory() as db:
         correction = db.execute("SELECT data FROM corrections WHERE lesson=? AND version=?", (key, version)).fetchone()
     example = json.loads(correction[0]) if correction else examples()[key]
-    return {**row, "version":version, "example":example, "walkthrough":walkthroughs()[key], "edited":bool(correction),
+    result = {**row, "version":version, "example":example, "walkthrough":walkthroughs()[key], "edited":bool(correction),
             "manuscript":reviewed_context(key),
             "example_revision":hashlib.sha256(json.dumps(example, sort_keys=True).encode()).hexdigest()[:16]}
+
+    # Attach the new-style manuscript_pack when the full manuscript library is available.
+    try:
+        from .manuscript_ingest import default_library_root, load_library as _load_lib, parse_manuscript
+        lib_root = default_library_root()
+        if lib_root:
+            # Find the docx for this lesson from the manifest entry
+            mf = library()[1].get(key, {})
+            rel_file = mf.get("file", "")  # e.g. "CL01_.../L001_....docx"
+            if rel_file:
+                docx_path = lib_root / rel_file
+                if docx_path.exists():
+                    pack = parse_manuscript(docx_path, mf)
+                    result["manuscript_pack"] = pack
+    except Exception:
+        pass  # library not configured; silently skip
+
+    return result
 
 
 def save_example(key, data, expected):
