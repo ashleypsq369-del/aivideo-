@@ -246,7 +246,7 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     # Maps lesson_id -> (capture_fn, stage_name, degraded_on_draft)
     _CAPTURE_STEPS = {
         "L002": ("html_workshop.capture_browser_evidence",   "browser_evidence",  True,  "Capturing the HTML examples in a real browser\u2026"),
-        "L001": ("foundation_workspace.capture_foundation_evidence", "project_evidence", False, "Capturing L001's real starter project and terminal results..."),
+        "L001": ("foundation_workspace.capture_foundation_evidence", "project_evidence", True,  "Capturing L001's real starter project and terminal results..."),
     }
     if curriculum and not curriculum.get("edited"):
         step = _CAPTURE_STEPS.get(curriculum["lesson_id"])
