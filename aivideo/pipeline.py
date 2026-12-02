@@ -223,27 +223,32 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
 
         glossary = curriculum["manuscript"]["sections"].get("Glossary", [])
         attach_terms(plan, glossary_definitions(glossary))
-    if curriculum and curriculum["lesson_id"] == "L002" and not curriculum["edited"]:
-        from .html_workshop import capture_browser_evidence
 
-        say("Capturing the HTML examples in a real browser…")
-        try:
-            capture_browser_evidence(plan, outdir)
-            record("browser_evidence")
-        except (OSError, RuntimeError) as error:
-            record("browser_evidence", "degraded", str(error))
-    if curriculum and curriculum["lesson_id"] == "L001" and not curriculum["edited"]:
-        from .foundation_workspace import capture_foundation_evidence
-
-        say("Capturing L001's real starter project and terminal results...")
-        try:
-            if not capture_foundation_evidence(plan, outdir):
-                raise RuntimeError("Required starter-project demonstration is missing from the storyboard")
-            record("project_evidence")
-        except (OSError, RuntimeError) as error:
-            record("project_evidence", "degraded" if quality == "draft" else "failed", str(error))
-            if quality != "draft":
-                raise
+    # ── Lesson-specific capture steps (data-driven registry, not if/elif) ────
+    # Maps lesson_id -> (capture_fn, stage_name, degraded_on_draft)
+    _CAPTURE_STEPS = {
+        "L002": ("html_workshop.capture_browser_evidence",   "browser_evidence",  True,  "Capturing the HTML examples in a real browser\u2026"),
+        "L001": ("foundation_workspace.capture_foundation_evidence", "project_evidence", False, "Capturing L001's real starter project and terminal results..."),
+    }
+    if curriculum and not curriculum.get("edited"):
+        step = _CAPTURE_STEPS.get(curriculum["lesson_id"])
+        if step:
+            module_fn, stage_name, always_degraded, msg = step
+            module_name, fn_name = module_fn.rsplit(".", 1)
+            say(msg)
+            try:
+                import importlib
+                mod = importlib.import_module("." + module_name, package="aivideo")
+                fn = getattr(mod, fn_name)
+                result = fn(plan, outdir)
+                if result is False:
+                    raise RuntimeError(f"Required demonstration is missing from the storyboard for {curriculum['lesson_id']}")
+                record(stage_name)
+            except (OSError, RuntimeError) as error:
+                degraded = always_degraded or quality == "draft"
+                record(stage_name, "degraded" if degraded else "failed", str(error))
+                if not degraded:
+                    raise
     from .presenter import face_for_voice
     for scene in plan.scenes:
         if scene.visual.get("presenter"):
