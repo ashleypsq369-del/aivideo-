@@ -458,8 +458,55 @@ def render_teaching_layers(scene, progress, style="auto"):
 
 
 def render_hero_frame(scene, progress, style="auto"):
+    # ── New rich visual renderers (scene_visuals.py) ──────────────────────────
+    # Try the manuscript-aware illustrated renderer first. If it returns None,
+    # fall through to the existing type-specific renderers below.
+    try:
+        from .scene_visuals import draw_scene_visual
+        result = draw_scene_visual(scene, progress, style)
+        if result is not None:
+            return result
+    except Exception:
+        pass  # Never let visual upgrades break existing renders
+
     spec = scene.visual
     kind = spec["type"]
+    addresses = spec.get("labels", [])
+    if kind == "comparison" and len(addresses) == 2 and any(str(v).startswith("file:///") for v in addresses) and any(str(v).startswith(("http://", "https://")) for v in addresses):
+        from .technical_visuals import board_background
+        frame = board_background(False).copy()
+        draw = ImageDraw.Draw(frame)
+        split = (spec.get("reveal_fractions") or [0, .42])[-1]
+        split = min(.95, max(.05, split))
+        hosted = progress >= split
+        phase = (progress-split)/(1-split) if hosted else progress/split
+        accent = "#ffbf75" if hosted else "#73e3ce"
+        fitting_label(draw, scene.title, 960, 92, 1650, "#eff9ff", 65)
+        draw.rounded_rectangle((125,335,800,740),24,fill="#ecf5f5")
+        draw.rectangle((145,365,780,432),fill="#d0e1e6")
+        address = next(v for v in addresses if v.startswith(("http://","https://") if hosted else "file:///"))
+        label(draw,174,378,address,34,"#203e50")
+        label(draw,180,524,"index.html",58,"#17384a",True)
+        draw.line((180,635,595,635),fill="#8ab1b5",width=8)
+        if hosted:
+            for y in (400,494,588):
+                draw.rounded_rectangle((1370,y,1740,y+74),12,fill="#315168",outline=accent,width=3)
+                draw.ellipse((1400,y+26,1420,y+46),fill=accent)
+            caption = "Server"
+        else:
+            draw.polygon([(1370,460),(1370,400),(1490,400),(1525,440),(1740,440),(1740,650),(1370,650)],fill="#ecb15c")
+            label(draw,1410,520,"index.html",40,"#37291d",True)
+            caption = "Local folder"
+        fitting_label(draw,caption,1550,720,510,"#eefaff",42)
+        arrow(draw,(825,480),(1340,480),accent)
+        arrow(draw,(1340,610),(825,610),accent)
+        fitting_label(draw,"Request" if hosted else "Read file",1080,410,410,accent,34)
+        fitting_label(draw,"HTML response" if hosted else "HTML contents",1080,650,430,accent,34)
+        outward = phase < .5
+        x = round(825+515*(phase*2 if outward else (1-phase)*2))
+        y = 480 if outward else 610
+        draw.ellipse((x-13,y-13,x+13,y+13),fill="white")
+        return frame
     if kind == "recall" and spec.get("css_cascade_preview"):
         from .technical_visuals import board_background
         frame = board_background(False).copy()
@@ -810,10 +857,9 @@ def render_hero_frame(scene, progress, style="auto"):
         width = (1704 - (len(values) - 1) * gap) // len(values)
         for i, value in enumerate(values):
             x = 108 + i * (width + gap)
-            draw.rounded_rectangle((x, 350, x + width, 730), radius, fill=panel,
-                                   outline=accent if tokens else None, width=3)
             if i >= visible:
                 continue
+            draw.line((x + 38, 689, x + width - 38, 689), fill=accent, width=4)
             if i and kind not in ("comparison", "recall", "illustration"):
                 arrow(draw, (x - gap + 5, 535), (x - 5, 535), accent)
             if kind == "illustration":
