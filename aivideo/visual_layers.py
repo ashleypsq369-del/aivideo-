@@ -2,19 +2,41 @@
 import re
 
 
+# 14 intents (D005 / spec section 5.2).  One is assigned per *beat*, not per scene.
 INTENTS = (
-    ("compare", r"\b(?:compare|contrast|versus|difference)\b"),
-    ("define", r"\b(?:means|definition|defined as|refers to)\b"),
-    ("cause_and_effect", r"\b(?:causes?|because|results? in)\b"),
-    ("locate", r"\b(?:location|located|where|route)\b"),
-    ("sequence", r"\b(?:first|next|finally|step)\b"),
-    ("check_understanding", r"\b(?:predict|check your|recap)\b"),
+    ("define",              r"\b(?:means?|definition|defined as|refers? to|is called|known as)\b"),
+    ("name_the_parts",      r"\b(?:parts?|components?|made up of|consists? of|labeled|labels?)\b"),
+    ("explain_how",         r"\b(?:works?|how|mechanism|process|operates?|functions?)\b"),
+    ("sequence",            r"\b(?:first|second|third|next|then|finally|step|stage|phase|order)\b"),
+    ("cause_and_effect",    r"\b(?:causes?|because|results? in|leads? to|so that|therefore)\b"),
+    ("compare",             r"\b(?:compare|contrast|versus|difference|unlike|whereas|both)\b"),
+    ("classify",            r"\b(?:type|kind|category|group|class|belong[s]? to|sort of)\b"),
+    ("quantity",            r"\b(?:\d+%|\d+ (?:times|items|rows|columns|bytes)|how many|count)\b"),
+    ("change_over_time",    r"\b(?:over time|grew|increased?|decreased?|trend|history|evolv)\b"),
+    ("locate",              r"\b(?:location|located|where|route|map|region|country|inside)\b"),
+    ("math_relationship",   r"\b(?:equals?|formula|equation|calculate|ratio|proportion|=)\b"),
+    ("code_or_commands",    r"\b(?:command|function|variable|loop|method|class|run|execute|type)\b"),
+    ("real_example",        r"\b(?:for example|for instance|such as|like|e\.g\.|imagine|consider)\b"),
+    ("check_understanding", r"\b(?:predict|check your|recap|quiz|question|what (?:is|are|would))\b"),
 )
+
 INTENT_SYMBOLS = {
-    "compare":"comparison", "define":"book", "cause_and_effect":"flowchart",
-    "locate":"map pin", "sequence":"steps", "check_understanding":"question mark",
-    "explain":"diagram",
+    "define":               "book",
+    "name_the_parts":       "diagram",
+    "explain_how":          "diagram",
+    "sequence":             "steps",
+    "cause_and_effect":     "flowchart",
+    "compare":              "comparison",
+    "classify":             "shapes",
+    "quantity":             "bar chart",
+    "change_over_time":     "line chart",
+    "locate":               "map pin",
+    "math_relationship":    "formula",
+    "code_or_commands":     "code",
+    "real_example":         "idea",
+    "check_understanding":  "question mark",
 }
+
 LAYERED_DIAGRAMS = frozenset({
     "bar_chart", "line_chart", "data_table", "pictograph", "country_map",
     "cycle", "timeline", "grouped_pipeline", "mechanism", "exploded_stack",
@@ -22,15 +44,36 @@ LAYERED_DIAGRAMS = frozenset({
 })
 
 
-def intent_for(scene):
-    if scene.teaching_role in ("guided_practice","knowledge_check","recap"):
+def intent_for_text(text: str) -> str:
+    """Classify a single phrase or sentence against the 14 intents."""
+    for intent, pattern in INTENTS:
+        if re.search(pattern, text, re.I):
+            return intent
+    return "explain_how"
+
+
+def intent_for(scene) -> str:
+    """Classify a scene by its teaching role and narration.
+
+    Uses sentence boundaries so the first specific signal wins rather than
+    the whole narration blob being matched against a single pattern.
+    """
+    if scene.teaching_role in ("guided_practice", "knowledge_check", "recap"):
         return "check_understanding"
-    passage = f"{scene.title} {scene.narration}"
-    return next((intent for intent, pattern in INTENTS if re.search(pattern,passage,re.I)), "explain")
+    sentences = re.split(r"(?<=[.!?])\s+", scene.narration or scene.title)
+    for sentence in sentences:
+        intent = intent_for_text(sentence)
+        if intent != "explain_how":
+            return intent
+    return intent_for_text(scene.title) if scene.title else "explain_how"
 
 
 def fallback_spec(scene, source):
-    """Build a concept view from actual text and identify where its excerpt came from."""
+    """Build a concept view from actual text and identify where its excerpt came from.
+
+    Cue phrases come from sentence starts rather than fixed word-index fractions,
+    so they align with what the narrator actually says at each moment.
+    """
     from .composition import select_icon
 
     intent = intent_for(scene)
@@ -38,27 +81,36 @@ def fallback_spec(scene, source):
     excerpt = " ".join(scene.source_excerpt.split())
     grounded = bool(excerpt and excerpt.casefold() in " ".join(source.split()).casefold())
     if not grounded:
-        excerpt = re.split(r"(?<=[.!?])\s+",narration,maxsplit=1)[0]
+        excerpt = re.split(r"(?<=[.!?])\s+", narration, maxsplit=1)[0]
     excerpt = " ".join(excerpt.split()[:35])
-    word_matches = list(re.finditer(r"[\w’'-]+", narration))
+
+    # Sentence-boundary cues: take the opening phrase of up to 3 sentences.
+    sentences = re.split(r"(?<=[.!?])\s+", narration)
     cues = []
-    for fraction in (.17,.48,.77):
-        start = int(len(word_matches)*fraction)
-        words = [match.group() for match in word_matches[start:start+3]]
-        phrase = " ".join(words)
-        if len(words)>=2 and phrase not in cues:
+    for sentence in sentences:
+        phrase = " ".join(sentence.split()[:5]).strip(".,!?")
+        if len(phrase.split()) >= 2 and phrase not in cues:
             cues.append(phrase)
+        if len(cues) == 3:
+            break
+    if not cues:
+        cues = [" ".join(narration.split()[:4])]
+
+    symbol = INTENT_SYMBOLS.get(intent, "diagram")
     return {
-        "type":"layered_explainer", "intent":intent, "labels":[intent.replace("_"," "),excerpt],
-        "evidence_origin":"Source excerpt" if grounded else "Narration excerpt",
-        "assets":[select_icon(scene.title,fallback=select_icon(INTENT_SYMBOLS[intent]))],
-        "beat_phrases":cues, "layers":["concept illustration","quoted evidence","animated guide"],
+        "type": "layered_explainer",
+        "intent": intent,
+        "labels": [intent.replace("_", " "), excerpt],
+        "evidence_origin": "Source excerpt" if grounded else "Narration excerpt",
+        "assets": [select_icon(scene.title, fallback=select_icon(symbol))],
+        "beat_phrases": cues,
+        "layers": ["concept illustration", "quoted evidence", "animated guide"],
     }
 
 
 def validate_layered_scene(spec):
     if "evidence_panel" in spec:
-        if (spec.get("type") not in LAYERED_DIAGRAMS or not spec["evidence_panel"].get("text","").strip()
+        if (spec.get("type") not in LAYERED_DIAGRAMS or not spec["evidence_panel"].get("text", "").strip()
                 or len(set(spec.get("layers", []))) != 3 or not spec.get("guide_phrases")):
             raise ValueError("A layered diagram needs a registered renderer, evidence and narration cues.")
     if spec.get("type") != "layered_explainer":
@@ -73,9 +125,12 @@ def add_diagram_layers(scene, source):
     spec = scene.visual
     if spec.get("type") not in LAYERED_DIAGRAMS or "evidence_panel" in spec:
         return
-    fallback = fallback_spec(scene,source)
+    fallback = fallback_spec(scene, source)
     cues = spec.get("beat_phrases") or fallback["beat_phrases"]
     if not cues:
         return
-    spec.update(evidence_panel={"text":fallback["labels"][1],"origin":fallback["evidence_origin"]},
-                guide_phrases=cues, layers=["subject diagram","evidence excerpt","animated narration guide"])
+    spec.update(
+        evidence_panel={"text": fallback["labels"][1], "origin": fallback["evidence_origin"]},
+        guide_phrases=cues,
+        layers=["subject diagram", "evidence excerpt", "animated narration guide"],
+    )
