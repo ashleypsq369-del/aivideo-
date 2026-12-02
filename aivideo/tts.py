@@ -1,14 +1,18 @@
 """Narration engines.
 
-Priority / fallback chain (auto mode):
-  1. edge_tts  — Microsoft neural voices, human-sounding, free, no model download
-                 pip install edge-tts   (already installed)
-  2. kokoro    — offline Kokoro-82M, Apache 2.0
-                 pip install kokoro soundfile misaki[en]
-  3. espeak    — robotic fallback, always available on Linux
-  4. mock      — silent click-track, TEST ONLY — never use in production
+Production default is Kokoro (D003).  Engine is locked per lesson — mid-lesson
+voice switches are a hard error, not a silent fallback.
 
-Edge TTS voices (best quality, recommended):
+Priority / fallback chain (auto mode):
+  1. kokoro    — offline Kokoro-82M, Apache 2.0  ← production default (D003)
+                 pip install kokoro soundfile misaki[en]
+  2. espeak    — robotic fallback, GPL, never ship in proprietary builds
+  3. mock      — silent click-track, TEST ONLY — never use in production
+
+edge_tts is available when AIVIDEO_TTS_ENGINE=edge_tts is set explicitly, but
+verify Microsoft's terms before using it for paid course delivery.
+
+Edge TTS voices (if explicitly enabled):
   en-US-AriaNeural       — warm American female  (default)
   en-US-GuyNeural        — natural American male
   en-US-JennyNeural      — friendly American female
@@ -17,7 +21,7 @@ Edge TTS voices (best quality, recommended):
   en-AU-NatashaNeural    — Australian female
   en-IN-NeerjaNeural     — Indian female
 
-Set AIVIDEO_TTS_ENGINE=edge_tts or kokoro or espeak in .env
+Set AIVIDEO_TTS_ENGINE=kokoro or edge_tts or espeak in .env
 Set AIVIDEO_TTS_VOICE=en-US-GuyNeural (etc.) to change voice
 """
 import asyncio
@@ -79,11 +83,13 @@ def synth_edge_tts(text: str, path: str,
     from .video import _find
     ffmpeg = _find("ffmpeg")
 
+    spoken = _apply_pronunciation(text)
+
     # edge-tts writes an MP3; we convert to 24 kHz mono WAV
     tmp_mp3 = path + ".tmp.mp3"
 
     async def _speak():
-        comm = _edge.Communicate(text, voice)
+        comm = _edge.Communicate(spoken, voice)
         await comm.save(tmp_mp3)
 
     # Run async in a fresh event loop (safe even inside a thread)
@@ -133,10 +139,7 @@ def synth_kokoro(text: str, path: str, voice: str = "af_heart", speed: float = 0
     directory = Path(os.environ.get("AIVIDEO_KOKORO_DIR") or Path(__file__).resolve().parents[1] / "output" / "kokoro")
     model_path = directory / "kokoro-v1_0.pth"
     voice_path = directory / f"{voice}.pt"
-    spoken = re.sub(r"\b(?:HTML|CSS|HTTP|URL|API|DOM|VS|JS|PWD|LS)\b",
-                    lambda token: " ".join(token[0]), text)
-    spoken = re.sub(r"\b([\w-]+)\.(html|css|js)\b",
-                    lambda token: token[1] + " dot " + " ".join(token[2].upper()), spoken)
+    spoken = _apply_pronunciation(text)
     with _KOKORO_LOCK:
         key = (lang, directory)
         if key not in _KOKORO_PIPES:
@@ -188,28 +191,27 @@ def synth_espeak(text: str, path: str, voice: str = "en-us", **_) -> str:
 # ── auto-detect ───────────────────────────────────────────────────────────────
 
 def _detect_engine() -> str:
-    """Return best available engine — never imports the package itself."""
+    """Return best available engine — never imports the package itself.
+
+    Order follows D003: Kokoro is the production default.
+    edge_tts is only selected when AIVIDEO_TTS_ENGINE=edge_tts is set
+    explicitly; it is not part of the automatic fallback chain because its
+    licensing for paid course delivery is unverified.
+    """
     env = os.environ.get("AIVIDEO_TTS_ENGINE", "").lower()
     if env in ("edge_tts", "kokoro", "espeak", "mock"):
         return env
 
     import importlib.metadata
 
-    # 1. edge-tts (best quality, no model download)
-    try:
-        importlib.metadata.version("edge-tts")
-        return "edge_tts"
-    except Exception:
-        pass
-
-    # 2. kokoro (offline, needs model weights on first run)
+    # 1. kokoro — production default (D003, Apache 2.0)
     try:
         importlib.metadata.version("kokoro")
         return "kokoro"
     except Exception:
         pass
 
-    # 3. espeak (robotic but always works)
+    # 2. espeak — robotic fallback (GPL; never ship in proprietary builds)
     if shutil.which("espeak-ng") or shutil.which("espeak"):
         return "espeak"
 
@@ -259,8 +261,11 @@ def synthesize(text: str, path: str,
                voice: str | None = None, *, role: str = "", word_timings=None, speed=None) -> str:
     """Synthesise text → 24 kHz mono WAV.
 
-    engine: "edge_tts" | "kokoro" | "espeak" | "mock" | "auto"
+    engine: "kokoro" | "edge_tts" | "espeak" | "mock" | "auto"
     voice:  engine-specific voice name; None = use default
+
+    The engine is resolved once and locked — no silent mid-lesson fallback.
+    If the chosen engine fails, the job fails with a clear error.
     """
     automatic = engine in ("", None, "auto")
     selected = _detect_engine() if automatic else engine
@@ -269,32 +274,77 @@ def synthesize(text: str, path: str,
     if selected == "mock":
         if not automatic or os.environ.get("AIVIDEO_TTS_ENGINE", "").lower() == "mock":
             return synth_mock(text, path)
-        raise RuntimeError("No speech engine found. Install Kokoro, Edge TTS, or eSpeak NG.")
+        raise RuntimeError("No speech engine found. Install Kokoro or eSpeak NG.")
 
-    candidates = {
-        "edge_tts": ("edge_tts", "kokoro", "espeak"),
-        "kokoro": ("kokoro",) if not automatic else ("kokoro", "espeak"),
-        "espeak": ("espeak",),
-        "windows": ("windows",),
-    }[selected]
-    errors = []
-    for candidate in candidates:
-        candidate_voice = (voice if candidate == selected else None) or DEFAULT_VOICES[candidate]
-        try:
-            options = {"speed": {"hook": 1.0, "practice": .91, "recap": .97}.get(role, .94)} if candidate == "kokoro" else {}
-            if candidate == "kokoro" and speed is not None:
+    # Single engine per call — no silent fallback to a different voice.
+    # If you want a fallback chain, set AIVIDEO_TTS_ENGINE explicitly in .env
+    # and handle the failure at the job level, not here.
+    candidate_voice = voice or DEFAULT_VOICES[selected]
+    try:
+        options: dict = {}
+        if selected == "kokoro":
+            options["speed"] = {"hook": 1.0, "practice": .91, "recap": .97}.get(role, .94)
+            if speed is not None:
                 options["speed"] = speed
-            if candidate == "kokoro" and word_timings is not None:
+            if word_timings is not None:
                 options["word_timings"] = word_timings
-            return ENGINES[candidate](text, path, voice=candidate_voice, **options)
-        except Exception as exc:
-            errors.append(f"{candidate}: {exc}")
-    raise RuntimeError("Speech synthesis failed. Check the configured voice and install "
-                       "Kokoro or eSpeak NG. " + " | ".join(errors))
+        elif speed is not None and selected == "edge_tts":
+            pass  # edge_tts does not expose a speed parameter via the library
+        return ENGINES[selected](text, path, voice=candidate_voice, **options)
+    except Exception as exc:
+        raise RuntimeError(
+            f"Speech synthesis failed with engine '{selected}' (voice='{candidate_voice}'). "
+            f"Check your installation and AIVIDEO_TTS_ENGINE setting. Detail: {exc}"
+        ) from exc
 
 
 
-RECALL_PAUSE_SECONDS = 1.0
+RECALL_PAUSE_MIN = 3   # seconds — from the manuscript production cues
+RECALL_PAUSE_MAX = 5   # seconds — single authoritative range; lesson_designer checks this too
+RECALL_PAUSE_SECONDS = 4  # default midpoint used when no explicit value is supplied
+
+
+# ── shared pronunciation normaliser ──────────────────────────────────────────
+# Applied by every engine so spoken text matches what the screen shows.
+# Edit the LEXICON dict to add project-specific terms without touching engine code.
+
+LEXICON = {
+    "HTML": "H T M L",
+    "CSS": "C S S",
+    "HTTP": "H T T P",
+    "HTTPS": "H T T P S",
+    "URL": "U R L",
+    "API": "A P I",
+    "DOM": "D O M",
+    "VS": "V S",
+    "JS": "J S",
+    "PWD": "P W D",
+    "LS": "L S",
+    "CD": "C D",
+    "mkdir": "make dir",
+    "DevTools": "Dev Tools",
+    "localhost": "local host",
+}
+
+
+def _apply_pronunciation(text: str) -> str:
+    """Expand abbreviations and file extensions for natural speech.
+
+    Uses LEXICON for whole-word substitutions, then handles filename patterns.
+    Every TTS engine calls this before synthesis.
+    """
+    result = re.sub(
+        r"\b(" + "|".join(re.escape(k) for k in LEXICON) + r")\b",
+        lambda m: LEXICON[m.group(0)],
+        text,
+    )
+    # file.ext  →  "file dot EXT"
+    result = re.sub(
+        r"\b([\w-]+)\.(html|css|js|py|json|txt|md)\b",
+        lambda m: m.group(1) + " dot " + " ".join(m.group(2).upper()),
+        result,
+    )
+    return result
 
 
 def add_visual_hold(path, seconds):
