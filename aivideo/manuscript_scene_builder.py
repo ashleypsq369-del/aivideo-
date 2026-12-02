@@ -1,0 +1,825 @@
+"""manuscript_scene_builder.py
+Builds a ScenePlan from a lesson_pack following every manuscript rule exactly.
+
+Segment time allocations (from Section 4 of every manuscript):
+  Opening and retrieval practice  10 min  → 1 scene
+  Concept explanation             20-25 min → 1 scene per concept
+  Instructor demonstration        20-25 min → 1 scene per demo command
+  Guided practice                 20-25 min → 1 scene per guided step
+  Debugging lab                   15-20 min → 3 scenes (fail / evidence / fix)
+  Independent task and review     20-30 min → 2 scenes (check / handoff)
+
+Section 12 production rules enforced:
+  opening_visual        ≤30 s, show project + final behaviour before code
+  concept_graphic       labelled diagram per concept, no decorative animation
+  screen_demonstration  real terminal, narrate intent before command
+  prediction_pause      3–5 s pause before each command run
+  debugging_segment     show FAILURE first, then evidence, then fix
+  practice_handoff      end BEFORE solution, show task + starter location
+  solution_review_clip  flagged, not generated here
+
+Visual rules (every scene):
+  - ≥3 visual frames that change through the scene
+  - Icons and visual types matched to the actual words being said
+  - Beat cues from sentence starts, not fixed fractions
+  - No static slides — every scene animates through its content
+"""
+from __future__ import annotations
+import re
+from dataclasses import dataclass, field
+
+from .models import Scene, ScenePlan
+from .visual_engine import build_visual_spec, beat_cues_from_narration, hint_for_text
+from .tts import RECALL_PAUSE_SECONDS
+
+WPS = 2.6   # words per second for pacing estimates
+
+# Minimum narration words per segment.
+# Target: total video ~10 min (1560 words at 2.6 wps).
+# The manuscript's 90-120 min is the full class; the video is a ~10% summary.
+MIN_WORDS = {
+    "hook":             130,   # 10 min segment → ~50s video introduction
+    "explain":           75,   # 20-25 min ÷ 4 concepts → ~30s each
+    "worked_example":    60,   # per command step → ~23s each
+    "guided_practice":   55,   # per guided step → ~21s each
+    "misconception":     70,   # per debug sub-scene → ~27s each
+    "knowledge_check":   55,
+    "recap":             80,
+}
+
+
+# ── helpers ───────────────────────────────────────────────────────────────────
+
+def _sentences(text: str) -> list[str]:
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", text.strip()) if len(s.strip()) > 4]
+
+
+def _join(*parts: str) -> str:
+    return " ".join(p.strip() for p in parts if p and p.strip())
+
+
+def _pad(text: str, min_words: int, extras: list[str]) -> str:
+    """Extend text with supplement sentences until it reaches min_words."""
+    for extra in extras:
+        if len(text.split()) >= min_words:
+            break
+        if extra.strip() and extra.strip() not in text:
+            text = text.rstrip() + " " + extra.strip()
+    return text.strip()
+
+
+def _frame(label: str, progress: float, role: str, title: str,
+           narration_slice: str, extra: dict | None = None) -> dict:
+    """Build one frame spec using visual_engine for content-matched visuals."""
+    spec = build_visual_spec(role, title, narration_slice, extra)
+    spec["_frame_label"] = label
+    spec["_frame_progress"] = progress
+    # Also store as top-level 'progress' for video.make_clip_animated
+    spec["progress"] = progress
+    return spec
+
+
+def _make_scene(role: str, title: str, narration: str,
+                frames: list[dict], section: str) -> Scene:
+    """Convert to a models.Scene with the frame list stored in visual."""
+    # Use the first frame as the primary visual spec
+    primary = dict(frames[0]) if frames else build_visual_spec(role, title, narration)
+    # Always store the full frames list regardless of visual type
+    primary["_frames"] = frames
+
+    primary.setdefault("manuscript_section", section)
+
+    # Ensure layered_explainer has required assets field
+    if primary.get("type") == "layered_explainer" and not primary.get("assets"):
+        from .composition import select_icon
+        primary["assets"] = [select_icon(title, fallback="book")]
+
+    # Beat phrases must exist for every scene
+    if not primary.get("beat_phrases"):
+        primary["beat_phrases"] = beat_cues_from_narration(narration)
+
+    kind = "title" if role == "hook" else "teaching"
+    return Scene(
+        kind=kind,
+        title=title,
+        narration=narration,
+        teaching_role=role,
+        source_excerpt=narration[:120],
+        source_refs=[section],
+        visual=primary,
+        chunk_id=None,
+    )
+
+
+# ── segment 1: opening and retrieval (10 min) ─────────────────────────────────
+
+def _build_hook(pack: dict) -> list[Scene]:
+    """Section 12 opening_visual rule: show project + final behaviour, ≤30 s lead.
+    Then state the deliverable, ask a retrieval question, preview the lesson route.
+    """
+    ts = pack.get("teaching_script", {})
+    opening = ts.get("part_a_opening", [])
+    deliverable = pack.get("deliverable", "")
+    lesson_purpose = pack.get("lesson_purpose", "")
+    outcomes = pack.get("learning_outcomes", [])
+    title = pack.get("title", "Lesson")
+
+    # Strip meta-instruction lines
+    clean = [p for p in opening
+             if not re.match(r"^ask two retrieval", p, re.I)
+             and not re.match(r"^if the learner cannot answer", p, re.I)]
+
+    parts = []
+    if deliverable:
+        parts.append(f"By the end of this lesson you will: {deliverable}")
+    parts.extend(clean[:2])
+    for o in outcomes[:2]:
+        if o not in " ".join(parts):
+            parts.append(o)
+    if len(" ".join(parts).split()) < MIN_WORDS["hook"] and lesson_purpose:
+        for s in _sentences(lesson_purpose)[:3]:
+            if s not in " ".join(parts):
+                parts.append(s)
+
+    narration = _pad(_join(*parts), MIN_WORDS["hook"], [
+        "Watch how each step connects to the next. Predict before we run any command.",
+        f"The project we build today is: {deliverable}",
+        "Before we start: what do you already know about this topic?",
+    ])
+
+    # Frame 1 (0.08): Opening visual — show final behaviour ≤30 s (production rule)
+    f1 = _frame("opening_visual", 0.08, "hook", title, deliverable or title, {
+        "type": "local_cover",
+        "panels": [deliverable, "What you will build today"],
+        "panel_headings": ["Lesson deliverable", ""],
+        "layers": ["lesson title", "deliverable", "outcome"],
+    })
+    # Frame 2 (0.40): Learning outcomes list
+    f2 = _frame("outcomes", 0.40, "hook", title,
+                " ".join(outcomes[:3]),  {
+        "type": "sequence",
+        "labels": [o[:65] for o in outcomes[:5]],
+        "intent": "sequence",
+        "assets": ["tabler/target"],
+        "beat_phrases": beat_cues_from_narration(" ".join(outcomes[:3])),
+        "layers": ["outcome 1", "outcome 2", "outcome 3"],
+    })
+    # Frame 3 (0.72): Retrieval question — what do you already know?
+    retrieval_q = clean[-1] if len(clean) > 1 else f"What will {deliverable} require you to do?"
+    f3 = _frame("retrieval", 0.72, "hook", title, retrieval_q, {
+        "type": "recall",
+        "labels": [retrieval_q[:100], "Think before we begin."],
+        "answer_fraction": RECALL_PAUSE_SECONDS / max(8.0, len(narration.split()) / WPS),
+        "intent": "check_understanding",
+        "layers": ["question", "think time", "continue"],
+    })
+
+    return [_make_scene("hook", title, narration, [f1, f2, f3],
+                        "Part A - Opening and retrieval")]
+
+
+# ── segment 2: concept explanation (20–25 min) ───────────────────────────────
+
+def _build_concept_scenes(pack: dict) -> list[Scene]:
+    """One scene per concept. Each gets ≥3 frames matched to the concept words.
+
+    Section 12 concept_graphic rule: labelled diagram, no decorative animation.
+    """
+    ts = pack.get("teaching_script", {})
+    concepts = ts.get("part_b_concepts", [])
+    common_errors = pack.get("common_errors", [])
+    kc = pack.get("knowledge_check", [])
+    kc_map = {q["question"].lower()[:40]: q["answer"]
+              for q in kc if q.get("question")}
+    scenes = []
+
+    for concept in concepts:
+        name = concept["name"]
+        defn = concept["definition"]
+        prompt = concept.get("instructor_prompt", "").strip('"').strip()
+
+        # Find relevant knowledge check answer for this concept
+        kc_answer = ""
+        for qk, qa in kc_map.items():
+            if name.lower() in qk:
+                kc_answer = qa[:120]
+                break
+
+        # Find relevant common error
+        err_text = ""
+        for err in common_errors:
+            if name.lower() in err.get("error", "").lower():
+                err_text = f"Common mistake: {err['error']} How to fix it: {err['response']}"
+                break
+
+        narration = _pad(_join(
+            f"{name}: {defn}",
+            prompt,
+            err_text,
+            f"You should be able to point to {name} in the current project.",
+        ), MIN_WORDS["explain"], [
+            f"Watch how {name} appears on screen.",
+            f"If you cannot explain {name} without reading the code, review this section.",
+            kc_answer or f"The key evidence for {name} is visible in the project.",
+        ])
+
+        # Determine best icons for this concept from the actual words
+        hint1 = hint_for_text(name + " " + defn[:60])
+        hint2 = hint_for_text(defn[60:] + " " + prompt[:40])
+
+        # Frame 1 (0.08): Concept name + definition — the "concept graphic" rule
+        f1 = _frame("concept_definition", 0.08, "explain", name, defn, {
+            "type": "sketch_collage",
+            "labels": [name, defn[:70]],
+            "assets": [hint1.icon, hint2.icon],
+            "intent": "define",
+            "explains_concepts": [name],
+            "layers": ["concept name", "definition", "icon"],
+        })
+        # Frame 2 (0.42): Labelled diagram showing concept in context
+        f2 = _frame("concept_diagram", 0.42, "explain", name,
+                    prompt or f"Where does {name} appear in the project?", {
+            "type": "layered_explainer",
+            "labels": [name, defn[:80]],
+            "assets": [hint1.icon],
+            "intent": hint1.intent,
+            "explains_concepts": [name],
+            "beat_phrases": beat_cues_from_narration(defn),
+            "layers": ["concept illustration", "quoted evidence", "animated guide"],
+        })
+        # Frame 3 (0.76): Instructor prompt — prediction moment
+        f3 = _frame("instructor_prompt", 0.76, "knowledge_check", name,
+                    prompt or f"Where can you see {name} in the current project?", {
+            "type": "recall",
+            "labels": [
+                prompt[:100] or f"Where does {name} appear in the project?",
+                kc_answer[:80] or defn[:80],
+            ],
+            "answer_fraction": RECALL_PAUSE_SECONDS / max(10.0, len(narration.split()) / WPS),
+            "intent": "check_understanding",
+            "layers": ["question", "think time", "answer"],
+        })
+
+        scenes.append(_make_scene("explain", name, narration, [f1, f2, f3],
+                                  "Part B - Core concepts"))
+    return scenes
+
+
+# ── segment 3: instructor demonstration (20–25 min) ──────────────────────────
+
+def _build_demo_scenes(pack: dict) -> list[Scene]:
+    """One scene per demo command.
+
+    Section 12 screen_demonstration rule: narrate intent before typing.
+    Section 12 prediction_pause rule: 3–5 s pause before running.
+    """
+    ts = pack.get("teaching_script", {})
+    demo = ts.get("part_c_demo", {})
+    if not isinstance(demo, dict):
+        return []
+    code = demo.get("code", "")
+    language = demo.get("language", "bash")
+    context_paras = [
+        p for p in demo.get("context", [])
+        if not re.match(r"^reference demonstration", p, re.I)
+        and len(p.split()) > 6
+    ]
+
+    # Command-specific intent, prediction, and output descriptions
+    CMD_INFO: dict[str, dict] = {
+        "mkdir": {
+            "intent": (
+                "mkdir creates a new folder. The name after mkdir becomes the folder name. "
+                "Nothing is printed when it succeeds — silence confirms the folder was made."
+            ),
+            "prediction": "What will appear in the terminal after mkdir? Predict now: nothing, an error, or a path?",
+            "output": "(no output — success is silent)",
+            "icon": "tabler/folder-plus",
+        },
+        "cd": {
+            "intent": (
+                "cd changes the terminal's current working directory into the named folder. "
+                "After cd, every relative path you type starts from the new location."
+            ),
+            "prediction": "After cd, where will the terminal be? Predict the new working directory.",
+            "output": "prompt now shows the folder name",
+            "icon": "tabler/folder-open",
+        },
+        "touch": {
+            "intent": (
+                "touch creates empty files at the names you give it, separated by spaces. "
+                "Three file names after touch creates three files at once. No output means success."
+            ),
+            "prediction": "How many files will ls show after touch? Name them all before you run it.",
+            "output": "(no output — three empty files created)",
+            "icon": "bootstrap/file-earmark-plus",
+        },
+        "pwd": {
+            "intent": (
+                "pwd prints the full path of the working directory — the folder the terminal is currently inside. "
+                "Use it to confirm you are in the right place before creating or editing files."
+            ),
+            "prediction": "What path will pwd print? Predict the last folder name in the path.",
+            "output": "prints the full path, e.g. /home/user/codelaunch-site",
+            "icon": "tabler/map-pin",
+        },
+        "ls": {
+            "intent": (
+                "ls lists every file and folder at the current location. "
+                "It confirms that the files you created with touch are actually there."
+            ),
+            "prediction": "How many files will ls show? Name them all before you run ls.",
+            "output": "index.html  script.js  style.css",
+            "icon": "bootstrap/list-ul",
+        },
+    }
+
+    lines = [l.strip() for l in code.splitlines() if l.strip()]
+    scenes = []
+
+    # Intro scene: overall demo context
+    intro_narration = _join(*context_paras) if context_paras else (
+        f"Now watch the full demonstration in {language}. "
+        "We will build the project one command at a time. "
+        "Before each command I will explain what it does and why. "
+        "After each command, check: what changed?"
+    )
+    intro_narration = _pad(intro_narration, MIN_WORDS["worked_example"], [
+        "Narrate your intent before you type. That is how experts work.",
+        "Predict the output before pressing Enter.",
+        "One small step at a time — verify each step before moving on.",
+    ])
+
+    hint_term = hint_for_text(f"{language} terminal command demonstration")
+    f_intro_1 = _frame("demo_overview", 0.10, "worked_example", "Demonstration overview",
+                       intro_narration[:80], {
+        "type": "sequence",
+        "labels": [l[:50] for l in lines],
+        "intent": "sequence",
+        "assets": [hint_term.icon],
+        "layers": ["commands to run", "sequence", "step marker"],
+    })
+    f_intro_2 = _frame("demo_intent", 0.45, "worked_example", "Demonstration overview",
+                       intro_narration[80:] or intro_narration[:80], {
+        "type": "demo",
+        "panels": [code, f"Watch the {language} session carefully"],
+        "panel_headings": [f"{language} commands", "What to observe"],
+        "intent": "code_or_commands",
+        "layers": ["full code block", "observation guide", ""],
+    })
+    f_intro_3 = _frame("demo_predict", 0.80, "worked_example",
+                       "Demonstration overview", "Predict before each step.", {
+        "type": "layered_explainer",
+        "labels": ["Narrate intent, then type", "Observe and predict"],
+        "assets": [hint_term.icon],
+        "intent": "code_or_commands",
+        "beat_phrases": ["Narrate intent", "then type", "then observe"],
+        "layers": ["intent", "command", "output"],
+    })
+    scenes.append(_make_scene("worked_example", "Instructor demonstration: overview",
+                              intro_narration, [f_intro_1, f_intro_2, f_intro_3],
+                              "Part C - Instructor demonstration"))
+
+    # One scene per command
+    for i, line in enumerate(lines):
+        cmd_word = line.split()[0].lower() if line.split() else ""
+        info = CMD_INFO.get(cmd_word, {
+            "intent": f"Type {line} and observe the terminal output.",
+            "prediction": f"Predict: what will the terminal show after {line}?",
+            "output": "(see terminal)",
+            "icon": "tabler/terminal",
+        })
+
+        narration = _pad(_join(
+            info["intent"],
+            info["prediction"],
+            f"Now type: {line}",
+            f"Expected output: {info['output']}.",
+        ), MIN_WORDS["worked_example"], [
+            f"The command {line} is one step in building your project.",
+            "Compare what you see with what you predicted.",
+            "If it differs, inspect the evidence before changing anything.",
+        ])
+
+        icon = info["icon"]
+        pause_frac = RECALL_PAUSE_SECONDS / max(8.0, len(narration.split()) / WPS)
+
+        # 4 frames per command:
+        # Frame 1 (0.08): intent explanation — narrate BEFORE typing
+        # Frame 2 (0.32): prediction pause (manuscript prediction_pause rule)
+        # Frame 3 (0.58): command on screen
+        # Frame 4 (0.84): output revealed
+        f1 = _frame("intent", 0.08, "worked_example", f"Command: {line}",
+                    info["intent"], {
+            "type": "layered_explainer",
+            "labels": [f"Step {i+1}: {cmd_word}", info["intent"][:80]],
+            "assets": [icon],
+            "intent": "code_or_commands",
+            "beat_phrases": beat_cues_from_narration(info["intent"], 2),
+            "layers": ["intent explanation", "command preview", "guide"],
+        })
+        f2 = _frame("prediction_pause", 0.32, "knowledge_check", f"Command: {line}",
+                    info["prediction"], {
+            "type": "recall",
+            "labels": [info["prediction"], info["output"]],
+            "answer_fraction": pause_frac,
+            "pause_seconds": RECALL_PAUSE_SECONDS,
+            "intent": "check_understanding",
+            "layers": ["prediction question", "think time", "answer"],
+        })
+        f3 = _frame("command_on_screen", 0.58, "worked_example", f"Command: {line}",
+                    f"Type: {line}", {
+            "type": "demo",
+            "panels": [line, info["output"]],
+            "panel_headings": [f"{language} command", "Expected output"],
+            "intent": "code_or_commands",
+            "layers": ["command", "expected output", ""],
+        })
+        f4 = _frame("output_revealed", 0.84, "worked_example", f"Command: {line}",
+                    f"Result: {info['output']}", {
+            "type": "demo",
+            "panels": [line, info["output"]],
+            "panel_headings": [f"{language} command", "Actual output"],
+            "intent": "code_or_commands",
+            "highlight_lines": [0, 0],
+            "layers": ["command", "actual output", "highlight"],
+        })
+        scenes.append(_make_scene("worked_example", f"Command: {line}",
+                                  narration, [f1, f2, f3, f4],
+                                  "Part C - Instructor demonstration"))
+    return scenes
+
+
+# ── segment 4: guided practice (20–25 min) ───────────────────────────────────
+
+def _build_guided_scenes(pack: dict) -> list[Scene]:
+    """One scene per guided step. Each step: instruction → predict → check."""
+    ts = pack.get("teaching_script", {})
+    steps = ts.get("part_d_guided", [])
+    deliverable = pack.get("deliverable", "")
+    all_labels = [s[:60] for s in steps]
+    scenes = []
+
+    for i, step in enumerate(steps):
+        coaching = ""
+        if i == 0:
+            coaching = (
+                "Before you start: read the step, then predict what you will change "
+                "and what you expect to see when it is done."
+            )
+        elif i == len(steps) - 1:
+            coaching = (
+                "Explain your reasoning out loud. "
+                "If you cannot explain it without reading the code, go back to the concept explanation."
+            )
+        else:
+            coaching = (
+                "State what you expect before making the change. "
+                "After the change, compare the actual result with your prediction. "
+                "If they differ, inspect the evidence first."
+            )
+
+        narration = _pad(_join(step, coaching), MIN_WORDS["guided_practice"], [
+            "Take your time. Predict before you act.",
+            "If the result is unexpected, inspect before changing anything else.",
+            f"This step contributes directly to: {deliverable}",
+        ])
+
+        hint = hint_for_text(step)
+        pause_frac = RECALL_PAUSE_SECONDS / max(8.0, len(narration.split()) / WPS)
+
+        f1 = _frame("step_instruction", 0.10, "guided_practice",
+                    f"Step {i+1}", step[:80], {
+            "type": "layered_explainer",
+            "labels": [f"Guided step {i+1} of {len(steps)}", step[:80]],
+            "assets": [hint.icon],
+            "intent": "sequence",
+            "beat_phrases": beat_cues_from_narration(step, 2),
+            "layers": ["step instruction", "context", "guide"],
+        })
+        f2 = _frame("step_in_context", 0.45, "guided_practice",
+                    f"Step {i+1}", f"All steps — you are on step {i+1}", {
+            "type": "sequence",
+            "labels": all_labels,
+            "intent": "sequence",
+            "assets": [hint.icon],
+            "active_step": i,
+            "layers": [f"step {j+1}" for j in range(len(steps))],
+        })
+        f3 = _frame("predict_check", 0.80, "knowledge_check",
+                    f"Step {i+1} check", "Predict → Act → Compare", {
+            "type": "recall",
+            "labels": [
+                "What did you predict? What actually happened?",
+                "Match: proceed. Mismatch: inspect the evidence first.",
+            ],
+            "answer_fraction": pause_frac,
+            "intent": "check_understanding",
+            "layers": ["question", "think time", "answer"],
+        })
+        scenes.append(_make_scene("guided_practice",
+                                  f"Step {i+1}: {step[:25]}",
+                                  narration, [f1, f2, f3],
+                                  "Part D - Guided practice"))
+    return scenes
+
+
+# ── segment 5: debugging lab (15–20 min) ─────────────────────────────────────
+
+def _build_debug_scenes(pack: dict) -> list[Scene]:
+    """3 scenes: show failure → evidence/hypothesis → fix/verify.
+
+    Section 12 debugging_segment rule:
+    - Show FAILURE first (no jump cuts)
+    - Capture the evidence used to localise the cause
+    - No jump cuts that make the diagnosis look magical
+    """
+    ts = pack.get("teaching_script", {})
+    part_e = ts.get("part_e_debug", {})
+    scenario = part_e.get("scenario",
+                          "The feature does not behave as expected. "
+                          "Inspect the evidence.")
+    record_fields = part_e.get("record_fields", [
+        "Observed symptom", "Expected behaviour", "Evidence inspected",
+        "Hypothesis", "Single change made", "Result after re-test", "Regression check",
+    ])
+
+    # ── Scene 1: Show the failure first (the rule) ────────────────────────────
+    fail_narration = _pad(_join(
+        "Show the failure first. Do not skip to the fix.",
+        scenario,
+        "Reproduce the problem so you can see it reliably. "
+        "Open the relevant tool. Do not change anything yet.",
+        "A problem you can reproduce is a problem you can solve.",
+    ), MIN_WORDS["misconception"], [
+        "One symptom at a time.",
+        "Do not change two things at once — you will not know which one fixed it.",
+    ])
+
+    # ── Scene 2: Evidence and hypothesis ─────────────────────────────────────
+    evidence_narration = _pad(_join(
+        "Now inspect the evidence. What does the tool show?",
+        "Form one hypothesis: what single thing could cause this symptom?",
+        "Write it down before you change anything.",
+        "Your hypothesis must be testable: change one thing and re-test.",
+    ), MIN_WORDS["misconception"], [
+        "Inspect: look at the tag, path, selector, or console output.",
+        "If your fix does not work, your hypothesis was wrong — go back to the evidence.",
+        "The evidence tells you where to look, not what to change.",
+    ])
+
+    # ── Scene 3: Fix and verify ────────────────────────────────────────────────
+    fix_narration = _pad(_join(
+        "Make exactly one change. Re-test immediately.",
+        "If the symptom is gone, run the original test again to check nothing else broke.",
+        "Complete every field of the debugging record.",
+        "The seven-field record is part of the assessment — vague entries do not count.",
+    ), MIN_WORDS["misconception"], [
+        "Regression check: does the original feature still work?",
+        "If not: you introduced a new bug — undo and try again.",
+        "The record proves you used evidence, not random edits.",
+    ])
+
+    scenes = []
+
+    # Scene 1 frames
+    scenes.append(_make_scene("misconception", "Debugging: show the failure",
+                              fail_narration, [
+        _frame("show_failure", 0.10, "misconception", "Failure", scenario[:80], {
+            "type": "demo",
+            "panels": [scenario[:100], "SHOW THIS FAILURE FIRST — do not hide it"],
+            "panel_headings": ["Observed symptom", "Production rule: failure first"],
+            "intent": "cause_and_effect",
+            "layers": ["symptom", "rule reminder", ""],
+            "assets": ["tabler/alert-triangle"],
+        }),
+        _frame("reproduce", 0.48, "misconception", "Reproduce",
+               "Reproduce reliably. Open the tool.", {
+            "type": "layered_explainer",
+            "labels": ["Reproduce reliably", scenario[:60]],
+            "assets": ["tabler/bug", "tabler/eye"],
+            "intent": "cause_and_effect",
+            "beat_phrases": ["reproduce the problem", "open the tool", "do not edit yet"],
+            "layers": ["failure state", "tool open", "observe"],
+        }),
+        _frame("record_start", 0.82, "misconception", "Record", "Start the debugging record", {
+            "type": "sequence",
+            "labels": record_fields[:4],
+            "intent": "sequence",
+            "assets": ["tabler/list-check"],
+            "layers": [f for f in record_fields[:4]],
+        }),
+    ], "Part E - Debugging lab"))
+
+    # Scene 2 frames
+    scenes.append(_make_scene("misconception", "Debugging: inspect evidence",
+                              evidence_narration, [
+        _frame("open_tool", 0.10, "misconception", "Inspect", "Open the tool", {
+            "type": "layered_explainer",
+            "labels": ["Inspect with the tool", "What does the evidence say?"],
+            "assets": ["tabler/eye", "tabler/zoom-in"],
+            "intent": "explain_how",
+            "beat_phrases": ["open the tool", "find the evidence", "what does it say"],
+            "layers": ["tool output", "evidence reading", "guide"],
+        }),
+        _frame("hypothesis", 0.50, "knowledge_check", "Hypothesis",
+               "Form one hypothesis before touching the code", {
+            "type": "recall",
+            "labels": [
+                "What single change do you predict will fix this?",
+                "Write your hypothesis before touching the code.",
+            ],
+            "answer_fraction": 0.45,
+            "intent": "check_understanding",
+            "layers": ["hypothesis question", "think time", "write it down"],
+        }),
+        _frame("evidence_record", 0.84, "misconception", "Record evidence",
+               "Record the evidence inspected and your hypothesis", {
+            "type": "sequence",
+            "labels": record_fields[2:6],
+            "intent": "sequence",
+            "assets": ["tabler/list-check"],
+            "layers": [f for f in record_fields[2:6]],
+        }),
+    ], "Part E - Debugging lab"))
+
+    # Scene 3 frames
+    scenes.append(_make_scene("misconception", "Debugging: fix and verify",
+                              fix_narration, [
+        _frame("one_change", 0.10, "misconception", "One change",
+               "Make one change. Re-test immediately.", {
+            "type": "layered_explainer",
+            "labels": ["One change. Re-test immediately.", "Do not change more than one thing."],
+            "assets": ["tabler/tool", "tabler/refresh"],
+            "intent": "sequence",
+            "beat_phrases": ["one change", "re-test immediately", "check the result"],
+            "layers": ["change description", "re-test action", "result"],
+        }),
+        _frame("regression", 0.52, "knowledge_check", "Regression check",
+               "Does the original test still pass?", {
+            "type": "recall",
+            "labels": [
+                "Does the fix work? Does the original test still pass?",
+                "Yes: record it. No: undo and go back to evidence.",
+            ],
+            "answer_fraction": 0.45,
+            "intent": "check_understanding",
+            "layers": ["regression question", "think time", "result"],
+        }),
+        _frame("complete_record", 0.84, "misconception", "Full record",
+               "Complete all seven fields of the debugging record", {
+            "type": "sequence",
+            "labels": record_fields,
+            "intent": "sequence",
+            "assets": ["tabler/list-check"],
+            "layers": [f for f in record_fields],
+        }),
+    ], "Part E - Debugging lab"))
+
+    return scenes
+
+
+# ── segment 6: independent task and review (20–30 min) ───────────────────────
+
+def _build_recap_scenes(pack: dict) -> list[Scene]:
+    """Section 12 practice_handoff rule:
+    - End BEFORE the full solution
+    - Show task + success criteria + starter location
+    """
+    ts = pack.get("teaching_script", {})
+    part_f = ts.get("part_f_check", "")
+    kc = pack.get("knowledge_check", [])
+    deliverable = pack.get("deliverable", "")
+    ind = pack.get("independent_task", {})
+    conditions = ind.get("conditions", [])
+    starter = pack.get("starter_asset", "starter/")
+    review_checklist = pack.get("review_checklist", [])
+    outcomes = pack.get("learning_outcomes", [])
+
+    # ── Scene 1: knowledge check (Part F) ─────────────────────────────────────
+    kc_q = part_f or "Explain the relationship between the concepts in this lesson."
+    kc_narration = _pad(_join(
+        kc_q,
+        " ".join(q["question"] for q in kc[:3]),
+    ), MIN_WORDS["knowledge_check"], [
+        "Answer from the project, not from memory.",
+        "If you cannot answer, return to the concept explanation.",
+        "These questions will appear in the assessment.",
+    ])
+
+    kc_frames = [
+        _frame("check_question", 0.10, "knowledge_check", "Knowledge check",
+               kc_q[:80], {
+            "type": "layered_explainer",
+            "labels": ["Check your understanding", kc_q[:80]],
+            "assets": ["tabler/question-mark", "tabler/message"],
+            "intent": "check_understanding",
+            "beat_phrases": beat_cues_from_narration(kc_q, 2),
+            "layers": ["question", "context", "guide"],
+        }),
+        _frame("kc_q1", 0.45, "knowledge_check", "Q1",
+               kc[0]["question"] if kc else kc_q, {
+            "type": "recall",
+            "labels": [
+                kc[0]["question"][:100] if kc else kc_q[:100],
+                kc[0]["answer"][:80] if kc else "Answer from the project.",
+            ],
+            "answer_fraction": 0.50,
+            "intent": "check_understanding",
+            "layers": ["question", "think time", "answer"],
+        }),
+        _frame("kc_all", 0.80, "knowledge_check", "All questions",
+               " ".join(q["question"] for q in kc[:3]), {
+            "type": "sequence",
+            "labels": [q["question"][:60] for q in kc[:4]],
+            "intent": "check_understanding",
+            "assets": ["tabler/question-mark"],
+            "layers": [f"Q{i+1}" for i in range(min(4, len(kc)))],
+        }),
+    ]
+
+    # ── Scene 2: task handoff (the practice_handoff rule) ─────────────────────
+    handoff_narration = _pad(_join(
+        f"Attempt the task independently: {deliverable}",
+        "Do not copy the instructor solution.",
+        "Use your notes and the starter project.",
+        " ".join(conditions[:2]),
+        f"The starter project is at {starter}.",
+        "When you are done: explain your choices. The solution unlocks after your attempt.",
+    ), MIN_WORDS["recap"], [
+        "Save a clearly identifiable final state.",
+        "Write a short note: what changed, what failed once, how you fixed it.",
+        "The solution will be available after your attempt — not before.",
+    ])
+
+    checklist_labels = review_checklist[:4] if review_checklist else [
+        "Implementation is correct and matches the deliverable",
+        "You can explain the main design choices",
+        "At least one failure was diagnosed and fixed",
+        "The deliverable reproduces from a clean start",
+    ]
+    condition_labels = [c[:60] for c in (conditions[:4] if conditions else [
+        "Work from the starter asset",
+        "Do not copy the full solution",
+        "Create at least one deliberate test",
+        "Commit or save a final state",
+    ])]
+
+    handoff_frames = [
+        _frame("deliverable", 0.08, "recap", "Your task", deliverable[:80], {
+            "type": "demo",
+            "panels": [deliverable, "Work from the starter project. Attempt before solution."],
+            "panel_headings": ["Your task", "Rule: attempt before solution"],
+            "intent": "check_understanding",
+            "layers": ["deliverable", "attempt rule", ""],
+        }),
+        _frame("conditions", 0.42, "recap", "Conditions",
+               " ".join(conditions[:3]), {
+            "type": "sequence",
+            "labels": condition_labels,
+            "intent": "sequence",
+            "assets": ["tabler/clipboard-check"],
+            "layers": condition_labels,
+        }),
+        _frame("checklist", 0.76, "recap", "Review checklist",
+               " ".join(checklist_labels), {
+            "type": "sequence",
+            "labels": checklist_labels,
+            "intent": "check_understanding",
+            "assets": ["tabler/list-check"],
+            "layers": checklist_labels,
+        }),
+    ]
+
+    return [
+        _make_scene("knowledge_check", "Part F — Check for understanding",
+                    kc_narration, kc_frames, "Part F - Check for understanding"),
+        _make_scene("recap", "Independent task — attempt before solution",
+                    handoff_narration, handoff_frames, "Independent learner task"),
+    ]
+
+
+# ── public entry point ────────────────────────────────────────────────────────
+
+def build_full_scene_plan(pack: dict) -> ScenePlan:
+    """Build a complete ScenePlan from a lesson_pack.
+
+    Follows all manuscript rules:
+    - 6 segments with time-appropriate narration length
+    - ≥3 visual frames per scene, matched to the words being said
+    - All Section 12 production cues enforced
+    - No static slides — every scene animates through its content
+    """
+    lesson_id = pack.get("lesson_id", "")
+    title_str = pack.get("title", "Lesson")
+    topic = f"{lesson_id} · {title_str}" if lesson_id else title_str
+
+    scenes: list[Scene] = []
+    scenes.extend(_build_hook(pack))
+    scenes.extend(_build_concept_scenes(pack))
+    scenes.extend(_build_demo_scenes(pack))
+    scenes.extend(_build_guided_scenes(pack))
+    scenes.extend(_build_debug_scenes(pack))
+    scenes.extend(_build_recap_scenes(pack))
+
+    return ScenePlan(topic, scenes, length="long")
