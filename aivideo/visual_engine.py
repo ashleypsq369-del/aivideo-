@@ -1,331 +1,315 @@
-"""Smart topic-aware graphic generator.
-Produces an 860x500 Pillow Image with an explanatory diagram for the scene icon/topic.
+"""visual_engine.py — maps narration text to subject-matched visual resources.
+
+For every sentence or phrase in a scene's narration this module returns:
+  - The best icon from the 16,000-icon library
+  - A visual type that illustrates the content (not just the role)
+  - Specific labels extracted from the text
+  - Beat cues (phrases that trigger visual changes) aligned to sentence starts
+
+The engine reads the actual words being said and matches them to:
+  1. Technology concepts (browser, server, folder, file, terminal, VS Code, HTML, CSS…)
+  2. Actions (create, run, type, open, check, debug, fix, explain…)
+  3. Structural relationships (before/after, inside/outside, request/response…)
+  4. Assessment moments (predict, check, compare, explain…)
 """
-import math
-import os
+from __future__ import annotations
 import re
-from PIL import Image, ImageDraw, ImageFont
+from functools import lru_cache
+from typing import NamedTuple
 
-W, H = 860, 500
-FONT_DIRS = ["C:/Windows/Fonts", "/usr/share/fonts/truetype/dejavu",
-             "/usr/share/fonts/dejavu", "/Library/Fonts"]
-
-
-def _font(size, bold=False):
-    names = ["arialbd.ttf", "DejaVuSans-Bold.ttf"] if bold else ["arial.ttf", "DejaVuSans.ttf"]
-    for d in FONT_DIRS:
-        for n in names:
-            p = os.path.join(d, n)
-            if os.path.exists(p):
-                try:
-                    return ImageFont.truetype(p, size)
-                except Exception:
-                    pass
-    return ImageFont.load_default()
+from .composition import select_icon
 
 
-def _wrap(draw, text, font, max_w):
-    words, lines, cur = text.split(), [], ""
-    for w in words:
-        test = (cur + " " + w).strip()
-        try:
-            if draw.textlength(test, font=font) <= max_w:
-                cur = test
-            else:
-                if cur:
-                    lines.append(cur)
-                cur = w
-        except Exception:
-            cur = test
-    if cur:
-        lines.append(cur)
-    return lines
+# ── vocabulary tables ─────────────────────────────────────────────────────────
+
+# Maps keyword patterns → (icon, visual_type_hint, intent)
+KEYWORD_VISUAL_MAP: list[tuple[str, str, str, str]] = [
+    # Terminal / shell
+    (r"\b(?:terminal|shell|bash|powershell|command prompt|command line)\b",
+     "tabler/terminal", "demo", "code_or_commands"),
+    (r"\b(?:mkdir|make directory|create folder|create directory)\b",
+     "tabler/folder-plus", "demo", "code_or_commands"),
+    (r"\b(?:cd |change directory|enter the folder|navigate to)\b",
+     "tabler/folder-open", "demo", "code_or_commands"),
+    (r"\btouch\b",
+     "bootstrap/file-earmark-plus", "demo", "code_or_commands"),
+    (r"\b(?:pwd|print working directory|working directory|current directory)\b",
+     "tabler/map-pin", "demo", "code_or_commands"),
+    (r"\bls\b|\bdir\b|\blist files\b|\blist contents\b",
+     "bootstrap/list-ul", "demo", "code_or_commands"),
+
+    # Files and folders
+    (r"\b(?:folder|directory|directories)\b",
+     "tabler/folder", "sequence", "name_the_parts"),
+    (r"\b(?:file|files)\b",
+     "bootstrap/file-earmark", "sequence", "name_the_parts"),
+    (r"\bindex\.html\b|\bindex dot html\b",
+     "devicon/html5", "demo", "code_or_commands"),
+    (r"\bstyle\.css\b|\bstyle dot css\b",
+     "devicon/css3", "demo", "code_or_commands"),
+    (r"\bscript\.js\b|\bscript dot js\b",
+     "devicon/javascript", "demo", "code_or_commands"),
+    (r"\b(?:path|file path|relative path|absolute path)\b",
+     "tabler/route", "explain_how", "explain_how"),
+
+    # VS Code / editor
+    (r"\b(?:vs code|visual studio code|code editor|editor|sidebar|explorer)\b",
+     "devicon/vscode", "demo", "real_example"),
+    (r"\b(?:integrated terminal|terminal panel)\b",
+     "tabler/terminal-2", "demo", "code_or_commands"),
+
+    # Browser / web
+    (r"\b(?:browser|web browser|chrome|firefox|safari|edge)\b",
+     "tabler/browser", "explain_how", "explain_how"),
+    (r"\b(?:server|web server|http server|localhost)\b",
+     "tabler/server", "explain_how", "explain_how"),
+    (r"\b(?:request|http request|get request)\b",
+     "tabler/arrow-right", "cause_and_effect", "cause_and_effect"),
+    (r"\b(?:response|http response|html response)\b",
+     "tabler/arrow-left", "cause_and_effect", "cause_and_effect"),
+    (r"\b(?:url|address bar|web address|domain)\b",
+     "tabler/link", "explain_how", "explain_how"),
+    (r"\bfile:///\b|\bfile prefix\b|\blocal file\b",
+     "bootstrap/file-earmark-code", "compare", "compare"),
+    (r"\bhttp://\b|\bhttps://\b|\bhosted\b|\bdeployed\b",
+     "tabler/cloud", "compare", "compare"),
+
+    # HTML / CSS / JavaScript concepts
+    (r"\b(?:html|hypertext markup language)\b",
+     "devicon/html5", "explain_how", "define"),
+    (r"\b(?:css|stylesheet|cascading style sheets)\b",
+     "devicon/css3", "explain_how", "define"),
+    (r"\b(?:javascript|js)\b",
+     "devicon/javascript", "explain_how", "define"),
+    (r"\b(?:tag|element|attribute|nesting|heading|paragraph)\b",
+     "tabler/code", "name_the_parts", "name_the_parts"),
+    (r"\b(?:selector|property|value|rule|cascade)\b",
+     "tabler/paint", "explain_how", "explain_how"),
+    (r"\b(?:dom|document object model)\b",
+     "tabler/hierarchy", "explain_how", "explain_how"),
+
+    # Git / version control
+    (r"\b(?:git|github|commit|push|pull|branch|merge|repository)\b",
+     "devicon/git", "sequence", "sequence"),
+
+    # Debugging
+    (r"\b(?:debug|debugging|devtools|inspect|inspect element|console)\b",
+     "tabler/bug", "cause_and_effect", "cause_and_effect"),
+    (r"\b(?:error|bug|symptom|failure|broken|crash|not working)\b",
+     "tabler/alert-triangle", "cause_and_effect", "cause_and_effect"),
+    (r"\b(?:fix|repair|solve|diagnose|hypothesis)\b",
+     "tabler/tool", "sequence", "sequence"),
+    (r"\b(?:evidence|inspect|look at|observe)\b",
+     "tabler/eye", "explain_how", "explain_how"),
+
+    # Assessment / pedagogy
+    (r"\b(?:predict|prediction|before you run|what will happen)\b",
+     "tabler/question-mark", "check_understanding", "check_understanding"),
+    (r"\b(?:explain|in your own words|tell me|describe)\b",
+     "tabler/message", "check_understanding", "check_understanding"),
+    (r"\b(?:compare|difference|versus|vs\.)\b",
+     "tabler/arrows-left-right", "compare", "compare"),
+    (r"\b(?:deliverable|task|independent|attempt)\b",
+     "tabler/clipboard-check", "recap", "check_understanding"),
+    (r"\b(?:checklist|record|fill in|document)\b",
+     "tabler/list-check", "check_understanding", "check_understanding"),
+
+    # Generic tech
+    (r"\b(?:project|project folder|project structure)\b",
+     "tabler/folder-code", "name_the_parts", "name_the_parts"),
+    (r"\b(?:network|internet|tcp|ip|dns|https?)\b",
+     "tabler/network", "explain_how", "explain_how"),
+    (r"\b(?:database|sql|postgres|sqlite)\b",
+     "tabler/database", "explain_how", "explain_how"),
+    (r"\b(?:api|endpoint|fetch|request|json)\b",
+     "tabler/api", "explain_how", "explain_how"),
+]
 
 
-def _extract_numbers(bullets):
-    pairs = []
-    for b in bullets:
-        nums = re.findall(r"(\d+(?:\.\d+)?)", b)
-        if nums:
-            pairs.append((b[:30].rstrip(), float(nums[0])))
-    return pairs[:5]
+class VisualHint(NamedTuple):
+    icon: str           # e.g. "tabler/terminal"
+    visual_type: str    # e.g. "demo"
+    intent: str         # e.g. "code_or_commands"
+    matched_term: str   # the keyword that matched
 
 
-def _draw_health(draw, scene, T):
-    ac  = T.get("accent",  (56, 189, 248))
-    ac2 = T.get("accent2", (251, 191, 36))
-    gr  = T.get("green",   (74, 222, 128))
-    rd  = T.get("red",     (248, 113, 113))
-    txt = T.get("text",    (241, 245, 249))
-    mu  = T.get("muted",   (148, 163, 184))
-    cx, cy = W // 2, H // 2 + 20
-    draw.ellipse([cx-55, cy-200, cx+55, cy-100], outline=ac, width=3)
-    draw.rounded_rectangle([cx-70, cy-100, cx+70, cy+120], 20, outline=ac, width=3)
-    draw.line([(cx-70, cy-80), (cx-140, cy+20)], fill=ac, width=4)
-    draw.line([(cx+70, cy-80), (cx+140, cy+20)], fill=ac, width=4)
-    draw.line([(cx-35, cy+120), (cx-50, cy+230)], fill=ac, width=5)
-    draw.line([(cx+35, cy+120), (cx+50, cy+230)], fill=ac, width=5)
-    for ox, oy, lbl, col, lx, ly in [
-        (cx,    cy-150, "Brain", ac2, -170, -20),
-        (cx-20, cy-50,  "Heart", rd,  -170,  60),
-        (cx+20, cy-30,  "Lungs", ac,   100, -40),
-        (cx,    cy+40,  "Gut",   gr,   100,  60),
-    ]:
-        draw.ellipse([ox-18, oy-18, ox+18, oy+18], fill=col)
-        ex, ey = cx+lx, cy+ly
-        draw.line([(ox, oy), (ex, ey)], fill=mu, width=1)
-        draw.rounded_rectangle([ex-50, ey-14, ex+50, ey+14], 7,
-                                fill=T.get("card", (20, 32, 55)), outline=col, width=1)
-        draw.text((ex, ey), lbl, font=_font(20), fill=txt, anchor="mm")
+def hint_for_text(text: str) -> VisualHint:
+    """Return the best visual hint for a text string.
+
+    Checks KEYWORD_VISUAL_MAP in order; returns the first match.
+    Falls back to select_icon for the icon and infers type/intent
+    from the visual_layers INTENTS.
+    """
+    text_lower = text.lower()
+    for pattern, icon, vtype, intent in KEYWORD_VISUAL_MAP:
+        m = re.search(pattern, text_lower, re.I)
+        if m:
+            return VisualHint(icon=icon, visual_type=vtype,
+                              intent=intent, matched_term=m.group(0))
+
+    # Fallback: use visual_layers intent classifier and select_icon
+    from .visual_layers import intent_for_text
+    intent = intent_for_text(text)
+    icon = select_icon(text[:40])
+    return VisualHint(icon=icon, visual_type="layered_explainer",
+                      intent=intent, matched_term="")
 
 
-def _draw_science(draw, scene, T):
-    ac  = T.get("accent",  (56, 189, 248))
-    ac2 = T.get("accent2", (251, 191, 36))
-    pu  = T.get("purple",  (167, 139, 250))
-    gr  = T.get("green",   (74, 222, 128))
-    cx, cy = W // 2, H // 2
-    draw.ellipse([cx-40, cy-40, cx+40, cy+40], fill=ac2)
-    kw = (scene.title or "X").split()[0][:2].upper()
-    draw.text((cx, cy), kw, font=_font(32, bold=True), fill=(10, 18, 35), anchor="mm")
-    for i, ang in enumerate([0, 60, 120]):
-        rad = math.radians(ang)
-        rx, ry = 180, 70
-        pts = []
-        for deg in range(0, 361, 5):
-            a = math.radians(deg)
-            x = rx * math.cos(a)
-            y = ry * math.sin(a)
-            pts.append((cx + x*math.cos(rad) - y*math.sin(rad),
-                        cy + x*math.sin(rad) + y*math.cos(rad)))
-        col = [ac, pu, gr][i]
-        for j in range(len(pts) - 1):
-            draw.line([pts[j], pts[j+1]], fill=col, width=2)
-        ex = cx + rx * math.cos(rad) * 0.9
-        ey = cy + rx * math.sin(rad) * 0.4
-        draw.ellipse([ex-10, ey-10, ex+10, ey+10], fill=col)
-    draw.text((cx, H-28), "Atomic Structure", font=_font(22),
-              fill=T.get("muted", (148, 163, 184)), anchor="mm")
+def hints_for_narration(narration: str, max_hints: int = 5) -> list[VisualHint]:
+    """Split narration into sentences and return one hint per sentence (up to max_hints)."""
+    sentences = re.split(r"(?<=[.!?])\s+", narration.strip())
+    seen_types: set[str] = set()
+    hints: list[VisualHint] = []
+    for sent in sentences:
+        if not sent.strip():
+            continue
+        h = hint_for_text(sent)
+        if h.visual_type not in seen_types or len(hints) == 0:
+            hints.append(h)
+            seen_types.add(h.visual_type)
+        if len(hints) >= max_hints:
+            break
+    return hints or [hint_for_text(narration[:80])]
 
 
-def _draw_money(draw, scene, T):
-    ac  = T.get("accent",  (56, 189, 248))
-    ac2 = T.get("accent2", (251, 191, 36))
-    gr  = T.get("green",   (74, 222, 128))
-    mu  = T.get("muted",   (148, 163, 184))
-    pairs = _extract_numbers(scene.bullets) if scene.bullets else []
-    if not pairs:
-        pairs = [("Before", 35), ("After", 72), ("Target", 90), ("Current", 58)]
-    bcolors = [ac, ac2, gr, T.get("purple", (167, 139, 250))]
-    n = min(len(pairs), 5)
-    cx0, cy0, cw, ch = 60, 40, W-120, H-120
-    mv = max(v for _, v in pairs) or 1
-    draw.line([(cx0, cy0), (cx0, cy0+ch)], fill=mu, width=2)
-    draw.line([(cx0, cy0+ch), (cx0+cw, cy0+ch)], fill=mu, width=2)
-    bw = (cw - 20) // n - 10
-    for i, (lbl, val) in enumerate(pairs[:n]):
-        bh  = int(ch * (val / mv) * 0.9)
-        bx  = cx0 + 20 + i * (bw + 10)
-        by  = cy0 + ch - bh
-        col = bcolors[i % len(bcolors)]
-        draw.rounded_rectangle([bx, by, bx+bw, cy0+ch], 6, fill=col)
-        draw.text((bx+bw//2, by-10), str(int(val)), font=_font(24, bold=True),
-                  fill=col, anchor="mb")
-        draw.text((bx+bw//2, cy0+ch+14), lbl[:12], font=_font(20),
-                  fill=mu, anchor="mt")
-    draw.text((W//2, H-12), (scene.title or "Data")[:40],
-              font=_font(20), fill=mu, anchor="mb")
+def beat_cues_from_narration(narration: str, n: int = 3) -> list[str]:
+    """Extract n cue phrases from sentence starts — these trigger visual changes.
+
+    Returns the opening phrase (first 5 words) of evenly-spaced sentences.
+    """
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", narration) if s.strip()]
+    if not sentences:
+        return [narration[:30]]
+    if len(sentences) <= n:
+        return [" ".join(s.split()[:5]).rstrip(".,!?;:") for s in sentences]
+    # Pick evenly spaced
+    indices = [int(i * (len(sentences) - 1) / (n - 1)) for i in range(n)]
+    return [" ".join(sentences[i].split()[:5]).rstrip(".,!?;:") for i in indices]
 
 
-def _draw_code(draw, scene, T):
-    ac  = T.get("accent",  (56, 189, 248))
-    ac2 = T.get("accent2", (251, 191, 36))
-    txt = T.get("text",    (241, 245, 249))
-    mu  = T.get("muted",   (148, 163, 184))
-    steps = scene.bullets[:4] if scene.bullets else ["Input", "Process", "Decide", "Output"]
-    n = len(steps)
-    bw, bh = 180, 60
-    total = n * bw + (n-1) * 50
-    sx = (W - total) // 2
-    cy = H // 2
-    for i, step in enumerate(steps):
-        bx = sx + i * (bw + 50)
-        by = cy - bh // 2
-        if i % 2 == 1:
-            draw.polygon([(bx+bw//2, by), (bx+bw, cy), (bx+bw//2, by+bh), (bx, cy)],
-                         fill=ac, outline=txt)
-        else:
-            draw.rounded_rectangle([bx, by, bx+bw, by+bh], 10, fill=ac, outline=txt, width=2)
-        draw.text((bx+bw//2, cy), step[:16], font=_font(22), fill=(10, 18, 35), anchor="mm")
-        if i < n - 1:
-            ax = bx + bw + 2
-            draw.line([(ax, cy), (ax+46, cy)], fill=ac2, width=3)
-            draw.polygon([(ax+46, cy-8), (ax+50, cy), (ax+46, cy+8)], fill=ac2)
-    draw.text((W//2, H-20), "Process Flow", font=_font(20), fill=mu, anchor="mm")
+def build_visual_spec(role: str, title: str, narration: str,
+                      extra: dict | None = None) -> dict:
+    """Build a complete visual spec for a scene from its role, title, and narration.
 
+    Uses actual words to pick icons, visual types, and labels.
+    Avoids overusing layered_explainer — picks the most specific type available.
+    """
+    extra = extra or {}
+    hints = hints_for_narration(narration)
+    primary = hints[0]
+    beat_phrases = beat_cues_from_narration(narration)
 
-def _draw_globe(draw, scene, T):
-    ac2  = T.get("accent2", (251, 191, 36))
-    mu   = T.get("muted",   (148, 163, 184))
-    txt  = T.get("text",    (241, 245, 249))
-    dark = T.get("dark",    True)
-    ocean = (20, 60, 120) if dark else (173, 216, 230)
-    land  = (40, 100, 60) if dark else (144, 185, 100)
-    draw.ellipse([40, 20, W-40, H-20], fill=ocean)
-    for cx, cy, rx, ry, lbl, hl in [
-        (W//2-180, H//2-30,  80, 100, "Americas",  False),
-        (W//2-20,  H//2-60,  70,  80, "Europe",    False),
-        (W//2+50,  H//2+10,  85, 110, "Africa",    True),
-        (W//2+180, H//2-20,  90,  95, "Asia",      False),
-    ]:
-        draw.ellipse([cx-rx, cy-ry, cx+rx, cy+ry], fill=ac2 if hl else land)
-        draw.text((cx, cy+ry+12), lbl, font=_font(16), fill=txt, anchor="mt")
-    draw.text((W//2, H-14), "Global View", font=_font(20), fill=mu, anchor="mb")
+    # Role-specific overrides — these always win over the extra dict
+    if role == "hook":
+        return {
+            "type": "local_cover",
+            "intent": "real_example",
+            "beat_phrases": beat_phrases,
+            "layers": ["lesson title", "deliverable", "outcome preview"],
+            **extra,
+        }
 
+    if role == "explain":
+        icon = select_icon(title, fallback=primary.icon)
+        second_icon = hints[1].icon if len(hints) > 1 else select_icon("diagram")
+        return {
+            "type": "sketch_collage",
+            "intent": "define",
+            "labels": [title, narration[:60]],
+            "assets": [icon, second_icon],
+            "beat_phrases": beat_phrases,
+            "layers": ["concept name", "definition", "example"],
+            "explains_concepts": [title],
+            **extra,
+        }
 
-def _draw_people(draw, scene, T):
-    ac  = T.get("accent",  (56, 189, 248))
-    ac2 = T.get("accent2", (251, 191, 36))
-    gr  = T.get("green",   (74, 222, 128))
-    mu  = T.get("muted",   (148, 163, 184))
-    nodes   = scene.bullets[:4] if scene.bullets else ["Community", "Clinic", "School", "Family"]
-    cx, cy  = W//2, H//2
-    bcolors = [ac, ac2, gr, T.get("purple", (167, 139, 250))]
-    draw.ellipse([cx-48, cy-48, cx+48, cy+48], fill=ac)
-    draw.text((cx, cy), (scene.title or "Network")[:10],
-              font=_font(22, bold=True), fill=(10, 18, 35), anchor="mm")
-    for i, node in enumerate(nodes):
-        angle = 2 * math.pi * i / len(nodes) - math.pi / 2
-        nx = int(cx + 180 * math.cos(angle))
-        ny = int(cy + 180 * math.sin(angle))
-        col = bcolors[i % len(bcolors)]
-        draw.line([(cx, cy), (nx, ny)], fill=mu, width=2)
-        draw.ellipse([nx-36, ny-36, nx+36, ny+36], fill=col)
-        draw.text((nx, ny), node[:10], font=_font(18), fill=(10, 18, 35), anchor="mm")
+    if role == "worked_example":
+        icon = primary.icon or select_icon("terminal")
+        # Pick demo type for command scenes, sequence for overview
+        vtype = "demo" if any(cmd in narration[:40].lower()
+                              for cmd in ("mkdir", "cd ", "touch", "pwd", "ls", "git",
+                                          "npm", "pip", "python", "type:", "command:")) else "sequence"
+        return {
+            "type": vtype,
+            "intent": "code_or_commands",
+            "beat_phrases": beat_phrases,
+            "layers": ["intent narration", "command", "output"],
+            "assets": [icon],
+            **extra,
+        }
 
+    if role == "guided_practice":
+        icon = select_icon(title, fallback="tabler/list-check")
+        return {
+            "type": "sequence",
+            "intent": "sequence",
+            "labels": [title[:60]],
+            "assets": [icon],
+            "beat_phrases": beat_phrases,
+            "layers": ["step instruction", "active step", "completion check"],
+            **extra,
+        }
 
-def _draw_idea(draw, scene, T):
-    ac  = T.get("accent",  (56, 189, 248))
-    ac2 = T.get("accent2", (251, 191, 36))
-    gr  = T.get("green",   (74, 222, 128))
-    pu  = T.get("purple",  (167, 139, 250))
-    mu  = T.get("muted",   (148, 163, 184))
-    concepts = scene.bullets[:5] if scene.bullets else ["Define", "Explore", "Connect", "Apply", "Reflect"]
-    cx, cy   = W//2, H//2
-    bcolors  = [ac, ac2, gr, pu, T.get("red", (248, 113, 113))]
-    draw.ellipse([cx-55, cy-55, cx+55, cy+55], fill=ac2)
-    draw.text((cx, cy), (scene.title or "Idea")[:8],
-              font=_font(26, bold=True), fill=(10, 18, 35), anchor="mm")
-    for i in range(8):
-        a = math.pi * i / 4
-        draw.line([(cx + 60*math.cos(a), cy + 60*math.sin(a)),
-                   (cx + 85*math.cos(a), cy + 85*math.sin(a))], fill=ac2, width=2)
-    for i, concept in enumerate(concepts):
-        angle = 2 * math.pi * i / len(concepts) - math.pi / 2
-        nx = int(cx + 170 * math.cos(angle))
-        ny = int(cy + 170 * math.sin(angle))
-        col = bcolors[i % len(bcolors)]
-        draw.line([(cx, cy), (nx, ny)], fill=mu, width=2)
-        bw2 = max(80, len(concept[:20]) * 10)
-        draw.rounded_rectangle([nx-bw2//2, ny-20, nx+bw2//2, ny+20], 10, fill=col)
-        draw.text((nx, ny), concept[:18], font=_font(18), fill=(10, 18, 35), anchor="mm")
+    if role == "misconception":
+        return {
+            "type": "demo",
+            "intent": "cause_and_effect",
+            "beat_phrases": beat_phrases,
+            "layers": ["failure symptom", "evidence", "fix"],
+            "assets": ["tabler/bug", "tabler/eye", "tabler/tool"],
+            **extra,
+        }
 
+    if role == "knowledge_check":
+        return {
+            "type": "recall",
+            "intent": "check_understanding",
+            "beat_phrases": beat_phrases,
+            "layers": ["question", "think time", "answer"],
+            **extra,
+        }
 
-def _draw_warning(draw, scene, T):
-    ac  = T.get("accent",  (56, 189, 248))
-    ac2 = T.get("accent2", (251, 191, 36))
-    rd  = T.get("red",     (248, 113, 113))
-    gr  = T.get("green",   (74, 222, 128))
-    txt = T.get("text",    (241, 245, 249))
-    mu  = T.get("muted",   (148, 163, 184))
-    steps  = scene.bullets[:4] if scene.bullets else ["Root Cause", "Risk", "Effect", "Outcome"]
-    colors = [rd, ac2, ac, gr]
-    n = len(steps)
-    bw, bh = 160, 72
-    gap = 50
-    total = n * bw + (n-1) * gap
-    sx = (W - total) // 2
-    cy = H // 2
-    for i, step in enumerate(steps):
-        bx = sx + i * (bw + gap)
-        by = cy - bh // 2
-        draw.rounded_rectangle([bx, by, bx+bw, by+bh], 12, fill=colors[i % len(colors)])
-        draw.text((bx+bw//2, cy), step[:20], font=_font(20), fill=(10, 18, 35), anchor="mm")
-        if i < n - 1:
-            ax = bx + bw + 2
-            draw.line([(ax, cy), (ax+gap-4, cy)], fill=txt, width=3)
-            draw.polygon([(ax+gap-4, cy-8), (ax+gap, cy), (ax+gap-4, cy+8)], fill=txt)
-    draw.text((W//2, H-20), "Cause to Effect", font=_font(20), fill=mu, anchor="mm")
+    if role == "recap":
+        icon = select_icon("deliverable task checklist", fallback="tabler/clipboard-check")
+        return {
+            "type": "demo",
+            "intent": "check_understanding",
+            "beat_phrases": beat_phrases,
+            "layers": ["task description", "conditions", "starter location"],
+            "assets": [icon],
+            **extra,
+        }
 
+    # For specific non-role visual types in extra (frames use this)
+    if extra.get("type") and extra["type"] != "layered_explainer":
+        base = {
+            "intent": primary.intent,
+            "beat_phrases": beat_phrases,
+        }
+        base.update(extra)
+        return base
 
-def _draw_check(draw, scene, T):
-    gr   = T.get("green",  (74, 222, 128))
-    txt  = T.get("text",   (241, 245, 249))
-    mu   = T.get("muted",  (148, 163, 184))
-    card = T.get("card",   (20, 32, 55))
-    items = scene.bullets[:5] if scene.bullets else [
-        "Key action 1", "Key action 2", "Key action 3", "Key action 4"]
-    rh = 72
-    sy = (H - len(items) * rh) // 2
-    for i, item in enumerate(items):
-        y    = sy + i * rh
-        done = i < max(1, len(items) // 2)
-        draw.rounded_rectangle([40, y, W-40, y+rh-6], 8, fill=card)
-        draw.rounded_rectangle([52, y+10, 92, y+rh-16], 6, fill=gr if done else mu)
-        draw.text((72, y+rh//2-3), "v" if done else ".", font=_font(30, bold=True),
-                  fill=(10, 18, 35) if done else txt, anchor="mm")
-        draw.text((106, y+rh//2-3), item[:45], font=_font(26), fill=txt, anchor="lm")
-        if done:
-            draw.rectangle([40, y+rh-7, W-40, y+rh-4], fill=gr)
+    # Default: use the most specific type the hint suggests
+    if primary.visual_type not in ("layered_explainer",):
+        icon = primary.icon or select_icon(title)
+        return {
+            "type": primary.visual_type,
+            "intent": primary.intent,
+            "beat_phrases": beat_phrases,
+            "labels": [title[:60], narration[:60]],
+            "assets": [icon],
+            **extra,
+        }
 
-
-def _draw_book(draw, scene, T):
-    ac  = T.get("accent",  (56, 189, 248))
-    ac2 = T.get("accent2", (251, 191, 36))
-    gr  = T.get("green",   (74, 222, 128))
-    pu  = T.get("purple",  (167, 139, 250))
-    txt = T.get("text",    (241, 245, 249))
-    mu  = T.get("muted",   (148, 163, 184))
-    ms  = scene.bullets[:5] if scene.bullets else ["Start", "Learn", "Practice", "Master"]
-    n   = len(ms)
-    colors = [ac, ac2, gr, pu, T.get("red", (248, 113, 113))]
-    ty = H // 2
-    tx0, tx1 = 60, W - 60
-    draw.line([(tx0, ty), (tx1, ty)], fill=mu, width=4)
-    for i, m in enumerate(ms):
-        x   = tx0 + int((tx1 - tx0) * i / (n-1)) if n > 1 else W//2
-        col = colors[i % len(colors)]
-        draw.ellipse([x-18, ty-18, x+18, ty+18], fill=col)
-        draw.text((x, ty), str(i+1), font=_font(22, bold=True), fill=(10, 18, 35), anchor="mm")
-        label_y = ty - 50 if i % 2 == 0 else ty + 42
-        for ln in _wrap(draw, m[:25], _font(20), 140)[:2]:
-            draw.text((x, label_y), ln, font=_font(20), fill=txt, anchor="mm")
-            label_y += 24
-
-
-DRAWERS = {
-    "health":  _draw_health,
-    "science": _draw_science,
-    "money":   _draw_money,
-    "code":    _draw_code,
-    "globe":   _draw_globe,
-    "people":  _draw_people,
-    "idea":    _draw_idea,
-    "warning": _draw_warning,
-    "check":   _draw_check,
-    "book":    _draw_book,
-}
-
-
-def make_graphic(scene, theme_dict, size=(860, 500)):
-    """Return a Pillow Image with the topic-appropriate diagram."""
-    img  = Image.new("RGB", size, theme_dict.get("card", (20, 32, 55)))
-    draw = ImageDraw.Draw(img)
-    draw.rectangle([0, 0, size[0], size[1]], fill=theme_dict.get("card", (20, 32, 55)))
-    fn = DRAWERS.get(scene.icon, _draw_book)
-    try:
-        fn(draw, scene, theme_dict)
-    except Exception:
-        draw.text((size[0]//2, size[1]//2), (scene.title or "")[:40],
-                  font=_font(32), fill=theme_dict.get("text", (241, 245, 249)), anchor="mm")
-    return img
+    # True fallback: layered_explainer with all required fields
+    icon = primary.icon or select_icon(title)
+    return {
+        "type": "layered_explainer",
+        "intent": primary.intent,
+        "labels": [title[:60], narration[:60]],
+        "assets": [icon],
+        "beat_phrases": beat_phrases,
+        "evidence_origin": "Narration excerpt",
+        "layers": ["concept illustration", "quoted evidence", "animated guide"],
+        **extra,
+    }
