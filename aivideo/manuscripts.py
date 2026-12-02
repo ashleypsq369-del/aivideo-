@@ -187,9 +187,11 @@ def reviewed_context(lesson_id):
     if lesson_id not in manifest():
         return None
     record = manuscript(lesson_id)
-    # raise_on_block=True makes this a build gate: block-severity issues stop
-    # the job with a list of problems rather than silently holding passages back.
-    finding = audit(record, raise_on_block=True)
+    # raise_on_block=False here: reviewed_context loads manuscript data for
+    # the existing curriculum pipeline which has always tolerated boilerplate
+    # by filtering it out.  The build gate (raise_on_block=True) is enforced
+    # explicitly in manuscript_pipeline.build_from_manuscript, not here.
+    finding = audit(record, raise_on_block=False)
     sections = record["sections"]
     # Keep every manuscript section available while excluding passages with detected content problems.
     selected = {}
