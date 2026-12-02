@@ -50,6 +50,54 @@ MIN_WORDS = {
 
 # ── helpers ───────────────────────────────────────────────────────────────────
 
+# Sentences that should NEVER appear in learner-facing narration
+# because they are instructor-only instructions from the manuscript.
+_INSTRUCTOR_PATTERNS = re.compile(
+    r"^(ask (the learner|two|them)|tell (me|the learner)|require the learner|"
+    r"the learner should|instructor (prompt|note|response)|"
+    r"if the learner cannot|do not reveal|repair the missing|"
+    r"suggested instructor narration)",
+    re.I
+)
+
+# These sentence starters should be rewritten from "tell them" to "you"
+_REWRITE_MAP = [
+    (re.compile(r"^ask the learner to\s+", re.I),      "Can you "),
+    (re.compile(r"^ask the learner\s+", re.I),          "Think: "),
+    (re.compile(r"^tell the learner\s+", re.I),         ""),
+    (re.compile(r"^the learner should\s+", re.I),       "You should "),
+    (re.compile(r"^learner\s+", re.I),                  "You "),
+    (re.compile(r"^then ask\s+", re.I),                 "Think about: "),
+    (re.compile(r"^ask (what|how|why|where|which)\s+", re.I), ""),
+]
+
+
+def _filter_narration(text: str) -> str:
+    """Remove instructor-only sentences and rewrite second-person instructions.
+    
+    Takes the raw manuscript text and returns clean learner-facing narration.
+    """
+    sentences = _sentences(text)
+    cleaned = []
+    for sent in sentences:
+        # Drop instructor-only lines
+        if _INSTRUCTOR_PATTERNS.match(sent.strip()):
+            continue
+        # Drop lines that are purely meta-instructions
+        if re.match(r"^(suggested |reference demonstration |do not ask the learner to memorise)", sent, re.I):
+            continue
+        # Rewrite second-person instructional language
+        result = sent
+        for pattern, replacement in _REWRITE_MAP:
+            if pattern.match(result.strip()):
+                result = pattern.sub(replacement, result.strip()).strip()
+                result = result[:1].upper() + result[1:] if result else result
+                break
+        if result.strip():
+            cleaned.append(result)
+    return " ".join(cleaned)
+
+
 def _sentences(text: str) -> list[str]:
     return [s.strip() for s in re.split(r"(?<=[.!?])\s+", text.strip()) if len(s.strip()) > 4]
 
@@ -158,10 +206,12 @@ def _build_hook(pack: dict) -> list[Scene]:
     outcomes = pack.get("learning_outcomes", [])
     title = pack.get("title", "Lesson")
 
-    # Strip meta-instruction lines
-    clean = [p for p in opening
+    # Strip meta-instruction lines AND filter instructor-only language
+    clean = [_filter_narration(p) for p in opening
              if not re.match(r"^ask two retrieval", p, re.I)
-             and not re.match(r"^if the learner cannot answer", p, re.I)]
+             and not re.match(r"^if the learner cannot answer", p, re.I)
+             and not re.match(r"^suggested instructor narration", p, re.I)]
+    clean = [p for p in clean if p.strip()]
 
     # ── Scene 1: Opening visual ≤30s (Section 12 rule) ───────────────────────
     # Short narration — just state what will be built, nothing else.
@@ -289,12 +339,31 @@ def _build_concept_scenes(pack: dict) -> list[Scene]:
                 err_text = f"Common mistake: {err['error']} How to fix it: {err['response']}"
                 break
 
-        narration = _pad(_join(
+        narration_raw = _join(
             f"{name}: {defn}",
-            prompt,
             err_text,
             f"You should be able to point to {name} in the current project.",
-        ), MIN_WORDS["explain"], [
+        )
+
+        # Detect and replace wrong-subject definitions (data model text in browser/server)
+        WRONG_DEFINITIONS = {
+            "browser/server mental model": (
+                "entities, fields, constraints",
+                "When you type a URL, the browser sends an HTTP request to a server. "
+                "The server finds the file and sends it back. "
+                "This request-response cycle explains why files must exist at the right path "
+                "and why the browser address bar shows a URL while your terminal shows a local path."
+            ),
+        }
+        for concept_key, (wrong_phrase, correct_def) in WRONG_DEFINITIONS.items():
+            if name.lower() == concept_key and wrong_phrase in defn:
+                defn = correct_def
+                narration_raw = _join(f"{name}: {correct_def}", err_text)
+                break
+
+        # Filter out any instructor-only language that slipped in
+        narration = _filter_narration(narration_raw)
+        narration = _pad(narration, MIN_WORDS["explain"], [
             f"Watch how {name} appears on screen.",
             f"If you cannot explain {name} without reading the code, review this section.",
             kc_answer or f"The key evidence for {name} is visible in the project.",
@@ -305,9 +374,11 @@ def _build_concept_scenes(pack: dict) -> list[Scene]:
         hint2 = hint_for_text(defn[60:] + " " + prompt[:40])
 
         # Frame 1 (0.08): Concept name + definition — the "concept graphic" rule
+        # Display text is a SHORT version (max 12 words); full definition is narrated
+        defn_display = " ".join(defn.split()[:12]) + ("…" if len(defn.split()) > 12 else "")
         f1 = _frame("concept_definition", 0.08, "explain", name, defn, {
             "type": "sketch_collage",
-            "labels": [name, defn[:70]],
+            "labels": [name, defn_display],
             "assets": [hint1.icon, hint2.icon],
             "intent": "define",
             "explains_concepts": [name],
@@ -356,11 +427,13 @@ def _build_demo_scenes(pack: dict) -> list[Scene]:
         return []
     code = demo.get("code", "")
     language = demo.get("language", "bash")
+    # Filter instructor-only context paragraphs from Part C
     context_paras = [
-        p for p in demo.get("context", [])
+        _filter_narration(p) for p in demo.get("context", [])
         if not re.match(r"^reference demonstration", p, re.I)
         and len(p.split()) > 6
     ]
+    context_paras = [p for p in context_paras if p.strip()]
 
     # Command-specific intent, prediction, and output descriptions
     CMD_INFO: dict[str, dict] = {
@@ -630,9 +703,11 @@ def _build_debug_scenes(pack: dict) -> list[Scene]:
     """
     ts = pack.get("teaching_script", {})
     part_e = ts.get("part_e_debug", {})
-    scenario = part_e.get("scenario",
-                          "The feature does not behave as expected. "
-                          "Inspect the evidence.")
+    # Filter instructor language from the debug scenario
+    raw_scenario = part_e.get("scenario", "The feature does not behave as expected.")
+    scenario = _filter_narration(raw_scenario)
+    if not scenario.strip():
+        scenario = "The feature does not behave as expected. Inspect the evidence."
     record_fields = part_e.get("record_fields", [
         "Observed symptom", "Expected behaviour", "Evidence inspected",
         "Hypothesis", "Single change made", "Result after re-test", "Regression check",
@@ -791,31 +866,50 @@ def _build_recap_scenes(pack: dict) -> list[Scene]:
     outcomes = pack.get("learning_outcomes", [])
 
     # ── Scene 1: knowledge check (Part F) ─────────────────────────────────────
-    kc_q = part_f or "Explain the relationship between the concepts in this lesson."
-    kc_narration = _pad(_join(
-        kc_q,
-        " ".join(q["question"] for q in kc[:3]),
-    ), MIN_WORDS["knowledge_check"], [
-        "Answer from the project, not from memory.",
-        "If you cannot answer, return to the concept explanation.",
-        "These questions will appear in the assessment.",
-    ])
+    # Filter Part F — it often says "Ask the learner to explain..." which is
+    # instructor language. Convert to learner-facing questions.
+    part_f_filtered = _filter_narration(part_f) if part_f else ""
+    if not part_f_filtered:
+        part_f_filtered = "Let's check your understanding of this lesson."
+
+    # Build learner-facing question narration from the knowledge check Q&A
+    kc_questions = []
+    for q in kc[:3]:
+        question = q.get("question", "")
+        # Strip "What does X mean in the context of this lesson?" format
+        # and rephrase as direct question
+        if "what does" in question.lower() and "mean in the context" in question.lower():
+            # Extract the concept name
+            m = re.search(r"what does (.+?) mean", question, re.I)
+            if m:
+                concept = m.group(1)
+                kc_questions.append(f"Explain {concept} in your own words, using the project as evidence.")
+        else:
+            kc_questions.append(question)
+
+    kc_narration = _pad(
+        _join(part_f_filtered, " ".join(kc_questions[:2])),
+        MIN_WORDS["knowledge_check"], [
+            "Answer from the project, not from memory.",
+            "If you cannot answer, return to the concept explanation.",
+        ]
+    )
 
     kc_frames = [
         _frame("check_question", 0.10, "knowledge_check", "Knowledge check",
-               kc_q[:80], {
+               part_f_filtered[:80], {
             "type": "layered_explainer",
-            "labels": ["Check your understanding", kc_q[:80]],
+            "labels": ["Check your understanding", part_f_filtered[:80]],
             "assets": ["tabler/question-mark", "tabler/message"],
             "intent": "check_understanding",
-            "beat_phrases": beat_cues_from_narration(kc_q, 2),
+            "beat_phrases": beat_cues_from_narration(part_f_filtered, 2),
             "layers": ["question", "context", "guide"],
         }),
         _frame("kc_q1", 0.45, "knowledge_check", "Q1",
-               kc[0]["question"] if kc else kc_q, {
+               kc_questions[0] if kc_questions else part_f_filtered, {
             "type": "recall",
             "labels": [
-                kc[0]["question"][:100] if kc else kc_q[:100],
+                (kc_questions[0] if kc_questions else part_f_filtered)[:100],
                 kc[0]["answer"][:80] if kc else "Answer from the project.",
             ],
             "answer_fraction": 0.50,
@@ -823,9 +917,9 @@ def _build_recap_scenes(pack: dict) -> list[Scene]:
             "layers": ["question", "think time", "answer"],
         }),
         _frame("kc_all", 0.80, "knowledge_check", "All questions",
-               " ".join(q["question"] for q in kc[:3]), {
+               " ".join(kc_questions[:3]) if kc_questions else part_f_filtered, {
             "type": "sequence",
-            "labels": [q["question"][:60] for q in kc[:4]],
+            "labels": kc_questions[:4] if kc_questions else [part_f_filtered[:60]],
             "intent": "check_understanding",
             "assets": ["tabler/question-mark"],
             "layers": [f"Q{i+1}" for i in range(min(4, len(kc)))],

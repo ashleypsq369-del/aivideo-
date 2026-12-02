@@ -330,6 +330,39 @@ def check_runtime(minutes, actual_seconds):
             "value":actual_seconds, "threshold":f"{low} to {high} minutes in the exported MP4"}
 
 
+def production_contract(row):
+    # Manuscript-sourced rows carry a pre-built contract
+    if "_production_contract" in row:
+        return row["_production_contract"]
+
+    from .manuscripts import lesson_contract
+    policy = library()[2]
+    timing = re.search(r"(\d+)\s*[–-]\s*(\d+) minutes", policy["media"][0])
+    if not timing:
+        raise ValueError("The installed media handover has no recognised video time range.")
+    headings = {"Teaching script / sequence","Demonstration","Guided practice","Independent task",
+                "Assessment checkpoint","Media-production cues","Required lesson assets","Course final assessment rubric"}
+    sections = {}
+    current = None
+    for line in row["brief"].splitlines():
+        if line in headings:
+            current = line
+            sections[current] = []
+        elif current:
+            sections[current].append(line)
+    return {"lesson_id":row["lesson_id"], "course_id":row["course_id"], "objective":row["objective"],
+            "lesson_duration":row.get("duration"), "course_hours":row.get("course_hours"),
+            "video_minutes":[int(x) for x in timing.groups()],
+            "outline":policy["blocks"], "media_rules":policy["media"], "course_outcomes":row["course_outcomes"],
+            "course_rubric":row["rubric"], "source_sections":sections,
+            "brief":row["brief"], "assigned_requirements":{k:v for k,v in row.items() if k in
+                ("week","day","mode","prereq","concepts","hook","demo","guided","assessment","debug_tool",
+                 "media_screen","media_graphic","starter_asset","solution_asset","deliverable","checkpoints","final_assessment")},
+            "version":row["version"], "example_revision":row["example_revision"],
+            "manuscript":row.get("manuscript"),
+            "manuscript_lesson":lesson_contract(row.get("manuscript"))}
+
+
 def revision(row):
     data = [row, library()[2], examples()[row["lesson_id"]], walkthroughs()[row["lesson_id"]]]
     return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:16]
@@ -376,11 +409,22 @@ def lesson(key):
 
     # Attach the new-style manuscript_pack.
     # Priority 1: full docx library (AIVIDEO_MANUSCRIPTS_DIR configured)
-    # Priority 2: reconstruct from the boame.zip manuscript data (always available)
+    # Priority 2: common download locations for the Mayoba manuscript library
+    # Priority 3: reconstruct from the boame.zip manuscript data (always available)
     try:
         from .manuscript_ingest import default_library_root, parse_manuscript
+        from pathlib import Path as _Path
         pack = None
+
+        # Try configured env var first
         lib_root = default_library_root()
+
+        # Try common Windows download path if env var not set
+        if lib_root is None:
+            common = _Path(r"C:\Users\User\Downloads\boame\Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0")
+            if common.is_dir():
+                lib_root = common
+
         if lib_root:
             mf = library()[1].get(key, {})
             rel_file = mf.get("file", "")
@@ -388,11 +432,13 @@ def lesson(key):
                 docx_path = lib_root / rel_file
                 if docx_path.exists():
                     pack = parse_manuscript(docx_path, mf)
+
         if pack is None:
             # Fallback: build a minimal pack from boame.zip manuscript sections
             manuscript_ctx = result.get("manuscript")
             if manuscript_ctx:
                 pack = _manuscript_ctx_to_pack(key, row, manuscript_ctx)
+
         if pack is not None:
             result["manuscript_pack"] = pack
     except Exception:
