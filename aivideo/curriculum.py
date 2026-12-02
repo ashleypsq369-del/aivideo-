@@ -254,8 +254,13 @@ def teaching_plan(row):
         assets.append(select_icon(label, used=assets))
     scenario = walk["scenario"]
     opening = "By the end you can " + scenario[0].lower() + scenario[1:]
-    if row["lesson_id"] == "L023":
-        opening += " The queue length can change while the print instruction stays exactly the same."
+
+    # ── lesson-specific opening addenda (data-driven, not branched) ──────────
+    _OPENING_SUFFIX = {
+        "L023": " The queue length can change while the print instruction stays exactly the same.",
+    }
+    opening += _OPENING_SUFFIX.get(row["lesson_id"], "")
+
     scenes = [
         Scene("title", row["title"], narration=opening, teaching_role="hook", source_excerpt=row["deliverable"]),
         Scene("teaching", concepts[0][:1].upper()+concepts[0][1:], narration=walk["explanation"], teaching_role="explain",
@@ -275,15 +280,17 @@ def teaching_plan(row):
               visual={"type":"demo","panels":[wrap_panel(row["deliverable"]),
                       "Show your result.\nExplain one decision in your own words."],
                       "panel_headings":["Build independently","Evidence to explain"]})]
-    if row["lesson_id"] == "L023":
-        code = case["example"]
-        values = case["result"].splitlines()
-        scenes.insert(3, Scene("teaching", "Trace one item per pass",
-              narration=f"At the start the output is empty. On the first pass the loop selects {values[0]}. "
-                        f"The for...of loop advances to the next item automatically. After {len(values)} passes, the last line contains {values[-1]}. "
-                        "When the collection is exhausted the loop stops.",
-              teaching_role="explain", source_excerpt=concepts[0],
-              visual={"type":"iteration_trace","values":values,"code":code}))
+
+    # ── lesson-specific scene insertions via registered extension functions ──
+    # Each function receives (row, scenes) and mutates scenes in place or
+    # returns a replacement list.  Add new lessons here without touching the
+    # core function body.
+    _SCENE_EXTENSIONS = _build_scene_extensions()
+    for extend in _SCENE_EXTENSIONS.get(row["lesson_id"], []):
+        result = extend(row, scenes, case)
+        if result is not None:
+            scenes = result
+
     for concept, demo in case.get("concept_demos", {}).items():
         scenes.insert(-3, Scene("teaching", concept, narration=demo["explanation"], teaching_role="explain",
             source_excerpt=concept, visual={"type":"demo", "panels":[demo["example"], demo["result"]],
@@ -291,25 +298,72 @@ def teaching_plan(row):
     guided_index = next(i for i,s in enumerate(scenes) if s.teaching_role=="guided_practice")
     debug_index = next(i for i,s in enumerate(scenes) if s.teaching_role=="misconception")
     scenes.insert(debug_index, scenes.pop(guided_index))
-    scenes.insert(1, Scene("teaching"," ".join(f"Preview: {row['title']}".split()[:8]),
-        narration=walk["explanation"] if row["lesson_id"] in {"L003", "L004", "L005"} and not row["edited"] else
-                  "Start with the expected outcome on screen. As we work, watch which step produces it. "
-                  + ("You can begin with basic computer skills." if row["prereq"].lower().startswith("none") else "Before you begin, review these starting skills. " + row["prereq"]),
+
+    # Orientation scene — lessons in {L003,L004,L005} use walkthrough text; others use standard
+    _WALKTHROUGH_PREVIEW = {"L003", "L004", "L005"}
+    orientation_narration = (
+        walk["explanation"] if row["lesson_id"] in _WALKTHROUGH_PREVIEW and not row["edited"]
+        else "Start with the expected outcome on screen. As we work, watch which step produces it. "
+             + ("You can begin with basic computer skills." if row["prereq"].lower().startswith("none")
+                else "Before you begin, review these starting skills. " + row["prereq"])
+    )
+    scenes.insert(1, Scene("teaching", " ".join(f"Preview: {row['title']}".split()[:8]),
+        narration=orientation_narration,
         source_excerpt=row["prereq"], teaching_role="orientation",
         visual={"type":"demo","panels":[case["result"],wrap_panel(row["prereq"])],
                 "panel_headings":["Expected outcome","Before you begin"]}))
-    if row["lesson_id"] == "L023":
-        from .loop_workshop import extend_loop_lesson
-        extend_loop_lesson(scenes)
-    if row["lesson_id"] == "L002" and not row["edited"]:
-        from .html_workshop import html_scenes
 
+    # Browser-lab scenes for foundations lessons
+    _BROWSER_LAB_LESSONS = {"L001", "L002", "L003"}
+    if row["lesson_id"] in _BROWSER_LAB_LESSONS and not row["edited"]:
+        for key, kind, name, *content in browser_labs():
+            if key == row["lesson_id"]:
+                *lab_labels, narration = content
+                icons = [select_icon(label) for label in lab_labels] if kind == "sequence" else []
+                scenes.insert(-1, Scene("teaching", name, narration=narration, teaching_role="explain",
+                                        source_excerpt=row["deliverable"],
+                                        visual={"type":kind,"labels":lab_labels,"assets":icons}))
+        from .foundations_sequence import revise_foundations
+        scenes = revise_foundations(row, scenes)
+
+    from .manuscript_direction import apply_manuscript_direction
+
+    return ScenePlan(title, apply_manuscript_direction(row, scenes), length="long")
+
+
+def _build_scene_extensions():
+    """Return a dict mapping lesson_id -> list of extension callables.
+
+    Each callable has signature (row, scenes, case) -> None | list[Scene].
+    Returning None means the callable mutated scenes in place.
+    Returning a list replaces scenes entirely.
+
+    This is the single place to register lesson-specific scene logic.
+    Adding a new lesson means adding an entry here, not editing teaching_plan.
+    """
+    def _extend_L023(row, scenes, case):
+        from .loop_workshop import extend_loop_lesson
+        values = case["result"].splitlines()
+        scenes.insert(3, Scene("teaching", "Trace one item per pass",
+              narration=f"At the start the output is empty. On the first pass the loop selects {values[0]}. "
+                        f"The for...of loop advances to the next item automatically. After {len(values)} passes, the last line contains {values[-1]}. "
+                        "When the collection is exhausted the loop stops.",
+              teaching_role="explain", source_excerpt=row["concepts"][0],
+              visual={"type":"iteration_trace","values":values,"code":case["example"]}))
+        extend_loop_lesson(scenes)
+
+    def _extend_L002(row, scenes, case):
+        if row["edited"]:
+            return None
+        from .html_workshop import html_scenes
         workshop = html_scenes(row)
         workshop[-1].source_excerpt = row["deliverable"]
-        scenes = [scenes[0], *workshop]
-    if row["lesson_id"] == "L003" and not row["edited"]:
-        from .html_workshop import link_scenes
+        return [scenes[0], *workshop]
 
+    def _extend_L003(row, scenes, case):
+        if row["edited"]:
+            return None
+        from .html_workshop import link_scenes
         scenes[2:3] = link_scenes(row)
         diagnosis = next(scene for scene in scenes if scene.teaching_role == "misconception")
         diagnosis.title = "Why the image disappears"
@@ -320,9 +374,11 @@ def teaching_plan(row):
             +case["fix"]+" Add two dots and a slash to climb back to the project folder. "
             "Reload the page. The browser now finds the image in the project's images folder."
         )
-    if row["lesson_id"] == "L004" and not row["edited"]:
-        from .css_workshop import css_scenes
 
+    def _extend_L004(row, scenes, case):
+        if row["edited"]:
+            return None
+        from .css_workshop import css_scenes
         scenes[2:3] = css_scenes()
         practice = next(scene for scene in scenes if scene.teaching_role == "guided_practice")
         practice.title = "Predict which colour changes"
@@ -330,25 +386,23 @@ def teaching_plan(row):
                               "Pause and predict the colour of each paragraph. Save, reload the browser, "
                               "and inspect the ordinary paragraph first. Then inspect the urgent one. "
                               "Which rule explains the result you see?")
-        practice.visual = {"type":"recall","css_cascade_preview":True,"labels":["Change p from navy to purple. Which paragraph changes?",
-                           "The ordinary paragraph turns purple. The class rule keeps the urgent paragraph teal."]}
-    if row["lesson_id"] == "L005" and not row["edited"]:
+        practice.visual = {"type":"recall","css_cascade_preview":True,"labels":[
+            "Change p from navy to purple. Which paragraph changes?",
+            "The ordinary paragraph turns purple. The class rule keeps the urgent paragraph teal."]}
+
+    def _extend_L005(row, scenes, case):
+        if row["edited"]:
+            return None
         from .javascript_workshop import javascript_scenes
-
         scenes[2:3] = javascript_scenes()
-    if row["lesson_id"] in ("L001","L002","L003") and not row["edited"]:
-        for key, kind, name, *content in browser_labs():
-            if key == row["lesson_id"]:
-                *labels, narration = content
-                icons = [select_icon(label) for label in labels] if kind == "sequence" else []
-                scenes.insert(-1, Scene("teaching", name, narration=narration, teaching_role="explain",
-                                        source_excerpt=row["deliverable"],
-                                        visual={"type":kind,"labels":labels,"assets":icons}))
-        from .foundations_sequence import revise_foundations
-        scenes = revise_foundations(row, scenes)
-    from .manuscript_direction import apply_manuscript_direction
 
-    return ScenePlan(title, apply_manuscript_direction(row, scenes), length="long")
+    return {
+        "L002": [_extend_L002],
+        "L003": [_extend_L003],
+        "L004": [_extend_L004],
+        "L005": [_extend_L005],
+        "L023": [_extend_L023],
+    }
 
 
 @lru_cache(maxsize=1)
