@@ -40,14 +40,32 @@ def manuscript(lesson_id):
     sections = {}
     tables = []
     section = None
+    subsection = None
     for block in document.iter_inner_content():
         if isinstance(block, Paragraph):
             text = block.text.strip()
-            if block.style.name == "Heading 1":
+            style = block.style.name
+            if style == "Heading 1":
                 section = re.sub(r"^\d+\.\s*", "", text)
                 sections[section] = []
+                subsection = None
+            elif style == "Heading 2" and section:
+                subsection = text
+                # Store under "Section > Subsection" so callers can address it
+                key = section + " > " + subsection
+                sections.setdefault(key, [])
+            elif style == "Heading 3" and section and subsection:
+                key = section + " > " + subsection + " > " + text
+                sections.setdefault(key, [])
             elif section and text:
-                sections[section].append(text)
+                # Append to the most specific key that exists
+                for key in (
+                    (section + " > " + subsection) if subsection else None,
+                    section,
+                ):
+                    if key and key in sections:
+                        sections[key].append(text)
+                        break
             continue
         if not section:
             continue
@@ -57,13 +75,35 @@ def manuscript(lesson_id):
         headers = cells[0]
         rows = [dict(zip(headers, values)) for values in cells[1:]]
         tables.append({"section": section, "headers": headers, "rows": rows})
+        dest = (section + " > " + subsection) if subsection else section
         for row in rows:
-            sections[section].append(" | ".join(f"{key}: {value}" for key, value in row.items()))
+            sections.setdefault(dest, []).append(" | ".join(f"{key}: {value}" for key, value in row.items()))
     return {"manifest": item, "file": item["file"], "sections": sections, "tables": tables}
 
 
 def library():
     return {lesson_id: manuscript(lesson_id) for lesson_id in manifest()}
+
+
+def _has_manuscript_structure(document):
+    """Return True if a docx Document has the minimum heading structure of a lesson manuscript."""
+    required = {"Learning outcomes", "Detailed teaching script",
+                "Audiovisual production script and cues", "Glossary"}
+    found = set()
+    for para in document.paragraphs:
+        if para.style.name == "Heading 1":
+            heading = re.sub(r"^\d+\.\s*", "", para.text.strip())
+            found.add(heading)
+    return required.issubset(found)
+
+
+def _lesson_id_from_heading(document):
+    """Try to extract 'Lesson N' from the first heading or title paragraph."""
+    for para in document.paragraphs:
+        m = re.search(r"\bL(?:esson\s+)?(\d{1,3})\b", para.text, re.I)
+        if m:
+            return f"L{int(m.group(1)):03d}"
+    return None
 
 
 @lru_cache(maxsize=1)
@@ -74,22 +114,39 @@ def document_hashes():
 
 
 def identify_upload(data):
+    # Fast path: exact SHA-256 match against the archive or a known individual file.
     if hashlib.sha256(data).digest() == hashlib.sha256(ARCHIVE.read_bytes()).digest():
         return list(manifest())
-    lesson_id = document_hashes().get(hashlib.sha256(data).digest())
-    return [lesson_id] if lesson_id else []
+    cached_id = document_hashes().get(hashlib.sha256(data).digest())
+    if cached_id:
+        return [cached_id]
+
+    # Structure-based path: accept any docx that looks like a lesson manuscript.
+    # This handles edited copies that would previously be rejected.
+    try:
+        document = Document(BytesIO(data))
+    except Exception:
+        return []
+    if not _has_manuscript_structure(document):
+        return []
+    lesson_id = _lesson_id_from_heading(document)
+    if lesson_id and lesson_id in manifest():
+        return [lesson_id]
+    # Manuscript structure present but no recognised lesson ID — return a sentinel
+    # so callers know it is a valid manuscript of an unknown or new lesson.
+    return ["UNKNOWN"]
 
 
-def audit(record):
+def audit(record, *, raise_on_block=False):
     issues = []
-    manifest = record["manifest"]
+    manifest_data = record["manifest"]
     from .curriculum import library as course_library
 
-    installed = course_library()[1].get(manifest["lesson_id"])
-    if installed is None or any(installed[field] != manifest[field]
+    installed = course_library()[1].get(manifest_data["lesson_id"])
+    if installed is None or any(installed[field] != manifest_data[field]
                                 for field in ("title", "objective", "deliverable")):
         issues.append({"area": "manifest", "severity": "block",
-                       "reason": "Manuscript and installed curriculum disagree", "excerpt": manifest["lesson_id"]})
+                       "reason": "Manuscript and installed curriculum disagree", "excerpt": manifest_data["lesson_id"]})
     core = record["sections"].get("Detailed teaching script", [])
     glossary = record["sections"].get("Glossary", [])
     questions = record["sections"].get("Knowledge check with answers", [])
@@ -105,21 +162,34 @@ def audit(record):
     for area, lines in (("teaching", core), ("glossary", glossary), ("knowledge_check", questions)):
         for index, line in enumerate(lines):
             if any(phrase in line.casefold() for phrase in GENERIC):
-                issues.append({"area": area, "severity": "review", "reason": "Generic explanation", "excerpt": line[:150]})
+                issues.append({"area": area, "severity": "block",
+                               "reason": "Boilerplate or template phrase — replace with lesson-specific content",
+                               "excerpt": line[:150]})
             context = line if area == "glossary" else (lines[index - 1] + " " + line if index else line)
             if any(topic in context.casefold() and wrong in line.casefold() for topic, wrong in WRONG_SUBJECT):
                 issues.append({"area": area, "severity": "block", "reason": "Explanation appears to describe another concept", "excerpt": line[:150]})
-    return {"lesson_id": manifest["lesson_id"], "file": record["file"], "issues": issues,
-            "teaching_clear_of_flags": not any(issue["severity"] in ("review", "block") for issue in issues),
-            "structure_complete": all(key in record["sections"] for key in
+    result = {"lesson_id": manifest_data["lesson_id"], "file": record["file"], "issues": issues,
+              "teaching_clear_of_flags": not any(issue["severity"] in ("review", "block") for issue in issues),
+              "structure_complete": all(key in record["sections"] for key in
                 ("Learning outcomes", "Detailed teaching script", "Audiovisual production script and cues", "Glossary"))}
+    if raise_on_block:
+        blockers = [issue for issue in issues if issue["severity"] == "block"]
+        if blockers:
+            lines = "\n".join(f"  [{i['area']}] {i['reason']}: {i['excerpt'][:80]}" for i in blockers)
+            raise ValueError(
+                f"Manuscript for {manifest_data['lesson_id']} has {len(blockers)} blocking issue(s) "
+                f"that must be fixed before building:\n{lines}"
+            )
+    return result
 
 
 def reviewed_context(lesson_id):
     if lesson_id not in manifest():
         return None
     record = manuscript(lesson_id)
-    finding = audit(record)
+    # raise_on_block=True makes this a build gate: block-severity issues stop
+    # the job with a list of problems rather than silently holding passages back.
+    finding = audit(record, raise_on_block=True)
     sections = record["sections"]
     # Keep every manuscript section available while excluding passages with detected content problems.
     selected = {}
@@ -217,10 +287,11 @@ def media_checks(context, plan, outdir, timeline=()):
         any(scene.visual.get("browser_capture") for scene in scenes),
         "Real editor, terminal or browser evidence is captured")
     recalls = [item for item in timeline if item.get("visual_type") == "recall"]
+    from .tts import RECALL_PAUSE_MIN, RECALL_PAUSE_MAX
     add("prediction", "prediction pause" in cues,
-        any(3 <= item.get("recall_pause_seconds", 0) <= 5 for item in recalls) if timeline else
+        any(RECALL_PAUSE_MIN <= item.get("recall_pause_seconds", 0) <= RECALL_PAUSE_MAX for item in recalls) if timeline else
         any(scene.visual.get("type") == "recall" for scene in scenes),
-        "A prediction and reveal with a 3–5 second pause appears")
+        f"A prediction and reveal with a {RECALL_PAUSE_MIN}–{RECALL_PAUSE_MAX} second pause appears")
     add("debugging", "debugging segment" in cues,
         any(scene.teaching_role == "misconception" for scene in scenes),
         "Failure, diagnosis and repair appear in the lesson")
