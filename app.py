@@ -373,6 +373,89 @@ def inspect_course(file: UploadFile = File(...)):
             "first_id":first, "review":review}
 
 
+@app.post("/api/manuscript/inspect")
+def inspect_manuscript(file: UploadFile = File(...)):
+    """Parse a single lesson manuscript docx and return its lesson_pack with
+    validation results, production cues, and blocker list.  No video is built.
+    Returns 422 if the manuscript has blocking content issues.
+    """
+    data = file.file.read(8_000_001)
+    if len(data) > 8_000_000:
+        raise HTTPException(400, "Upload a DOCX under 8 MB.")
+    try:
+        from aivideo.manuscript_ingest import parse_manuscript_bytes
+        pack = parse_manuscript_bytes(data)
+    except Exception as error:
+        raise HTTPException(400, f"Could not parse manuscript: {error}") from error
+    blockers = pack.get("validation", {}).get("blockers", [])
+    if blockers:
+        raise HTTPException(422, {
+            "message": f"Manuscript has {len(blockers)} blocking issue(s) to fix before recording.",
+            "blockers": blockers,
+            "lesson_id": pack.get("lesson_id"),
+        })
+    return {
+        "lesson_id": pack.get("lesson_id"),
+        "title": pack.get("title"),
+        "concepts": [c.get("name") for c in pack.get("teaching_script", {}).get("part_b_concepts", [])],
+        "deliverable": pack.get("deliverable") or pack.get("independent_task", {}).get("deliverable"),
+        "production_cues": pack.get("production_cues", {}),
+        "demo_language": pack.get("teaching_script", {}).get("part_c_demo", {}).get("language"),
+        "structure_complete": pack.get("validation", {}).get("structure_complete", False),
+        "blocker_count": 0,
+    }
+
+
+@app.post("/api/manuscript/video")
+def render_manuscript(
+    file: UploadFile = File(...),
+    voice: str = Form("af_heart"),
+    quality: str = Form("standard"),
+    style: str = Form("auto"),
+):
+    """Upload a single lesson manuscript docx and generate a video from it.
+    Returns 422 immediately if the manuscript has blocking content issues.
+    """
+    if voice not in KOKORO_ARTISTS or quality not in ("draft", "standard", "cinematic"):
+        raise HTTPException(400, "Invalid voice or quality setting.")
+    data = file.file.read(8_000_001)
+    if len(data) > 8_000_000:
+        raise HTTPException(400, "Upload a DOCX under 8 MB.")
+    try:
+        from aivideo.manuscript_ingest import parse_manuscript_bytes
+        pack = parse_manuscript_bytes(data)
+    except Exception as error:
+        raise HTTPException(400, f"Could not parse manuscript: {error}") from error
+
+    blockers = pack.get("validation", {}).get("blockers", [])
+    if blockers:
+        raise HTTPException(422, {
+            "message": f"Manuscript has {len(blockers)} blocking issue(s) to fix before recording.",
+            "blockers": blockers,
+            "lesson_id": pack.get("lesson_id"),
+        })
+
+    lesson_id = pack.get("lesson_id", "UNKNOWN")
+    topic = lesson_id + " · " + pack.get("title", "Lesson")
+
+    req = JobRequest(
+        text=pack.get("deliverable") or pack.get("title", ""),
+        topic=topic,
+        engine="kokoro",
+        voice=voice,
+        quality=quality,
+        style=style,
+        length="long",
+        independent=True,
+        planner_mode="basic",
+    )
+    # Attach the pack so the pipeline knows to use manuscript_pipeline
+    req._curriculum = {"_manuscript_pack": pack, "lesson_id": lesson_id,
+                       "title": pack.get("title", ""), "edited": False}
+
+    return create_job_endpoint(req)
+
+
 @app.get("/api/jobs/{job_id}")
 def get_job_endpoint(job_id: str):
     job = _job_response(job_id)
