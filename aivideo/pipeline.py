@@ -148,6 +148,24 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     from .design.lesson_designer import Audience, handoff
 
     learner = Audience.model_validate(audience or {})
+
+    # ── Manuscript pipeline shortcut ─────────────────────────────────────────
+    # When the caller passes curriculum={"_manuscript_pack": pack, ...}, we
+    # delegate entirely to manuscript_pipeline which handles all stages
+    # (ledger, skeleton, gates, visuals, audio, render) and returns the same
+    # dict we would return here.
+    if curriculum and curriculum.get("_manuscript_pack"):
+        from .manuscript_pipeline import build_from_manuscript
+        return build_from_manuscript(
+            pack=curriculum["_manuscript_pack"],
+            outdir=outdir,
+            engine=engine,
+            voice=voice,
+            quality=quality,
+            style=style,
+            progress=progress,
+        )
+
     try:
         from .grouped_process import grouped_lesson
         from .metric_lesson import metric_lesson
