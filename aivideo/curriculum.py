@@ -125,6 +125,11 @@ def import_units(data):
 
 
 def production_contract(row):
+    # Manuscript-sourced rows carry a pre-built contract — return it directly
+    # to avoid requiring the installed CodeLaunch curriculum library.
+    if "_production_contract" in row:
+        return row["_production_contract"]
+
     from .manuscripts import lesson_contract
     policy = library()[2]
     timing = re.search(r"(\d+)\s*[–-]\s*(\d+) minutes", policy["media"][0])
