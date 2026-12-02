@@ -128,7 +128,9 @@ def choose_lesson_visuals(plan, text, tables):
         if scene.teaching_role == "worked_example" and code_bearing(action):
             spec["type"] = "code_workbench"
             spec["layers"] = ["project tree", "animated source editor", "observed result"]
-            spec["guide_phrases"] = [action.splitlines()[0][:50], result.splitlines()[0][:50]]
+            action_line = action.splitlines()[0][:50] if action.splitlines() else action[:50]
+            result_line = result.splitlines()[0][:50] if result.splitlines() else (result[:50] or "See output")
+            spec["guide_phrases"] = [action_line, result_line]
             continue
         first = select_icon(action+" "+scene.title)
         second = select_icon(result, used=(first,))
