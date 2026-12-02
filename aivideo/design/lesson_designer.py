@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from ..models import Scene, ScenePlan
 from ..teacher.handoff import Handoff
+from ..tts import RECALL_PAUSE_MIN, RECALL_PAUSE_MAX
 
 
 class Audience(BaseModel):
@@ -204,8 +205,10 @@ def teaching_report(spec, timeline):
     groups_missing_recall = []
     for start in range(0, len(rendered), 3):
         group = rendered[start:start + 3]
-        if len(group) == 3 and not any(5 <= (entry.get("recall_pause_seconds") or 0) <= 8
-                                       for entry, _ in group):
+        if len(group) == 3 and not any(
+            RECALL_PAUSE_MIN <= (entry.get("recall_pause_seconds") or 0) <= RECALL_PAUSE_MAX
+            for entry, _ in group
+        ):
             groups_missing_recall.append([chunk.id for _, chunk in group])
     context = sorted({example for _, chunk in rendered for example in chunk.illustrative_examples})
     checks = [
