@@ -157,8 +157,14 @@ def handoff(plan, analysis, source_chunks, audience, path, teacher=None, curricu
                            ("lesson_id", "course_id", "version", "example_revision", "concepts", "deliverable",
                             "checkpoints", "final_assessment")}
         spec.curriculum["practice_scenario"] = curriculum["walkthrough"]["scenario"]
-        from ..curriculum import production_contract
-        spec.curriculum["production_contract"] = production_contract(curriculum)
+        # Manuscript-sourced rows carry a pre-built production_contract to avoid
+        # calling the installed CodeLaunch curriculum library.
+        if "_production_contract" in curriculum:
+            contract = curriculum["_production_contract"]
+        else:
+            from ..curriculum import production_contract
+            contract = production_contract(curriculum)
+        spec.curriculum["production_contract"] = contract
         spec.practice.update(independent=curriculum["deliverable"], guided=curriculum.get("guided") or
                              "Vary one input in the worked example and explain the observed change.",
                              assessment=curriculum["checkpoints"])
