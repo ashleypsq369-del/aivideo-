@@ -587,7 +587,8 @@ def render_hero_frame(scene, progress, style="auto"):
             draw_icon(draw,"book",372,515,"#96e7d9")
         fitting_label(draw,intent.replace("_"," ").title(),372,655,455,"#fff",42)
         draw.rounded_rectangle((815,330,1805,807),28,fill="#eef5f2")
-        label(draw,872,385,spec["evidence_origin"],34,"#24574e",True)
+        evidence_origin = spec.get("evidence_origin", "Narration excerpt")
+        label(draw,872,385,evidence_origin,34,"#24574e",True)
         fitting_label(draw,excerpt,1310,470,875,"#223d48",49)
         cues = spec.get("reveal_fractions") or [i/(len(spec["beat_phrases"])+1)
                                                 for i in range(1,len(spec["beat_phrases"])+1)]
