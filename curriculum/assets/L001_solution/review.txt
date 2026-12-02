@@ -1,0 +1,20 @@
+L001 post-attempt review
+
+Compare your project to this reference only after making an attempt.
+The browser reads index.html from disk when its address begins with file://.
+Opening a page through a web server instead uses an HTTP request. The server
+responds with the requested file; the browser then renders the response.
+
+In the terminal, pwd prints the working directory: where relative commands begin.
+ls lists entries in that directory. They do not prove a browser page is correct
+by themselves. Cross-check the browser address and visible heading.
+
+The broken variant links to styles.css, but the file is style.css. The browser
+cannot load the named stylesheet, so the expected heading colour is absent.
+One repair is to change the link to style.css, then reload. Inspect the browser
+request or the page appearance again and verify the HTML still loads.
+
+Alternative: renaming the stylesheet to styles.css would also resolve the path,
+but then every reference must use that name. Keeping one clear file name is simpler.
+
+Explain your result: what changed, why, the evidence, and one failed test.

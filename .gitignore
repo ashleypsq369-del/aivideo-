@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 # Generated outputs
 output/
+.vercel/
 *.mp4
 *.wav
 *.srt
@@ -46,3 +47,4 @@ output/jobs_state.json
 .env
 *.mp4
 *.wav
+/tools/visual-raster/node_modules/

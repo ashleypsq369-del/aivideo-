@@ -1,0 +1,166 @@
+{
+  "lesson_id": "L086",
+  "title": "Effects & Synchronising with External Systems",
+  "objective": "By the end of the lesson, the learner can use useEffect, dependencies, cleanup to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L086_Effects_Synchronising_with_External_Systems.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Effects & Synchronising with External Systems. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Use effects only where required and remove one unnecessary effect by deriving state instead.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Effects & Synchronising with External Systems",
+          "narration": "By the end you can switch a subscription from one room to another and demonstrate that the previous room stops sending updates.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L086_Effects_Synchronising_with_External_Systems.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Effects & Synchronising with External Systems",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. Strong JavaScript, HTML/CSS and working knowledge of APIs. CL02 and CL04 or equivalent competence recommended.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L086_Effects_Synchronising_with_External_Systems.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L086_Effects_Synchronising_with_External_Systems.docx#Part B - Core concepts",
+      "instructions": [
+        "useEffect",
+        "useEffect synchronises a component with an external system after rendering. It should not be used to compute values that can be derived directly during render.",
+        "Instructor prompt: \"Where can you see useEffect in the current project, and what observable change would prove that it is working?\"",
+        "dependencies",
+        "Instructor prompt: \"Where can you see dependencies in the current project, and what observable change would prove that it is working?\"",
+        "cleanup",
+        "Instructor prompt: \"Where can you see cleanup in the current project, and what observable change would prove that it is working?\"",
+        "effect misuse",
+        "Instructor prompt: \"Where can you see effect misuse in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "UseEffect",
+          "narration": "UseEffect synchronises a component with an external system. Dependencies tell React when that synchronisation must change. Cleanup removes the previous subscription. A common effect misuse is storing a value that could simply be derived during render.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L086_Effects_Synchronising_with_External_Systems.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L086_Effects_Synchronising_with_External_Systems.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a React/Next.js full-stack application and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (tsx):",
+        "useEffect(() => {\n  const controller = new AbortController();\n  loadData(controller.signal);\n  return () => controller.abort();\n}, []);",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: effect misuse",
+          "narration": "A filtered list can be derived directly during render. An effect is useful when synchronizing with an external system that needs setup and cleanup.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L086_Effects_Synchronising_with_External_Systems.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L086_Effects_Synchronising_with_External_Systems.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to useEffect. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using dependencies.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Use effects only where required and remove one unnecessary effect by deriving state instead.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use effect misuse. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L086_Effects_Synchronising_with_External_Systems.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L086_Effects_Synchronising_with_External_Systems.docx#Part E - Debugging lab",
+      "instructions": [
+        "Introduce a UI/full-stack defect around useEffect: incorrect state ownership, unnecessary effect, stale data, inaccessible feedback or server/client misuse. The learner should reproduce the user-visible problem and trace it through the relevant boundary.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "Stored derived data goes stale after the items change. Remove the duplicate state and derive the filtered view from current inputs. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L086_Effects_Synchronising_with_External_Systems.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L086_Effects_Synchronising_with_External_Systems.docx#Independent learner task",
+      "instructions": [
+        "Use effects only where required and remove one unnecessary effect by deriving state instead.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use effect misuse in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L086_Effects_Synchronising_with_External_Systems.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

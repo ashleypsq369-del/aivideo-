@@ -1,0 +1,168 @@
+{
+  "lesson_id": "L069",
+  "title": "Validation, Errors & HTTP Semantics",
+  "objective": "By the end of the lesson, the learner can use validation, exceptions, 404/400/409 to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L069_Validation_Errors_HTTP_Semantics.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Validation, Errors & HTTP Semantics. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Return consistent, meaningful API errors for invalid or conflicting requests.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Validation, Errors & HTTP Semantics",
+          "narration": "By the end you can return distinguishable errors for a missing object, an invalid request and a duplicate resource.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L069_Validation_Errors_HTTP_Semantics.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Validation, Errors & HTTP Semantics",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. Programming fundamentals. For the taught implementation, learners should be comfortable with Python or complete the supplied Python bridge material.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L069_Validation_Errors_HTTP_Semantics.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L069_Validation_Errors_HTTP_Semantics.docx#Part B - Core concepts",
+      "instructions": [
+        "validation",
+        "Validation checks whether input or state satisfies explicit rules before the system relies on it. Validation should produce specific feedback and should occur at every relevant trust boundary.",
+        "Instructor prompt: \"Where can you see validation in the current project, and what observable change would prove that it is working?\"",
+        "exceptions",
+        "Exceptions represent abnormal conditions during execution. Good exception handling catches errors at a level that can respond meaningfully without hiding programming defects.",
+        "Instructor prompt: \"Where can you see exceptions in the current project, and what observable change would prove that it is working?\"",
+        "404/400/409",
+        "Instructor prompt: \"Where can you see 404/400/409 in the current project, and what observable change would prove that it is working?\"",
+        "error schemas",
+        "Error handling makes failure explicit. The goal is to distinguish expected operational failures from programming defects, provide useful feedback, and preserve enough evidence to debug the cause.",
+        "Instructor prompt: \"Where can you see error schemas in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Validation",
+          "narration": "Validation and domain exceptions report different failures. For a service that uses 404/400/409, distinguish absence, an invalid request and a state conflict. Error schemas should give clients a consistent code and explanation. Follow the contract for its precise validation status.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L069_Validation_Errors_HTTP_Semantics.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L069_Validation_Errors_HTTP_Semantics.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a FastAPI and PostgreSQL backend service and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (text):",
+        "POST /projects -> 201 Created\nGET /projects/42 -> 200 OK or 404 Not Found\nInvalid request body -> 422 validation response\nConflicting unique value -> 409 Conflict",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: error schemas",
+          "narration": "Choose an error response that tells the client what it can change. Test the payload shape as well as the status code for each documented error.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L069_Validation_Errors_HTTP_Semantics.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L069_Validation_Errors_HTTP_Semantics.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to validation. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using exceptions.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Return consistent, meaningful API errors for invalid or conflicting requests.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use error schemas. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L069_Validation_Errors_HTTP_Semantics.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L069_Validation_Errors_HTTP_Semantics.docx#Part E - Debugging lab",
+      "instructions": [
+        "Introduce a backend defect involving validation: invalid status code, missing validation, incorrect SQL relationship, permission leak or transaction error. The learner must show the failing request/test before applying the fix.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "Every failure is returned as a server error. Classify expected request failures before the generic error handler. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L069_Validation_Errors_HTTP_Semantics.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L069_Validation_Errors_HTTP_Semantics.docx#Independent learner task",
+      "instructions": [
+        "Return consistent, meaningful API errors for invalid or conflicting requests.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use error schemas in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L069_Validation_Errors_HTTP_Semantics.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

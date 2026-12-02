@@ -1,0 +1,19 @@
+{
+  "duration": 34.606526,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "fps": 24.0,
+  "video_bitrate": 112566,
+  "audio_bitrate": 61164,
+  "hard_cuts_per_minute": 1.7337770338461593,
+  "visual_changes_per_minute": 12.136439236923115,
+  "longest_still_seconds": 8.5,
+  "integrated_lufs": -38.8,
+  "loudness_range_lu": 0.6,
+  "true_peak_dbtp": -22.7,
+  "silence_share": 0.0,
+  "tone_energy_fraction": 0.6665595639370648,
+  "speech": "tone"
+}

@@ -1,0 +1,19 @@
+{
+  "duration": 456.156009,
+  "resolution": [
+    1280,
+    720
+  ],
+  "fps": 24.0,
+  "video_bitrate": 231365,
+  "audio_bitrate": 95999,
+  "hard_cuts_per_minute": 1.578407355804448,
+  "visual_changes_per_minute": 2.762212872657784,
+  "longest_still_seconds": 43.5,
+  "integrated_lufs": -19.4,
+  "loudness_range_lu": 4.0,
+  "true_peak_dbtp": -1.4,
+  "silence_share": 0.06108543447906218,
+  "tone_energy_fraction": 0.07689059285111294,
+  "speech": "unverified"
+}

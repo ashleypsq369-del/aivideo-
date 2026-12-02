@@ -1,0 +1,169 @@
+{
+  "lesson_id": "L031",
+  "title": "DOM Querying & Dynamic Rendering",
+  "objective": "By the end of the lesson, the learner can use querySelectorAll, createElement, append to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L031_DOM_Querying_Dynamic_Rendering.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on DOM Querying & Dynamic Rendering. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Render structured JavaScript data into the page dynamically.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "DOM Querying & Dynamic Rendering",
+          "narration": "By the end you can render a changing set of search results and verify that the page contains exactly one item for each matching record.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L031_DOM_Querying_Dynamic_Rendering.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: DOM Querying & Dynamic Rendering",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. HTML/CSS and introductory JavaScript, gained through CL01 or equivalent prior knowledge.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L031_DOM_Querying_Dynamic_Rendering.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L031_DOM_Querying_Dynamic_Rendering.docx#Part B - Core concepts",
+      "instructions": [
+        "querySelectorAll",
+        "This SQL concept controls how relational data is read or changed. Correctness depends on explicit predicates, relationships and an understanding of how many rows the statement may affect.",
+        "Instructor prompt: \"Where can you see querySelectorAll in the current project, and what observable change would prove that it is working?\"",
+        "createElement",
+        "Instructor prompt: \"Where can you see createElement in the current project, and what observable change would prove that it is working?\"",
+        "append",
+        "Instructor prompt: \"Where can you see append in the current project, and what observable change would prove that it is working?\"",
+        "templates",
+        "Instructor prompt: \"Where can you see templates in the current project, and what observable change would prove that it is working?\"",
+        "render functions",
+        "This React concept helps organise UI as reusable units driven by explicit data and state. The learner should reason about what causes a render and where each responsibility belongs.",
+        "Instructor prompt: \"Where can you see render functions in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "QuerySelectorAll",
+          "narration": "Render functions turn data into DOM nodes. Templates provide reusable structure, createElement constructs a fresh element, and append attaches it. After rendering use querySelectorAll to check that the number of displayed items matches the data.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L031_DOM_Querying_Dynamic_Rendering.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L031_DOM_Querying_Dynamic_Rendering.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use an interactive browser application built with modern JavaScript and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (javascript):",
+        "const list = document.querySelector(\"#projects\");\nfor (const project of projects) {\n  const li = document.createElement(\"li\");\n  li.textContent = project.title;\n  list.append(li);\n}",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: render functions",
+          "narration": "Create an element, assign its content, and attach it to the existing list. Until the append operation it is outside the visible document.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L031_DOM_Querying_Dynamic_Rendering.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L031_DOM_Querying_Dynamic_Rendering.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to querySelectorAll. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using createElement.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Render structured JavaScript data into the page dynamically.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use render functions. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L031_DOM_Querying_Dynamic_Rendering.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L031_DOM_Querying_Dynamic_Rendering.docx#Part E - Debugging lab",
+      "instructions": [
+        "Provide a small JavaScript defect involving querySelectorAll: wrong value/type, stale state, missing event, incorrect condition or unhandled asynchronous failure. The learner must use DevTools evidence (console, breakpoint, network or DOM inspection) and state the hypothesis before editing.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "Refreshing the list duplicates every record. Clear or reconcile the old children before rendering the new collection. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L031_DOM_Querying_Dynamic_Rendering.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L031_DOM_Querying_Dynamic_Rendering.docx#Independent learner task",
+      "instructions": [
+        "Render structured JavaScript data into the page dynamically.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use render functions in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L031_DOM_Querying_Dynamic_Rendering.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

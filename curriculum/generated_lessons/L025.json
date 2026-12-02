@@ -1,0 +1,168 @@
+{
+  "lesson_id": "L025",
+  "title": "JavaScript Fundamentals Mini-project",
+  "objective": "By the end of the lesson, the learner can use problem decomposition, control flow, functions to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L025_JavaScript_Fundamentals_Mini_project.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on JavaScript Fundamentals Mini-project. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Build a small logic-driven application from a written specification without step-by-step code.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "JavaScript Fundamentals Mini-project",
+          "narration": "By the end you can split a small checkout problem into independently testable pieces and locate a wrong total with a boundary example.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L025_JavaScript_Fundamentals_Mini_project.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: JavaScript Fundamentals Mini-project",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. HTML/CSS and introductory JavaScript, gained through CL01 or equivalent prior knowledge.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L025_JavaScript_Fundamentals_Mini_project.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L025_JavaScript_Fundamentals_Mini_project.docx#Part B - Core concepts",
+      "instructions": [
+        "problem decomposition",
+        "This Git concept supports traceable change. The emphasis is on small, reviewable changes and using history as evidence of how the project evolved.",
+        "Instructor prompt: \"Where can you see problem decomposition in the current project, and what observable change would prove that it is working?\"",
+        "control flow",
+        "Instructor prompt: \"Where can you see control flow in the current project, and what observable change would prove that it is working?\"",
+        "functions",
+        "Functions package behaviour behind a name and explicit inputs. A useful function has a clear responsibility, predictable return value and minimal hidden dependency on outer state.",
+        "Instructor prompt: \"Where can you see functions in the current project, and what observable change would prove that it is working?\"",
+        "testing by examples",
+        "Testing compares actual behaviour with expected behaviour. Effective tests are selected by risk and provide fast evidence that important behaviour still works.",
+        "Instructor prompt: \"Where can you see testing by examples in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Problem decomposition",
+          "narration": "Use problem decomposition to separate validation from calculation. The control flow should divert invalid quantities before calling pricing functions. For testing by examples try zero, one and several items. A wrong total then points to a smaller piece of the program.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L025_JavaScript_Fundamentals_Mini_project.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L025_JavaScript_Fundamentals_Mini_project.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use an interactive browser application built with modern JavaScript and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (javascript):",
+        "function classifyScore(score) {\n  if (score >= 80) return \"distinction\";\n  if (score >= 60) return \"pass\";\n  return \"revise\";\n}",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: testing by examples",
+          "narration": "Translate the written rule into boundary cases before coding. Values immediately below and at the threshold distinguish greater-than from greater-than-or-equal.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L025_JavaScript_Fundamentals_Mini_project.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L025_JavaScript_Fundamentals_Mini_project.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to problem decomposition. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using control flow.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Build a small logic-driven application from a written specification without step-by-step code.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use testing by examples. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L025_JavaScript_Fundamentals_Mini_project.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L025_JavaScript_Fundamentals_Mini_project.docx#Part E - Debugging lab",
+      "instructions": [
+        "Provide a small JavaScript defect involving problem decomposition: wrong value/type, stale state, missing event, incorrect condition or unhandled asynchronous failure. The learner must use DevTools evidence (console, breakpoint, network or DOM inspection) and state the hypothesis before editing.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "A customer spending exactly twenty is charged. Check the inclusive boundary against the original specification. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L025_JavaScript_Fundamentals_Mini_project.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L025_JavaScript_Fundamentals_Mini_project.docx#Independent learner task",
+      "instructions": [
+        "Build a small logic-driven application from a written specification without step-by-step code.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use testing by examples in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L025_JavaScript_Fundamentals_Mini_project.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "lesson_id": "L075",
+  "title": "Transactions, Migrations & Data Integrity",
+  "objective": "By the end of the lesson, the learner can use transactions, constraints, migrations to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L075_Transactions_Migrations_Data_Integrity.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Transactions, Migrations & Data Integrity. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Introduce a schema change safely and preserve data integrity during multi-step operations.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Transactions, Migrations & Data Integrity",
+          "narration": "By the end you can apply a two-record update and demonstrate that an invalid second change leaves both original records intact.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L075_Transactions_Migrations_Data_Integrity.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Transactions, Migrations & Data Integrity",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. Programming fundamentals. For the taught implementation, learners should be comfortable with Python or complete the supplied Python bridge material.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L075_Transactions_Migrations_Data_Integrity.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L075_Transactions_Migrations_Data_Integrity.docx#Part B - Core concepts",
+      "instructions": [
+        "transactions",
+        "A database transaction groups operations into one logical unit so they either commit together or roll back together. Transactions protect consistency across multi-step changes.",
+        "Instructor prompt: \"Where can you see transactions in the current project, and what observable change would prove that it is working?\"",
+        "constraints",
+        "Instructor prompt: \"Where can you see constraints in the current project, and what observable change would prove that it is working?\"",
+        "migrations",
+        "Database migrations are versioned schema changes. They let a team reproduce and evolve database structure consistently across environments.",
+        "Instructor prompt: \"Where can you see migrations in the current project, and what observable change would prove that it is working?\"",
+        "rollback",
+        "Instructor prompt: \"Where can you see rollback in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Transactions",
+          "narration": "Transactions keep related changes together. Constraints reject invalid states. If one change fails, rollback restores the earlier state. Migrations evolve the schema, so rehearse them on a test database and verify the expected records afterwards.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L075_Transactions_Migrations_Data_Integrity.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L075_Transactions_Migrations_Data_Integrity.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a FastAPI and PostgreSQL backend service and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (sql):",
+        "BEGIN;\nUPDATE account SET balance = balance - 100 WHERE id = 1;\nUPDATE account SET balance = balance + 100 WHERE id = 2;\nCOMMIT;\n-- On failure before COMMIT: ROLLBACK;",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: rollback",
+          "narration": "Treat related writes as one unit. A migration changes the schema; a transaction protects consistency while a business operation updates related records.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L075_Transactions_Migrations_Data_Integrity.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L075_Transactions_Migrations_Data_Integrity.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to transactions. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using constraints.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Introduce a schema change safely and preserve data integrity during multi-step operations.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use rollback. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L075_Transactions_Migrations_Data_Integrity.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L075_Transactions_Migrations_Data_Integrity.docx#Part E - Debugging lab",
+      "instructions": [
+        "Introduce a backend defect involving transactions: invalid status code, missing validation, incorrect SQL relationship, permission leak or transaction error. The learner must show the failing request/test before applying the fix.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "Stock changes even though the order failed. Exercise the failure path and verify both tables from a new transaction. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L075_Transactions_Migrations_Data_Integrity.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L075_Transactions_Migrations_Data_Integrity.docx#Independent learner task",
+      "instructions": [
+        "Introduce a schema change safely and preserve data integrity during multi-step operations.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use rollback in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L075_Transactions_Migrations_Data_Integrity.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

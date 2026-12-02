@@ -1,0 +1,172 @@
+{
+  "lesson_id": "L024",
+  "title": "Functions, Parameters, Return Values & Scope",
+  "objective": "By the end of the lesson, the learner can use function declarations, parameters, return to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L024_Functions_Parameters_Return_Values_Scope.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Functions, Parameters, Return Values & Scope. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Refactor repeated logic into reusable functions and explain local versus outer scope.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Functions, Parameters, Return Values & Scope",
+          "narration": "By the end you can extract a discount calculation into a function and show that calling it twice leaves the original inputs untouched.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L024_Functions_Parameters_Return_Values_Scope.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Functions, Parameters, Return Values & Scope",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. HTML/CSS and introductory JavaScript, gained through CL01 or equivalent prior knowledge.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L024_Functions_Parameters_Return_Values_Scope.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L024_Functions_Parameters_Return_Values_Scope.docx#Part B - Core concepts",
+      "instructions": [
+        "function declarations",
+        "Functions package behaviour behind a name and explicit inputs. A useful function has a clear responsibility, predictable return value and minimal hidden dependency on outer state.",
+        "Instructor prompt: \"Where can you see function declarations in the current project, and what observable change would prove that it is working?\"",
+        "parameters",
+        "Functions package behaviour behind a name and explicit inputs. A useful function has a clear responsibility, predictable return value and minimal hidden dependency on outer state.",
+        "Instructor prompt: \"Where can you see parameters in the current project, and what observable change would prove that it is working?\"",
+        "return",
+        "Functions package behaviour behind a name and explicit inputs. A useful function has a clear responsibility, predictable return value and minimal hidden dependency on outer state.",
+        "Instructor prompt: \"Where can you see return in the current project, and what observable change would prove that it is working?\"",
+        "scope",
+        "Scope determines where a name is visible and which binding a piece of code refers to. Understanding scope prevents accidental reuse of variables and hidden dependencies.",
+        "Instructor prompt: \"Where can you see scope in the current project, and what observable change would prove that it is working?\"",
+        "pure functions",
+        "Functions package behaviour behind a name and explicit inputs. A useful function has a clear responsibility, predictable return value and minimal hidden dependency on outer state.",
+        "Instructor prompt: \"Where can you see pure functions in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Function declarations",
+          "narration": "Function declarations name reusable operations. Parameters receive inputs when you call them. Local scope keeps temporary names inside. Use return to send a value to the caller. Pure functions depend only on their inputs and avoid changing outside state, which makes predictions easier to test.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L024_Functions_Parameters_Return_Values_Scope.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L024_Functions_Parameters_Return_Values_Scope.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use an interactive browser application built with modern JavaScript and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (javascript):",
+        "function completionRate(completed, total) {\n  if (total === 0) return 0;\n  return completed / total;\n}\nconsole.log(completionRate(8, 10));",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: pure functions",
+          "narration": "Arguments supply values to local parameters. Returning the product hands it back to the caller, which can display it or use it in another calculation.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L024_Functions_Parameters_Return_Values_Scope.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L024_Functions_Parameters_Return_Values_Scope.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to function declarations. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using parameters.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Refactor repeated logic into reusable functions and explain local versus outer scope.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use pure functions. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L024_Functions_Parameters_Return_Values_Scope.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L024_Functions_Parameters_Return_Values_Scope.docx#Part E - Debugging lab",
+      "instructions": [
+        "Provide a small JavaScript defect involving function declarations: wrong value/type, stale state, missing event, incorrect condition or unhandled asynchronous failure. The learner must use DevTools evidence (console, breakpoint, network or DOM inspection) and state the hypothesis before editing.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "The function prints twelve but the caller receives undefined. Return the product from the function and log it at the call site. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L024_Functions_Parameters_Return_Values_Scope.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L024_Functions_Parameters_Return_Values_Scope.docx#Independent learner task",
+      "instructions": [
+        "Refactor repeated logic into reusable functions and explain local versus outer scope.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use pure functions in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L024_Functions_Parameters_Return_Values_Scope.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

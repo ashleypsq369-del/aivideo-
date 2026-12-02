@@ -1,0 +1,170 @@
+{
+  "lesson_id": "L054",
+  "title": "APIs with requests",
+  "objective": "By the end of the lesson, the learner can use HTTP client, requests, parameters to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L054_APIs_with_requests.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on APIs with requests. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Consume an API in Python and handle network/API failures.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "APIs with requests",
+          "narration": "By the end you can request a filtered dataset and handle an unexpected response without mistaking it for a successful data file.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L054_APIs_with_requests.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: APIs with requests",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. No prior Python required. Basic coding experience is useful but not mandatory.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L054_APIs_with_requests.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L054_APIs_with_requests.docx#Part B - Core concepts",
+      "instructions": [
+        "HTTP client",
+        "HTTP is the request-response protocol used by the web. Methods, URLs, headers, status codes and bodies together express what a client asks for and how a server responds.",
+        "Instructor prompt: \"Where can you see HTTP client in the current project, and what observable change would prove that it is working?\"",
+        "requests",
+        "Instructor prompt: \"Where can you see requests in the current project, and what observable change would prove that it is working?\"",
+        "parameters",
+        "Functions package behaviour behind a name and explicit inputs. A useful function has a clear responsibility, predictable return value and minimal hidden dependency on outer state.",
+        "Instructor prompt: \"Where can you see parameters in the current project, and what observable change would prove that it is working?\"",
+        "headers",
+        "Instructor prompt: \"Where can you see headers in the current project, and what observable change would prove that it is working?\"",
+        "JSON",
+        "JSON is a text format for structured data based on objects, arrays and primitive values. It is widely used to exchange data between web clients and servers.",
+        "Instructor prompt: \"Where can you see JSON in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "HTTP client",
+          "narration": "An HTTP client such as requests accepts parameters for the query string and headers for metadata. Inspect the status and response type before decoding JSON. A timeout keeps the calling program from waiting indefinitely for the remote service.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L054_APIs_with_requests.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L054_APIs_with_requests.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a practical Python automation or data-processing project and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (text):",
+        "Project evidence: requirements -> small testable functions -> error handling -> tests -> README with setup and usage -> repeatable run.",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: JSON",
+          "narration": "Distinguish a request timing out from an HTTP error and a malformed response body. Each failure occurs at a different step in the pipeline.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L054_APIs_with_requests.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L054_APIs_with_requests.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to HTTP client. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using requests.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Consume an API in Python and handle network/API failures.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use JSON. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L054_APIs_with_requests.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L054_APIs_with_requests.docx#Part E - Debugging lab",
+      "instructions": [
+        "Provide a Python script that fails or produces a subtly wrong result around HTTP client. The learner first reproduces it, reads the traceback/output, isolates the smallest failing input, then fixes the cause and adds a regression test or explicit check.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "An error page is passed to the JSON decoder. Inspect the status before decoding and handle invalid content separately. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L054_APIs_with_requests.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L054_APIs_with_requests.docx#Independent learner task",
+      "instructions": [
+        "Consume an API in Python and handle network/API failures.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use JSON in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L054_APIs_with_requests.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

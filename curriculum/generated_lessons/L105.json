@@ -1,0 +1,167 @@
+{
+  "lesson_id": "L105",
+  "title": "Documentation, Demo & Course Assessment",
+  "objective": "By the end of the lesson, the learner can use README, architecture note, demo script to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L105_Documentation_Demo_Course_Assessment.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Documentation, Demo & Course Assessment. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Submit the deployed CL05 application, technical documentation and a short recorded demonstration.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Documentation, Demo & Course Assessment",
+          "narration": "By the end you can prepare enough setup, design and deployment evidence for a new developer to reproduce your demonstration.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L105_Documentation_Demo_Course_Assessment.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Documentation, Demo & Course Assessment",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. Strong JavaScript, HTML/CSS and working knowledge of APIs. CL02 and CL04 or equivalent competence recommended.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L105_Documentation_Demo_Course_Assessment.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L105_Documentation_Demo_Course_Assessment.docx#Part B - Core concepts",
+      "instructions": [
+        "README",
+        "Documentation explains how to use, run, maintain or reason about a system. Good documentation records information that is difficult to infer from the code alone.",
+        "Instructor prompt: \"Where can you see README in the current project, and what observable change would prove that it is working?\"",
+        "architecture note",
+        "Instructor prompt: \"Where can you see architecture note in the current project, and what observable change would prove that it is working?\"",
+        "demo script",
+        "Instructor prompt: \"Where can you see demo script in the current project, and what observable change would prove that it is working?\"",
+        "deployment evidence",
+        "Deployment moves a tested build into an environment where users can access it. A reliable deployment is repeatable, has explicit configuration and includes a way to verify health after release.",
+        "Instructor prompt: \"Where can you see deployment evidence in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "README",
+          "narration": "The README should let a new developer run the project. An architecture note explains one design tradeoff. A demo script follows an observable user outcome. Deployment evidence records the version and the working public result.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L105_Documentation_Demo_Course_Assessment.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L105_Documentation_Demo_Course_Assessment.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a React/Next.js full-stack application and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (text):",
+        "Submission package: public deployment, repository, README, architecture note, setup instructions, test evidence and a concise demo that shows the main user journey.",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: deployment evidence",
+          "narration": "A deployed URL shows availability. Pair it with reproducible setup instructions, technical evidence and a demonstration of the assessed flow.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L105_Documentation_Demo_Course_Assessment.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L105_Documentation_Demo_Course_Assessment.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to README. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using architecture note.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Submit the deployed CL05 application, technical documentation and a short recorded demonstration.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use deployment evidence. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L105_Documentation_Demo_Course_Assessment.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L105_Documentation_Demo_Course_Assessment.docx#Part E - Debugging lab",
+      "instructions": [
+        "Introduce a UI/full-stack defect around README: incorrect state ownership, unnecessary effect, stale data, inaccessible feedback or server/client misuse. The learner should reproduce the user-visible problem and trace it through the relevant boundary.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "The demo shows only the home screen. Demonstrate a complete persisted action and point to its verification. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L105_Documentation_Demo_Course_Assessment.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L105_Documentation_Demo_Course_Assessment.docx#Independent learner task",
+      "instructions": [
+        "Submit the deployed CL05 application, technical documentation and a short recorded demonstration.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use deployment evidence in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L105_Documentation_Demo_Course_Assessment.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

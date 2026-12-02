@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<style>
+* {box-sizing:border-box}
+body {margin:0;width:1920px;height:1080px;overflow:hidden;background:#0a1726;color:#f3fcff;
+  font:28px/1.4 "Segoe UI",system-ui,sans-serif}
+#stage {width:100%;height:100%;position:relative;overflow:hidden;padding:62px 84px;
+  background:radial-gradient(ellipse at 68% 35%,#16394c,#0a1726 70%)}
+#art {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.illustration #art {display:block}
+.illustration::before {content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(90deg,#081322 3%,transparent 58%)}
+header,#content,footer {position:relative;z-index:2}
+header {display:flex;justify-content:space-between;color:#c4e3e9;letter-spacing:.16em;font-size:21px;font-weight:650;
+  border-bottom:1px solid #48707d;padding-bottom:18px}
+.illustration header {border-color:#7d969747}
+.eyebrow {margin:43px 0 8px;color:#7be8cf;letter-spacing:.16em;font-weight:750;font-size:23px}
+h1 {margin:0 0 34px;font-size:76px;line-height:1.05;letter-spacing:-.044em}
+.illustration h1 {font-size:106px;max-width:750px;margin-top:24px;line-height:1.02}
+.illustration .eyebrow {margin-top:180px}
+#hook {max-width:650px;color:#bde9df;font-size:36px}
+.board {display:grid;grid-template-columns:630px 1fr;gap:64px;align-items:start}
+.panel {background:#122537;border:1px solid #45687a;border-radius:22px;overflow:hidden}
+.panel h2 {font-size:25px;letter-spacing:.045em;background:#1a3448;padding:17px 24px;margin:0;color:#e4f8ff}
+pre {font:28px/1.6 Consolas,monospace;color:#dbf9f0;margin:22px 14px;white-space:pre-wrap}
+.line {display:block;padding:0 12px;border-left:4px solid transparent}
+.line.active {background:#22564f;border-color:#76e9c9}
+.line.wrong {background:#53383d;border-color:#ff9b83}
+.readout {margin:18px 24px 24px;color:#a8d9df;font-size:25px}
+.live {position:relative;width:100%;height:550px}
+.toolbar {display:flex;align-items:center;gap:20px;height:58px;color:#deedf4;font-size:25px}
+.value {padding:5px 17px;background:#234a60;border-radius:8px;font-variant-numeric:tabular-nums}
+#track {height:3px;background:#375c71;position:relative;width:290px;margin:0 7px}
+#marker {position:absolute;left:var(--position);top:50%;width:22px;height:22px;border:3px solid #e3fffa;
+  transform:translate(-50%,-50%);background:#2bd6a5;border-radius:50%;box-shadow:0 0 16px #36e4b9c9}
+#viewport {position:relative;width:max-content;border:3px solid #86aeb9;background:#edfaf7;
+  border-radius:17px;overflow:hidden;margin-top:16px;box-shadow:0 16px 40px #02080d7a}
+iframe {display:block;border:0;height:410px}
+.image iframe {height:540px}
+#cursor {position:absolute;top:265px;left:var(--cursor-x);width:56px;height:56px;display:grid;place-items:center;
+  background:#0a1726e8;color:#87edda;font-size:28px;border:2px solid #7eede0;border-radius:50%;pointer-events:none}
+#gridOverlay {position:absolute;pointer-events:none;left:24px;right:24px;top:153px;bottom:18px;
+  display:grid;gap:16px;opacity:.75}
+#gridOverlay span {border:2px dashed #007c72;border-radius:8px;box-shadow:inset 0 0 0 1px #c5fef3}
+#status {position:absolute;left:18px;bottom:18px;padding:6px 11px;border-radius:7px;
+  background:#e6f9f1;color:#113a4b;font-size:22px;font-weight:750}
+footer {position:absolute;left:84px;right:84px;bottom:62px;display:flex;align-items:center;justify-content:space-between;gap:40px}
+#lower {font-size:27px;background:#163747;border-left:5px solid #7be8cf;padding:12px 20px;border-radius:0 9px 9px 0}
+#number {color:#9ebdca;font-size:22px;letter-spacing:.13em;white-space:nowrap}
+.blueprint #content .board {align-items:start}
+.diagram {padding:34px;background-color:#102d42;background-image:linear-gradient(#34516a62 1px,transparent 1px),
+  linear-gradient(90deg,#34516a62 1px,transparent 1px);background-size:30px 30px;
+  border:1px solid #517f98;border-radius:22px}
+.diagram svg {display:block;width:100%;height:374px;color:#7aebdc}
+.diagram path,.diagram rect,.diagram line {fill:none;stroke:currentColor;stroke-width:3.5;stroke-linejoin:round}
+.diagram text {font:26px "Segoe UI",sans-serif;fill:#dcf9fb}
+.instructions {display:flex;gap:27px}
+.instruction {background:#143047;border:1px solid #466a83;border-radius:22px;flex:1;padding:25px;min-height:290px}
+.instruction b {display:block;font-size:31px;margin-bottom:14px}
+.instruction p {color:#b9d4de;font-size:26px}
+kbd {display:inline-block;border:1px solid #6899a9;background:#244860;border-radius:7px;font:23px Consolas;padding:7px}
+.matrix {display:flex;gap:28px}
+.metric {flex:1;background:#143047;border:1px solid #426783;border-radius:18px;padding:24px;color:#badddf}
+.metric strong {display:block;color:#f3fcff;font-size:37px;margin:5px 0}
+.meter {height:10px;border-radius:15px;background:#204b62;margin-top:24px;overflow:hidden}
+.meter i {display:block;height:100%;background:#78e8ce;border-radius:15px;width:calc(var(--fill) * var(--p) * 100%)}
+</style>
+<div id="stage">
+  <img id="art" alt="">
+  <header><span>MAYOBA CODELAUNCH · CL01</span><span>HTML & CSS WORKSHOP</span></header>
+  <section id="content">
+    <p class="eyebrow" id="label"></p><h1 id="title"></h1>
+    <div id="body"></div>
+  </section>
+  <footer><div id="lower"></div><div id="number">WEEK 3 · DAY 5</div></footer>
+</div>
+<script>
+(() => {
+const shot = /*STORYBOARD*/null;
+const element = id => document.getElementById(id);
+const root = element('stage');
+root.className = shot.visual;
+element('title').textContent = shot.title;
+element('label').textContent = shot.label;
+element('lower').textContent = shot.caption;
+const body = element('body');
+
+function codePanel(lines, readout = '', title = 'style.css') {
+  const panel = document.createElement('section');
+  panel.className = 'panel';
+  panel.innerHTML = '<h2></h2><pre></pre><p class="readout"></p>';
+  panel.querySelector('h2').textContent = title;
+  panel.querySelector('p').textContent = readout;
+  lines.forEach((text, index) => {
+    const line = document.createElement('span');
+    line.className = index === 0 ? 'line active' : 'line';
+    line.textContent = text;
+    panel.querySelector('pre').append(line);
+  });
+  return panel;
+}
+
+const art = element('art');
+let liveFrame;
+let browserCode;
+let lastRule;
+window.sceneReady = Promise.resolve();
+if (shot.visual === 'illustration') {
+  art.src = shot.illustration;
+  window.sceneReady = art.decode();
+  body.innerHTML = '<p id="hook">Start narrow. Add room when the content needs it.</p>';
+}
+if (shot.visual === 'blueprint') {
+  body.className = 'board';
+  body.append(codePanel(['grid-template-columns:', '  minmax(0, 1fr);'],
+    'One flexible track takes the available space.'));
+  body.insertAdjacentHTML('beforeend', '<div class="diagram"><svg viewBox="0 0 950 374" aria-label="One grid track contains two project cards"><path d="M155 48 H795 M155 36 V60 M795 36 V60"/><text x="340" y="33">One flexible track</text><rect x="155" y="75" width="640" height="270" rx="15"/><rect x="190" y="108" width="570" height="84" rx="14"/><rect x="190" y="216" width="570" height="84" rx="14"/><text x="225" y="157">Project card A</text><text x="225" y="268">Project card B</text></svg></div>');
+}
+if (shot.visual === 'tools') {
+  body.innerHTML = '<div class="instructions"><div class="instruction"><b>1. Open DevTools</b><kbd>Ctrl + Shift + I</kbd><p>Mac: ⌘ + Option + I</p></div><div class="instruction"><b>2. Toggle device mode</b><kbd>Ctrl + Shift + M</kbd><p>Mac: ⌘ + Shift + M</p></div><div class="instruction"><b>3. Resize the page</b><kbd>Responsive</kbd><p>Enter a width or drag the viewport edge. Use the Elements and Styles panels to inspect rules.</p></div></div>';
+}
+if (shot.visual === 'verify') {
+  body.innerHTML = '<div class="matrix"><div class="metric" style="--fill:.38">Phone<strong>390 px</strong><span>1 track</span><div class="meter"><i></i></div></div><div class="metric" style="--fill:.75">Tablet<strong>768 px</strong><span>2 tracks</span><div class="meter"><i></i></div></div><div class="metric" style="--fill:1">Desktop<strong>1024 px</strong><span>2 tracks</span><div class="meter"><i></i></div></div></div>';
+}
+if (shot.visual === 'browser' || shot.visual === 'image') {
+  body.className = 'board';
+  const lines = shot.visual === 'image'
+    ? ['img {', '  max-width: 100%;', '  height: auto;', '}']
+    : ['@media (min-width: 720px) {', '  .projects {', '    grid-template-columns:', '      repeat(2, minmax(0, 1fr));', '  }', '}'];
+  browserCode = codePanel(lines, '', 'style.css · rule under test');
+  body.append(browserCode);
+  body.insertAdjacentHTML('beforeend', '<div class="live"><div class="toolbar">Browser viewport <span id="width" class="value"></span><div id="track"><span id="marker"></span></div></div><div id="viewport"><iframe title="Live portfolio"></iframe><div id="gridOverlay"></div><div id="status"></div></div><span id="cursor" aria-hidden="true">↔</span></div>');
+  liveFrame = body.querySelector('iframe');
+  liveFrame.style.width = shot.start_width + 'px';
+  window.sceneReady = new Promise(resolve => liveFrame.addEventListener('load', resolve, {once:true}));
+  liveFrame.srcdoc = shot.demo;
+}
+
+function drawBrowser(progress) {
+  let width = Math.round(shot.start_width + (shot.end_width - shot.start_width) * progress);
+  if (shot.start_width === 700) {
+    // Hold the exact boundary long enough to read both measurements.
+    if (progress >= .27 && progress < .44) width = 719;
+    if (progress >= .44 && progress < .72) width = 720;
+    if (progress >= .72) width = Math.round(720 + 50 * (progress-.72)/.28);
+  }
+  const wrong = shot.rule === 'wrong' || (shot.rule === 'fix' && progress < .32);
+  if (shot.rule === 'fix') {
+    width = progress < .32 ? shot.start_width
+      : Math.round(shot.start_width + (shot.end_width - shot.start_width) * (progress-.32)/.68);
+  }
+  liveFrame.style.width = width + 'px';
+  const view = liveFrame.contentWindow;
+  const document = liveFrame.contentDocument;
+  if (wrong !== lastRule) {
+    document.getElementById('media').textContent = '@media (' + (wrong ? 'max' : 'min') +
+      '-width: 720px) { .projects { grid-template-columns: repeat(2,minmax(0,1fr)); }}';
+    lastRule = wrong;
+  }
+  const grid = document.querySelector('.projects');
+  const columns = view.getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+  const expected = (wrong ? width <= 720 : width >= 720) ? 2 : 1;
+  const image = document.querySelector('.projects img');
+  if (view.innerWidth !== width || columns !== expected || document.documentElement.scrollWidth !== width ||
+      (image && (image.clientWidth > image.parentElement.clientWidth ||
+        Math.abs(image.clientWidth/image.clientHeight - 3) > .04))) {
+    throw Error('Responsive example failed at ' + width + 'px: ' +
+      JSON.stringify({viewport:view.innerWidth, columns, expected,
+        scrollWidth:document.documentElement.scrollWidth,
+        image:image && [image.clientWidth,image.clientHeight,image.parentElement.clientWidth]}));
+  }
+  if (shot.visual !== 'image') {
+    const first = browserCode.querySelector('.line');
+    first.textContent = '@media (' + (wrong ? 'max' : 'min') + '-width: 720px) {';
+    first.classList.toggle('wrong', wrong);
+  }
+  browserCode.querySelector('.readout').textContent = shot.visual === 'image'
+    ? 'Image: ' + image.clientWidth + ' CSS px · 3:1 aspect ratio'
+    : 'Media query ' + (columns === 2 ? 'matches' : 'does not match');
+  element('width').textContent = width + ' CSS px';
+  element('track').style.setProperty('--position', Math.max(0,Math.min(100,(width-350)/5))+'%');
+  element('cursor').style.setProperty('--cursor-x', width-1+'px');
+  element('status').textContent = columns + (columns === 1 ? ' grid track' : ' grid tracks');
+  const overlay = element('gridOverlay');
+  const count = shot.visual === 'image' ? 0 : columns;
+  if (overlay.childElementCount !== count) {
+    overlay.replaceChildren(...Array.from({length:count}, () => window.document.createElement('span')));
+    overlay.style.gridTemplateColumns = 'repeat(' + columns + ',minmax(0,1fr))';
+  }
+}
+
+window.drawFrame = progress => {
+  const eased = 1-Math.pow(1-progress,3);
+  element('title').style.transform = 'translateY(' + (1-eased)*23 + 'px)';
+  element('title').style.opacity = Math.max(.18,eased);
+  element('lower').style.transform = 'translateX(' + (1-eased)*-36 + 'px)';
+  element('lower').style.opacity = Math.max(.15,eased);
+  if (art.src) art.style.transform = 'scale(' + (1.025+.035*progress) + ') translateX(' + (4-8*progress) + 'px)';
+  if (shot.visual === 'tools') {
+    [...body.children].forEach((node,index) => {
+      const show = Math.min(1, Math.max(.18,progress*2.3-index*.28));
+      node.style.opacity = show;
+      node.style.transform = 'translateY(' + (1-show)*24 + 'px)';
+    });
+  }
+  if (shot.visual === 'blueprint') {
+    body.querySelectorAll('svg path,svg rect').forEach((shape,index) => {
+      const length = shape.getTotalLength();
+      shape.style.strokeDasharray = length;
+      shape.style.strokeDashoffset = length * (1-Math.min(1,Math.max(0,progress*1.7-index*.15)));
+    });
+  }
+  if (shot.visual === 'verify') body.style.setProperty('--p', progress);
+  if (liveFrame) drawBrowser(progress);
+  return true;
+};
+})();
+</script>
+</html>

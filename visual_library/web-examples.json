@@ -1,0 +1,92 @@
+{
+  "network": {
+    "title": "Follow a request and response",
+    "explain": "When you open an online page, your browser sends an HTTP request. A web server replies with a response. The browser reads the HTML and requests the stylesheet, scripts, and images it references. Locally, your editor changes files and your terminal shows where they are.",
+    "example": [
+      "Verify the project in your terminal",
+      "Type P W D and press Enter to print the working directory. Type L S and press Enter to list its files. Compare that list with the files shown in your editor.",
+      "$ pwd\n$ ls",
+      "…/web-foundations\nindex.html  style.css  script.js"
+    ],
+    "debug": [
+      "Find the missing stylesheet",
+      "The browser asks for style dot CSS, but the file is named styles dot CSS. Look for the failed load in DevTools. Match the filename and reload.",
+      "<link rel=\"stylesheet\"\n      href=\"style.css\">",
+      "Network: style.css failed\nRename styles.css to style.css\nReload"
+    ],
+    "question": "Which command prints the working directory?",
+    "answer": "Use P W D to print the working directory."
+  },
+  "tree": {
+    "title": "See how HTML elements nest",
+    "explain": "The doctype tells the browser to use standards mode. The HTML element contains head and body. Head provides information such as the tab title. Body contains the visible page. Child elements sit inside their parents. Close the child before closing its parent.",
+    "example": [
+      "Build a semantic page",
+      "Put the visible page title in a header. Then add main with a section, a heading, and a paragraph. Open the result and trace each visible item back to its element.",
+      "<header><h1>My site</h1></header>\n<main>\n  <section>\n    <h2>About</h2>\n    <p>Welcome.</p>\n  </section>\n</main>",
+      "My site\n\nAbout\nWelcome."
+    ],
+    "debug": [
+      "Repair a nesting mistake",
+      "Try placing a section inside a paragraph. The browser closes the paragraph early. Inspect the resulting tree in Elements. Move the paragraph inside the section, then reload and check the tree.",
+      "<p>\n  <section>Welcome</section>\n</p>",
+      "<section>\n  <p>Welcome</p>\n</section>"
+    ],
+    "question": "Where does the browser tab title go?",
+    "answer": "Put the title element inside head."
+  },
+  "paths": {
+    "title": "Trace a relative image path",
+    "explain": "A relative path starts from the folder that contains the current HTML file. The image source in this example goes into the images folder to find garden dot JPEG. An anchor uses H ref for its destination. A hash can jump to the element with the matching ID. Alternative text describes the image's useful information.",
+    "example": [
+      "Link to a section and load a picture",
+      "Click About to jump to the element with the matching ID. The second link opens an external site. The image loads from the images folder, and its alternative text describes the seedlings shown.",
+      "<a href=\"#about\">About</a>\n<a href=\"https://example.org\">Example</a>\n<section id=\"about\">…</section>\n<img src=\"images/garden.jpg\"\n     alt=\"Seedlings in a garden\">",
+      "#about → About section\nExample → external page\nimages/garden.jpg → picture"
+    ],
+    "debug": [
+      "Diagnose a broken image",
+      "The image stays blank after you reload. Read its source attribute in Elements. It says image, singular, while the folder is called images. Add the missing letter, save, and reload.",
+      "src=\"image/garden.jpg\"",
+      "src=\"images/garden.jpg\"\nReload → picture appears"
+    ],
+    "question": "What must match the ID in an anchor link?",
+    "answer": "The text after the hash must match the element ID."
+  },
+  "cascade": {
+    "title": "See which CSS declaration wins",
+    "explain": "A selector identifies every element a rule applies to. A declaration sets a property and a value. Some properties, like color, inherit. When normal declarations from the same cascade layer compete on one element, a more specific selector wins. If specificity ties, the later declaration wins.",
+    "example": [
+      "Link and style the page",
+      "Link style dot CSS from the HTML head. In the stylesheet, choose a readable font, center the main area with automatic margins, then give the navigation links room with gap.",
+      "<link rel=\"stylesheet\" href=\"style.css\">",
+      "body { font-family: system-ui; }\nmain { max-width: 65ch;\n       margin-inline: auto; padding: 1rem; }\nnav { display: flex; gap: 1rem; }"
+    ],
+    "debug": [
+      "Inspect the rule that won",
+      "You expect blue but see teal. Inspect the paragraph in DevTools. The class selector intro beats the element selector P here. Styles shows the overridden rule, and Computed shows the actual color.",
+      "<p class=\"intro\">Hello, web!</p>\np { color: blue; }\n.intro { color: teal; }",
+      "Computed color → teal\n.intro is more specific than p"
+    ],
+    "question": "Which wins here, P or the class selector intro?",
+    "answer": "The class selector intro has greater specificity."
+  },
+  "script": {
+    "title": "Load a script and see it run",
+    "explain": "HTML sets up the page, CSS styles it, and JavaScript adds behavior. An external script has a source path. With defer on a classic external script, the browser can fetch it while reading the page and run it after parsing the HTML. Open the DevTools Console to check what happened.",
+    "example": [
+      "Run your first console statement",
+      "Link script dot J S in the HTML head, then save a console log statement in that file. Open DevTools and choose Console. Reload the page and look for your message.",
+      "index.html\n<script src=\"script.js\" defer></script>\n\nscript.js\nconsole.log(\"Ready\");",
+      "DevTools Console\n> Ready"
+    ],
+    "debug": [
+      "Read the error and fix the statement",
+      "Add an extra G to log and reload. The Console shows a type error and a line number. Go to the line, fix the spelling, save, and reload. The message should return.",
+      "console.logg(\"Ready\");",
+      "TypeError at script.js:1\nconsole.log(\"Ready\");\n> Ready"
+    ],
+    "question": "Where does console dot log show the message?",
+    "answer": "Look in the DevTools Console."
+  }
+}

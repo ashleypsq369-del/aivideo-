@@ -203,7 +203,8 @@ def test_storyboard_rejects_ungrounded():
 # ── end-to-end video ─────────────────────────────────────────────────────────
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
-def test_end_to_end_video_matches_timeline():
+def test_end_to_end_video_matches_timeline(monkeypatch):
+    monkeypatch.setenv("AIVIDEO_ENV", "test")
     with tempfile.TemporaryDirectory() as d:
         r = build_video(LESSON, d, engine="mock", quality="draft")
         video_path = os.path.join(d, "lesson.mp4")
@@ -219,9 +220,15 @@ def test_end_to_end_video_matches_timeline():
 
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
-def test_qa_report_created():
+def test_qa_report_created(monkeypatch):
+    monkeypatch.setenv("AIVIDEO_ENV", "test")
     with tempfile.TemporaryDirectory() as d:
         r = build_video(LESSON, d, engine="mock", quality="draft")
         assert "qa" in r
         assert os.path.exists(os.path.join(d, "07_qa_report.json"))
+        assert os.path.exists(os.path.join(d, "07_teaching_report.json"))
+        assert os.path.exists(os.path.join(d, "lesson_spec.json"))
+        assert os.path.exists(os.path.join(d, "visual_plan.json"))
+        assert all(entry["chunk_id"] == r["plan"]["scenes"][entry["scene"]]["chunk_id"]
+                   for entry in r["timeline"])
         assert r["qa"]["total"] > 0

@@ -1,0 +1,168 @@
+{
+  "lesson_id": "L078",
+  "title": "Backend Testing",
+  "objective": "By the end of the lesson, the learner can use unit/integration tests, test database, fixtures to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L078_Backend_Testing.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Backend Testing. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Create an automated backend test suite covering happy paths and failure cases.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Backend Testing",
+          "narration": "By the end you can exercise an API operation against an isolated test database and check both its response and its stored effect.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L078_Backend_Testing.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Backend Testing",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. Programming fundamentals. For the taught implementation, learners should be comfortable with Python or complete the supplied Python bridge material.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L078_Backend_Testing.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L078_Backend_Testing.docx#Part B - Core concepts",
+      "instructions": [
+        "unit/integration tests",
+        "Testing compares actual behaviour with expected behaviour. Effective tests are selected by risk and provide fast evidence that important behaviour still works.",
+        "Instructor prompt: \"Where can you see unit/integration tests in the current project, and what observable change would prove that it is working?\"",
+        "test database",
+        "Testing compares actual behaviour with expected behaviour. Effective tests are selected by risk and provide fast evidence that important behaviour still works.",
+        "Instructor prompt: \"Where can you see test database in the current project, and what observable change would prove that it is working?\"",
+        "fixtures",
+        "Instructor prompt: \"Where can you see fixtures in the current project, and what observable change would prove that it is working?\"",
+        "API tests",
+        "Testing compares actual behaviour with expected behaviour. Effective tests are selected by risk and provide fast evidence that important behaviour still works.",
+        "Instructor prompt: \"Where can you see API tests in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Unit/integration tests",
+          "narration": "For unit/integration tests, isolate a business rule first and then connect it to actual storage. Fixtures establish known rows in the test database. API tests assert the response and the stored result so success cannot hide a missing write.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L078_Backend_Testing.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L078_Backend_Testing.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a FastAPI and PostgreSQL backend service and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (python):",
+        "def test_create_project_requires_auth(client):\n    response = client.post(\"/projects\", json={\"title\": \"Test\", \"year\": 2026})\n    assert response.status_code == 401\n\ndef test_owner_can_create_project(auth_client):\n    response = auth_client.post(\"/projects\", json={\"title\": \"Test\", \"year\": 2026})\n    assert response.status_code == 201",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: API tests",
+          "narration": "Use independent fixtures so each test states its starting conditions. Exercise failure cases alongside the happy path and inspect database state after the request.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L078_Backend_Testing.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L078_Backend_Testing.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to unit/integration tests. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using test database.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Create an automated backend test suite covering happy paths and failure cases.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use API tests. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L078_Backend_Testing.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L078_Backend_Testing.docx#Part E - Debugging lab",
+      "instructions": [
+        "Introduce a backend defect involving unit/integration tests: invalid status code, missing validation, incorrect SQL relationship, permission leak or transaction error. The learner must show the failing request/test before applying the fix.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "A test succeeds only after another test has created data. Create its records in the fixture and rerun it alone. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L078_Backend_Testing.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L078_Backend_Testing.docx#Independent learner task",
+      "instructions": [
+        "Create an automated backend test suite covering happy paths and failure cases.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use API tests in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L078_Backend_Testing.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

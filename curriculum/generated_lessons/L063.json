@@ -1,0 +1,167 @@
+{
+  "lesson_id": "L063",
+  "title": "Relational Data Modelling",
+  "objective": "By the end of the lesson, the learner can use entities, primary/foreign keys, relationships to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L063_Relational_Data_Modelling.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Relational Data Modelling. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Design a relational schema for the course backend project before writing database code.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Relational Data Modelling",
+          "narration": "By the end you can design customer and order tables so one customer can have several orders without duplicating contact details.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L063_Relational_Data_Modelling.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Relational Data Modelling",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. Programming fundamentals. For the taught implementation, learners should be comfortable with Python or complete the supplied Python bridge material.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L063_Relational_Data_Modelling.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L063_Relational_Data_Modelling.docx#Part B - Core concepts",
+      "instructions": [
+        "entities",
+        "Instructor prompt: \"Where can you see entities in the current project, and what observable change would prove that it is working?\"",
+        "primary/foreign keys",
+        "A primary key uniquely identifies a row. A foreign key references a key in another table and allows the database to enforce relationships between records.",
+        "Instructor prompt: \"Where can you see primary/foreign keys in the current project, and what observable change would prove that it is working?\"",
+        "relationships",
+        "Instructor prompt: \"Where can you see relationships in the current project, and what observable change would prove that it is working?\"",
+        "normalisation",
+        "Database normalisation organises data to reduce redundant storage and update anomalies. The goal is a sound data model, not the maximum possible number of tables.",
+        "Instructor prompt: \"Where can you see normalisation in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Entities",
+          "narration": "Entities describe the things stored. Primary/foreign keys give each row an identity and link it to another table. These relationships let many orders reference one customer. Normalisation stores the customer's contact details once so one edit updates the authoritative record.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L063_Relational_Data_Modelling.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L063_Relational_Data_Modelling.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a FastAPI and PostgreSQL backend service and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (sql):",
+        "CREATE TABLE project (\n  id BIGSERIAL PRIMARY KEY,\n  title TEXT NOT NULL,\n  owner_id BIGINT NOT NULL REFERENCES app_user(id)\n);",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: normalisation",
+          "narration": "Model the relationship before adding fields. A foreign key identifies the parent record without repeating all customer information in every order.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L063_Relational_Data_Modelling.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L063_Relational_Data_Modelling.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to entities. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using primary/foreign keys.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Design a relational schema for the course backend project before writing database code.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use normalisation. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L063_Relational_Data_Modelling.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L063_Relational_Data_Modelling.docx#Part E - Debugging lab",
+      "instructions": [
+        "Introduce a backend defect involving entities: invalid status code, missing validation, incorrect SQL relationship, permission leak or transaction error. The learner must show the failing request/test before applying the fix.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "An order references a customer that does not exist. Enforce a foreign key and test the rejected insert. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L063_Relational_Data_Modelling.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L063_Relational_Data_Modelling.docx#Independent learner task",
+      "instructions": [
+        "Design a relational schema for the course backend project before writing database code.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use normalisation in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L063_Relational_Data_Modelling.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

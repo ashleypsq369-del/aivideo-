@@ -1,0 +1,167 @@
+{
+  "lesson_id": "L056",
+  "title": "Filesystem Automation",
+  "objective": "By the end of the lesson, the learner can use pathlib, glob, rename/move/copy to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L056_Filesystem_Automation.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Filesystem Automation. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Automate a repetitive file-management task safely on a test folder.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Filesystem Automation",
+          "narration": "By the end you can organise a sample folder twice and verify that a second run preserves every intended file and name.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L056_Filesystem_Automation.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Filesystem Automation",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. No prior Python required. Basic coding experience is useful but not mandatory.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L056_Filesystem_Automation.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L056_Filesystem_Automation.docx#Part B - Core concepts",
+      "instructions": [
+        "pathlib",
+        "pathlib represents filesystem paths as objects and offers safer, cross-platform path operations than hand-building path strings.",
+        "Instructor prompt: \"Where can you see pathlib in the current project, and what observable change would prove that it is working?\"",
+        "glob",
+        "Instructor prompt: \"Where can you see glob in the current project, and what observable change would prove that it is working?\"",
+        "rename/move/copy",
+        "Instructor prompt: \"Where can you see rename/move/copy in the current project, and what observable change would prove that it is working?\"",
+        "idempotence",
+        "An operation is idempotent when repeating it produces the same final state as performing it once. Idempotence is especially valuable in automation, APIs and retryable workflows.",
+        "Instructor prompt: \"Where can you see idempotence in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Pathlib",
+          "narration": "Use pathlib and glob to select only the expected input files. Decide among rename/move/copy by whether the original must remain. For idempotence, define what happens when the destination already exists, then repeat the workflow on a disposable sample.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L056_Filesystem_Automation.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L056_Filesystem_Automation.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a practical Python automation or data-processing project and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (text):",
+        "Project evidence: requirements -> small testable functions -> error handling -> tests -> README with setup and usage -> repeatable run.",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: idempotence",
+          "narration": "Plan file operations in a test directory before applying them. Checking the destination first makes the collision policy visible and repeatable.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L056_Filesystem_Automation.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L056_Filesystem_Automation.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to pathlib. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using glob.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Automate a repetitive file-management task safely on a test folder.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use idempotence. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L056_Filesystem_Automation.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L056_Filesystem_Automation.docx#Part E - Debugging lab",
+      "instructions": [
+        "Provide a Python script that fails or produces a subtly wrong result around pathlib. The learner first reproduces it, reads the traceback/output, isolates the smallest failing input, then fixes the cause and adds a regression test or explicit check.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "The second run would overwrite a previous output. Detect existing destinations and verify a second dry run has the intended effect. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L056_Filesystem_Automation.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L056_Filesystem_Automation.docx#Independent learner task",
+      "instructions": [
+        "Automate a repetitive file-management task safely on a test folder.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use idempotence in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L056_Filesystem_Automation.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

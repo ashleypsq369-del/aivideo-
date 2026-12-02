@@ -1,0 +1,169 @@
+{
+  "lesson_id": "L053",
+  "title": "Testing with pytest",
+  "objective": "By the end of the lesson, the learner can use unit tests, assertions, fixtures to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L053_Testing_with_pytest.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Testing with pytest. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Write automated tests for existing functions and use failing tests to drive a fix.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Testing with pytest",
+          "narration": "By the end you can turn an edge-case failure into a repeatable test and show the difference before and after repairing the function.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L053_Testing_with_pytest.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Testing with pytest",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. No prior Python required. Basic coding experience is useful but not mandatory.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L053_Testing_with_pytest.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L053_Testing_with_pytest.docx#Part B - Core concepts",
+      "instructions": [
+        "unit tests",
+        "A unit test checks a small, isolated piece of behaviour. Useful unit tests focus on observable results and important edge cases instead of implementation details.",
+        "Instructor prompt: \"Where can you see unit tests in the current project, and what observable change would prove that it is working?\"",
+        "assertions",
+        "Instructor prompt: \"Where can you see assertions in the current project, and what observable change would prove that it is working?\"",
+        "fixtures",
+        "Instructor prompt: \"Where can you see fixtures in the current project, and what observable change would prove that it is working?\"",
+        "test organisation",
+        "Testing compares actual behaviour with expected behaviour. Effective tests are selected by risk and provide fast evidence that important behaviour still works.",
+        "Instructor prompt: \"Where can you see test organisation in the current project, and what observable change would prove that it is working?\"",
+        "edge cases",
+        "Instructor prompt: \"Where can you see edge cases in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Unit tests",
+          "narration": "Unit tests exercise one behaviour at a time. Assertions compare actual and expected results. Fixtures supply consistent starting data. Use test organisation to group behaviours and include edge cases such as an empty list and a single item.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L053_Testing_with_pytest.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L053_Testing_with_pytest.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a practical Python automation or data-processing project and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (python):",
+        "def test_completion_rate():\n    assert completion_rate(5, 10) == 0.5\n\ndef test_zero_total_rejected():\n    with pytest.raises(ValueError):\n        completion_rate(1, 0)",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: edge cases",
+          "narration": "Start with a concrete input and expected value. Read the failing assertion before changing the function. Running the same test after the repair shows which behaviour was restored.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L053_Testing_with_pytest.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L053_Testing_with_pytest.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to unit tests. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using assertions.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Write automated tests for existing functions and use failing tests to drive a fix.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use edge cases. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L053_Testing_with_pytest.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L053_Testing_with_pytest.docx#Part E - Debugging lab",
+      "instructions": [
+        "Provide a Python script that fails or produces a subtly wrong result around unit tests. The learner first reproduces it, reads the traceback/output, isolates the smallest failing input, then fixes the cause and adds a regression test or explicit check.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "Changing the expected value to three makes a broken implementation pass. Keep the requirement fixed and correct the implementation. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L053_Testing_with_pytest.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L053_Testing_with_pytest.docx#Independent learner task",
+      "instructions": [
+        "Write automated tests for existing functions and use failing tests to drive a fix.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use edge cases in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L053_Testing_with_pytest.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

@@ -4,16 +4,33 @@ Run:  uvicorn app:app --port 8080
 """
 import hashlib
 import os
+import re
+import shutil
+from pathlib import Path
 import threading
 import uuid
+from urllib.parse import quote
+from datetime import datetime, timezone
+from typing import Literal
+from xml.etree.ElementTree import ParseError
+from zipfile import BadZipFile
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, Field, PrivateAttr
 
-from aivideo.db import init_db, create_job, update_job, get_job, list_jobs, index_video
+from aivideo.db import init_db, create_job, update_job, get_job, list_jobs, index_video, record_job_stage, get_job_stages
+from aivideo.teacher.personas.schema import TeacherId
+from aivideo.design.lesson_designer import Audience
+from aivideo.visual_director import preview_visuals
+from aivideo.course import read_course
+from aivideo import curriculum
+from aivideo.curriculum_api import router as curriculum_router
 from aivideo.pipeline import build_video
+from aivideo.media_files import MediaFiles
+from aivideo.responsive_lesson import TITLE as RESPONSIVE_TITLE, build_responsive_lesson
+from aivideo.tts import KOKORO_ARTISTS
 
 BASE     = os.path.dirname(os.path.abspath(__file__))
 JOBS_DIR = os.path.join(BASE, "output", "jobs")
@@ -23,58 +40,172 @@ os.makedirs(JOBS_DIR, exist_ok=True)
 init_db()
 
 app = FastAPI(title="aivideo Studio")
+app.include_router(curriculum_router)
+studio_origin = os.environ.get("AIVIDEO_STUDIO_ORIGIN", "").strip().rstrip("/")
+
+
+@app.middleware("http")
+async def check_browser_write_origin(request: Request, call_next):
+    origin = request.headers.get("origin")
+    local_origin = f"{request.url.scheme}://{request.url.netloc}"
+    if request.method == "POST" and origin and origin not in (local_origin, studio_origin):
+        return JSONResponse({"detail": "This Studio origin is not allowed."}, status_code=403)
+    return await call_next(request)
+
+
+if studio_origin:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[studio_origin],
+        allow_methods=["GET", "HEAD", "POST"],
+        allow_headers=["Content-Type", "Range"],
+    )
 
 
 # ── request model ─────────────────────────────────────────────────────────────
 class JobRequest(BaseModel):
+    _curriculum: dict | None = PrivateAttr(default=None)
     text: str
     topic: str | None = None
-    engine: str = "edge_tts"
-    voice: str | None = "en-US-AriaNeural"
+    engine: str = "kokoro"
+    voice: str | None = None
     use_claude: bool = False
+    independent: bool = False
+    planner_mode: Literal["basic", "local", "cloud"] | None = None
+    audience: Audience | None = None
+    teacher_id: TeacherId | None = None
     format: str = "deep_dive"
     length: str = "default"
     focus: str = ""
     style: str = "auto"
-    quality: str = "standard"
+    research_topic: str = ""
     quality: str = "standard"       # draft | standard | cinematic
+    reduced_motion: bool = False
+    low_bandwidth: bool = False
 
 
 # ── background worker ─────────────────────────────────────────────────────────
-def _run(job_id: str, req: JobRequest) -> None:
+_render_lock = threading.Lock()
+_worker_started = datetime.now(timezone.utc).isoformat()
+
+
+_controls = threading.Condition()
+_active_jobs = set()
+
+
+class RenderStopped(BaseException):
+    """Unwind through stage-level recovery handlers when the user ends a job."""
+
+
+def _checkpoint(job_id):
+    released_slot = False
+    while True:
+        with _controls:
+            row = get_job(job_id)
+            state = row["state"] if row else "cancelled"
+            if state in ("pausing", "paused"):
+                if job_id in _active_jobs and not released_slot:
+                    _render_lock.release()
+                    released_slot = True
+                if state == "pausing":
+                    update_job(job_id, state="paused", status="Paused at a render checkpoint")
+                _controls.wait(timeout=1)
+                continue
+        if released_slot:
+            _render_lock.acquire()
+            released_slot = False
+            continue
+        if state in ("stopping", "cancelled"):
+            raise RenderStopped()
+        return
+
+
+def _run(job_id: str, req: JobRequest | None = None) -> None:
     try:
-        result = build_video(
-            req.text,
-            os.path.join(JOBS_DIR, job_id),
-            req.topic,
-            req.engine,
-            req.voice,
-            req.use_claude,
-            fmt=req.format,
-            length=req.length,
-            focus=req.focus,
-            style=req.style,
-            quality=req.quality,
-            progress=lambda m: update_job(job_id, status=m),
-        )
-        update_job(
-            job_id,
-            state="done",
-            status="Done",
-            result_json=result,
-        )
-        # Index the video for analysis and future learning
-        video_path = os.path.join(JOBS_DIR, job_id, "lesson.mp4")
-        if os.path.exists(video_path):
-            index_video(
-                job_id,
-                video_path,
-                total_seconds=result.get("total_seconds", 0),
-                scene_count=len(result.get("timeline", [])),
-                quality_score=result.get("qa", {}).get("overall_score"),
+        while True:
+            _checkpoint(job_id)
+            with _render_lock:
+                with _controls:
+                    row = get_job(job_id)
+                    if not row or row["state"] in ("cancelled", "stopping"):
+                        raise RenderStopped()
+                    if row["state"] == "paused":
+                        continue
+                    _active_jobs.add(job_id)
+                    update_job(job_id, state="running", status="Starting generation")
+                try:
+                    _render_job(job_id, req)
+                finally:
+                    with _controls:
+                        _active_jobs.discard(job_id)
+                return
+    except RenderStopped:
+        with _controls:
+            if get_job(job_id):
+                update_job(job_id, state="cancelled", status="Stopped by user")
+
+
+def _render_job(job_id: str, req: JobRequest | None = None) -> None:
+    outdir = os.path.join(JOBS_DIR, job_id)
+    try:
+        def progress(message):
+            _checkpoint(job_id)
+            update_job(job_id, status=message)
+
+        previews = []
+
+        def scene_ready(index, total, title):
+            _checkpoint(job_id)
+            previews.append({"title": title, "url": f"/files/{job_id}/clips/c_{index:02d}.mp4"})
+            update_job(job_id, result_json={"render_preview": {"total": total, "scenes": previews}})
+
+        if req is None:
+            result = build_responsive_lesson(outdir, progress, scene_ready=scene_ready)
+        else:
+            result = build_video(
+                req.text,
+                outdir,
+                req.topic,
+                req.engine,
+                req.voice,
+                req.use_claude,
+                fmt=req.format,
+                length=req.length,
+                focus=req.focus,
+                style=req.style,
+                quality=req.quality,
+                research_topic=req.research_topic.strip(),
+                independent=req.independent,
+                planner_mode=req.planner_mode,
+                audience=req.audience.model_dump(mode="json") if req.audience else None,
+                teacher_id=req.teacher_id,
+                reduced_motion=req.reduced_motion,
+                low_bandwidth=req.low_bandwidth,
+                curriculum=req._curriculum,
+                progress=progress,
+                scene_ready=scene_ready,
+                stage_ready=lambda stage, status, reason: record_job_stage(job_id, stage, status, reason),
             )
+        with _controls:
+            _checkpoint(job_id)
+            # Index the video for analysis and future learning
+            video_path = os.path.join(JOBS_DIR, job_id, "lesson.mp4")
+            if os.path.exists(video_path):
+                index_video(
+                    job_id,
+                    video_path,
+                    total_seconds=result.get("total_seconds", 0),
+                    scene_count=len(result.get("timeline", [])),
+                    quality_score=result.get("qa", {}).get("overall_score"),
+                )
+            ready = result.get("qa", {}).get("ready", True)
+            title = result.get("plan", {}).get("topic")
+            update_job(job_id, state="done" if ready else "degraded",
+                       **({"topic": title} if title else {}),
+                       status="Ready" if ready else "Needs review", result_json=result)
     except Exception as e:
         import traceback as _tb
+        record_job_stage(job_id, "job", "failed", str(e))
         update_job(job_id, state="error",
                    status=f"Failed: {e}",
                    traceback=_tb.format_exc())
@@ -85,15 +216,41 @@ def _job_response(job_id: str) -> dict:
     job = get_job(job_id)
     if job is None:
         return {}
-    # Attach file URLs if the job is done
-    if job.get("state") == "done":
+    job["stages"] = get_job_stages(job_id)
+    if job.get("state") in ("done", "degraded"):
         base = f"/files/{job_id}"
         job.setdefault("video_url",       f"{base}/lesson.mp4")
-        job.setdefault("mindmap_url",     f"{base}/mindmap.png")
-        job.setdefault("infographic_url", f"{base}/infographic.png")
-        job.setdefault("report_url",      f"{base}/report.html")
-        job.setdefault("srt_url",         f"{base}/captions.srt")
-        job.setdefault("vtt_url",         f"{base}/captions.vtt")
+        bandwidth_path = os.path.join(JOBS_DIR, job_id, "lesson-480p.mp4")
+        if (os.path.isfile(bandwidth_path) and os.path.getsize(bandwidth_path)
+                and any(stage["stage"] == "low_bandwidth" and stage["status"] == "ok" for stage in job["stages"])):
+            job["low_bandwidth_url"] = f"{base}/lesson-480p.mp4"
+        for extension in ("srt", "vtt"):
+            if os.path.isfile(os.path.join(JOBS_DIR, job_id, f"captions.{extension}")):
+                job.setdefault(f"{extension}_url", f"{base}/captions.{extension}")
+        if os.path.isfile(os.path.join(JOBS_DIR, job_id, "cover.png")):
+            job.setdefault("cover_url", f"{base}/cover.png")
+        if os.path.isfile(os.path.join(JOBS_DIR, job_id, "poster.png")):
+            job.setdefault("poster_url", f"{base}/poster.png")
+        if os.path.isfile(os.path.join(JOBS_DIR, job_id, "07_qa_report.json")):
+            job.setdefault("qa_url", f"{base}/07_qa_report.json")
+        for filename, key in (("lesson_spec.json", "lesson_spec_url"), ("07_teaching_report.json", "teaching_report_url")):
+            if os.path.isfile(os.path.join(JOBS_DIR, job_id, filename)):
+                job.setdefault(key, f"{base}/{filename}")
+        if os.path.isfile(os.path.join(JOBS_DIR, job_id, "visual_plan.json")):
+            job.setdefault("visual_plan_url", f"{base}/visual_plan.json")
+        for filename, key in (("teacher_plan.json", "teacher_plan_url"), ("self_review.json", "self_review_url")):
+            if os.path.isfile(os.path.join(JOBS_DIR, job_id, filename)):
+                job.setdefault(key, f"{base}/{filename}")
+        if os.path.isfile(os.path.join(JOBS_DIR, job_id, "transcript.txt")):
+            job.setdefault("transcript_url", f"{base}/transcript.txt")
+        if job.get("lesson") == "cl01-responsive":
+            job.setdefault("practice_url", f"{base}/practice.zip")
+            job.setdefault("transcript_url", f"{base}/transcript.txt")
+        else:
+            job.setdefault("mindmap_url", f"{base}/mindmap.png")
+            graphic = "visual-guide.png" if os.path.isfile(os.path.join(JOBS_DIR, job_id, "visual-guide.png")) else "infographic.png"
+            job.setdefault("infographic_url", f"{base}/{graphic}")
+            job.setdefault("report_url", f"{base}/report.html")
     return job
 
 
@@ -108,24 +265,112 @@ def create_job_endpoint(req: JobRequest):
         raise HTTPException(400, "Invalid format.")
     if req.length not in ("short", "default", "long"):
         raise HTTPException(400, "Invalid length.")
+    if len(req.research_topic.strip()) > 160:
+        raise HTTPException(400, "Research topics must be at most 160 characters.")
     if req.quality not in ("draft", "standard", "cinematic"):
         raise HTTPException(400, "Invalid quality.")
-    # Never allow mock engine from UI — it produces beeping
+    if req.style not in ("auto", "classic", "whiteboard", "kawaii"):
+        raise HTTPException(400, "Invalid visual style.")
     if req.engine == "mock":
-        req = req.model_copy(update={"engine": "edge_tts", "voice": "en-US-AriaNeural"})
+        raise HTTPException(400, "Choose a production narration engine.")
+    if req.engine == "kokoro" and req.voice and req.voice not in KOKORO_ARTISTS:
+        raise HTTPException(400, "Choose a supported Kokoro voice artist.")
+    if req.independent and req.engine == "edge_tts":
+        raise HTTPException(400, "Choose a local voice artist for Independent mode.")
+    job_id = _register_job(req, "Queued for local render...")
+    threading.Thread(target=_run, args=(job_id, req), daemon=True).start()
+    return _job_response(job_id)
 
+
+def _register_job(req, status):
     job_id = uuid.uuid4().hex[:10]
     src_hash = hashlib.sha256(req.text.encode()).hexdigest()[:16]
     create_job(
         job_id,
-        state="running", status="Starting...",
+        state="queued", status=status,
         format=req.format, length=req.length,
         style=req.style, quality=req.quality,
         engine=req.engine, topic=req.topic,
         source_hash=src_hash,
     )
-    threading.Thread(target=_run, args=(job_id, req), daemon=True).start()
-    return _job_response(job_id)
+    return job_id
+
+
+def _run_course(jobs):
+    for job_id, req in jobs:
+        threading.Thread(target=_run, args=(job_id, req), daemon=True).start()
+
+
+class CurriculumVideoOptions(BaseModel):
+    quality: Literal["draft","standard","cinematic"] = "standard"
+    voice: Literal["af_heart","am_michael","bf_emma","bm_george"] = "af_heart"
+    reduced_motion: bool = False
+    low_bandwidth: bool = False
+    style: Literal["auto","classic","whiteboard","kawaii"] = "auto"
+
+
+def curriculum_request(key, options):
+    row = curriculum.lesson(key)
+    req = JobRequest(text=row["brief"], topic=key+" · "+row["title"], independent=True,
+                     planner_mode="basic", length="long", **options.model_dump())
+    req._curriculum = row
+    return req
+
+
+@app.post("/api/curriculum/{key}/video")
+def render_curriculum_lesson(key: str, options: CurriculumVideoOptions):
+    if key not in curriculum.library()[1]:
+        raise HTTPException(404, "Unknown curriculum lesson.")
+    return create_job_endpoint(curriculum_request(key, options))
+
+
+@app.post("/api/courses/docx")
+def create_course(file: UploadFile = File(...), count: int = Form(5), start: int = Form(1),
+                  voice: str = Form("af_heart"), quality: str = Form("standard")):
+    if start < 1 or not 1 <= count <= 130 or voice not in KOKORO_ARTISTS or quality not in ("draft", "standard", "cinematic"):
+        raise HTTPException(400, "Choose a valid first position, lesson count, voice and video quality.")
+    data = file.file.read(8_000_001)
+    if len(data) > 8_000_000:
+        raise HTTPException(400, "Upload a DOCX under 8 MB.")
+    try:
+        lessons = curriculum.import_units(data)[start-1:start-1+count]
+    except (BadZipFile, KeyError, ParseError, ValueError) as error:
+        raise HTTPException(400, f"Could not read course lessons. {error}") from error
+    if any(not 20 <= len(text) <= 20_000 for _, _, text in lessons):
+        raise HTTPException(400, "Each lesson needs between 20 and 20,000 characters.")
+    if not lessons:
+        raise HTTPException(400, "The selected position is past the last lesson in this document.")
+    known = {r["brief"]: key for key,r in curriculum.library()[1].items()}
+    if any(text not in known for _, _, text in lessons) and health()["local_planner"] != "ready":
+        raise HTTPException(503, "Start Studio with a configured local planner before generating a course.")
+    jobs = []
+    for number, title, text in lessons:
+        req = JobRequest(text=text, topic=f"Lesson {number}: {title}", independent=True, engine="kokoro",
+                         voice=voice, quality=quality, length="long")
+        if text in known:
+            req = curriculum_request(known[text], CurriculumVideoOptions(quality=quality,voice=voice))
+        jobs.append((_register_job(req, "Queued for course generation…"), req))
+    threading.Thread(target=_run_course, args=(jobs,), daemon=True).start()
+    return {"jobs": [{"id": job_id, "topic": req.topic} for job_id, req in jobs]}
+
+
+@app.post("/api/courses/inspect")
+def inspect_course(file: UploadFile = File(...)):
+    data = file.file.read(8_000_001)
+    if len(data) > 8_000_000:
+        raise HTTPException(400, "Upload a DOCX or manuscript ZIP under 8 MB.")
+    try:
+        from aivideo.manuscripts import identify_upload
+
+        identified = identify_upload(data)
+        units = curriculum.import_units(data)
+    except (BadZipFile, KeyError, ParseError, ValueError) as error:
+        raise HTTPException(400, f"Could not read lessons. {error}") from error
+    kind = "manuscript library" if len(identified) > 1 else "lesson manuscript" if identified else "course document"
+    first = identified[0] if identified else None
+    review = curriculum.lesson(first)["manuscript"]["audit"] if first else None
+    return {"kind":kind, "count":len(units), "first_lesson":units[0][1] if units else None,
+            "first_id":first, "review":review}
 
 
 @app.get("/api/jobs/{job_id}")
@@ -134,6 +379,103 @@ def get_job_endpoint(job_id: str):
     if not job:
         raise HTTPException(404, "Unknown job")
     return job
+
+
+@app.post("/api/lessons/cl01-responsive")
+def create_responsive_lesson():
+    job_id = uuid.uuid4().hex[:10]
+    create_job(job_id, state="queued", status="Queued for the motion lesson...",
+               format="deep_dive", length="default", style="classic",
+               quality="cinematic", engine="windows" if os.name == "nt" else "espeak",
+               topic=RESPONSIVE_TITLE, source_hash="cl01-responsive")
+    threading.Thread(target=_run, args=(job_id,), daemon=True).start()
+    return _job_response(job_id)
+
+
+def downloadable_video(job_id, *, low_bandwidth=False):
+    if not re.fullmatch(r"[0-9a-f]{10}", job_id):
+        raise HTTPException(404, "Video not found.")
+    job = get_job(job_id)
+    path = os.path.join(JOBS_DIR, job_id, "lesson-480p.mp4" if low_bandwidth else "lesson.mp4")
+    if not job or job["state"] not in ("done", "degraded") or not os.path.isfile(path):
+        raise HTTPException(404, "Video not found.")
+    title = (job.get("plan") or {}).get("topic") or job.get("topic") or "Lesson"
+    stem = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "-", title).strip(" .")[:150].rstrip(" .")
+    if re.fullmatch(r"(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?", stem):
+        stem = f"Video - {stem}"
+    suffix = " (480p)" if low_bandwidth else ""
+    return path, f"{stem or 'Lesson'}{suffix}.mp4"
+
+
+@app.get("/api/jobs/{job_id}/download")
+def download_video(job_id: str, asset: Literal["video","transcript","srt","vtt"] = "video"):
+    path, filename = downloadable_video(job_id)
+    if asset != "video":
+        source, suffix = {"transcript":("transcript.txt"," - Transcript.txt"),
+                          "srt":("captions.srt"," - Captions.srt"),
+                          "vtt":("captions.vtt"," - Captions.vtt")}[asset]
+        path = os.path.join(os.path.dirname(path),source)
+        if not os.path.isfile(path):
+            raise HTTPException(404,"This file is unavailable for this video.")
+        return FileResponse(path, filename=filename.removesuffix(".mp4")+suffix)
+    return FileResponse(path, media_type="video/mp4", filename=filename)
+
+
+@app.api_route("/api/jobs/{job_id}/play/{filename}", methods=["GET","HEAD"])
+def play_named_video(job_id: str, filename: str, request: Request, low_bandwidth: bool = False):
+    path, title = downloadable_video(job_id, low_bandwidth=low_bandwidth)
+    response = job_media.file_response(path, os.stat(path), request.scope)
+    response.headers["content-disposition"] = "inline; filename*=UTF-8''"+quote(title,safe="")
+    return response
+
+
+@app.post("/api/jobs/{job_id}/control/{action}")
+def control_job(job_id: str, action: Literal["pause", "resume", "stop", "delete"]):
+    from aivideo.db import delete_job_records
+
+    with _controls:
+        row = get_job(job_id)
+        if not row:
+            raise HTTPException(404, "Job no longer exists.")
+        state = row["state"]
+        if action == "delete":
+            if state not in ("done", "degraded", "error", "cancelled") or job_id in _active_jobs:
+                raise HTTPException(409, "Stop this job before deleting its files.")
+            root = Path(JOBS_DIR).resolve()
+            target = root / job_id
+            if not re.fullmatch(r"[a-fA-F0-9]{10}", job_id) or target.resolve().parent != root or target.resolve() != target:
+                raise HTTPException(400, "Invalid job directory.")
+            try:
+                if target.exists():
+                    shutil.rmtree(target)
+            except OSError as exc:
+                raise HTTPException(409, "Close any open render files and retry deletion.") from exc
+            delete_job_records(job_id)
+            return {"state":"deleted"}
+        if action=="pause" and state in ("running","queued"):
+            active = state=="running"
+            state, message = ("pausing","Pause requested at the next checkpoint") if active else ("paused","Paused in queue")
+        elif action=="resume" and state in ("paused","pausing"):
+            if row["created_at"] < _worker_started and job_id not in _active_jobs:
+                raise HTTPException(409, "The original worker exited. Submit the lesson again.")
+            state = "running" if job_id in _active_jobs else "queued"
+            message = "Resuming render" if state=="running" else "Queued to resume"
+        elif action=="stop" and state in ("queued","paused","pausing","running","stopping"):
+            if job_id in _active_jobs:
+                state, message = "stopping","Stopping at the next checkpoint"
+            else:
+                state, message = "cancelled","Stopped by user"
+        else:
+            raise HTTPException(409, "Job state changed. Refresh the queue.")
+        update_job(job_id,state=state,status=message)
+        _controls.notify_all()
+        return {"state":state,"status":message}
+
+
+@app.get("/api/render-queue")
+def render_queue():
+    from aivideo.db import active_render_jobs
+    return active_render_jobs(_worker_started)
 
 
 @app.get("/api/videos")
@@ -151,11 +493,36 @@ def list_jobs_endpoint(limit: int = 20, offset: int = 0):
 
 @app.get("/api/health")
 def health():
+    configured = bool(os.environ.get("AIVIDEO_LOCAL_MODEL"))
+    ready = False
+    if configured:
+        import httpx
+
+        url = ("http://127.0.0.1:11435/health" if os.environ.get("AIVIDEO_LOCAL_RUNTIME") == "llama.cpp"
+               else "http://127.0.0.1:11434/api/tags")
+        try:
+            with httpx.Client(trust_env=False, timeout=0.8) as client:
+                ready = client.get(url).is_success
+        except httpx.HTTPError:
+            pass
     return {
+        "local_planner": "ready" if ready else "unavailable" if configured else "rules",
         "ok": True,
         "claude_planning": bool(os.environ.get("ANTHROPIC_API_KEY")),
         "db": os.path.exists(os.path.join(BASE, "output", "jobs.db")),
     }
+
+
+@app.get("/api/teachers")
+def teacher_options(level: Literal["beginner", "intermediate", "advanced"] | None = None,
+                    goal: Literal["deadline", "explore"] | None = None):
+    from typing import get_args
+    from aivideo.teacher.loop import recommend
+    from aivideo.teacher.profiles import profile_for
+
+    identifier, reason = recommend(level, goal)
+    return {"recommended": identifier, "reason": reason,
+            "teachers": [profile_for(item).model_dump(mode="json") for item in get_args(TeacherId)]}
 
 
 class SuggestRequest(BaseModel):
@@ -183,7 +550,33 @@ def suggest_topics(req: SuggestRequest):
     return {"topics": suggestions[:3]}
 
 
-app.mount("/files", StaticFiles(directory=JOBS_DIR), name="files")
+job_media = MediaFiles(directory=JOBS_DIR)
+app.mount("/files", job_media, name="files")
+
+
+class VisualPreviewRequest(BaseModel):
+    text: str = Field(default="", max_length=20000)
+    topic: str | None = Field(default=None, max_length=160)
+    format: Literal["deep_dive", "brief", "critique", "debate"] = "deep_dive"
+    length: Literal["short", "default", "long"] = "default"
+    focus: str = Field(default="", max_length=500)
+
+
+@app.post("/api/visual-plan")
+def get_visual_preview(request: VisualPreviewRequest):
+    try:
+        return preview_visuals(request.text, (request.topic or "").strip() or None,
+                               request.format, request.length, request.focus)
+    except ValueError as error:
+        raise HTTPException(422, str(error)) from error
+
+
+@app.get("/api/visual-library/pack")
+def download_visual_pack():
+    path = os.path.join(BASE, "visual_library", "studio-visual-pack.zip")
+    if not os.path.isfile(path):
+        raise HTTPException(404, "The visual resource pack is unavailable.")
+    return FileResponse(path, filename="studio-visual-pack.zip", media_type="application/zip")
 
 
 @app.get("/")

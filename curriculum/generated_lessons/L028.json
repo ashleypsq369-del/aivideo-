@@ -1,0 +1,171 @@
+{
+  "lesson_id": "L028",
+  "title": "Array Methods: map, filter, find & reduce",
+  "objective": "By the end of the lesson, the learner can use map, filter, find to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L028_Array_Methods_map_filter_find_reduce.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Array Methods: map, filter, find & reduce. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Transform and filter structured data to produce useful derived views.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Array Methods: map, filter, find & reduce",
+          "narration": "By the end you can calculate the total of fulfilled orders and choose an appropriate array operation for each part of the calculation.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L028_Array_Methods_map_filter_find_reduce.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Array Methods: map, filter, find & reduce",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. HTML/CSS and introductory JavaScript, gained through CL01 or equivalent prior knowledge.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L028_Array_Methods_map_filter_find_reduce.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L028_Array_Methods_map_filter_find_reduce.docx#Part B - Core concepts",
+      "instructions": [
+        "map",
+        "Array.prototype.map returns a new array by transforming every element. It is best used when the output has one result for each input item.",
+        "Instructor prompt: \"Where can you see map in the current project, and what observable change would prove that it is working?\"",
+        "filter",
+        "Array.prototype.filter returns a new array containing only items for which the callback returns a truthy value.",
+        "Instructor prompt: \"Where can you see filter in the current project, and what observable change would prove that it is working?\"",
+        "find",
+        "Array.prototype.find returns the first item that matches a condition, or undefined if none matches.",
+        "Instructor prompt: \"Where can you see find in the current project, and what observable change would prove that it is working?\"",
+        "some/every",
+        "Instructor prompt: \"Where can you see some/every in the current project, and what observable change would prove that it is working?\"",
+        "reduce",
+        "Array.prototype.reduce combines a sequence into a single accumulated result. Use it when accumulation is clearer than a loop, not merely because it is concise.",
+        "Instructor prompt: \"Where can you see reduce in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Map",
+          "narration": "Filter keeps matching items, map transforms each retained value, and reduce combines values into one result. Find stops at the first match. Compare some/every: one asks whether any value satisfies the test, the other requires every value to satisfy it.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L028_Array_Methods_map_filter_find_reduce.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L028_Array_Methods_map_filter_find_reduce.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use an interactive browser application built with modern JavaScript and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (javascript):",
+        "const years = [2022, 2024, 2026, 2026];\nconst recent = years.filter(year => year >= 2025);\nconst labels = recent.map(year => `Published ${year}`);",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: reduce",
+          "narration": "Filter keeps two and three. Mapping doubles them to four and six. Reducing adds those values. Printing each intermediate array reveals which transformation changed the answer.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L028_Array_Methods_map_filter_find_reduce.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L028_Array_Methods_map_filter_find_reduce.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to map. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using filter.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Transform and filter structured data to produce useful derived views.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use reduce. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L028_Array_Methods_map_filter_find_reduce.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L028_Array_Methods_map_filter_find_reduce.docx#Part E - Debugging lab",
+      "instructions": [
+        "Provide a small JavaScript defect involving map: wrong value/type, stale state, missing event, incorrect condition or unhandled asynchronous failure. The learner must use DevTools evidence (console, breakpoint, network or DOM inspection) and state the hypothesis before editing.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "The total includes an item that should have been excluded. Inspect the filtered collection before changing the reducer. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L028_Array_Methods_map_filter_find_reduce.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L028_Array_Methods_map_filter_find_reduce.docx#Independent learner task",
+      "instructions": [
+        "Transform and filter structured data to produce useful derived views.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use reduce in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L028_Array_Methods_map_filter_find_reduce.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

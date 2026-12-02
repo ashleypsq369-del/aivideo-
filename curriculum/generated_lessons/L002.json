@@ -1,0 +1,220 @@
+{
+  "lesson_id": "L002",
+  "title": "HTML Structure, Elements & Nesting",
+  "objective": "By the end of the lesson, the learner can use DOCTYPE, html/head/body, elements and tags to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on HTML Structure, Elements & Nesting. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Build a valid single-page HTML document with header, main, sections, headings and paragraphs.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "HTML Structure, Elements & Nesting",
+          "narration": "Build a valid single-page HTML document with header, main, sections, headings and paragraphs. These two lines look like titles, but the page has no heading elements. What information is missing?",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "A page without a heading",
+          "narration": "HTML is the text that describes the parts of a web page. A browser reads that text and draws the page. These two lines look like titles, but both are marked as generic boxes. A heading gives a page or section its name. We will mark these titles as headings and see how the browser organises them.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "What you will learn",
+          "narration": "Here is the route through this video: DOCTYPE and document structure, then Tags and nesting, then Inspect and repair, then Build a page. Use the exercise workbook for the longer hands-on part of the lesson.",
+          "visual_type": "sequence",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part B - Core concepts",
+      "instructions": [
+        "DOCTYPE",
+        "The DOCTYPE declaration tells the browser to interpret the document using modern HTML rules. It appears once, before the opening html element, and is not a visible page element.",
+        "Instructor prompt: \"Where can you see DOCTYPE in the current project, and what observable change would prove that it is working?\"",
+        "html/head/body",
+        "The html element contains the document. The head stores metadata and resource references; the body contains the content and interface rendered to the user.",
+        "Instructor prompt: \"Where can you see html/head/body in the current project, and what observable change would prove that it is working?\"",
+        "elements and tags",
+        "An HTML element is the meaningful unit in the document; tags mark its boundaries. Many elements have an opening and closing tag, while some elements such as img do not wrap content.",
+        "Instructor prompt: \"Where can you see elements and tags in the current project, and what observable change would prove that it is working?\"",
+        "semantic hierarchy",
+        "Semantic hierarchy uses headings and structural elements to communicate the organisation and meaning of content, not simply its visual size.",
+        "Instructor prompt: \"Where can you see semantic hierarchy in the current project, and what observable change would prove that it is working?\"",
+        "nesting",
+        "Nesting describes how elements sit inside other elements. Correct nesting keeps the document tree unambiguous and prevents the browser from repairing malformed markup in unexpected ways.",
+        "Instructor prompt: \"Where can you see nesting in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "DOCTYPE and the document tree",
+          "narration": "Read the first line before looking at the tree. The DOCTYPE declaration asks the browser to use standards mode, its normal rules for laying out modern pages. DOCTYPE means the declaration that asks a browser to use standards mode. Now find html. It is the root, the element that contains the document's other elements. Follow the first branch to head, which holds information such as the tab title. Follow the second branch to body, which holds the visible page content. Placing one element inside another is called nesting.",
+          "visual_type": "html_tree",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Read the tree like a folder tree",
+          "narration": "If you have used folders, compare these two trees. The portfolio folder is like html. Notes and Images share that folder as their parent, just as head and body share html. The file inside Notes is one level deeper, like title inside head. Indentation helps you read both trees. Here the comparison ends. In HTML it is the placement of tags that establishes the relationship, so adding spaces by itself will never move title into body.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Elements and tags",
+          "narration": "Elements and tags describe different things. The opening tag starts the paragraph. Its class attribute supplies extra information on that opening tag. The text is the paragraph's content. The slash in the closing tag marks where the paragraph ends. The whole paragraph is the element. When a second element belongs inside it, close that inner element before closing the outer one.",
+          "visual_type": "html_anatomy",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Same words, different structure",
+          "narration": "Imagine you want to jump directly to Projects without reading the whole page. The generic div supplies the text, but a heading navigation tool has no heading to find there. The h two element makes Projects a level two heading. On our portfolio page the main title is level one, and Projects introduces one part of that page. These levels describe how the ideas fit together. Styling can change the size of either line without changing its meaning.",
+          "visual_type": "html_semantics",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Match source to the visible page",
+          "narration": "The Portfolio tab and the Projects heading are visible in the same browser window. The title element provides the tab text. Changing that element to Portfolio practice should change the tab without changing the Projects heading. Change the h two text instead and check the reverse. These two experiments make the head and body distinction visible. If the tab did not change, check that you saved the file and reloaded the same page. Then inspect whether the title is inside head. The two checks isolate a file problem from a markup problem.",
+          "visual_type": "browser_title_demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Separate meaning from visual size",
+          "narration": "A heading has a structural job. It gives a section a name. You can make the text in a generic div look just as large, but it still does not identify itself as a heading. Use the browser accessibility inspector or a heading navigation tool to compare the two. Start with a single h one for the small practice page, then use h two for each section beneath it. Use the resulting outline to explain how the page is organised. A CSS font size can change appearance without changing the outline.",
+          "visual_type": "before_after",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use the learner's evolving professional website and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (html):",
+        "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>My Portfolio</title>\n</head>\n<body>\n  <header><h1>My Portfolio</h1></header>\n  <main><section><h2>About</h2><p>...</p></section></main>\n</body>\n</html>",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Build the portfolio document",
+          "narration": "Open the supplied HTML file in a browser. The title in head appears in the tab. In the page itself, header introduces the portfolio with its top level heading. Main contains the main content. Its section groups the Projects heading with the paragraph that explains it. This semantic hierarchy gives a reader structure to navigate and lets assistive technology recognise the page's main landmark.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to DOCTYPE. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using html/head/body.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Build a valid single-page HTML document with header, main, sections, headings and paragraphs.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Predict, then check",
+          "narration": "If you add a second paragraph before the closing section tag, where will it appear in the Elements tree? It will sit beside the first paragraph. Both belong to the same section, so they are siblings.",
+          "visual_type": "recall",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part E - Debugging lab",
+      "instructions": [
+        "The page appears to work, but the feature connected to DOCTYPE does not behave as expected. Require the learner to inspect the relevant tag, path, selector or browser tool, reproduce the failure, change only one thing, and verify the fix. Do not allow random edits.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Inspect a heading outside its section",
+          "narration": "The heading is visible, but its parent is wrong. Open browser DevTools and select Elements. DevTools means the browser tools for inspecting a page, its files and errors. Expand main and section. Projects sits beside section instead of inside it. The closing section tag ended the group before the heading. Move the heading above the paragraph between the section tags. Save, reload, and expand section again. Both the paragraph and its heading should now sit under the same parent. The page can look similar even after the heading moves. Verify the change in the tree: main contains section, and section contains both the heading and paragraph. That difference in the markup is what gives the Projects group a name.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Independent learner task",
+      "instructions": [
+        "Build a valid single-page HTML document with header, main, sections, headings and paragraphs.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Build and inspect your own page",
+          "narration": "Build a valid single-page HTML document with header, main, sections, headings and paragraphs. Here is what success looks like. The page has a header and a main area. Each section has its own heading and paragraph. Explain which of your checks separated the cause of the problem from its symptom. If someone else opened your project, what would you show them first to prove that it works?",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L002_HTML_Structure_Elements_Nesting.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

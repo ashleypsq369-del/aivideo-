@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CodeLaunch curriculum · AI Video Studio</title>
+<style>
+:root{font:17px/1.55 "Segoe UI",sans-serif;color:#192b32;background:#f4f4ed}*{box-sizing:border-box}
+body{margin:0}header{background:#143638;color:#fff;padding:1rem max(5vw,1rem)}header a{color:#bce7db}
+main{max-width:68rem;margin:auto;padding:1.4rem}h1,h2{line-height:1.17}h1{font-size:clamp(2rem,5vw,3.4rem);margin:.5rem 0 1.2rem}
+h2{margin-top:0}input,textarea,select,button{font:inherit}button,select{max-width:100%;padding:.5rem}
+button{background:#205747;color:white;border:none;padding:.65rem 1rem;border-radius:.4rem;cursor:pointer}button:disabled{opacity:.55}
+label{display:block;margin:.6rem 0}label>select,label>textarea{display:block;width:100%}
+textarea{padding:.6rem;min-height:5rem;border:1px solid #8a9997;border-radius:.3rem}article,details{padding:1.3rem;background:white;border:1px solid #d4dbd4;border-radius:.6rem;margin:1rem 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));gap:1rem}pre{font:1rem/1.55 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#172f35;color:#f1f7f1;padding:1rem;border-radius:.4rem}
+summary{cursor:pointer;font-weight:650}small{display:block}#status{color:#864016}dt{font-weight:650}dd{margin:0 0 .5rem}a{color:#175546}
+</style></head><body><header><a href="/">AI Video Studio</a> / CodeLaunch</header>
+<main><h1>Course library</h1>
+<div class="cols"><label>Course<select id="course"></select></label><label>Lesson<select id="unit"></select></label></div>
+<p role="status" id="status"></p>
+<section id="content" hidden><article><h2 id="title"></h2><p id="goal"></p>
+<p id="timing"></p><details><summary>Official lesson outline and production brief</summary>
+<ol id="outline"></ol><pre id="sourceBrief"></pre><ul id="mediaRules"></ul></details>
+<details id="manuscriptReview" hidden><summary>Manuscript content review</summary><p id="manuscriptSource"></p><ul id="manuscriptIssues"></ul></details>
+<article id="lessonContract" hidden><h2>Full manuscript lesson</h2><p id="lessonTime"></p><ol id="lessonSegments"></ol><div id="lessonStages"></div><h3>Delivery checks</h3><ul id="lessonDelivery"></ul><h3>Required production assets</h3><ul id="lessonAssets"></ul><p id="lessonWarning"></p></article>
+<dl><dt>Prerequisites</dt><dd id="prior"></dd><dt>Build and submit</dt><dd id="deliverable"></dd><dt>Required concepts</dt><dd id="concepts"></dd></dl>
+<details><summary>Video settings</summary><div class="cols"><label>Quality<select id="quality"><option>standard</option><option>cinematic</option><option>draft</option></select></label>
+<label>Narrator voice and 3D presenter<select id="voice"><option value="af_heart">Heart · female</option><option value="am_michael">Michael · male</option><option value="bf_emma">Emma · female</option><option value="bm_george">George · male</option></select></label>
+<label>Visual style<select id="style"><option>auto</option><option>classic</option><option>whiteboard</option><option>kawaii</option></select></label></div>
+<label><input type="checkbox" id="motion"> Reduced motion</label><label><input type="checkbox" id="bandwidth"> Also export a low-bandwidth copy</label></details>
+<button id="generate">Generate lesson video</button> <span id="renderStatus" role="status"></span></article>
+<article><h2>Worked example</h2><div class="cols"><div>Starting point<pre id="example"></pre></div><div>Expected result<pre id="result"></pre></div></div><p id="explanation"></p>
+<h3>Walkthrough</h3><ol id="steps"></ol><p id="walk"></p><div id="variations"></div><h3>Guided practice</h3><p id="guided"></p></article>
+<article><h2>Independent practice</h2><p id="task"></p><h3>Debugging challenge</h3><p id="symptom"></p>
+<form id="attemptForm"><label>Your work, code or project evidence<textarea required maxlength="5000" id="work"></textarea></label>
+<label><span id="reasonPrompt"></span><textarea required maxlength="5000" id="reason"></textarea></label><button>Save attempt</button></form>
+<div id="history"></div><a id="workbook">Download practice workbook</a></article>
+<article><h2>Knowledge check</h2><ol id="knowledge"></ol><p>The practice workbook includes the answer key after you save an attempt.</p>
+<h3>Project checkpoint</h3><ul id="checkpoint"></ul><p id="assessment"></p><dl id="rubric"></dl></article>
+<details><summary>Instructor review and corrections</summary><p id="gaps"></p>
+<form id="editForm"><div id="editFields"></div><label>Concept demonstration<select id="conceptSelect"></select></label>
+<div id="conceptFields"></div><button>Save teaching revision</button></form><p role="status" id="editStatus"></p></details>
+</section></main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const labels={example:"Worked action or code",result:"Observable result",explanation:"Why it works",symptom:"Symptom of a mistake",fix:"Diagnostic action and correction"};
+let catalog,row,learner,revisionDemos={},selection=0;
+function option(value,text){return new Option(text,value)}
+function show(id,value){el(id).textContent=value}
+function element(tag,text){const node=document.createElement(tag);node.textContent=text;return node}
+function endpoint(key){return "/api/curriculum/"+encodeURIComponent(key)}
+async function api(url,body){const response=await fetch(url,body===undefined?{}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const data=await response.json();if(!response.ok)throw Error(typeof data.detail==="string"?data.detail:"Check the lesson fields and try again.");return data}
+function fields(parent,prefix,names){for(const field of names){const label=element("label",labels[field]);const box=element("textarea","");box.id=prefix+field;box.maxLength=5000;box.required=prefix==="edit";label.append(box);el(parent).append(label)}}
+function selectCourse(preferred){const items=catalog.lessons.filter(x=>x.course_id===el("course").value);
+  el("unit").replaceChildren(...items.map(x=>option(x.lesson_id,x.lesson_id+" · "+x.title)));if(preferred)el("unit").value=preferred;return loadLesson()}
+async function loadLesson(){const ticket=++selection;const key=el("unit").value;el("content").hidden=true;show("status","Loading lesson…");
+  try{const [next,attempts]=await Promise.all([api(endpoint(key)),api(endpoint(key)+"/attempts/"+learner)]);if(ticket!==selection)return;
+    row=next;history.replaceState(null,"","?lesson="+encodeURIComponent(key));el("content").hidden=false;show("status","");
+    for(const [id,value] of Object.entries({title:key+" · "+row.title,goal:row.objective,prior:row.prereq,deliverable:row.deliverable,concepts:row.concepts.join(" · "),
+      example:row.example.example,result:row.example.result,explanation:row.example.explanation,guided:row.guided||"Vary one input in the worked example and explain what changes.",
+      task:row.practice.task,symptom:row.practice.diagnostic,reasonPrompt:row.practice.reasoning,assessment:row.final_assessment}))show(id,value);
+    el("checkpoint").replaceChildren(...row.checkpoints.map(x=>element("li",x)));
+    el("knowledge").replaceChildren(...row.knowledge_check.map(x=>element("li",x)));
+    show("timing",(row.week&&row.day?"Week "+row.week+", day "+row.day+". ":"")+"Video target: "+row.production.video_minutes.join("–")+" minutes."+
+      (row.production.lesson_duration?" Whole lesson, including practice: "+row.production.lesson_duration+".":"")+
+      (row.production.course_hours?" Whole course: "+row.production.course_hours+" hours.":""));
+    el("outline").replaceChildren(...row.production.outline.map(x=>element("li",x.replace(/^\d+\.\s*/,""))));
+    el("mediaRules").replaceChildren(...row.production.media_rules.map(x=>element("li",x)));show("sourceBrief",row.brief);
+    const manuscript=row.manuscript;
+    el("manuscriptReview").hidden=!manuscript;
+    const full=row.production.manuscript_lesson;
+    el("lessonContract").hidden=!full;
+    if(full){show("lessonTime","Whole learning session: "+full.lesson_time+". The video is one part of this lesson; practice, assessment and review are separate steps.");
+      el("lessonSegments").replaceChildren(...full.segments.map(s=>element("li",s.Segment+" · "+s["Suggested time"]+" · Evidence: "+s.Evidence)));
+      el("lessonStages").replaceChildren(...(row.lesson_sequence||[]).map(stage=>{const box=document.createElement("details");
+        box.append(element("summary",stage.name+" · "+stage.suggested_time),element("p",stage.evidence));
+        const instructions=document.createElement("ol");instructions.append(...stage.instructions.map(line=>element("li",line)));
+        box.append(instructions);
+        if(stage.video_scenes.length)box.append(element("p","Video scenes: "+stage.video_scenes.map(scene=>scene.title+" ["+(scene.visual_type||"no visual")+"]").join("; ")));
+        if(stage.activity)box.append(element("p","Complete this activity and record your evidence before continuing."));
+        return box;}));
+      el("lessonDelivery").replaceChildren(...(row.lesson_delivery||[]).map(s=>element("li",(s.ready?"Ready: ":"Missing: ")+s.part+" · "+s.evidence)));
+      el("lessonAssets").replaceChildren(...full.required_assets.map(s=>element("li",s)));
+      show("lessonWarning",full.content_flags.length+" manuscript content flags require review. A section label on a video scene does not prove the lesson instruction was delivered.");}
+    if(manuscript){
+      show("manuscriptSource",manuscript.file+" · "+Object.keys(manuscript.sections).length+" sections available to planning");
+      el("manuscriptIssues").replaceChildren(...manuscript.audit.issues.map(issue=>element("li",issue.severity+" · "+issue.area+" · "+issue.reason+" · "+issue.excerpt)));
+      if(!manuscript.audit.issues.length)el("manuscriptIssues").append(element("li","Automated content checks found no flagged passages. Editorial review is still needed."));
+    }
+    el("rubric").replaceChildren();for(const [name,weight] of Object.entries(row.production.course_rubric||{})){el("rubric").append(element("dt",name),element("dd",weight))}
+    const gaps=row.coverage.concepts_to_review;show("gaps",gaps.length?"Required terms without located evidence in the current video plan: "+gaps.join(", "):"Every required term appears in the video plan. Check the examples for depth and accuracy.");
+    el("steps").replaceChildren(...row.walkthrough.labels.map(x=>element("li",x)));show("walk",row.walkthrough.explanation);
+    el("workbook").href=endpoint(key)+"/workbook?learner="+encodeURIComponent(learner);
+    revisionDemos=structuredClone(row.example.concept_demos||{});el("variations").replaceChildren();for(const [name,demo] of Object.entries(revisionDemos)){el("variations").append(element("h3",name),element("pre",demo.example),element("pre",demo.result),element("p",demo.explanation))}
+    for(const f of Object.keys(labels))el("edit"+f).value=row.example[f];
+    el("conceptSelect").replaceChildren(...row.concepts.map(x=>option(x,x)));loadDemo();show("editStatus","");show("renderStatus","");el("attemptForm").reset();displayHistory(attempts)
+  }catch(e){if(ticket===selection)show("status",e.message)}}
+const demoKeys=["example","result","explanation"];
+function loadDemo(){const d=revisionDemos[el("conceptSelect").value]||{};for(const f of demoKeys)el("demo"+f).value=d[f]||""}
+function displayHistory(attempts){el("history").replaceChildren();if(attempts.length)el("history").append(element("h3","Saved attempts"));for(const a of attempts){const item=document.createElement("details");item.append(element("summary",a.created+" UTC · "+a.feedback.project),
+    element("pre",a.work),element("p",a.reasoning),element("p",a.feedback.loop_check||""),element("p",a.feedback.diagnostic_guidance));
+    if(a.feedback.instructor_note)item.append(element("p","Instructor feedback: "+a.feedback.instructor_note));
+    const review=element("details","");review.append(element("summary","Instructor assessment on this device"));const form=element("form","");
+    const outcome=element("select","");outcome.append(option("Revision requested","Request revision"),option("Accepted by instructor","Accept submission"));
+    const note=element("textarea","");note.maxLength=5000;note.required=true;const label=element("label","Evidence for this judgement");label.append(note);
+    const selectLabel=element("label","Assessment");selectLabel.append(outcome);form.append(selectLabel,label,element("button","Record instructor feedback"));
+    const key=row.lesson_id;form.onsubmit=async event=>{event.preventDefault();event.submitter.disabled=true;try{await api(endpoint(key)+"/attempts/"+a.id+"/review",{learner,outcome:outcome.value,note:note.value});
+      if(row.lesson_id===key)await loadLesson()}catch(error){show("status",error.message)}finally{event.submitter.disabled=false}};
+    review.append(form);item.append(review);el("history").append(item)}}
+el("attemptForm").onsubmit=async e=>{e.preventDefault();const current=row;const button=e.submitter;button.disabled=true;try{await api(endpoint(current.lesson_id)+"/attempts",{learner,version:current.version,example_revision:current.example_revision,work:el("work").value,reasoning:el("reason").value});
+  const attempts=await api(endpoint(current.lesson_id)+"/attempts/"+learner);if(current===row){displayHistory(attempts);el("history").querySelector("details").open=true}}catch(e){show("status",e.message)}finally{button.disabled=false}};
+el("editForm").onsubmit=async e=>{e.preventDefault();const current=row;const payload=Object.fromEntries(Object.keys(labels).map(f=>[f,el("edit"+f).value]));
+  try{await api(endpoint(current.lesson_id)+"/example",{...payload,concept_demos:revisionDemos,example_revision:current.example_revision});if(current===row){await loadLesson();show("editStatus","Saved. Future videos use this revision.")}}catch(e){show("editStatus",e.message)}};
+el("generate").onclick=async()=>{const current=row;el("generate").disabled=true;show("renderStatus","Queueing…");
+  try{const job=await api(endpoint(current.lesson_id)+"/video",{quality:el("quality").value,voice:el("voice").value,style:el("style").value,reduced_motion:el("motion").checked,low_bandwidth:el("bandwidth").checked});location.assign("/?job="+encodeURIComponent(job.id))}
+  catch(e){el("generate").disabled=false;show("renderStatus",e.message)}};
+async function start(){learner=localStorage.getItem("codelaunch-learner")||crypto.randomUUID();localStorage.setItem("codelaunch-learner",learner);
+  fields("editFields","edit",Object.keys(labels));fields("conceptFields","demo",demoKeys);
+  el("conceptSelect").onchange=loadDemo;el("conceptFields").oninput=()=>{const d=Object.fromEntries(demoKeys.map(f=>[f,el("demo"+f).value.trim()]));const k=el("conceptSelect").value;if(Object.values(d).some(Boolean))revisionDemos[k]=d;else delete revisionDemos[k]};
+  catalog=await api("/api/curriculum");el("course").replaceChildren(...catalog.courses.map(x=>option(x.course_id,x.title)));
+  const initial=catalog.lessons.find(x=>x.lesson_id===new URLSearchParams(location.search).get("lesson"));if(initial)el("course").value=initial.course_id;
+  el("course").onchange=()=>selectCourse();el("unit").onchange=loadLesson;await selectCourse(initial?.lesson_id)}
+start().catch(e=>show("status",e.message));
+</script></body></html>

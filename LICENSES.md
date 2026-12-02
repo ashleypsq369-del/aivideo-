@@ -50,7 +50,19 @@ Update this file whenever a new model, font, icon set, audio track or library is
 
 ## Icons / graphics
 
-No external icon sets are currently used. All icons are drawn programmatically with Pillow.
+Studio includes rasterized artwork from Lucide Static v0.468.0. The local pack
+at `visual_library/lucide-0.468.0.zip` preserves the upstream ISC and MIT
+notices. Build tooling rasterizes the supplied SVGs into monochrome PNG masks.
+Studio colors and animates them locally. Some diagrams also use original
+programmatically drawn icons. [Lucide license](https://github.com/lucide-icons/lucide/blob/main/LICENSE)
+
+The local image catalog carries per-image credits and source links. New
+reference assets include [Earthrise](https://science.nasa.gov/resource/image-earthrise/)
+(NASA / William Anders), [Black Marble 2016](https://svs.gsfc.nasa.gov/30876)
+(NASA Goddard Space Flight Center / Joshua Stevens), and the
+[Earthrise reconstruction](https://svs.gsfc.nasa.gov/4593/)
+(NASA Scientific Visualization Studio / Ernie Wright). See
+[NASA media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/).
 
 ---
 
@@ -73,3 +85,7 @@ FFmpeg is licensed under LGPL-2.1 or GPL-2.0 depending on build options. The win
 ---
 
 *Last updated: 2026-11-26*
+## Additional offline visual packs
+
+- Tabler Icons 3.46.0 outline icons use the upstream MIT license. Studio includes the license in the raster icon archive. [Tabler Icons](https://github.com/tabler/tabler-icons)
+- Pictogrammers Material Design Icons 7.4.47 includes icons under Apache 2.0 and other terms described by the upstream license. Studio includes that license in the raster icon archive. [Pictogrammers Material Design Icons](https://github.com/Templarian/MaterialDesign)

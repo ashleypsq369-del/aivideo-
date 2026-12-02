@@ -1,0 +1,170 @@
+{
+  "lesson_id": "L061",
+  "title": "Backend Architecture, HTTP & FastAPI Setup",
+  "objective": "By the end of the lesson, the learner can use client/server, HTTP lifecycle, REST to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L061_Backend_Architecture_HTTP_FastAPI_Setup.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Backend Architecture, HTTP & FastAPI Setup. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Create a FastAPI project and implement/test first GET and POST endpoints.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Backend Architecture, HTTP & FastAPI Setup",
+          "narration": "By the end you can serve a local collection through an HTTP route and trace one request from its URL to the returned data.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L061_Backend_Architecture_HTTP_FastAPI_Setup.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Backend Architecture, HTTP & FastAPI Setup",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. Programming fundamentals. For the taught implementation, learners should be comfortable with Python or complete the supplied Python bridge material.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L061_Backend_Architecture_HTTP_FastAPI_Setup.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L061_Backend_Architecture_HTTP_FastAPI_Setup.docx#Part B - Core concepts",
+      "instructions": [
+        "client/server",
+        "Instructor prompt: \"Where can you see client/server in the current project, and what observable change would prove that it is working?\"",
+        "HTTP lifecycle",
+        "HTTP is the request-response protocol used by the web. Methods, URLs, headers, status codes and bodies together express what a client asks for and how a server responds.",
+        "Instructor prompt: \"Where can you see HTTP lifecycle in the current project, and what observable change would prove that it is working?\"",
+        "REST",
+        "REST is an architectural style that models application data as resources manipulated through standard HTTP semantics. A RESTful API should use predictable resource names, methods and status codes.",
+        "Instructor prompt: \"Where can you see REST in the current project, and what observable change would prove that it is working?\"",
+        "FastAPI",
+        "FastAPI is a Python web framework for building APIs. It combines Python type hints with request validation and automatically generated OpenAPI documentation.",
+        "Instructor prompt: \"Where can you see FastAPI in the current project, and what observable change would prove that it is working?\"",
+        "development server",
+        "Instructor prompt: \"Where can you see development server in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Client/server",
+          "narration": "In a client/server exchange the HTTP lifecycle starts with a request and ends with a response. REST models items as resources. A FastAPI route maps a method and path to a function. Use the development server locally and inspect the response.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L061_Backend_Architecture_HTTP_FastAPI_Setup.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L061_Backend_Architecture_HTTP_FastAPI_Setup.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a FastAPI and PostgreSQL backend service and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (python):",
+        "from fastapi import FastAPI\napp = FastAPI()\n\n@app.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\"}",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: development server",
+          "narration": "A route pairs an HTTP method and a path with a handler. A GET can expose a health state; a POST for a new record needs an input contract and a response you can inspect.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L061_Backend_Architecture_HTTP_FastAPI_Setup.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L061_Backend_Architecture_HTTP_FastAPI_Setup.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to client/server. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using HTTP lifecycle.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Create a FastAPI project and implement/test first GET and POST endpoints.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use development server. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L061_Backend_Architecture_HTTP_FastAPI_Setup.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L061_Backend_Architecture_HTTP_FastAPI_Setup.docx#Part E - Debugging lab",
+      "instructions": [
+        "Introduce a backend defect involving client/server: invalid status code, missing validation, incorrect SQL relationship, permission leak or transaction error. The learner must show the failing request/test before applying the fix.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "Sending POST to a GET-only route returns a method error. Check the method and registered route in the API documentation. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L061_Backend_Architecture_HTTP_FastAPI_Setup.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L061_Backend_Architecture_HTTP_FastAPI_Setup.docx#Independent learner task",
+      "instructions": [
+        "Create a FastAPI project and implement/test first GET and POST endpoints.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use development server in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL04_Databases_APIs_Backend/L061_Backend_Architecture_HTTP_FastAPI_Setup.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

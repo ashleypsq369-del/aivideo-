@@ -23,9 +23,12 @@ Set AIVIDEO_TTS_VOICE=en-US-GuyNeural (etc.) to change voice
 import asyncio
 import math
 import os
+from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
+import threading
 import wave
 
 RATE = 24_000
@@ -40,6 +43,8 @@ def duration_for(text: str) -> float:
 
 def synth_mock(text: str, path: str, **_) -> str:
     """Silent click-track. For pipeline smoke-testing ONLY."""
+    if os.environ.get("AIVIDEO_ENV") != "test":
+        raise RuntimeError("Mock narration requires AIVIDEO_ENV=test.")
     n     = int(duration_for(text) * RATE)
     words = max(1, len(text.split()))
     beat  = n // words
@@ -102,33 +107,61 @@ def synth_edge_tts(text: str, path: str,
 
 # ── kokoro (offline Kokoro-82M) ───────────────────────────────────────────────
 
-_KOKORO_PIPE = None
+KOKORO_ARTISTS = ("af_heart", "am_michael", "bf_emma", "bm_george")
+_KOKORO_PIPES = {}
+_KOKORO_LOCK = threading.Lock()
 
 
-def synth_kokoro(text: str, path: str, voice: str = "af_heart", **_) -> str:
+def synth_kokoro(text: str, path: str, voice: str = "af_heart", speed: float = 0.94,
+                 word_timings=None, **_) -> str:
     """Natural offline speech via Kokoro-82M (Apache 2.0).
     Requires: pip install kokoro soundfile misaki[en]
     """
-    global _KOKORO_PIPE
+    if not re.fullmatch(r"[a-z]{2}_[a-z0-9_]+", voice):
+        raise ValueError("Choose a Kokoro voice ID such as af_heart.")
     try:
         import numpy as np
         import soundfile as sf
-        from kokoro import KPipeline
+        import torch
+        from kokoro import KModel, KPipeline
     except ImportError as exc:
         raise RuntimeError(
             f"Kokoro deps missing: {exc}. Run: pip install kokoro soundfile misaki[en]"
         ) from exc
 
-    if _KOKORO_PIPE is None:
-        lang = "b" if voice.startswith("b") else "a"
-        _KOKORO_PIPE = KPipeline(lang_code=lang)
-
-    chunks = [audio for _, _, audio in _KOKORO_PIPE(text, voice=voice)]
+    lang = "b" if voice.startswith("b") else "a"
+    directory = Path(os.environ.get("AIVIDEO_KOKORO_DIR") or Path(__file__).resolve().parents[1] / "output" / "kokoro")
+    model_path = directory / "kokoro-v1_0.pth"
+    voice_path = directory / f"{voice}.pt"
+    spoken = re.sub(r"\b(?:HTML|CSS|HTTP|URL|API|DOM|VS|JS|PWD|LS)\b",
+                    lambda token: " ".join(token[0]), text)
+    spoken = re.sub(r"\b([\w-]+)\.(html|css|js)\b",
+                    lambda token: token[1] + " dot " + " ".join(token[2].upper()), spoken)
+    with _KOKORO_LOCK:
+        key = (lang, directory)
+        if key not in _KOKORO_PIPES:
+            torch.set_num_threads(min(4, torch.get_num_threads()))
+            model = (KModel(config=str(directory / "config.json"), model=str(model_path)).eval()
+                     if model_path.is_file() and (directory / "config.json").is_file() else True)
+            _KOKORO_PIPES[key] = KPipeline(lang_code=lang, repo_id="hexgrad/Kokoro-82M", model=model)
+        chunks = []
+        offset = 0.0
+        for result in _KOKORO_PIPES[key](
+            spoken, voice=str(voice_path) if voice_path.is_file() else voice, speed=speed,
+        ):
+            if result.audio is None:
+                continue
+            chunks.append(result.audio)
+            seconds = len(result.audio) / RATE
+            if word_timings is not None:
+                for token in result.tokens or ():
+                    if token.start_ts is not None and token.end_ts is not None and re.search(r"\w", token.text):
+                        word_timings.append({"word": token.text, "start": offset + min(seconds, token.start_ts),
+                                             "end": offset + min(seconds, token.end_ts)})
+            offset += seconds
     if not chunks:
         raise RuntimeError("Kokoro returned no audio chunks.")
 
-    import soundfile as sf
-    import numpy as np
     sf.write(path, np.concatenate(chunks), RATE)
     return path
 
@@ -185,7 +218,27 @@ def _detect_engine() -> str:
 
 # ── dispatch ──────────────────────────────────────────────────────────────────
 
+def synth_windows(text, path, **_):
+    """Use the installed Windows speech voice and retain the common WAV format."""
+    import tempfile
+    from .video import _find
+
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(path))) as temp:
+        raw = os.path.join(temp, "narration.wav")
+        env = dict(os.environ, AIVIDEO_SPEECH_TEXT=text, AIVIDEO_SPEECH_PATH=raw)
+        subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+                        "$ErrorActionPreference = 'Stop'; Add-Type -AssemblyName System.Speech; "
+                        "$voice = New-Object System.Speech.Synthesis.SpeechSynthesizer; "
+                        "try { $voice.SetOutputToWaveFile($env:AIVIDEO_SPEECH_PATH); "
+                        "$voice.Speak($env:AIVIDEO_SPEECH_TEXT) } finally { $voice.Dispose() }"],
+                       env=env, check=True, capture_output=True, timeout=120)
+        subprocess.run([_find("ffmpeg"), "-y", "-loglevel", "error", "-i", raw,
+                        "-ar", str(RATE), "-ac", "1", path], check=True)
+    return path
+
+
 ENGINES = {
+    "windows": synth_windows,
     "mock":     synth_mock,
     "espeak":   synth_espeak,
     "kokoro":   synth_kokoro,
@@ -193,8 +246,9 @@ ENGINES = {
 }
 
 DEFAULT_VOICES = {
+    "windows": None,
     "edge_tts": os.environ.get("AIVIDEO_TTS_VOICE", "en-US-AriaNeural"),
-    "kokoro":   os.environ.get("AIVIDEO_TTS_VOICE", "af_heart"),
+    "kokoro":   os.environ.get("AIVIDEO_KOKORO_VOICE", "af_heart"),
     "espeak":   "en-us",
     "mock":     None,
 }
@@ -202,48 +256,84 @@ DEFAULT_VOICES = {
 
 def synthesize(text: str, path: str,
                engine: str = "auto",
-               voice: str | None = None) -> str:
+               voice: str | None = None, *, role: str = "", word_timings=None, speed=None) -> str:
     """Synthesise text → 24 kHz mono WAV.
 
     engine: "edge_tts" | "kokoro" | "espeak" | "mock" | "auto"
     voice:  engine-specific voice name; None = use default
     """
-    if engine in ("", None, "auto"):
-        engine = _detect_engine()
-
-    if engine not in ENGINES:
-        raise ValueError(f"Unknown engine '{engine}'. Choose from {list(ENGINES)}")
-
-    if voice is None:
-        voice = DEFAULT_VOICES.get(engine)
-
-    kwargs = {"voice": voice} if voice else {}
-
-    try:
-        result = ENGINES[engine](text, path, **kwargs)
-        print(f"[tts] {engine} ({voice}) → {os.path.basename(path)}")
-        return result
-    except Exception as exc:
-        # Fallback chain
-        if engine == "edge_tts":
-            print(f"[tts] edge_tts failed ({exc}), trying kokoro...")
-            try:
-                return synthesize(text, path, engine="kokoro", voice=None)
-            except Exception as exc2:
-                print(f"[tts] kokoro failed ({exc2}), trying espeak...")
-                try:
-                    return synthesize(text, path, engine="espeak", voice=None)
-                except Exception as exc3:
-                    print(f"[tts] espeak failed ({exc3}), using mock (silent).")
-                    return synth_mock(text, path)
-        elif engine == "kokoro":
-            print(f"[tts] kokoro failed ({exc}), trying espeak...")
-            try:
-                return synthesize(text, path, engine="espeak", voice=None)
-            except Exception as exc2:
-                print(f"[tts] espeak failed ({exc2}), using mock.")
-                return synth_mock(text, path)
-        elif engine == "espeak":
-            print(f"[tts] espeak failed ({exc}), using mock.")
+    automatic = engine in ("", None, "auto")
+    selected = _detect_engine() if automatic else engine
+    if selected not in ENGINES:
+        raise ValueError(f"Unknown engine '{selected}'. Choose from {list(ENGINES)}")
+    if selected == "mock":
+        if not automatic or os.environ.get("AIVIDEO_TTS_ENGINE", "").lower() == "mock":
             return synth_mock(text, path)
-        raise
+        raise RuntimeError("No speech engine found. Install Kokoro, Edge TTS, or eSpeak NG.")
+
+    candidates = {
+        "edge_tts": ("edge_tts", "kokoro", "espeak"),
+        "kokoro": ("kokoro",) if not automatic else ("kokoro", "espeak"),
+        "espeak": ("espeak",),
+        "windows": ("windows",),
+    }[selected]
+    errors = []
+    for candidate in candidates:
+        candidate_voice = (voice if candidate == selected else None) or DEFAULT_VOICES[candidate]
+        try:
+            options = {"speed": {"hook": 1.0, "practice": .91, "recap": .97}.get(role, .94)} if candidate == "kokoro" else {}
+            if candidate == "kokoro" and speed is not None:
+                options["speed"] = speed
+            if candidate == "kokoro" and word_timings is not None:
+                options["word_timings"] = word_timings
+            return ENGINES[candidate](text, path, voice=candidate_voice, **options)
+        except Exception as exc:
+            errors.append(f"{candidate}: {exc}")
+    raise RuntimeError("Speech synthesis failed. Check the configured voice and install "
+                       "Kokoro or eSpeak NG. " + " | ".join(errors))
+
+
+
+RECALL_PAUSE_SECONDS = 1.0
+
+
+def add_visual_hold(path, seconds):
+    """Keep a teaching frame visible after its narration."""
+    with wave.open(path, "rb") as audio:
+        params = audio.getparams()
+        samples = audio.readframes(audio.getnframes())
+    frames = round(params.framerate * seconds)
+    silence_sample = b"\x80" if params.sampwidth == 1 else bytes(params.sampwidth)
+    with wave.open(path, "wb") as audio:
+        audio.setparams(params)
+        audio.writeframes(samples + silence_sample * frames * params.nchannels)
+
+
+def synthesize_recall(text, path, engine, voice, pause_seconds=RECALL_PAUSE_SECONDS, speed=None):
+    """Give the learner time to answer and return the timed reveal fraction."""
+    import tempfile
+
+    options = {} if speed is None else {"speed": speed}
+    question, separator, answer = text.partition("?")
+    if not separator or not answer.strip():
+        synthesize(text, path, engine, voice, **options)
+        return None
+
+    clips = []
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(path))) as directory:
+        for index, speech in enumerate((question + separator, answer.strip())):
+            clip_path = os.path.join(directory, f"{index}.wav")
+            synthesize(speech, clip_path, engine, voice, **options)
+            with wave.open(clip_path, "rb") as clip:
+                channels, width, rate = clip.getnchannels(), clip.getsampwidth(), clip.getframerate()
+                if (channels, width, rate) != (1, 2, RATE):
+                    raise ValueError("Recall narration requires mono 24 kHz PCM audio.")
+                clips.append(clip.readframes(clip.getnframes()))
+    pause = bytes(round(RATE * pause_seconds) * 2)
+    before = len(clips[0]) + len(pause)
+    with wave.open(path, "wb") as output:
+        output.setnchannels(1)
+        output.setsampwidth(2)
+        output.setframerate(RATE)
+        output.writeframes(clips[0] + pause + clips[1])
+    return before / (before + len(clips[1]))

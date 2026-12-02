@@ -1,0 +1,249 @@
+{
+  "lesson_id": "L023",
+  "title": "Loops & Repetition",
+  "objective": "By the end of the lesson, the learner can use for, while, for...of to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Loops & Repetition. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Process collections and generate repeated output without duplicating code.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Loops & Repetition",
+          "narration": "By the end you can print every ticket in a changing queue once, then explain what the same loop does with an empty queue. The queue length can change while the print instruction stays exactly the same.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Loops & Repetition",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. HTML/CSS and introductory JavaScript, gained through CL01 or equivalent prior knowledge.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part B - Core concepts",
+      "instructions": [
+        "for",
+        "Instructor prompt: \"Where can you see for in the current project, and what observable change would prove that it is working?\"",
+        "while",
+        "Instructor prompt: \"Where can you see while in the current project, and what observable change would prove that it is working?\"",
+        "for...of",
+        "Instructor prompt: \"Where can you see for...of in the current project, and what observable change would prove that it is working?\"",
+        "iteration",
+        "Iteration repeats work over a sequence or until a condition changes. The developer must define how the loop advances and how it terminates.",
+        "Instructor prompt: \"Where can you see iteration in the current project, and what observable change would prove that it is working?\"",
+        "loop control",
+        "Iteration repeats work over a sequence or until a condition changes. The developer must define how the loop advances and how it terminates.",
+        "Instructor prompt: \"Where can you see loop control in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "For",
+          "narration": "Follow the loop boundary with a fresh pair of tickets. The first pass binds the first value. The second pass binds the next. When there are no more values the body never runs again. Try an empty collection and check that even the first print is skipped.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Compare two implementations",
+          "narration": "Imagine the queue yesterday had just two tickets. Two print statements appeared to solve the job. Today the third ticket is present in the array, yet the console shows only two lines. The data changed while the number of instructions stayed fixed. Adding one more statement would pass today's test, but it would fail again tomorrow. Instead, let the collection determine how many times one instruction runs. This gives us a specific success condition: every input ticket should produce exactly one output line.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Trace one item per pass",
+          "narration": "At the start the output is empty. On the first pass the loop selects draft. The for...of loop advances to the next item automatically. After 3 passes, the last line contains done. When the collection is exhausted the loop stops.",
+          "visual_type": "iteration_trace",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "while",
+          "narration": "A while loop checks its condition before every pass. At two, the condition holds. Subtract one after printing. At zero the condition fails. Without that subtraction this example would keep printing two.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "for",
+          "narration": "A counted for loop makes the counter visible. The loop control statement continue skips printing one, then the counter advances. This iteration still happened even though it produced no output.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Separate a position from its value",
+          "narration": "Read the two columns separately. The first shows a position; the second shows the value at that position. Counting starts at zero, so the position of B is one. The limit is two because there are two tickets. When the counter reaches two, the test fails before the body runs. That is why there is no row labelled two. A counted loop earns its extra bookkeeping when the position matters. If all you need is the ticket itself, the collection loop expresses that intention more directly.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Test the stopping boundary",
+          "narration": "Compare this header with the previous one. Only the comparison changed. At first the output looks convincing because the first two lines are right. Now inspect the third line. A length of two counts the items; it does not identify a third position. Allowing equality sends the program one step past the collection. Predict the same test on an empty array. Zero is already equal to its length, so the faulty loop tries to print once. The empty case exposes the boundary error even faster than the ordinary case.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Trace a condition before printing",
+          "narration": "Now the question at the top concerns the remaining work. Start at two, check the condition, print two, and subtract one. At the next check the value is one, so the body runs a second time. On the next check the value is zero. The condition is false, so zero never appears in the output. Predict what happens if the starting value is zero. The very first check fails. Use this kind of loop when the decision to keep working depends on a condition you can test and update.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use an interactive browser application built with modern JavaScript and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (javascript):",
+        "const topics = [\"HTML\", \"CSS\", \"JavaScript\"];\nfor (const topic of topics) {\n  console.log(topic);\n}",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: loop control",
+          "narration": "Read the array from left to right. On each pass, label holds one item. The same log statement runs three times with three different values. Appending a fourth item adds one line without adding another log statement.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to for. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using while.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Process collections and generate repeated output without duplicating code.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use loop control. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part D - Guided practice"
+          ]
+        },
+        {
+          "title": "Skip a ticket and keep visiting",
+          "narration": "For guided practice, imagine the dash marks an empty ticket. The queue still has three entries. Follow the active value and predict each line before reading the result. On the dash, continue skips the rest of this pass. The next ticket is still visited, which is why C appears. Change the dash to B on your own copy. Without changing the loop header you should now see three printed tickets. Keep the two outputs so you can explain the difference between visiting an entry and printing it.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part D - Guided practice"
+          ]
+        },
+        {
+          "title": "Stop at a closing marker",
+          "narration": "Change the requirement. This time the marker means the queue is closed. A later ticket should never be processed. Replace continue with break and trace the same input again. Both versions omit the marker. The difference becomes visible only if you place a real ticket after it. With break, the entire loop ends at the marker, so C disappears too. Move the marker to the first position and predict the result. This is a useful test because it separates an early exit from skipping a single unwanted value.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part E - Debugging lab",
+      "instructions": [
+        "Provide a small JavaScript defect involving for: wrong value/type, stale state, missing event, incorrect condition or unhandled asynchronous failure. The learner must use DevTools evidence (console, breakpoint, network or DOM inspection) and state the hypothesis before editing.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Inspect the first unexpected pass",
+          "narration": "Open the browser's developer tools and put a breakpoint on the print statement. Add the counter, the queue length and the indexed value to your watch list. Step through until the value first becomes undefined. The queue still contains both tickets, so missing data is a poor explanation. The counter now equals the length. Change the upper bound to a strict comparison, remove the breakpoint, and run the original input again. Run the empty queue as a second test. A repair is convincing when it explains both the original symptom and this boundary case.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part E - Debugging lab"
+          ]
+        },
+        {
+          "title": "Diagnose the mistake",
+          "narration": "Logging labels inside the loop prints the whole array on every pass. Inspect the singular loop variable and log label. Count one output line per input item. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Independent learner task",
+      "instructions": [
+        "Process collections and generate repeated output without duplicating code.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use loop control in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL02_JavaScript_Programming/L023_Loops_Repetition.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

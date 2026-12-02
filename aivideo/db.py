@@ -92,6 +92,14 @@ def init_db() -> None:
             created_at    TEXT NOT NULL
         );
 
+        CREATE TABLE IF NOT EXISTS job_stages (
+            job_id TEXT NOT NULL REFERENCES jobs(id),
+            stage TEXT NOT NULL,
+            status TEXT NOT NULL,
+            reason TEXT NOT NULL,
+            PRIMARY KEY (job_id, stage)
+        );
+
         CREATE INDEX IF NOT EXISTS idx_jobs_state ON jobs(state);
         CREATE INDEX IF NOT EXISTS idx_jobs_created ON jobs(created_at);
         CREATE INDEX IF NOT EXISTS idx_video_job ON video_index(job_id);
@@ -153,6 +161,16 @@ def get_job(job_id: str) -> Optional[dict]:
     return d
 
 
+def active_render_jobs(worker_started: str) -> list:
+    with _LOCK, _conn() as connection:
+        rows = connection.execute("""
+            SELECT id, topic, CASE WHEN created_at < ? AND state IN ('queued','running','paused','pausing','stopping') THEN 'interrupted' ELSE state END AS state,
+                   status, created_at, updated_at FROM jobs WHERE state IN ('queued','running','paused','pausing','stopping','cancelled','error')
+            ORDER BY created_at DESC, rowid DESC LIMIT 50
+        """, (worker_started,)).fetchall()
+    return [dict(row) for row in rows]
+
+
 def list_jobs(limit: int = 50, offset: int = 0) -> list:
     """List recent jobs, newest first."""
     with _LOCK, _conn() as c:
@@ -189,9 +207,38 @@ def video_history(limit: int = 20) -> list:
     """Return recent completed videos with their metadata for analysis/learning."""
     with _LOCK, _conn() as c:
         rows = c.execute(
-            """SELECT v.*, j.topic, j.format, j.style, j.quality, j.engine
+            """SELECT v.*, COALESCE(NULLIF(j.topic, ''),
+                       CASE WHEN json_valid(j.result_json)
+                            THEN NULLIF(json_extract(j.result_json, '$.plan.topic'), '') END) AS topic,
+                       j.format, j.style, j.quality, j.engine,
+                      CASE WHEN j.source_hash = 'cl01-responsive'
+                           THEN j.source_hash END AS lesson
                FROM video_index v JOIN jobs j ON v.job_id = j.id
                ORDER BY v.created_at DESC LIMIT ?""",
             (limit,)
         ).fetchall()
     return [dict(r) for r in rows]
+
+
+def record_job_stage(job_id: str, stage: str, status: str, reason: str = ""):
+    with _LOCK, _conn() as connection:
+        connection.execute(
+            """INSERT INTO job_stages VALUES (?, ?, ?, ?)
+               ON CONFLICT(job_id, stage) DO UPDATE
+               SET status = excluded.status, reason = excluded.reason""",
+            (job_id, stage, status, reason),
+        )
+
+
+def get_job_stages(job_id: str):
+    with _LOCK, _conn() as connection:
+        return [dict(row) for row in connection.execute(
+            "SELECT stage, status, reason FROM job_stages WHERE job_id = ? ORDER BY rowid",
+            (job_id,),
+        )]
+
+def delete_job_records(job_id):
+    with _LOCK, _conn() as c:
+        for table in ("video_index", "job_stages", "jobs"):
+            column = "id" if table == "jobs" else "job_id"
+            c.execute(f"DELETE FROM {table} WHERE {column} = ?", (job_id,))

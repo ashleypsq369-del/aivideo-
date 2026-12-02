@@ -8,6 +8,7 @@ on:
 
 env:
   MOCK_LLM: "1"           # never call real APIs in CI
+  AIVIDEO_ENV: "test"
   AIVIDEO_TTS_ENGINE: "mock"  # no network TTS in CI
 
 jobs:

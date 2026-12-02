@@ -185,10 +185,11 @@ def ingest_sources(sources: list, outdir: str) -> dict:
     source_list = []
 
     for idx, src in enumerate(sources):
-        src_str = str(src)
+        named_text = isinstance(src, dict)
+        src_str = src["text"] if named_text else str(src)
 
         # Size check for files
-        if not src_str.startswith("http"):
+        if not named_text and not src_str.startswith("http"):
             p = Path(src_str)
             if p.exists() and p.stat().st_size > MAX_FILE_BYTES:
                 raise ValueError(
@@ -197,7 +198,10 @@ def ingest_sources(sources: list, outdir: str) -> dict:
                 )
 
         try:
-            if src_str.startswith("http://") or src_str.startswith("https://"):
+            if named_text:
+                chunks = _ingest_text_string(src_str, idx, src["name"])
+                source_list.append({"index": idx, "type":"text", "source":src["name"]})
+            elif src_str.startswith("http://") or src_str.startswith("https://"):
                 chunks = _ingest_url(src_str, idx)
                 source_list.append({"index": idx, "type": "url", "source": src_str})
             elif Path(src_str).suffix.lower() == ".pdf":
@@ -239,7 +243,7 @@ def ingest_sources(sources: list, outdir: str) -> dict:
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
 
-    print(f"[ingest] {len(all_chunks)} chunks, {total_words:,} words → {out_path}")
+    print(f"[ingest] {len(all_chunks)} chunks, {total_words:,} words -> {out_path}")
     return result
 
 

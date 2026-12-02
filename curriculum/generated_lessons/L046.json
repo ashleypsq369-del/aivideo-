@@ -1,0 +1,168 @@
+{
+  "lesson_id": "L046",
+  "title": "Lists & Tuples",
+  "objective": "By the end of the lesson, the learner can use lists, slicing, methods to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L046_Lists_Tuples.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Lists & Tuples. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Process an ordered dataset and choose appropriately between mutable and immutable sequences.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Lists & Tuples",
+          "narration": "By the end you can extract the middle part of a sequence and explain which operations are valid for a list and a tuple.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L046_Lists_Tuples.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Lists & Tuples",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. No prior Python required. Basic coding experience is useful but not mandatory.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L046_Lists_Tuples.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L046_Lists_Tuples.docx#Part B - Core concepts",
+      "instructions": [
+        "lists",
+        "Instructor prompt: \"Where can you see lists in the current project, and what observable change would prove that it is working?\"",
+        "slicing",
+        "Instructor prompt: \"Where can you see slicing in the current project, and what observable change would prove that it is working?\"",
+        "methods",
+        "Instructor prompt: \"Where can you see methods in the current project, and what observable change would prove that it is working?\"",
+        "tuples",
+        "Instructor prompt: \"Where can you see tuples in the current project, and what observable change would prove that it is working?\"",
+        "iteration",
+        "Iteration repeats work over a sequence or until a condition changes. The developer must define how the loop advances and how it terminates.",
+        "Instructor prompt: \"Where can you see iteration in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Lists",
+          "narration": "Lists preserve order and offer methods such as append. Slicing includes the first index and excludes the stopping index. Tuples also support indexing and iteration but do not allow item assignment. Choose a tuple for a fixed pair of coordinates.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L046_Lists_Tuples.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L046_Lists_Tuples.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a practical Python automation or data-processing project and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (python):",
+        "scores = [64, 72, 81, 59]\npassed = [score for score in scores if score >= 60]\ncoordinates = (5.6037, -0.1870)",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: iteration",
+          "narration": "Use a list for a collection that grows. A tuple keeps a fixed pair of positions together. Both allow indexing but their update rules differ.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L046_Lists_Tuples.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L046_Lists_Tuples.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to lists. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using slicing.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Process an ordered dataset and choose appropriately between mutable and immutable sequences.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use iteration. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L046_Lists_Tuples.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L046_Lists_Tuples.docx#Part E - Debugging lab",
+      "instructions": [
+        "Provide a Python script that fails or produces a subtly wrong result around lists. The learner first reproduces it, reads the traceback/output, isolates the smallest failing input, then fixes the cause and adds a regression test or explicit check.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "Assigning a new value to a tuple position raises TypeError. Construct a new pair or choose a list if mutation is part of the design. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L046_Lists_Tuples.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L046_Lists_Tuples.docx#Independent learner task",
+      "instructions": [
+        "Process an ordered dataset and choose appropriately between mutable and immutable sequences.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use iteration in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L046_Lists_Tuples.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

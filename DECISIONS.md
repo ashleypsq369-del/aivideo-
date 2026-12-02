@@ -40,3 +40,52 @@ Decisions made during implementation, with reasoning. Append new entries chronol
 - D008 — Analogy generation strategy (M2)
 - D009 — Storyboard validation approach (M3)
 - D010 — Caption alignment method (M4)
+
+## Narration and measurement
+
+Production synthesis surfaces speech engine failures. Explicit mock narration is
+available with AIVIDEO_ENV=test for offline tests. The final joined MP4 uses
+two-pass loudness normalization at -16.5 LUFS and -1.5 dBTP, with the encoded
+video copied through. Baseline and reference measurements are stored under
+eval/. A non-tonal result is reported as unverified until transcription runs.
+
+Remotion deployment and licence selection remain open.
+
+## Update archive integration
+
+The current local Studio workspace is the integration target. The archive's
+older application snapshot and Git metadata are unsuitable for replacing the
+existing local renderer, course import, and video library.
+
+Studio preserves completed MP4s for review when a quality check fails. It
+records stage results in SQLite and includes the checks in the downloadable
+quality report. Strict mode stops on a tracked fallback. Strong offline
+speech verification requires an installed faster-whisper model and uses the
+configured model directory. Signal analysis alone cannot confirm speech.
+
+Basic and Local planner modes keep analysis offline. Studio selects the
+configured local model when it is reachable and otherwise offers Basic.
+Hosted planning requires explicit selection, even if a key is configured.
+Model failures are reported with their original planner error.
+
+The main generator validates and writes `lesson_spec.json` after lesson and
+visual planning. It then builds the editable scene plan and timeline from that
+handoff. Scene IDs and exact source references are retained through rendering.
+The teaching report distinguishes these mechanical checks from a semantic
+grounding review or an LLM judge, which are separate work.
+
+## Teacher pilot
+
+Studio exposes all five teacher profiles. Guide and Challenger remain the
+proposed first comparison with a single strong default. The profile supplies
+delivery instructions, voice defaults, visual tokens, and recall pauses. A
+practice attempt can be saved in the browser and exported as a local file.
+Model recall prompts use self-assessment and report it separately from scored
+questions. No learning benefit has been measured.
+
+- **OPEN** Pilot scope, participant consent and study protocol.
+- **OPEN** Teacher names and wording for a production release.
+- **OPEN** Voice licensing and support for languages beyond English.
+- **OPEN** Reminder delivery channels and consent.
+- **OPEN** Hero illustration model and distribution licence.
+- **OPEN** Whether instructors can see learner progress.

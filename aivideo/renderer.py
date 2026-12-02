@@ -272,16 +272,6 @@ def draw_progress_bar(draw, t, duration, T):
         draw.ellipse([x0+pf-5, y-3, x0+pf+5, y+9], fill=T.get("accent2",(251,191,36)))
 
 
-def draw_takeaway(draw, text, alpha, T):
-    """Takeaway strip at bottom."""
-    if not text or alpha < 0.02: return
-    ac2 = T.get("accent2", (251,191,36))
-    bg  = tuple(int(c*0.15*alpha) for c in ac2)
-    draw.rectangle([80, H-98, W-80, H-48], fill=bg)
-    draw.rectangle([80, H-100, 90, H-48], fill=tuple(int(c*alpha) for c in ac2))
-    t = text[:115] + ("..." if len(text)>115 else "")
-    col = tuple(int(c*alpha) for c in ac2)
-    draw.text((110, H-74), "KEY INSIGHT  →  " + t, font=_font(26), fill=col)
 
 
 # ── scene-specific frame builders ─────────────────────────────────────────────
@@ -319,8 +309,6 @@ class SceneRenderer:
         img   = _np_to_pil(frame)
         draw  = ImageDraw.Draw(img)
         draw_progress_bar(draw, t, self.duration, self.T)
-        tk_alpha = _ease_in_out(_p(t, self.duration-1.4, 0.6))
-        draw_takeaway(draw, self.scene.takeaway, tk_alpha, self.T)
         return np.array(img, dtype=np.uint8)
 
 
@@ -368,35 +356,14 @@ class TitleRenderer(SceneRenderer):
         sub_p = _p(t, 1.1, 0.5)
         if sub_p > 0 and self.scene.narration:
             f2   = _font(38)
-            col  = tuple(int(c*sub_p) for c in self.mu)
-            lns2 = _wrap(draw, self.scene.narration[:140], f2, W-400)
+            col  = self.txt
+            lns2 = _wrap(draw, self.scene.narration, f2, W-400)
             y2   = 580
             for ln in lns2[:2]:
                 draw.text((W//2, y2), ln, font=f2, fill=col, anchor="mt")
                 y2 += 52
 
-        # Particle burst at start
-        if t < 1.0:
-            burst_rng = random.Random(99)
-            for _ in range(12):
-                angle = burst_rng.uniform(0, 2*math.pi)
-                dist  = burst_rng.uniform(60, 180) * min(t*2, 1.0)
-                px    = int(W//2 + dist*math.cos(angle))
-                py    = int(180  + dist*math.sin(angle) * 0.5)
-                pr    = int(burst_rng.randint(3,9) * max(0, 1-t))
-                col2  = self.ac if burst_rng.random()>0.5 else self.ac2
-                if pr > 0:
-                    draw.ellipse([px-pr, py-pr, px+pr, py+pr], fill=col2)
-
-        # Bottom bar draws in
-        bar_p = _ease_out(_p(t, 0.3, 0.4))
-        if bar_p > 0:
-            bw = int(W * bar_p)
-            x0 = (W - bw) // 2
-            draw.rectangle([x0, H-10, x0+bw, H], fill=self.ac)
-
         draw_progress_bar(draw, t, self.duration, self.T)
-        draw_takeaway(draw, self.scene.takeaway, _ease_in_out(_p(t, self.duration-1.4, 0.6)), self.T)
         return np.array(img, dtype=np.uint8)
 
 
@@ -445,7 +412,7 @@ class BulletsRenderer(SceneRenderer):
 
         # Title slides from left
         p  = _ease_out(_p(t, 0.22, 0.38))
-        xo = int((1-p) * -270)
+        xo = int((1-p) * 24)
         ft = _font(66, bold=True)
         tl = _wrap(draw, self.scene.title, ft, 980)
         ty = 86
@@ -505,8 +472,6 @@ class BulletsRenderer(SceneRenderer):
                 draw = ImageDraw.Draw(img)
 
         draw_progress_bar(draw, t, self.duration, self.T)
-        draw_takeaway(draw, self.scene.takeaway,
-                      _ease_in_out(_p(t, self.duration-1.4, 0.6)), self.T)
         return np.array(img, dtype=np.uint8)
 
 
@@ -538,12 +503,14 @@ class QuizRenderer(SceneRenderer):
                 draw.text((108, y), ln, font=fq, fill=self.txt)
                 y += 66
 
-        # Options fly from right
+        from .slides import _draw_quiz_option
+
+        # Reveal options inside the safe area.
         opt_colors = [self.ac, self.gr, self.rd, self.pu]
         y2 = 420
         for i, opt in enumerate(self.scene.options[:4]):
             p2 = _ease_out(_p(t, 0.65+i*0.35, 0.3))
-            xo = int((1-p2)*440)
+            xo = -int((1-p2)*12)
             if p2 < 0.02: y2+=114; continue
             correct = i == self.scene.answer_index
             oc  = opt_colors[i%len(opt_colors)]
@@ -555,7 +522,7 @@ class QuizRenderer(SceneRenderer):
             draw.ellipse([124+xo, y2+18, 164+xo, y2+58], fill=oc)
             draw.text((144+xo, y2+38), "ABCD"[i], font=_font(28,bold=True),
                       fill=(255,255,255), anchor="mm")
-            draw.text((188+xo, y2+46), opt[:74], font=_font(40), fill=self.txt, anchor="lm")
+            _draw_quiz_option(draw, opt, 188+xo, y2+46, W-490, self.txt)
             if correct and t > self.duration*0.7:
                 pulse = abs(math.sin(t*4)) * 0.5 + 0.5
                 draw.text((W-128+xo, y2+46), "✓ Correct",
@@ -592,27 +559,7 @@ class SummaryRenderer(SceneRenderer):
                 y += 54
             y += 12
 
-        # Completion band
-        band_p = _ease_out(_p(t, self.duration-1.5, 0.5))
-        if band_p > 0.01:
-            band_col = (15,35,15) if self.T.get("dark") else (220,255,220)
-            draw.rectangle([0, H-128, W, H-50], fill=band_col)
-            draw.text((W//2, H-89), "🎓  Lesson complete! Well done.",
-                      font=_font(36,bold=True), fill=self.gr, anchor="mm")
-
-        # Confetti
-        if t > self.duration-2.0:
-            rng  = random.Random(77)
-            cols = [self.gr, self.ac2, self.ac, self.pu]
-            for _ in range(24):
-                cx2 = int(rng.uniform(0,W)); spd=rng.uniform(90,220)
-                cy2 = int((t-(self.duration-2.0))*spd*100%H)
-                cr  = rng.randint(5,14)
-                draw.rectangle([cx2,cy2,cx2+cr*2,cy2+cr], fill=cols[rng.randint(0,len(cols)-1)])
-
         draw_progress_bar(draw, t, self.duration, self.T)
-        draw_takeaway(draw, self.scene.takeaway,
-                      _ease_in_out(_p(t, self.duration-1.4, 0.6)), self.T)
         return np.array(img, dtype=np.uint8)
 
 
@@ -671,33 +618,42 @@ SCENE_RENDERERS = {
 }
 
 
+def encoder_threads():
+    """Leave capacity for the Python frame producer on shared render hosts."""
+    available = os.cpu_count() or 1
+    default = min(4, max(1, available // 2))
+    try:
+        requested = int(os.environ.get("AIVIDEO_ENCODER_THREADS", default))
+    except ValueError:
+        return default
+    return min(available, max(1, requested))
+
+
 def make_animated_clip(scene, audio_path, out_path, style="auto",
-                       quality="standard", fps=24):
+                       quality="standard", fps=24, art_path=None, on_fallback=None):
     """Render a fully animated MP4 clip for one scene.
     Returns duration in seconds.
     Falls back to static clip if MoviePy unavailable.
     """
-    from .video import _find as _ff, make_clip as _static_clip
-    if quality == "draft":
-        # Static path: render one slide frame and use FFmpeg
-        from .slides import render_scene, THEMES
-        import tempfile
-        T = THEMES.get(style, THEMES["auto"])
-        with tempfile.TemporaryDirectory() as td:
-            slide_path = os.path.join(td, "slide.png")
-            render_scene(scene, 0, 1, slide_path, style)
-            return _static_clip(slide_path, audio_path, out_path)
-
-    try:
-        import numpy as _np
-        from moviepy import VideoClip, AudioFileClip
-    except ImportError:
+    from .video import PAD, _find as _ff, make_clip as _static_clip
+    def render_static():
         from .slides import render_scene
         import tempfile
+
         with tempfile.TemporaryDirectory() as td:
             slide_path = os.path.join(td, "slide.png")
-            render_scene(scene, 0, 1, slide_path, style)
-        return _static_clip(slide_path, audio_path, out_path)
+            render_scene(scene, 0, 1, slide_path, style, art_path)
+            return _static_clip(slide_path, audio_path, out_path)
+
+    if quality == "draft":
+        return render_static()
+
+    try:
+        from moviepy import VideoClip, AudioFileClip, VideoFileClip
+    except ImportError as error:
+        if on_fallback:
+            on_fallback(str(error))
+        return render_static()
 
     # Set FFmpeg path for MoviePy
     try:
@@ -710,43 +666,117 @@ def make_animated_clip(scene, audio_path, out_path, style="auto",
     T = THEMES.get(style, THEMES["auto"])
 
     # Audio duration
+    speech = None
+    audio_trace = scene.visual.get("type") in ("data_table", "sketch_collage")
     try:
         with _wave.open(audio_path, "rb") as wf:
             audio_dur = wf.getnframes() / wf.getframerate()
+            if (audio_trace or (art_path is not None and scene.kind == "title"
+                                and scene.visual.get("presenter"))) and wf.getsampwidth() == 2:
+                rate = wf.getframerate()
+                pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").astype(np.float32)
+                pcm = pcm.reshape(-1, wf.getnchannels()).mean(axis=1)
+                window = max(1, rate // fps)
+                speech = [min(1.0, float(np.sqrt(np.mean(chunk * chunk))) / 4200)
+                          for i in range(0, len(pcm), window) if len(chunk := pcm[i:i + window])]
     except Exception:
         audio_dur = 3.0
-    duration = audio_dur + 0.7
+    duration = audio_dur + PAD
 
     # Build renderer
     RendererClass = SCENE_RENDERERS.get(scene.kind, BulletsRenderer)
-    renderer = RendererClass(scene, T, duration, fps)
+    renderer = None if scene.kind == "teaching" else RendererClass(scene, T, duration, fps)
+    generated_art = []
+    if art_path is not None:
+        from .local_visuals import load_illustration
 
+        generated_art = load_illustration(art_path, scene.visual.get("motion") == "layered_parallax")
+
+    cutaway = None
+    from .presenter import mouth_cues
+    presenter_cues = mouth_cues(audio_path) if generated_art and scene.visual.get("presenter") and speech else []
+    grouped_key = None
+    grouped_frame = None
     def make_frame(t):
-        try:
-            return renderer.render(t)
-        except Exception:
-            # Fallback: black frame
-            return _np.zeros((H, W, 3), dtype=_np.uint8)
+        nonlocal grouped_key, grouped_frame
+        if generated_art:
+            from .local_visuals import illustration_frame
+
+            labels = scene.visual.get("labels", ())
+            progress = t / (max(.001, audio_dur) if labels else 1.4)
+            level = speech[int(t * fps)] if speech and int(t * fps) < len(speech) else 0.0
+            insert = None
+            if cutaway is not None and .5 <= t < .5 + cutaway.duration:
+                insert = Image.fromarray(cutaway.get_frame(t - .5))
+            return np.asarray(illustration_frame(generated_art[0], scene.title, progress,
+                                                 labels, generated_art[1:],
+                                                 level if speech is not None and scene.visual.get("presenter") else None, insert,
+                                                 face=scene.visual.get("presenter_face","female"),
+                                                 mouth=next((shape for start,end,shape in presenter_cues if start<=t<end), "X") if presenter_cues else None,
+                                                 blink=2.9 < t % 3.2 < 3.04))
+        if renderer is None:
+            from .teaching_visuals import render_teaching_frame
+
+            progress = min(1, t / max(.001, audio_dur))
+            if scene.visual.get("type") == "expression_trace":
+                from .expression_visual import visible_counts
+
+                key = visible_counts(scene.visual, progress)
+                if key != grouped_key:
+                    grouped_frame = np.asarray(render_teaching_frame(scene, progress, style))
+                    grouped_key = key
+                return grouped_frame
+            if scene.visual.get("type") == "grouped_pipeline" and not (scene.visual.get("evidence_panel") or scene.visual.get("term_cards")):
+                spec = scene.visual
+                groups = spec["groups"]
+                phase = spec.get("phase")
+                if progress < 1 / 3:
+                    key = ("arrow", int(t * 10))
+                elif phase is None:
+                    key = tuple(min(len(group["stages"]), int(progress * (len(group["stages"]) + 1)))
+                                for group in groups)
+                else:
+                    cues = spec.get("reveal_fractions")
+                    length = len(groups[phase]["stages"])
+                    key = (sum(progress >= cue for cue in cues) if cues
+                           else min(length, 1 + int(progress * length)),)
+                if key != grouped_key:
+                    grouped_frame = np.asarray(render_teaching_frame(scene, progress, style))
+                    grouped_key = key
+                return grouped_frame
+            frame = render_teaching_frame(scene, progress, style)
+            if audio_trace:
+                from .composition import draw_audio_trace
+
+                draw_audio_trace(frame, speech, int(t * fps))
+            return np.asarray(frame)
+        return renderer.render(t)
 
     try:
-        clip  = VideoClip(make_frame, duration=duration)
-        audio = AudioFileClip(audio_path)
-        clip  = clip.with_audio(audio)
-        clip.write_videofile(
-            out_path, fps=fps,
-            codec="libx264", audio_codec="aac",
-            preset="veryfast", ffmpeg_params=["-pix_fmt", "yuv420p"],
-            logger=None,
-        )
-        clip.close()
-        audio.close()
+        from contextlib import ExitStack
+        import tempfile
+
+        with ExitStack() as resources:
+            work = resources.enter_context(
+                tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(out_path)))
+            )
+            if art_path and scene.visual.get("cutaway"):
+                cutaway = resources.enter_context(VideoFileClip(
+                    os.path.join(os.path.dirname(art_path), scene.visual["cutaway"]), audio=False
+                ))
+            with AudioFileClip(audio_path) as audio:
+                with VideoClip(make_frame, duration=duration).with_audio(audio) as clip:
+                    clip.write_videofile(
+                        out_path, fps=fps, codec="libx264", audio_codec="aac",
+                        temp_audiofile=os.path.join(work, "narration.m4a"),
+                        preset="veryfast", threads=encoder_threads(),
+                        ffmpeg_params=["-pix_fmt", "yuv420p", "-tune", "zerolatency"],
+                        logger=None,
+                    )
     except Exception as e:
         print(f"[renderer] MoviePy failed ({e}), using static fallback.")
-        from .slides import render_scene
-        import tempfile
-        with tempfile.TemporaryDirectory() as td:
-            slide_path = os.path.join(td, "slide.png")
-            render_scene(scene, 0, 1, slide_path, style)
-        return _static_clip(slide_path, audio_path, out_path)
+        if on_fallback:
+            on_fallback(str(e))
+        return render_static()
 
     return duration

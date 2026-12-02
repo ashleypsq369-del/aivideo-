@@ -1,0 +1,166 @@
+{
+  "lesson_id": "L102",
+  "title": "Full-stack Project Build I",
+  "objective": "By the end of the lesson, the learner can use vertical slice, authentication, core data flow to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L102_Full_stack_Project_Build_I.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Full-stack Project Build I. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Complete the first end-to-end vertical slice from UI through backend to database.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Full-stack Project Build I",
+          "narration": "By the end you can deliver one signed-in create-and-view journey that persists a real record from the UI.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L102_Full_stack_Project_Build_I.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Full-stack Project Build I",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. Strong JavaScript, HTML/CSS and working knowledge of APIs. CL02 and CL04 or equivalent competence recommended.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L102_Full_stack_Project_Build_I.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L102_Full_stack_Project_Build_I.docx#Part B - Core concepts",
+      "instructions": [
+        "vertical slice",
+        "Instructor prompt: \"Where can you see vertical slice in the current project, and what observable change would prove that it is working?\"",
+        "authentication",
+        "Authentication establishes who a user or client is. It should be kept conceptually separate from authorisation, which determines what that identity may do.",
+        "Instructor prompt: \"Where can you see authentication in the current project, and what observable change would prove that it is working?\"",
+        "core data flow",
+        "Instructor prompt: \"Where can you see core data flow in the current project, and what observable change would prove that it is working?\"",
+        "incremental integration",
+        "Instructor prompt: \"Where can you see incremental integration in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Vertical slice",
+          "narration": "A vertical slice implements one narrow journey through the system. Follow authentication and core data flow from the user action to persistent storage and back. Incremental integration gives each next feature a working base to build on.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L102_Full_stack_Project_Build_I.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L102_Full_stack_Project_Build_I.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a React/Next.js full-stack application and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (text):",
+        "Vertical slice: authenticated user creates one resource through the real UI; request reaches the backend; data persists; refreshed UI reads it back. Do not build disconnected layers in isolation.",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: incremental integration",
+          "narration": "Choose a thin slice that exercises all layers with minimal scope. Follow its identifier through the request, storage and response before adding more screens.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L102_Full_stack_Project_Build_I.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L102_Full_stack_Project_Build_I.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to vertical slice. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using authentication.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Complete the first end-to-end vertical slice from UI through backend to database.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use incremental integration. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L102_Full_stack_Project_Build_I.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L102_Full_stack_Project_Build_I.docx#Part E - Debugging lab",
+      "instructions": [
+        "Introduce a UI/full-stack defect around vertical slice: incorrect state ownership, unnecessary effect, stale data, inaccessible feedback or server/client misuse. The learner should reproduce the user-visible problem and trace it through the relevant boundary.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "The UI shows a new title without a persisted row. Inspect the write boundary and verify from a fresh read. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L102_Full_stack_Project_Build_I.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L102_Full_stack_Project_Build_I.docx#Independent learner task",
+      "instructions": [
+        "Complete the first end-to-end vertical slice from UI through backend to database.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use incremental integration in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L102_Full_stack_Project_Build_I.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

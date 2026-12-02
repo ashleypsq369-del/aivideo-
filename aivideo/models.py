@@ -20,6 +20,13 @@ class Scene:
     # extra metadata
     takeaway: str = ""   # one-sentence key insight per scene
 
+    visual: dict = field(default_factory=dict)
+    citations: list = field(default_factory=list)
+    source_excerpt: str = ""
+    teaching_role: str = ""
+    chunk_id: str = ""
+    source_refs: list[str] = field(default_factory=list)
+
     def to_dict(self):
         return asdict(self)
 

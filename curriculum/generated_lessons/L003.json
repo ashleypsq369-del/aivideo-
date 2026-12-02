@@ -1,0 +1,244 @@
+{
+  "lesson_id": "L003",
+  "title": "Links, File Paths, Images & Navigation",
+  "objective": "By the end of the lesson, the learner can use attributes, href and src, relative paths to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Links, File Paths, Images & Navigation. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Add working page navigation, one external link and an image stored in an images folder with useful alternative text.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Links, File Paths, Images & Navigation",
+          "narration": "Add working page navigation, one external link and an image stored in an images folder with useful alternative text. From the About page, compare a folder-relative link with a link starting at the site root. Which would still work if you moved the whole project into a subfolder on a web server?",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "What you will learn",
+          "narration": "Here is the route through this video: Link and image attributes, then Resolve file paths, then Test navigation, then Repair and verify. Use the exercise workbook for the longer hands-on part of the lesson.",
+          "visual_type": "sequence",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part B - Core concepts",
+      "instructions": [
+        "attributes",
+        "Attributes add information to an element, usually in name=\"value\" form. Examples include href on links, src and alt on images, and id for a unique page fragment.",
+        "Instructor prompt: \"Where can you see attributes in the current project, and what observable change would prove that it is working?\"",
+        "href and src",
+        "href identifies a destination or linked resource; src identifies a resource the current document should load or embed. The path must resolve to a real resource.",
+        "Instructor prompt: \"Where can you see href and src in the current project, and what observable change would prove that it is working?\"",
+        "relative paths",
+        "A relative path locates a resource from the position of the current file. Understanding . and .. and folder names prevents broken links when a project grows beyond one directory.",
+        "Instructor prompt: \"Where can you see relative paths in the current project, and what observable change would prove that it is working?\"",
+        "anchor links",
+        "An anchor link such as href=\"#research\" targets an element whose id is research on the current page. The fragment name and id must match.",
+        "Instructor prompt: \"Where can you see anchor links in the current project, and what observable change would prove that it is working?\"",
+        "alt text",
+        "Alternative text communicates the purpose or content of a meaningful image when the image cannot be seen. Decorative images normally need an empty alt value so assistive technology can ignore them.",
+        "Instructor prompt: \"Where can you see alt text in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "attributes",
+          "narration": "Attributes are settings written inside an opening tag. Here, href gives the link its destination. href means for a link, the address it opens when clicked. About is the text a visitor sees. Change the label to Meet the team and the link still opens the same file. Change the destination and the same label can take the visitor somewhere else.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "anchor links",
+          "narration": "Anchor links are clickable elements that take a reader somewhere. The a tag creates the link. From a page in the same folder, Home opens index dot HTML. The second link starts with HTTPS and includes a domain, so the browser can find an external site without looking in the project folder.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "href and src",
+          "narration": "Compare href and src on the same page. src means the address of a file the page loads, such as an image. The link waits for the visitor to click before navigating. The image tells the browser where to load its picture as part of displaying the page. Both use addresses, but one is a destination for the reader and the other is a source for the page.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "relative paths",
+          "narration": "Think of relative paths as directions from where you are standing. relative path means an address interpreted from the document's location. The About page starts inside the about folder. Two dots mean go up one folder, then images names the folder to enter. The analogy stops at folder navigation. The browser resolves the address automatically, so changing which page contains this code changes its starting point.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "alt text",
+          "narration": "Alt text is a short text alternative for an image. Imagine the browser cannot load the picture, or a visitor is using a screen reader. The words Our design team convey its purpose in this example. Use a description that helps the reader understand what the picture contributes in this context.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Follow the address on click",
+          "narration": "Save two pages before testing the links. Start from the home page and click About. Check the address bar to make sure it now ends in about slash index dot HTML. The return link starts from a different folder, so give it two dots and a slash before index dot HTML. Click Home and verify that you returned to the original page. Link text can report what a page is for, but that text alone cannot prove the destination. Inspect the actual address after clicking in both directions.",
+          "visual_type": "browser_navigation",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Choose a destination type",
+          "narration": "A local link and an external link can look alike on a page. The browser interprets their addresses differently. A relative address begins from the folder that contains the current page. A complete HTTPS address includes a domain, so the browser can locate a different site. Put one of each on your practice page. Read the link text as though you were deciding whether to follow it. Click the local link and verify the filename. Check the external link by comparing the domain in its address with the intended destination.",
+          "visual_type": "web_concept",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Write alt text for the image role",
+          "narration": "Decide why the picture is there. In this example, the portrait identifies the team, so use an alternative that conveys that purpose. Compare it with a purely decorative border or flourish. An empty alternative lets assistive technology skip a decorative image. Test the content case by temporarily making the picture unavailable. Ask what the text tells you that would otherwise be missing. Then restore the correct address and keep the alternative. The text alternative and a working picture address solve different problems, and both can be checked.",
+          "visual_type": "comparison",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Where each path starts",
+          "narration": "Start at the current page and compare three relative paths. Use contact dot HTML for a file beside this page. Put a folder name first to enter that folder, as in about slash index dot HTML. Use two dots and a slash to move up one folder. A leading slash on a web server starts at the site root instead. This is why a root-relative address can point outside your project when it is published in a subfolder. Test the address from the page that actually contains it.",
+          "visual_type": "comparison",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Build the navigation menu",
+          "narration": "A nav element groups the main navigation links. Put the About link in the home page menu. In the nested page use two dots and a slash to return to the home page. Then add a link to an external site and check its domain after opening it. Test each link from the page that contains it. The starting folder for the menu on the home page differs from the starting folder for the same menu on About.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use the learner's evolving professional website and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (html):",
+        "<nav>\n  <a href=\"#about\">About</a>\n  <a href=\"publications.html\">Publications</a>\n</nav>\n<img src=\"images/profile.jpg\" alt=\"Portrait of the site owner\">",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: alt text",
+          "narration": "A relative address starts at the current document. The two dots move up from the about directory. The alternative text describes the image when the picture is unavailable.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to attributes. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using href and src.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Add working page navigation, one external link and an image stored in an images folder with useful alternative text.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Predict, then check",
+          "narration": "From about slash index dot HTML, what address reaches team dot jay peg in the top-level images folder? Use two dots and a slash, then images slash team dot jay peg. The two dots move up to the project folder.",
+          "visual_type": "recall",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part E - Debugging lab",
+      "instructions": [
+        "The page appears to work, but the feature connected to attributes does not behave as expected. Require the learner to inspect the relevant tag, path, selector or browser tool, reproduce the failure, change only one thing, and verify the fix. Do not allow random edits.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Why the image disappears",
+          "narration": "An image works on the home page but disappears on a nested page. Open DevTools and inspect the image request. DevTools means the browser tools for inspecting a page, its files and errors. With images slash team dot jay peg, the browser looks inside about slash images. Resolve the path from the nested page and inspect the requested image URL. Add two dots and a slash to climb back to the project folder. Reload the page. The browser now finds the image in the project's images folder.",
+          "visual_type": "image_path_repair",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Independent learner task",
+      "instructions": [
+        "Add working page navigation, one external link and an image stored in an images folder with useful alternative text.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Add working page navigation, one external link and an image stored in an images folder with useful alternative text. Here is what success looks like. Both local links work, the external link reaches the intended domain, and the image has useful alt text. Explain which of your checks separated the cause of the problem from its symptom. If someone else opened your project, what would you show them first to prove that it works?",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L003_Links_File_Paths_Images_Navigation.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

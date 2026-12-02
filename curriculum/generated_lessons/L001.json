@@ -1,0 +1,213 @@
+{
+  "lesson_id": "L001",
+  "title": "How the Web Works, VS Code, Files & Terminal",
+  "objective": "By the end of the lesson, the learner can use browser/server mental model, VS Code interface, folders and files to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on How the Web Works, VS Code, Files & Terminal. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Create a local project folder with index.html, style.css and script.js; confirm the working directory and files from the terminal.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "How the Web Works, VS Code, Files & Terminal",
+          "narration": "Create a local project folder with index.html, style.css and script.js; confirm the working directory and files from the terminal. This page is open in the browser. What files and folders have to exist on this computer to make it work?",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Build a working website project",
+          "narration": "We will build one project folder with index dot HTML, style dot CSS, and script dot JS. The editor shows the files we change. The terminal checks our working folder and lists its contents. The browser opens the saved HTML page. Before we begin, predict which file the browser will read and how you will check that the terminal is in the right folder.",
+          "visual_type": "foundation_workspace",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part B - Core concepts",
+      "instructions": [
+        "browser/server mental model",
+        "Instructor prompt: \"Where can you see browser/server mental model in the current project, and what observable change would prove that it is working?\"",
+        "VS Code interface",
+        "Instructor prompt: \"Where can you see VS Code interface in the current project, and what observable change would prove that it is working?\"",
+        "folders and files",
+        "Instructor prompt: \"Where can you see folders and files in the current project, and what observable change would prove that it is working?\"",
+        "pwd and ls",
+        "Instructor prompt: \"Where can you see pwd and ls in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Browser/server mental model",
+          "narration": "Open the same folder in the VS Code interface and terminal. With pwd and ls you can check that the folders and files you see match. In the browser/server mental model, a browser can open a saved file directly or request it from a server. Check the address bar to see which route you used.",
+          "visual_type": "web_concept",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Direct file or HTTP request?",
+          "narration": "Open a saved HTML file directly and look at the address bar. The file prefix means the browser reads from storage on this computer. Now compare an HTTP address. The browser sends a request to a server, software that answers requests, and waits for a response. The server may return the same HTML, but the route to the file is different. Reloading a local file rereads it. Reloading a hosted page generally asks for the resource again, subject to caching. Today you build the local folder. Later you will publish its contents.",
+          "visual_type": "comparison",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Open the right folder in VS Code",
+          "narration": "The Explorer is the sidebar listing the files in the folder you opened. The editor is the central area where you change one file. Start by choosing File and Open Folder, then select your project folder. If you open only a file, its tab can look right even when the folder you meant to work in is missing from Explorer. Check the folder name at the top of Explorer before creating anything. When you select index dot HTML, its name should also appear on the editor tab. These are two views of the same file.",
+          "visual_type": "sequence",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Match the editor to the terminal",
+          "narration": "A terminal accepts typed commands. Its working directory is the folder the next relative command starts from. Print that location with P W D, short for print working directory. On Windows PowerShell it displays a full path such as C colon backslash Users backslash your name backslash site. On macOS or Linux the path may begin with slash Users or slash home. Your exact prefix will differ. Compare the last folder name with Explorer, and compare the full path if two folders share the name.",
+          "visual_type": "mapping",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Create the project files",
+          "narration": "In PowerShell, type mkdir site and press Enter. This creates a folder. Type cd site and press Enter to move into it. Run P W D again to verify the new location before adding files. Use New-Item index.html,style.css,script.js in PowerShell, or touch with the three separate file names in a Unix shell. These commands create files in the current folder. You can also create them using the New File button in Explorer. The method matters less than the location. If you use the terminal, run L S afterward to list the contents.",
+          "visual_type": "sequence",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Check location and contents",
+          "narration": "Imagine a street address and a list of items in the room at that address. P W D answers where you are. L S answers what is in that folder. The example shows why both checks matter. A list containing index dot HTML is useful, but another project can have a file with the same name. The full directory path identifies which project you are in. Compare the list with the three file names in Explorer, including the extensions. Verify the location first if the two lists differ.",
+          "visual_type": "comparison",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Verify a fresh project",
+          "narration": "Make a second practice folder in a location you can find again. Before you create files, predict what P W D will print after you enter the new folder. Run it and compare. Create index dot HTML, style dot CSS, and script dot JS, then run L S. Check that each name appears once and that no file accidentally ends in dot text. Add a heading to the HTML file and open it in the browser. Explain which program reads your code, which command proved your location, and which view proved the page loaded.",
+          "visual_type": "sequence",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use the learner's evolving professional website and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (bash):",
+        "mkdir codelaunch-site\ncd codelaunch-site\ntouch index.html style.css script.js\npwd\nls",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: pwd and ls",
+          "narration": "In PowerShell, create the directory before entering it. New-Item creates the files inside the current folder. P W D prints the full location and L S lists the contents. Your path starts wherever you created the project.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to browser/server mental model. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using VS Code interface.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Create a local project folder with index.html, style.css and script.js; confirm the working directory and files from the terminal.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Predict, then check",
+          "narration": "After you enter the site folder, which two commands tell you where you are and what files are there? Use P W D to print the full folder path. Use L S to list the entries inside it.",
+          "visual_type": "recall",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part E - Debugging lab",
+      "instructions": [
+        "The page appears to work, but the feature connected to browser/server mental model does not behave as expected. Require the learner to inspect the relevant tag, path, selector or browser tool, reproduce the failure, change only one thing, and verify the fix. Do not allow random edits.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Find a missing stylesheet request",
+          "narration": "Write a heading in index dot HTML and link it to style dot CSS. Put a visible heading colour in the stylesheet. Open the saved HTML file, then open the browser's developer tools. Select Network, which lists the files the browser tries to load, and reload. If the link says styles dot CSS with an extra S, the browser asks for a different file and the request fails. Compare the requested address with the file visible in Explorer. Correct the spelling, save the HTML and reload. A successful request and the changed heading colour give you two ways to verify the repair.",
+          "visual_type": "before_after",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Independent learner task",
+      "instructions": [
+        "Create a local project folder with index.html, style.css and script.js; confirm the working directory and files from the terminal.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Create a local project folder with index.html, style.css and script.js; confirm the working directory and files from the terminal. Here is what success looks like. The terminal path matches Explorer. All three files are listed, and index.html opens in the browser. Explain which of your checks separated the cause of the problem from its symptom. If someone else opened your project, what would you show them first to prove that it works?",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L001_How_the_Web_Works_VS_Code_Files_Terminal.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

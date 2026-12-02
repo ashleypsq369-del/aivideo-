@@ -1,0 +1,168 @@
+{
+  "lesson_id": "L085",
+  "title": "Forms & Controlled Inputs",
+  "objective": "By the end of the lesson, the learner can use controlled inputs, validation, submission to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L085_Forms_Controlled_Inputs.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Forms & Controlled Inputs. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Build an accessible React form with validation and clear submission states.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Forms & Controlled Inputs",
+          "narration": "By the end you can build a controlled form that keeps its draft intact after rejection and accepts a corrected submission.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L085_Forms_Controlled_Inputs.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Forms & Controlled Inputs",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. Strong JavaScript, HTML/CSS and working knowledge of APIs. CL02 and CL04 or equivalent competence recommended.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L085_Forms_Controlled_Inputs.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L085_Forms_Controlled_Inputs.docx#Part B - Core concepts",
+      "instructions": [
+        "controlled inputs",
+        "A controlled input gets its displayed value from React state and reports edits through events. This gives application code explicit control over form state.",
+        "Instructor prompt: \"Where can you see controlled inputs in the current project, and what observable change would prove that it is working?\"",
+        "validation",
+        "Validation checks whether input or state satisfies explicit rules before the system relies on it. Validation should produce specific feedback and should occur at every relevant trust boundary.",
+        "Instructor prompt: \"Where can you see validation in the current project, and what observable change would prove that it is working?\"",
+        "submission",
+        "Instructor prompt: \"Where can you see submission in the current project, and what observable change would prove that it is working?\"",
+        "form state",
+        "State is data that changes over time and affects what the programme does or displays. Good state design keeps one clear source of truth and derives secondary values where possible.",
+        "Instructor prompt: \"Where can you see form state in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Controlled inputs",
+          "narration": "Controlled inputs read their values from form state. On change, update that state. Validation explains an invalid field before submission. Keep the draft value on failure so the user can correct it.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L085_Forms_Controlled_Inputs.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L085_Forms_Controlled_Inputs.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a React/Next.js full-stack application and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (tsx):",
+        "const [email, setEmail] = useState(\"\");\n<input value={email} onChange={e => setEmail(e.target.value)} type=\"email\" required />",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: form state",
+          "narration": "A controlled input reads its value from state and writes edits back through an event. Include feedback when submission is pending or invalid.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L085_Forms_Controlled_Inputs.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L085_Forms_Controlled_Inputs.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to controlled inputs. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using validation.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Build an accessible React form with validation and clear submission states.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use form state. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L085_Forms_Controlled_Inputs.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L085_Forms_Controlled_Inputs.docx#Part E - Debugging lab",
+      "instructions": [
+        "Introduce a UI/full-stack defect around controlled inputs: incorrect state ownership, unnecessary effect, stale data, inaccessible feedback or server/client misuse. The learner should reproduce the user-visible problem and trace it through the relevant boundary.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "The field appears frozen while typing. Check that the change handler updates the state used by value. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L085_Forms_Controlled_Inputs.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L085_Forms_Controlled_Inputs.docx#Independent learner task",
+      "instructions": [
+        "Build an accessible React form with validation and clear submission states.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use form state in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL05_Modern_Full_Stack/L085_Forms_Controlled_Inputs.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

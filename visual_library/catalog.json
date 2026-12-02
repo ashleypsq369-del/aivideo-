@@ -1,0 +1,42 @@
+[
+  {
+    "id": "apollo17-blue-marble",
+    "file": "blue-marble.jpg",
+    "subjects": ["earth from space", "blue marble", "apollo 17", "planet earth"],
+    "credit": "NASA Johnson Space Center",
+    "source": "https://science.nasa.gov/resource/the-blue-marble/",
+    "license": "US Government work"
+  },
+  {
+    "id": "hubble-pillars-of-creation",
+    "file": "pillars-of-creation.png",
+    "subjects": ["pillars of creation", "eagle nebula", "star forming nebula"],
+    "credit": "NASA, ESA, and the Hubble Heritage Team (STScI/AURA)",
+    "source": "https://science.nasa.gov/image-detail/hubble-pilars/",
+    "license": "NASA/ESA imagery, credit as listed by NASA"
+  },
+  {
+    "id": "nasa-apollo8-earthrise",
+    "file": "earthrise.jpg",
+    "subjects": ["earthrise", "apollo 8", "earth from lunar orbit"],
+    "credit": "NASA / William Anders",
+    "source": "https://science.nasa.gov/resource/image-earthrise/",
+    "license": "NASA media usage guidelines"
+  },
+  {
+    "id": "nasa-earth-at-night",
+    "file": "earth-at-night.jpg",
+    "subjects": ["earth at night", "black marble", "night lights"],
+    "credit": "NASA Goddard Space Flight Center / Joshua Stevens",
+    "source": "https://svs.gsfc.nasa.gov/30876",
+    "license": "NASA media usage guidelines"
+  },
+  {
+    "id": "usgs-water-cycle",
+    "file": "water-cycle.png",
+    "subjects": ["water cycle", "hydrologic cycle", "hydrological cycle"],
+    "credit": "U.S. Geological Survey Water Science School",
+    "source": "https://www.usgs.gov/media/images/water-cycle-diagram-diagram-only",
+    "license": "Public domain"
+  }
+]

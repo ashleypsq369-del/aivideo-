@@ -1,0 +1,166 @@
+{
+  "lesson_id": "L125",
+  "title": "Professional Software Engineering Assessment",
+  "objective": "By the end of the lesson, the learner can use technical explanation, review defence, handover to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL06_Professional_Software_Engineering/L125_Professional_Software_Engineering_Assessment.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Professional Software Engineering Assessment. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Submit the audited application, CI evidence, security/testing notes and defend major engineering decisions.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Professional Software Engineering Assessment",
+          "narration": "By the end you can hand over a working feature and defend one design tradeoff using evidence from the implementation.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL06_Professional_Software_Engineering/L125_Professional_Software_Engineering_Assessment.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Professional Software Engineering Assessment",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. Ability to build a working application. Learners may enter from CodeLaunch or demonstrate equivalent competence.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL06_Professional_Software_Engineering/L125_Professional_Software_Engineering_Assessment.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL06_Professional_Software_Engineering/L125_Professional_Software_Engineering_Assessment.docx#Part B - Core concepts",
+      "instructions": [
+        "technical explanation",
+        "Instructor prompt: \"Where can you see technical explanation in the current project, and what observable change would prove that it is working?\"",
+        "review defence",
+        "Functions package behaviour behind a name and explicit inputs. A useful function has a clear responsibility, predictable return value and minimal hidden dependency on outer state.",
+        "Instructor prompt: \"Where can you see review defence in the current project, and what observable change would prove that it is working?\"",
+        "handover",
+        "Instructor prompt: \"Where can you see handover in the current project, and what observable change would prove that it is working?\"",
+        "reflection",
+        "Instructor prompt: \"Where can you see reflection in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Technical explanation",
+          "narration": "A technical explanation connects a requirement with a design and result. In a review defence answer why an alternative was rejected. A handover lets another developer operate the project. Reflection records one limitation and the next test or improvement.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL06_Professional_Software_Engineering/L125_Professional_Software_Engineering_Assessment.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL06_Professional_Software_Engineering/L125_Professional_Software_Engineering_Assessment.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use an existing application being hardened for professional delivery and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (text):",
+        "Assessment evidence: audited application, automated pipeline, tests, security notes, deployment/runbook, before/after engineering decisions, and a concise technical defence.",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: reflection",
+          "narration": "A technical defence connects the work to its evidence. Choose one engineering decision, explain alternatives and point to the test or measurement that informed it.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL06_Professional_Software_Engineering/L125_Professional_Software_Engineering_Assessment.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL06_Professional_Software_Engineering/L125_Professional_Software_Engineering_Assessment.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to technical explanation. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using review defence.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Submit the audited application, CI evidence, security/testing notes and defend major engineering decisions.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use reflection. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL06_Professional_Software_Engineering/L125_Professional_Software_Engineering_Assessment.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL06_Professional_Software_Engineering/L125_Professional_Software_Engineering_Assessment.docx#Part E - Debugging lab",
+      "instructions": [
+        "Use a realistic engineering incident related to technical explanation. Require evidence collection, risk assessment and a minimal verified remediation. The learner should document why the chosen fix is safer than a plausible alternative.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "The presentation lists tools without showing outcomes. Demonstrate the repaired behaviour and identify a limitation that remains. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL06_Professional_Software_Engineering/L125_Professional_Software_Engineering_Assessment.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL06_Professional_Software_Engineering/L125_Professional_Software_Engineering_Assessment.docx#Independent learner task",
+      "instructions": [
+        "Submit the audited application, CI evidence, security/testing notes and defend major engineering decisions.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use reflection in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL06_Professional_Software_Engineering/L125_Professional_Software_Engineering_Assessment.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

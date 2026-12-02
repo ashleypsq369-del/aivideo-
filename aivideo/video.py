@@ -1,10 +1,12 @@
 """Assemble slide images + audio into an MP4 with FFmpeg.
 Each slide is shown for exactly the length of its narration (plus a small pad)."""
+import json
 import os
 import shutil
 import subprocess
+import tempfile
 
-PAD = 0.6
+PAD = 0.35
 
 
 def _find(name):
@@ -80,11 +82,24 @@ def _run(cmd):
         raise RuntimeError("ffmpeg failed:\n" + r.stderr[-1500:])
 
 
-def make_clip(image, audio, out):
+def make_clip(image, audio, out, *, reveal=None):
     dur = audio_seconds(audio) + PAD
-    _run([_ffmpeg(), "-y", "-loglevel", "error", "-loop", "1", "-framerate", "24", "-i", image, "-i", audio,
-          "-t", f"{dur:.2f}", "-af", f"apad=pad_dur={PAD}", "-c:v", "libx264", "-preset", "veryfast",
-          "-pix_fmt", "yuv420p", "-vf", "scale=1920:1080", "-c:a", "aac", "-ar", "24000", "-ac", "1",
+    source = ["-framerate", "24", "-threads", "1", "-i", image, "-i", audio]
+    still = f"scale=1920:1080,tpad=stop_mode=clone:stop_duration={dur:.2f}"
+    if reveal:
+        image_after, fraction = reveal
+        at = (dur - PAD) * fraction
+        source.extend(["-framerate", "24", "-threads", "1", "-i", image_after,
+                       "-filter_complex_threads", "1", "-filter_complex",
+                       f"[0:v]{still}[before];[2:v]scale=1920:1080[after];"
+                       f"[before][after]overlay=enable='gte(t,{at:.3f})'[v]",
+                       "-map", "[v]", "-map", "1:a"])
+    else:
+        source.extend(["-vf", still])
+    _run([_ffmpeg(), "-y", "-loglevel", "error", "-filter_threads", "1", *source,
+          "-t", f"{dur:.2f}", "-af", f"apad=pad_dur={PAD}", "-c:v", "libx264", "-threads", "1",
+          "-preset", "veryfast", "-tune", "zerolatency",
+          "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "24000", "-ac", "1",
           "-shortest", out])
     return dur
 
@@ -94,6 +109,40 @@ def concat(clips, out):
     with open(listfile, "w") as f:
         for c in clips:
             f.write(f"file '{os.path.abspath(c)}'\n")
-    _run([_ffmpeg(), "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", listfile, "-c", "copy", out])
-    os.remove(listfile)
+    try:
+        _run([_ffmpeg(), "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", listfile, "-c", "copy", out])
+    finally:
+        os.remove(listfile)
     return out
+
+
+def low_bandwidth_copy(source, target):
+    _run([_ffmpeg(), "-y", "-loglevel", "error", "-i", source, "-vf", "scale=-2:480",
+          "-c:v", "libx264", "-threads", "2", "-preset", "fast", "-crf", "26",
+          "-maxrate", "650k", "-bufsize", "1300k", "-c:a", "aac", "-ac", "1", "-b:a", "48k",
+          "-movflags", "+faststart", target])
+    return target
+
+
+def normalize_mix(path, *, title=None):
+    """Measure the joined narration, then normalize without re-encoding video."""
+    target = "loudnorm=I=-16.5:TP=-1.5:LRA=11"
+    measurement = subprocess.run(
+        [_ffmpeg(), "-hide_banner", "-nostdin", "-i", path, "-vn",
+         "-af", target + ":print_format=json", "-f", "null", "-"],
+        capture_output=True, text=True, check=True,
+    ).stderr
+    stats = json.loads(measurement[measurement.rindex("{"):measurement.rindex("}") + 1])
+    if stats["input_i"] == "-inf":
+        raise RuntimeError("Final mix has no measurable narration.")
+    measured = ":".join(f"measured_{key}={stats['input_' + key]}"
+                        for key in ("i", "tp", "lra", "thresh"))
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(path))) as directory:
+        output = os.path.join(directory, "normalized.mp4")
+        metadata = ["-metadata", f"title={title}"] if title else []
+        _run([_ffmpeg(), "-y", "-loglevel", "error", "-i", path, "-map", "0:v:0",
+              "-map", "0:a:0", "-af",
+              f"{target}:{measured}:offset={stats['target_offset']}:linear=true",
+              "-c:v", "copy", "-c:a", "aac", "-ar", "44100", "-b:a", "128k",
+              *metadata, "-movflags", "+faststart", output])
+        os.replace(output, path)

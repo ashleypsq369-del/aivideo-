@@ -262,7 +262,7 @@ def _rules_analysis(chunks: list[dict], topic: str) -> dict:
 # ── public entry point ────────────────────────────────────────────────────────
 
 def analyze(chunks_data: dict, outdir: str,
-            topic: Optional[str] = None) -> dict:
+            topic: Optional[str] = None, allow_hosted: bool = True) -> dict:
     """Produce 01_analysis.json from ingest output.
 
     chunks_data: return value of ingest_sources() or load_chunks()
@@ -285,7 +285,9 @@ def analyze(chunks_data: dict, outdir: str,
     )
 
     # MOCK mode
-    if os.environ.get("MOCK_LLM", "0") == "1":
+    if not allow_hosted:
+        result = _rules_analysis(chunks, topic)
+    elif os.environ.get("MOCK_LLM", "0") == "1":
         result = _mock_analysis(chunks, topic)
         result["_mock"] = True
     else:
@@ -305,6 +307,7 @@ def analyze(chunks_data: dict, outdir: str,
             print(f"[analyze] LLM failed ({e}), using rules-based fallback.")
             result = _rules_analysis(chunks, topic)
             result["_fallback"] = True
+            result["_fallback_reason"] = str(e)
 
     # Grounding verification — drop any unverified facts
     result, violations = _verify_grounding(result, chunks)
@@ -321,5 +324,5 @@ def analyze(chunks_data: dict, outdir: str,
     n_facts    = len(result.get("facts", []))
     n_viol     = len(violations)
     print(f"[analyze] {n_concepts} concepts, {n_facts} facts, "
-          f"{n_viol} grounding violations dropped → {out_path}")
+          f"{n_viol} grounding violations dropped -> {out_path}")
     return result

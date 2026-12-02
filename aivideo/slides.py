@@ -116,6 +116,23 @@ def _wrap(draw, text, font, max_w):
     return lines
 
 
+class TextDoesNotFit(ValueError):
+    pass
+
+
+def _draw_quiz_option(draw, text, x, middle, width, color):
+    for size in range(42, 27, -2):
+        font = _font(size)
+        lines = _wrap(draw, text, font, width)
+        if 0 < len(lines) <= 2 and all(draw.textlength(line, font=font) <= width for line in lines):
+            spacing = size + 2
+            top = middle - (len(lines) - 1) * spacing / 2
+            for index, line in enumerate(lines):
+                draw.text((x, top + index * spacing), line, font=font, fill=color, anchor="lm")
+            return
+    raise TextDoesNotFit("Quiz option exceeds the available space at 28 px.")
+
+
 def _bg(draw, T):
     for y in range(H):
         t = y / H
@@ -179,16 +196,6 @@ def _progress_bar(draw, index, total, T):
               font=_font(28), fill=T["muted"], anchor="rm")
 
 
-def _takeaway_strip(draw, text, T):
-    if not text:
-        return
-    a2 = T["accent2"]
-    bg = tuple(int(c * 0.15) for c in a2) if T["dark"] \
-        else tuple(min(255, int(c * 1.1)) for c in T["card"])
-    draw.rectangle([80, H - 100, W - 80, H - 50], fill=bg)
-    draw.rectangle([80, H - 102, 90, H - 50], fill=a2)
-    t = text[:115] + ("..." if len(text) > 115 else "")
-    draw.text((110, H - 76), "KEY INSIGHT  →  " + t, font=_font(26), fill=a2)
 
 
 # ── visual panel embed ────────────────────────────────────────────────────────
@@ -333,7 +340,6 @@ def render_quiz(draw, scene, index, total, T):
 
     opt_colors = [T["accent"], T["green"], T["red"], T["purple"]]
     y += 28
-    f_opt = _font(42)
     for i, opt in enumerate(scene.options[:4]):
         col     = opt_colors[i % len(opt_colors)]
         correct = i == scene.answer_index
@@ -345,7 +351,7 @@ def render_quiz(draw, scene, index, total, T):
         draw.ellipse([124, y + 20, 166, y + 62], fill=col)
         draw.text((145, y + 41), "ABCD"[i], font=_font(28, bold=True),
                   fill=(255, 255, 255), anchor="mm")
-        draw.text((192, y + 48), opt[:74], font=f_opt, fill=T["text"], anchor="lm")
+        _draw_quiz_option(draw, opt, 192, y + 48, W - 490, T["text"])
         if correct:
             draw.text((W - 128, y + 48), "✓ Correct",
                       font=_font(28, bold=True), fill=col, anchor="rm")
@@ -414,7 +420,19 @@ def render_summary(draw, scene, index, total, T):
 
 # ── public entry points ───────────────────────────────────────────────────────
 
-def render_scene(scene, index, total, path, style="auto"):
+def render_scene(scene, index, total, path, style="auto", art_path=None):
+    if art_path is not None:
+        from .local_visuals import illustration_frame
+
+        with Image.open(art_path) as art:
+            illustration_frame(art, scene.title, 1, scene.visual.get("labels", ())).save(path)
+        return path
+    if scene.kind == "teaching":
+        from .teaching_visuals import render_teaching_frame
+
+        render_teaching_frame(scene, 1, style).save(path)
+        return path
+
     T    = THEMES.get(style, THEMES["auto"])
     img  = Image.new("RGB", (W, H))
     draw = ImageDraw.Draw(img)
@@ -433,15 +451,15 @@ def render_scene(scene, index, total, path, style="auto"):
         render_bullets(draw, img, scene, index, total, T)
 
     _progress_bar(draw, index, total, T)
-    _takeaway_strip(draw, scene.takeaway, T)
     img.save(path, optimize=True)
     return path
 
 
-def render_all(plan, outdir, style="auto"):
+def render_all(plan, outdir, style="auto", art_paths=None):
     os.makedirs(outdir, exist_ok=True)
     total = len(plan.scenes)
     return [
-        render_scene(s, i, total, os.path.join(outdir, f"slide_{i:02d}.png"), style)
+        render_scene(s, i, total, os.path.join(outdir, f"slide_{i:02d}.png"),
+                     style, (art_paths or {}).get(i))
         for i, s in enumerate(plan.scenes)
     ]

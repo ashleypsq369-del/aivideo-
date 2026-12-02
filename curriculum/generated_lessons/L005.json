@@ -1,0 +1,216 @@
+{
+  "lesson_id": "L005",
+  "title": "First JavaScript, DevTools & Week 1 Consolidation",
+  "objective": "By the end of the lesson, the learner can use script loading, console, DevTools to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on First JavaScript, DevTools & Week 1 Consolidation. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Write and run a first JavaScript statement, inspect it in DevTools and complete a Week 1 webpage consolidation challenge.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "First JavaScript, DevTools & Week 1 Consolidation",
+          "narration": "By the end you can load a separate script that calculates a ticket price, then use the console to locate a deliberate mistake in its file path.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: First JavaScript, DevTools & Week 1 Consolidation",
+          "narration": "Follow script loading in the network panel before tracing simple statements. If the console stays empty, use DevTools to verify the file loaded. DevTools means the browser tools for inspecting a page, its files and errors. During each debugging cycle change one thing, reload, and compare what you expected with what appeared.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part B - Core concepts",
+      "instructions": [
+        "script loading",
+        "Instructor prompt: \"Where can you see script loading in the current project, and what observable change would prove that it is working?\"",
+        "console",
+        "Instructor prompt: \"Where can you see console in the current project, and what observable change would prove that it is working?\"",
+        "DevTools",
+        "Instructor prompt: \"Where can you see DevTools in the current project, and what observable change would prove that it is working?\"",
+        "simple statements",
+        "State is data that changes over time and affects what the programme does or displays. Good state design keeps one clear source of truth and derives secondary values where possible.",
+        "Instructor prompt: \"Where can you see simple statements in the current project, and what observable change would prove that it is working?\"",
+        "debugging cycle",
+        "Instructor prompt: \"Where can you see debugging cycle in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Connect HTML to JavaScript",
+          "narration": "Start with two files in the same folder. The HTML file describes the page. The JavaScript file contains instructions for the browser. The script tag connects them. Its source address says to look for script dot JS beside the HTML file. Defer lets the browser read the document first and then run the script. Save both files and reload the page. Editing the JavaScript on disk does not rerun the current page by itself. Reloading gives the browser another chance to read and run the saved file.",
+          "visual_type": "javascript_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Predict what the browser computes",
+          "narration": "These are two simple statements. A statement is an instruction the browser can execute. For the first one, the browser evaluates the addition on the right and gives the result the name total. Const declares a name that cannot be reassigned. On the second line, the browser looks up that name and passes its value to console dot log. The value is seven. Predict what changes if you replace four with six. Only the stored result and the printed value change. The two statements still run in the same order.",
+          "visual_type": "expression_trace",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Find the result in the Console",
+          "narration": "The Console is a place to inspect messages from your page. Console dot log sends a message there. It does not insert text into the web page, so the page can look unchanged while the script works. Open the Console and reload. The first message confirms that execution reached the first line. The number under it comes from the next line. Change the message to Page restarted and reload again. Seeing that new text proves the browser is running the version you just saved.",
+          "visual_type": "javascript_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Trace the script request",
+          "narration": "DevTools is the browser's inspection panel. The Console shows messages and errors. Network shows requests for files the page needs. Open Network, reload, and look for the script request. The page asks for scripts dot JS, with an extra s, but the file in the folder is script dot JS. Because that request fails, the browser has no script to run. Fix the address, save the HTML, and reload. Verify that the request now succeeds, then check the Console for your message. The two panels provide different evidence about the same fix.",
+          "visual_type": "javascript_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Change one thing and test again",
+          "narration": "Use a debugging cycle when the file loads but the expected message is missing. First observe the ReferenceError. A name in the running code has no matching declaration. The browser says it cannot find the name used on the second line. Next test a possible explanation, called a hypothesis. Perhaps the name on the second line differs from the declaration. Compare totl with total. Correct just that spelling and run the same input again. Now the Console prints nine. That confirms why this case failed. If the error persisted, you would check the line number and whether the revised file was saved.",
+          "visual_type": "javascript_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Connect the project and verify each layer",
+          "narration": "Start with your Week One webpage. Confirm that the browser shows the heading from HTML. Next use the linked stylesheet to give the heading a visible colour, and verify the page still loads. Then connect the JavaScript file and log a message with the page name. Test one layer at a time. If the heading appears but has the default colour, inspect the stylesheet request. If the page is styled but the Console has no message, inspect script loading and check for an error on the first line that should run.",
+          "visual_type": "javascript_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part B - Core concepts"
+          ]
+        },
+        {
+          "title": "Test another input independently",
+          "narration": "Make another version using two quantities from your own page. Write the expected total before you run the script. Reload and compare your result with the Console. Then change just one quantity and repeat the test. If the browser still prints the old value, check you saved the file the script tag actually points to. Explain the job of each line in your own words. Your evidence is a working page, a successful script request and two console results that agree with your predictions. Finally test a value of zero. Keep one quantity unchanged and set the other to zero. The printed value should now equal the unchanged quantity. If it appears twice, clear the Console and reload once. That gives you one fresh run to inspect.",
+          "visual_type": "javascript_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use the learner's evolving professional website and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (javascript):",
+        "console.log(\"CodeLaunch is running\");\nconst heading = document.querySelector(\"h1\");\nconsole.log(heading.textContent);",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: debugging cycle",
+          "narration": "The browser evaluates the addition before logging the value. Change one operand and reload to see whether the script you edited is actually running.",
+          "visual_type": "console_trace",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to script loading. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using console.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Write and run a first JavaScript statement, inspect it in DevTools and complete a Week 1 webpage consolidation challenge.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use debugging cycle. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part E - Debugging lab",
+      "instructions": [
+        "The page appears to work, but the feature connected to script loading does not behave as expected. Require the learner to inspect the relevant tag, path, selector or browser tool, reproduce the failure, change only one thing, and verify the fix. Do not allow random edits.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "Reloading shows no console output. Check the script path in the Network panel, then inspect the first console error. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Independent learner task",
+      "instructions": [
+        "Write and run a first JavaScript statement, inspect it in DevTools and complete a Week 1 webpage consolidation challenge.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use debugging cycle in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL01_Web_Development_Foundations/L005_First_JavaScript_DevTools_Week_1_Consolidation.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

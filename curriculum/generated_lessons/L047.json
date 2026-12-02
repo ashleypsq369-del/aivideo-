@@ -1,0 +1,169 @@
+{
+  "lesson_id": "L047",
+  "title": "Dictionaries & Sets",
+  "objective": "By the end of the lesson, the learner can use dict, key/value, set to complete the stated practical task and explain the main design choices.",
+  "stages": [
+    {
+      "name": "Opening and retrieval practice",
+      "suggested_time": "10 min",
+      "evidence": "Learner recalls the prerequisite idea and predicts today's outcome.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L047_Dictionaries_Sets.docx#Part A - Opening and retrieval",
+      "instructions": [
+        "Suggested instructor narration:",
+        "\"Today we are working on Dictionaries & Sets. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Represent structured records and use sets/dictionaries for lookup and aggregation.\"",
+        "Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson."
+      ],
+      "video_scenes": [
+        {
+          "title": "Dictionaries & Sets",
+          "narration": "By the end you can count repeated labels and separately report which distinct labels appeared in the input.",
+          "visual_type": "local_cover",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L047_Dictionaries_Sets.docx#Part A - Opening and retrieval"
+          ]
+        },
+        {
+          "title": "Preview: Dictionaries & Sets",
+          "narration": "Start with the expected outcome on screen. As we work, watch which step produces it. Before you begin, review these starting skills. No prior Python required. Basic coding experience is useful but not mandatory.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L047_Dictionaries_Sets.docx#Part A - Opening and retrieval"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Concept explanation",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner can explain the main terms using the current project.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L047_Dictionaries_Sets.docx#Part B - Core concepts",
+      "instructions": [
+        "dict",
+        "A Python dictionary maps unique hashable keys to values. It is useful for named records, lookups and frequency tables.",
+        "Instructor prompt: \"Where can you see dict in the current project, and what observable change would prove that it is working?\"",
+        "key/value",
+        "Instructor prompt: \"Where can you see key/value in the current project, and what observable change would prove that it is working?\"",
+        "set",
+        "A set stores unique hashable values and supports fast membership checks and mathematical set operations.",
+        "Instructor prompt: \"Where can you see set in the current project, and what observable change would prove that it is working?\"",
+        "membership",
+        "Instructor prompt: \"Where can you see membership in the current project, and what observable change would prove that it is working?\"",
+        "frequency counting",
+        "Instructor prompt: \"Where can you see frequency counting in the current project, and what observable change would prove that it is working?\""
+      ],
+      "video_scenes": [
+        {
+          "title": "Dict",
+          "narration": "Use a dict for frequency counting: read the old count for each key and add one. Each key/value pair records one colour and its total. A set discards duplicates. Use membership to answer whether a colour has been seen at all.",
+          "visual_type": "sketch_collage",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L047_Dictionaries_Sets.docx#Part B - Core concepts"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Instructor demonstration",
+      "suggested_time": "20-25 min",
+      "evidence": "One feature is built in small observable steps.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L047_Dictionaries_Sets.docx#Part C - Instructor demonstration",
+      "instructions": [
+        "Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a practical Python automation or data-processing project and should stop after each meaningful step so the learner can predict the next result.",
+        "Reference demonstration (python):",
+        "record = {\"country\": \"Ghana\", \"year\": 2026}\ncounts = {}\nfor word in words:\n    counts[word] = counts.get(word, 0) + 1",
+        "Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result."
+      ],
+      "video_scenes": [
+        {
+          "title": "Worked example: frequency counting",
+          "narration": "A dictionary associates each distinct name with a running count. A set can tell you whether a name occurred, while the dictionary also preserves its frequency.",
+          "visual_type": "code_workbench",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L047_Dictionaries_Sets.docx#Part C - Instructor demonstration"
+          ]
+        }
+      ],
+      "activity": false
+    },
+    {
+      "name": "Guided practice",
+      "suggested_time": "20-25 min",
+      "evidence": "Learner completes a parallel task with prompts, not finished code.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L047_Dictionaries_Sets.docx#Part D - Guided practice",
+      "instructions": [
+        "Open the starter project and locate the part most closely related to dict. Explain why that is the correct file/module before editing.",
+        "Implement a smaller parallel version of the demonstrated behaviour using key/value.",
+        "Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.",
+        "Extend the change so that it contributes directly to the required deliverable: Represent structured records and use sets/dictionaries for lookup and aggregation.",
+        "Explain the completed change in your own words without reading the code line by line."
+      ],
+      "video_scenes": [
+        {
+          "title": "Change one part",
+          "narration": "Use frequency counting. Predict the result before you run it. Keep the other parts of the example the same so you can explain what caused the change.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L047_Dictionaries_Sets.docx#Part D - Guided practice"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Debugging lab",
+      "suggested_time": "15-20 min",
+      "evidence": "Learner reproduces, diagnoses and fixes one deliberate defect.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L047_Dictionaries_Sets.docx#Part E - Debugging lab",
+      "instructions": [
+        "Provide a Python script that fails or produces a subtly wrong result around dict. The learner first reproduces it, reads the traceback/output, isolates the smallest failing input, then fixes the cause and adds a regression test or explicit check.",
+        "Required debugging record:",
+        "Observed symptom",
+        "Expected behaviour",
+        "Evidence inspected",
+        "Hypothesis",
+        "Single change made",
+        "Result after re-test",
+        "Regression check"
+      ],
+      "video_scenes": [
+        {
+          "title": "Diagnose the mistake",
+          "narration": "The first occurrence raises KeyError. Use a default count of zero before incrementing. Repeat the original test to verify the repair.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L047_Dictionaries_Sets.docx#Part E - Debugging lab"
+          ]
+        }
+      ],
+      "activity": true
+    },
+    {
+      "name": "Independent task and review",
+      "suggested_time": "20-30 min",
+      "evidence": "Deliverable works and learner can explain the design choices.",
+      "source": "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L047_Dictionaries_Sets.docx#Independent learner task",
+      "instructions": [
+        "Represent structured records and use sets/dictionaries for lookup and aggregation.",
+        "Conditions:",
+        "Work from the starter asset or the learner's current project state.",
+        "Do not copy the full instructor solution. Documentation and earlier notes may be consulted.",
+        "Create at least one deliberate test or check that proves the feature works.",
+        "Commit or save a clearly identifiable final state.",
+        "Write a short reflection: what changed, what failed once, and how the failure was diagnosed."
+      ],
+      "video_scenes": [
+        {
+          "title": "Try it independently",
+          "narration": "Use frequency counting in the project task on screen. Save your result, then point to the step that produced it. Explain how you checked it worked.",
+          "visual_type": "demo",
+          "source_refs": [
+            "Mayoba_CodeLaunch_130_Full_Lesson_Manuscripts_v1.0/CL03_Python_Programming_Automation/L047_Dictionaries_Sets.docx#Independent learner task"
+          ]
+        }
+      ],
+      "activity": true
+    }
+  ]
+}

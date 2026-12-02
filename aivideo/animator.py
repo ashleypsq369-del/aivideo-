@@ -498,23 +498,26 @@ def make_animated_clip(scene, slide_image_path, audio_path, out_path,
 
 
 def concat_with_transitions(clip_paths, out_path, transition_duration=0.4):
-    """Concatenate clips with crossfades. Falls back to FFmpeg concat."""
-    if not ANIMATION_AVAILABLE or len(clip_paths) < 2:
+    """Fade through black at cuts, keeping narration and captions on their original timeline."""
+    if len(clip_paths) < 2:
         return _video.concat(clip_paths, out_path)
-    try:
-        from moviepy import VideoFileClip, concatenate_videoclips
-        clips = [VideoFileClip(p) for p in clip_paths]
-        final = concatenate_videoclips(clips, method="compose")
-        final.write_videofile(
-            out_path, fps=FPS,
-            codec="libx264", audio_codec="aac",
-            preset="veryfast", ffmpeg_params=["-pix_fmt", "yuv420p"],
-            logger=None,
-        )
-        for c in clips:
-            c.close()
-        final.close()
-    except Exception as e:
-        print(f"[animator] concat fallback: {e}")
-        _video.concat(clip_paths, out_path)
+    from contextlib import ExitStack
+    from moviepy import VideoFileClip, concatenate_videoclips, vfx
+
+    with ExitStack() as files:
+        clips = []
+        for index, path in enumerate(clip_paths):
+            clip = files.enter_context(VideoFileClip(path))
+            duration = min(transition_duration / 2, clip.duration / 3)
+            effects = []
+            if index:
+                effects.append(vfx.FadeIn(duration))
+            if index < len(clip_paths) - 1:
+                effects.append(vfx.FadeOut(duration))
+            clips.append(clip.with_effects(effects))
+        with concatenate_videoclips(clips, method="chain") as final:
+            final.write_videofile(
+                out_path, fps=FPS, codec="libx264", audio_codec="aac",
+                preset="veryfast", ffmpeg_params=["-pix_fmt", "yuv420p"], logger=None,
+            )
     return out_path

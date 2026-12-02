@@ -108,3 +108,201 @@ See `DECISIONS.md` for every architectural choice and its reasoning.
 ## Licenses
 
 See `LICENSES.md` for every model, font, library and their licenses.
+
+### Check a rendered video
+
+Run `python tools/analyze_video.py path/to/lesson.mp4 --json report.json` to
+measure loudness, silence, scene changes, and whether the first four seconds
+contain a dominant tone. Add `--script narration.txt` when faster-whisper and
+its model are available to compare the recognized and expected word counts.
+
+The CLI defaults to automatic speech synthesis. Explicit mock narration
+requires `AIVIDEO_ENV=test`. The final MP4 is normalized after joining the
+clips. The current comparison and outstanding renderer work are recorded in
+[the evaluation report](eval/report.md).
+
+### Teaching scenes and research
+
+The standard generation path validates `lesson_spec.json` before rendering.
+The specification records the audience, planned visuals, presentation cues,
+and source passages matched by exact text. Studio derives the scene plan from
+that specification and carries the teaching chunk IDs into the video timeline.
+Open **Downloads** to inspect the lesson specification, teaching report, and
+quality report. A video marked **Needs review** can still be watched.
+
+#### CL01 motion lesson
+
+In Studio, choose **Generate CL01 lesson · Responsive Design** to build the
+local motion lesson. It uses installed Edge or Chrome for frame capture,
+Windows Speech or eSpeak for narration, and FFmpeg for the final MP4.
+The motion renderer opens a temporary Chromium profile and communicates over
+loopback. Studio generates the opening illustration from the lesson on every
+run and saves it beside the MP4 as `cover.png`.
+
+The authored storyboard combines an illustrated hook, a blueprint diagram,
+animated annotations, and real browser views. Chromium checks the viewport,
+computed grid tracks, and overflow as it renders the resize and repair.
+The lesson also produces captions, a transcript, a starter and solution
+project, and separate flashcard and quiz tabs.
+
+For browser-based teaching, the renderer uses the
+[Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/tot/Page/)
+for frame capture. [Playwright video](https://playwright.dev/docs/videos)
+fits event-driven browser workflows, and [OBS](https://obsproject.com/kb/sources-guide)
+fits instructor-recorded desktop applications. [D3](https://d3js.org/api) and
+[Manim](https://docs.manim.community/en/stable/index.html) fit data-driven and
+mathematical scenes. [Blender](https://docs.blender.org/manual/en/latest/render/cameras.html)
+fits 3D cutaways. Those are production options for lessons with those needs.
+
+#### General lesson planning
+
+Studio's Deep Dive can select a timeline from dated notes or a sequence
+from labeled process steps without an API key. The opt-in Claude planner
+can also build a causal chain, cycle, comparison, worked example, analogy
+mapping, or recall card from a lesson. Standard and Cinematic quality
+animate these diagrams. Draft quality shows a representative frame.
+
+Set ANTHROPIC_API_KEY in the Studio process environment, then enable Claude
+in the job form for model-guided teaching plans. For related reading, enter a public topic in the Web research topic field.
+Studio searches Wikipedia by default and uses broader Tavily search if
+TAVILY_API_KEY is configured.
+The search provider receives that field only. With Claude enabled, the
+planner can cite retrieved snippets within scenes. The HTML report lists
+retrieved links. Without Claude, linked search results are supplemental
+reading and the offline planner uses the supplied lesson text.
+
+The cassava lesson is a worked demonstration of a custom illustrated
+cutaway. General lessons currently use the reusable diagram layouts.
+
+### Independent mode
+
+#### Vercel interface
+
+Deploy only the `static` directory as a static Vercel project with
+`npx vercel --prod --cwd static`. The hosted Studio connects to a running
+AIVideo worker. Course documents, rendering jobs, and video files are exchanged
+directly between the browser and the worker.
+The Studio shows the worker's render stage and makes each completed scene
+available for playback while the remaining scenes render.
+
+Start the worker on the same computer as the browser and allow the production
+Studio origin before launching it:
+
+```powershell
+$env:AIVIDEO_STUDIO_ORIGIN = 'https://your-project.vercel.app'
+python -m uvicorn app:app --host 127.0.0.1 --port 8080
+```
+
+Open the Vercel site, connect to `http://127.0.0.1:8080`, and allow local
+network access if your browser requests it. Use the local planner and voice
+environment settings below when starting the worker.
+
+Studio enables Independent mode for new form submissions. Select AF Heart,
+AM Michael, BF Emma, or BM George for local Kokoro narration. Install
+`kokoro soundfile misaki[en]` and place the Kokoro-82M `config.json`,
+`kokoro-v1_0.pth`, and artist `.pt` files in `output/kokoro`. Set
+`AIVIDEO_KOKORO_DIR` to use another directory. Independent mode disables
+web research.
+
+With no models configured, the visual director chooses motifs from lesson
+text, draws original illustrations, and selects diagrams from structured
+source material. The scene plan records the visual type, asset and generator.
+Standard and Cinematic render kinetic titles, moving artwork and animated
+diagrams. Draft renders still frames.
+
+All planner modes use the visual director. If a source does not contain a
+relationship suited to a specialized diagram, Studio draws short, source-based
+concept cards or a relevant illustration and reveals the visual during
+narration. It does not infer links between unrelated ideas. The timeline
+records the selected visual and whether the scene actually animated.
+
+Studio bundles 1,544 Lucide icon masks and selects among them by lesson terms.
+The composer can animate a sketch collage or combine a Markdown table, a
+matching-unit chart, and a narration-level trace in one frame. To teach with a
+table, paste a Markdown table with two to four columns into the source box.
+The director preserves the cells, separates long tables into pages, and
+leaves incomparable measures in table form. A titled poster is available in
+Downloads. All of these assets are generated on the machine.
+
+Use **Preview visual choices** to see what the local rules select from a
+subject or lesson notes. The preview shows the format, reason, and available
+local assets. A selected model planner can propose a different lesson
+structure, so the generated video includes its own `visual_plan.json`.
+
+Basic planning can render notes with headings and labelled bullets as an
+animated pipeline. These jobs record `source_structure` as the planning
+source. The Local AI planner writes its own explanations and validates them
+against the original notes, retrying if long copied passages dominate a
+scene. Studio queues renders one at a time to limit local memory pressure.
+
+**Download visual resources** bundles editable JSON scene templates, sample
+lesson text, PNG drafts, GIF motion previews, credited images and animation,
+and a narrated example. Samples cover programming, IT, engineering,
+mathematics, biology, medicine, history, finance, language, art and logistics.
+To remake the pack, run `python tools/build_visual_pack.py` and add
+`--bootstrap-package PATH` with the official Bootstrap Icons npm archive to
+include its original SVGs and license. To render a single edited template, run
+`python tools/build_visual_pack.py --template edited.json --output draft.zip`.
+
+The offline director distinguishes matching-unit values from unrelated
+measurements. Ordered year-value pairs use a line graph with proportional year
+spacing. Explicit counts such as “8 out of 10 learners” use a pictograph, and
+an explicit “Layers top to bottom: surface, insulation, base” list uses an
+animated exploded diagram. The labels and values come from the lesson text.
+
+Use a sentence such as “Map: Iceland, Ghana.” to request a country map.
+The map highlights and pans between recognized countries in source order.
+It uses a bundled copy of the public-domain
+[Natural Earth 1:110m country boundaries](https://www.naturalearthdata.com/downloads/110m-cultural-vectors/110m-admin-0-countries/)
+(v5.1.2), simplified for rendering. The dataset shows de facto boundaries.
+An explicit “3D route: factory, warehouse, store” renders an animated
+orthographic scene with three-dimensional buildings and a moving camera.
+Procedural illustrations export foreground and background layers for parallax.
+An animated illustrated presenter appears in the corner of standalone lesson
+openings, with mouth and indicator motion driven by the local narration level.
+
+For neural B-roll, set `AIVIDEO_LOCAL_VIDEO_MODEL` to a complete local
+[CogVideoX text-to-video model directory](https://huggingface.co/docs/diffusers/main/using-diffusers/cogvideox).
+This optional path uses CUDA and installed Diffusers dependencies. Studio
+loads the model from disk, directs a four-second illustrative cutaway using
+the lesson prompt, and composes it into the opening of Standard or Cinematic
+videos. The source clip is saved as `opening_cutaway.mp4`.
+
+Upload a DOCX with numbered headings such as **Lesson 1: HTML Structure**
+and select the lesson count. Studio sends each complete brief to the configured
+local planner, queues one video per lesson, and adds completed videos to history.
+For each lesson it exports a transcript and a visual guide alongside the MP4.
+The CPU planner can direct animated worked examples and troubleshooting scenes.
+
+The visual director can select credited local photos, illustrations, animated
+procedures, comparisons, timelines, charts, and symbols. The photo library
+matches subjects in scene titles and narration and avoids repeating the same
+photo in a video. To add licensed pictures, set `AIVIDEO_VISUAL_LIBRARY` to a
+directory containing a `catalog.json` like the bundled `visual_library` catalog.
+Each entry supplies an ID, filename, subject phrases, creator credit, source,
+and license. Adding pictures expands the material available to the visual
+director immediately.
+
+To use a local neural image generator, install the optional `torch` and
+`diffusers` packages and set `AIVIDEO_LOCAL_IMAGE_MODEL` to an existing
+[Diffusers model directory](https://huggingface.co/docs/diffusers/main/api/pipelines/overview)
+containing `model_index.json` and safetensors weights. Studio only loads
+weights from disk. CUDA is used when available. CPU inference can take
+considerably longer. Studio generates images from the opening and scene prompts
+and keeps instructional labels in the video renderer.
+
+For local model planning, run Ollama on its loopback port (11434), install
+a model there, and set AIVIDEO_LOCAL_MODEL to its installed name in the
+Studio process environment. The planner validates the returned scene plan
+before rendering.
+
+#### CPU planner with llama.cpp
+
+The independent planner can use llama.cpp on loopback port 11435. Launch
+llama-server with an instruction-tuned GGUF model, then launch Studio with
+AIVIDEO_LOCAL_RUNTIME=llama.cpp and AIVIDEO_LOCAL_MODEL set to the model name
+or server alias. The lesson planner requests structured scenes, validates
+their teaching order, diagram labels and source excerpts, and retries once on
+validation failure. Animated scenes can use schematic symbols and numerical
+bar charts. The local model makes the teaching and layout decisions while the
+renderer draws diagrams using built-in primitives.

@@ -1,0 +1,110 @@
+[
+  {
+    "course_id": "CL01",
+    "title": "Web Development Foundations: HTML, CSS, JavaScript & Git",
+    "weeks": "1–4",
+    "estimated_hours": "40–48",
+    "level": "Beginner",
+    "prerequisite": "None beyond basic computer literacy.",
+    "standalone_outcome": "Build, version-control and deploy a responsive multi-page website.",
+    "final_assessment": "A deployed professional personal/portfolio website with semantic HTML, responsive CSS, introductory JavaScript and a documented Git history.",
+    "credential_type": "Course Certificate",
+    "required_in_codelaunch": true
+  },
+  {
+    "course_id": "CL02",
+    "title": "JavaScript Programming & Interactive Web Applications",
+    "weeks": "5–8",
+    "estimated_hours": "40–48",
+    "level": "Foundation–Intermediate",
+    "prerequisite": "HTML/CSS and introductory JavaScript, gained through CL01 or equivalent prior knowledge.",
+    "standalone_outcome": "Build interactive browser applications that contain real programme logic and consume APIs.",
+    "final_assessment": "A deployed interactive JavaScript application that consumes an external API, maintains state and handles user and network errors.",
+    "credential_type": "Course Certificate",
+    "required_in_codelaunch": true
+  },
+  {
+    "course_id": "CL03",
+    "title": "Python Programming & Automation",
+    "weeks": "9–12",
+    "estimated_hours": "40–48",
+    "level": "Beginner–Intermediate",
+    "prerequisite": "No prior Python required. Basic coding experience is useful but not mandatory.",
+    "standalone_outcome": "Use Python to solve practical problems, automate repetitive work and build structured programmes.",
+    "final_assessment": "A documented Python automation or data-processing application using files and/or an external API, with tests and error handling.",
+    "credential_type": "Course Certificate",
+    "required_in_codelaunch": true
+  },
+  {
+    "course_id": "CL04",
+    "title": "Databases, APIs & Backend Development with Python",
+    "weeks": "13–16",
+    "estimated_hours": "40–48",
+    "level": "Intermediate",
+    "prerequisite": "Programming fundamentals. For the taught implementation, learners should be comfortable with Python or complete the supplied Python bridge material.",
+    "standalone_outcome": "Design a relational database and build a secure, documented backend API around it.",
+    "final_assessment": "A deployed FastAPI/PostgreSQL backend with authenticated CRUD operations, validation, tests and API documentation.",
+    "credential_type": "Course Certificate",
+    "required_in_codelaunch": true
+  },
+  {
+    "course_id": "CL05",
+    "title": "Modern Full-Stack Development with React & Next.js",
+    "weeks": "17–21",
+    "estimated_hours": "50–60",
+    "level": "Intermediate–Advanced",
+    "prerequisite": "Strong JavaScript, HTML/CSS and working knowledge of APIs. CL02 and CL04 or equivalent competence recommended.",
+    "standalone_outcome": "Build and deploy a modern full-stack application with a component-based frontend and persistent backend data.",
+    "final_assessment": "A deployed production-style full-stack application with authentication, responsive UI, database persistence and automated tests.",
+    "credential_type": "Course Certificate",
+    "required_in_codelaunch": true
+  },
+  {
+    "course_id": "CL06",
+    "title": "Professional Software Engineering",
+    "weeks": "22–25",
+    "estimated_hours": "40–48",
+    "level": "Advanced practical",
+    "prerequisite": "Ability to build a working application. Learners may enter from CodeLaunch or demonstrate equivalent competence.",
+    "standalone_outcome": "Turn working software into maintainable, testable, secure and deployable software.",
+    "final_assessment": "A production-readiness audit and refactor of an existing application, including tests, security controls, CI/CD and technical documentation.",
+    "credential_type": "Course Certificate",
+    "required_in_codelaunch": true
+  },
+  {
+    "course_id": "EL01",
+    "title": "Building AI Applications: LLM APIs, RAG & AI Agents",
+    "weeks": "Elective",
+    "estimated_hours": "30–36",
+    "level": "Intermediate–Advanced",
+    "prerequisite": "Competent programming in Python or JavaScript; API fundamentals.",
+    "standalone_outcome": "Build and evaluate a deployed AI-powered application.",
+    "final_assessment": "AI application + evaluation report",
+    "credential_type": "Course Certificate",
+    "required_in_codelaunch": false
+  },
+  {
+    "course_id": "EL02",
+    "title": "Cloud, DevOps & CI/CD for Developers",
+    "weeks": "Elective",
+    "estimated_hours": "24–30",
+    "level": "Intermediate–Advanced",
+    "prerequisite": "Ability to build and deploy an application.",
+    "standalone_outcome": "Containerise and operationalise an application with an automated delivery pipeline.",
+    "final_assessment": "Containerised deployment + CI/CD + runbook",
+    "credential_type": "Course Certificate",
+    "required_in_codelaunch": false
+  },
+  {
+    "course_id": "FREE-AI-STARTER",
+    "title": "Mayoba AI Starter: Prompting, Verification & Responsible AI Use",
+    "weeks": "Short course",
+    "estimated_hours": "4",
+    "level": "Beginner",
+    "prerequisite": "None",
+    "standalone_outcome": "Use generative AI more effectively and responsibly, with a verification workflow.",
+    "final_assessment": "Practical workflow exercise",
+    "credential_type": "Completion Badge",
+    "required_in_codelaunch": false
+  }
+]

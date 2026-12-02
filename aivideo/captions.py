@@ -19,6 +19,7 @@ import json
 import os
 import re
 import wave
+from functools import lru_cache
 
 
 # ── time helpers ──────────────────────────────────────────────────────────────
@@ -37,19 +38,28 @@ def _fmt_vtt(secs: float) -> str:
 
 # ── word timestamp strategies ─────────────────────────────────────────────────
 
-def _whisper_words(wav_path: str, text: str) -> list[dict]:
-    """Extract word timestamps via faster-whisper."""
+@lru_cache(maxsize=2)
+def _whisper_model(directory):
     try:
         from faster_whisper import WhisperModel
     except ImportError:
         raise RuntimeError("faster-whisper not installed. Run: pip install faster-whisper")
 
-    model = WhisperModel("tiny", device="cpu", compute_type="int8")
+    return WhisperModel(directory, device="cpu", compute_type="int8", local_files_only=True)
+
+
+def _whisper_words(wav_path: str, text: str) -> list[dict]:
+    """Extract word timestamps using installed faster-whisper weights."""
+    directory = os.getenv("AIVIDEO_WHISPER_MODEL_DIR")
+    if not directory or not os.path.isdir(directory):
+        raise RuntimeError("Set AIVIDEO_WHISPER_MODEL_DIR to local Whisper model weights.")
+    model = _whisper_model(directory)
     segs, _ = model.transcribe(wav_path, word_timestamps=True)
     words = []
     for seg in segs:
         for w in (seg.words or []):
-            words.append({"word": w.word.strip(), "start": w.start, "end": w.end})
+            words.append({"word": w.word.strip(), "start": w.start, "end": w.end,
+                          "timing_source": "whisper"})
     return words
 
 
@@ -61,6 +71,10 @@ def _rule_based_words(wav_path: str, text: str) -> list[dict]:
     except Exception:
         duration = max(1.0, len(text.split()) / 2.5)
 
+    return _even_words(text, duration)
+
+
+def _even_words(text, duration, offset=0.0):
     raw_words = text.split()
     if not raw_words:
         return []
@@ -68,9 +82,10 @@ def _rule_based_words(wav_path: str, text: str) -> list[dict]:
     dt = duration / len(raw_words)
     words = []
     for i, w in enumerate(raw_words):
-        start = i * dt
+        start = offset + i * dt
         end   = start + dt * 0.9
-        words.append({"word": w, "start": round(start, 3), "end": round(end, 3)})
+        words.append({"word": w, "start": round(start, 3), "end": round(end, 3),
+                      "timing_source": "estimated"})
     return words
 
 
@@ -83,6 +98,38 @@ def get_word_timestamps(wav_path: str, text: str,
         except Exception as e:
             print(f"[captions] Whisper failed ({e}), using rule-based timestamps.")
     return _rule_based_words(wav_path, text)
+
+
+def phrase_cues(phrases, words, duration):
+    """Find phrase starts in the synthesized token timeline."""
+    if not duration:
+        return []
+    tokens = [(part, item["start"]) for item in words
+              for part in re.findall(r"\w+", item["word"].casefold())]
+    values = [part for part, _ in tokens]
+    cues = []
+    cursor = 0
+    for phrase in phrases:
+        parts = re.findall(r"\w+", phrase.casefold())
+        if not parts:
+            return []
+        for i in range(cursor, len(values) - len(parts) + 1):
+            if values[i:i + len(parts)] == parts:
+                cues.append(min(1.0, tokens[i][1] / duration))
+                cursor = i + len(parts)
+                break
+        else:
+            return []
+    return cues
+
+
+def script_word_timings(script, words):
+    """Use synthesis timings only when they can preserve the entire script."""
+    original = script.split()
+    normalize = lambda value: re.sub(r"[^\w]", "", value.casefold())
+    if len(original) != len(words) or any(normalize(a) != normalize(b["word"]) for a, b in zip(original, words)):
+        return []
+    return [{**item, "word": value} for value, item in zip(original, words)]
 
 
 # ── caption line builder ──────────────────────────────────────────────────────
@@ -176,19 +223,30 @@ def generate_captions(timeline: list[dict], audio_dir: str,
         if not os.path.exists(wav):
             continue
 
-        words = get_word_timestamps(wav, narr, use_whisper=use_whisper)
+        timed = script_word_timings(narr, entry.get("word_timings", ()))
+        if timed:
+            for word in timed:
+                word["timing_source"] = entry.get("timing_source", "kokoro")
+        segments = [timed or get_word_timestamps(wav, narr, use_whisper=use_whisper)]
+        fraction = entry.get("answer_fraction")
+        question, separator, answer = narr.partition("?")
+        if fraction is not None and separator and answer.strip() and not use_whisper:
+            from .tts import RECALL_PAUSE_SECONDS
 
-        # Offset timestamps by scene start time
-        for w in words:
-            w["start"] = round(w["start"] + offset, 3)
-            w["end"]   = round(w["end"]   + offset, 3)
-        all_words.extend(words)
+            with wave.open(wav, "rb") as audio:
+                seconds = audio.getnframes() / audio.getframerate()
+            reveal = fraction * seconds
+            segments = [
+                _even_words(question + separator, max(0, reveal - (entry.get("recall_pause_seconds") or RECALL_PAUSE_SECONDS))),
+                _even_words(answer.strip(), max(0, seconds - reveal), reveal),
+            ]
 
-        lines = _build_caption_lines(words)
-        for ln in lines:
-            ln["start"] = round(ln["start"] + offset, 3)
-            ln["end"]   = round(ln["end"]   + offset, 3)
-        all_lines.extend(lines)
+        for words in segments:
+            for word in words:
+                word["start"] = round(word["start"] + offset, 3)
+                word["end"] = round(word["end"] + offset, 3)
+            all_words.extend(words)
+            all_lines.extend(_build_caption_lines(words))
 
     # Write files
     srt_path   = os.path.join(outdir, "captions.srt")

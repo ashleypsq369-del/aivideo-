@@ -1,0 +1,153 @@
+L001	Set up a second project called field-notes and show that your editor, terminal and browser all point to its home page.
+L002	Mark up a short recipe so its title, ingredients and steps remain understandable when all styling is removed.
+L003	Link a nested team page back to the home page and load a portrait with a useful alternative description.
+L004	Style just the urgent notices on a page and use the inspector to explain why an ordinary notice kept its original colour.
+L005	Load a separate script that calculates a ticket price, then use the console to locate a deliberate mistake in its file path.
+L006	Turn a plain event listing into a page whose navigation, main content and related links can be found by landmark.
+L007	Build a registration field that can be reached by clicking its label and that rejects an empty submission.
+L008	Build a three-page guide in two folders and verify that a reader can reach every page from a nested starting point.
+L009	Publish an illustrated event notice whose image, caption and alternative text still communicate the event on a narrow screen.
+L010	Audit a contact page using only the keyboard and accessibility tree, then demonstrate one improvement to its navigation.
+L011	Fit two cards into a fixed-width row and explain exactly how much of each one's width remains for its text.
+L012	Create a readable article theme and change its shared body text size without editing every paragraph rule.
+L013	Make a row of uneven navigation items align at wide widths and wrap cleanly when the available space shrinks.
+L014	Lay out a gallery that automatically gains another column when a card and its gap have enough room.
+L015	Adapt a news page from one column to two and demonstrate precisely where its original layout stopped working.
+L016	Update a live page heading and its visual state through a stored element reference.
+L017	Make a search form react to typing and submission, including when the user submits with the keyboard.
+L018	Commit one change while leaving a second edit out, then show the difference between the snapshot and your working files.
+L019	Publish a small site from a repository and verify that its setup instructions and nested links work from a fresh checkout.
+L020	Trace a public site's address to its host and verify the secure connection and assets seen by a first-time visitor.
+L021	Calculate a total from two text fields and show how one misplaced conversion can change a sum into joined text.
+L022	Implement a two-condition access rule and check its behaviour for each combination of the conditions.
+L023	Print every ticket in a changing queue once, then explain what the same loop does with an empty queue.
+L024	Extract a discount calculation into a function and show that calling it twice leaves the original inputs untouched.
+L025	Split a small checkout problem into independently testable pieces and locate a wrong total with a boundary example.
+L026	Process a list of attendees while preserving the original list for another part of the application.
+L027	Get the delivery city from a nested order object and explain how you handled a missing address.
+L028	Calculate the total of fulfilled orders and choose an appropriate array operation for each part of the calculation.
+L029	Move invoice calculations out of the page module and use the same exported function in two callers.
+L030	Find the first incorrect value in a failing calculation and show which caller supplied it.
+L031	Render a changing set of search results and verify that the page contains exactly one item for each matching record.
+L032	Show field-specific feedback on an invalid form and prove that a corrected submission follows the success path.
+L033	Save a preference, reload the page and recover a usable initial state when nothing has been saved yet.
+L034	Request one public collection and distinguish a successful empty result from a failed response.
+L035	Show the loading, success and failure states of one request without leaving the interface stuck on loading.
+L036	Turn an API's documented search parameters into a request and demonstrate what your app displays when its quota is exhausted.
+L037	Filter and sort a mixed-case list while preserving the original records and explaining a search that returns nothing.
+L038	Complete a search with the keyboard and identify which part of the interaction caused the longest wait.
+L039	Deliver one working search-to-result journey and identify the first boundary where a deliberately mismatched field breaks it.
+L040	Demonstrate a deployed application against its test checklist from a clean browser session.
+L041	Recreate a Python environment from scratch and prove which interpreter can import the installed dependency.
+L042	Convert a quantity entered as text into a computed numeric total and display the result with an informative label.
+L043	Process a sequence of readings while skipping a missing value and stopping at an explicit end marker.
+L044	Write a documented function that returns a computed value and use that result somewhere outside the function.
+L045	Separate reading, transforming and writing a report so you can check the transformation without opening a file.
+L046	Extract the middle part of a sequence and explain which operations are valid for a list and a tuple.
+L047	Count repeated labels and separately report which distinct labels appeared in the input.
+L048	Turn a messy line of names and identifiers into a consistently formatted report row.
+L049	Convert a small UTF-8 inventory file into structured records while preserving numeric quantities.
+L050	Build a reusable module that stays quiet during import and runs its command-line behaviour when started directly.
+L051	Reject a malformed quantity while preserving a clear error and releasing the resource used to read it.
+L052	Model two separate orders and demonstrate that changing the items on one order leaves the other untouched.
+L053	Turn an edge-case failure into a repeatable test and show the difference before and after repairing the function.
+L054	Request a filtered dataset and handle an unexpected response without mistaking it for a successful data file.
+L055	Summarise a small sales file by department and verify one exported total from the original rows.
+L056	Organise a sample folder twice and verify that a second run preserves every intended file and name.
+L057	Collect records across several pages and demonstrate that the scheduled task can safely resume after a temporary failure.
+L058	Make the same command usable in two environments by changing configuration and recording the effective settings.
+L059	Run an automation project on valid and malformed input and demonstrate how it reports each outcome.
+L060	Hand a clean copy of a Python project to another user and make its sample command reproducible.
+L061	Serve a local collection through an HTTP route and trace one request from its URL to the returned data.
+L062	Create an endpoint that validates a proposed record and distinguishes successful creation from invalid input.
+L063	Design customer and order tables so one customer can have several orders without duplicating contact details.
+L064	Create, edit, inspect and remove a disposable record while verifying that other rows retain their original values.
+L065	Produce a report of order totals from two related tables and explain how the grouping affects the row count.
+L066	Connect an application role to a test database and demonstrate exactly which operations its permissions allow.
+L067	Read one stored record through a repository and trace how the session and mapped model participate.
+L068	Implement one order operation with separate request, business-rule and persistence responsibilities.
+L069	Return distinguishable errors for a missing object, an invalid request and a duplicate resource.
+L070	Turn a documented route into repeatable success and failure checks that another developer can run.
+L071	Trace a sign-in and a later access decision, explaining which check proves identity and which grants permission.
+L072	Build a small authenticated journey and verify that signing out or expiring the session protects private data.
+L073	Verify that the owner of a sample record can edit it while a different signed-in user is denied.
+L074	Configure an allowed browser origin and show where the server validates incoming data and obtains its private settings.
+L075	Apply a two-record update and demonstrate that an invalid second change leaves both original records intact.
+L076	Measure a repeated database lookup, inspect its query plan and compare the result of a targeted change.
+L077	Accept an eligible sample file, reject an unsuitable one and expose the status of its processing job.
+L078	Exercise an API operation against an isolated test database and check both its response and its stored effect.
+L079	Demonstrate a complete data workflow and verify that an unauthorised change leaves the stored result intact.
+L080	Verify a deployed service's configuration, database schema and health endpoint using observable checks.
+L081	Represent two allowed input shapes in TypeScript and safely perform the operation appropriate to each.
+L082	Build a list from nested components and trace one changed record to the part of the page that updates.
+L083	Reuse a card around two different kinds of content and trace who supplies each visible value.
+L084	Implement a counter with a computed secondary display and keep both correct after repeated clicks.
+L085	Build a controlled form that keeps its draft intact after rejection and accepts a corrected submission.
+L086	Switch a subscription from one room to another and demonstrate that the previous room stops sending updates.
+L087	Change a search twice in quick succession and show that an obsolete response cannot replace the latest results.
+L088	Give a project a shareable detail address that opens correctly after a direct browser reload.
+L089	Design one reusable button with supported variants and add an icon without duplicating its behaviour.
+L090	Demonstrate loading and failure feedback that a keyboard or screen-reader user can locate.
+L091	Build a route that reads stored data on the server and handles a user interaction in a client component.
+L092	Choose a freshness policy and demonstrate what users see before and after changing a cached record.
+L093	Show a proposed edit immediately and recover the previous value if the server rejects it.
+L094	Keep sign-in state and private routes consistent when an existing session expires.
+L095	Connect an edit form to a typed API client and show how a rejected field reaches the person editing it.
+L096	Make a filtered results page shareable and verify that reloading the address restores the same view.
+L097	Measure a slow interaction, change one suspected cause and compare the same journey before and after.
+L098	Test a form through user-visible actions while replacing the external service at its public boundary.
+L099	Automate a critical browser journey from known data and show how a failed step can be diagnosed.
+L100	Promote a tested build and verify a deep link and data-backed action in the deployed environment.
+L101	Trace one user story through a design diagram and identify the records needed for its acceptance example.
+L102	Deliver one signed-in create-and-view journey that persists a real record from the UI.
+L103	Integrate an edit with storage and demonstrate that a network failure leaves a recoverable draft.
+L104	Prioritise a user-visible defect from an accessibility and permission review, then verify the repair.
+L105	Prepare enough setup, design and deployment evidence for a new developer to reproduce your demonstration.
+L106	Change a storage implementation without changing the screen's public interface and explain the dependency direction.
+L107	Remove a duplicated rule in small steps while demonstrating that its observable behaviour stays consistent.
+L108	Redesign a confusing function signature and document a realistic caller's inputs, outputs and failure case.
+L109	Choose the appropriate test level for a business rule, a database boundary and an end-to-end journey.
+L110	Replace an unreliable external dependency in a test while retaining an assertion about the user's outcome.
+L111	Trace one failing request across two stages and explain what evidence identifies the first unexpected result.
+L112	Reconcile two edits on a feature branch and use the original requirements to verify the merged result.
+L113	Produce a defensive review of a small application identifying sensitive records, exposed actions and checks that protect them.
+L114	Review a dependency update and build permissions, then demonstrate a reproducible build with appropriately limited access.
+L115	Identify where one slow request spends its time and verify a fix using a comparable workload.
+L116	Recover from a lost response without repeating a consequential action or leaving the user guessing.
+L117	Trace a release back to the tested artifact and demonstrate what a failed quality check prevents.
+L118	Configure a workflow in which a failed test stops the release job and private configuration stays out of logs.
+L119	Start a containerised service and demonstrate which settings and stored data survive replacing its container.
+L120	Diagnose a failed health probe and use an operational guide to show when the service has recovered.
+L121	Give a coding assistant a bounded task and independently verify the proposed change against a concrete example.
+L122	Break a feature request into checkable increments and identify the evidence needed to accept the first increment.
+L123	Review a proposed patch for an unverified library call, incorrect behaviour and unclear code provenance.
+L124	Rank findings from a project review and demonstrate why repairing the highest-priority item reduces risk.
+L125	Hand over a working feature and defend one design tradeoff using evidence from the implementation.
+L126	Define a capstone with a specific user, bounded first release and acceptance test an independent reviewer can perform.
+L127	Prototype the riskiest capstone interaction and trace its data across the screen, API and storage design.
+L128	Deliver a small integrated capstone feature and link its issue, test and observable result.
+L129	Deploy a known capstone version and demonstrate how another person can operate and verify it.
+L130	Defend a capstone decision, select supporting portfolio evidence and name a next improvement you can measure.
+EL01-M01	Turn a model response into a validated record and identify a claim that still needs independent checking.
+EL01-M02	Build a reusable prompt from a labelled example and evaluate it on a different input.
+EL01-M03	Describe a tool with a precise argument schema and demonstrate the application's response to an invalid proposal.
+EL01-M04	Retrieve a relevant passage from small source documents and explain how the chosen chunk boundaries affect the result.
+EL01-M05	Answer a question from retrieved evidence and trace each important claim to a passage that actually supports it.
+EL01-M06	Bound an agent's permitted actions and demonstrate that it stops or requests help when progress fails.
+EL01-M07	Score a fixed set of representative tasks and examine a case where automated judgement needs a human decision.
+EL01-M08	Design a retrieval workflow that isolates document instructions, protects private inputs and limits repeated requests.
+EL01-M09	Demonstrate a deployed AI feature with versioned evaluation cases and operational evidence.
+EL02-M01	Trace a running service to its process, port and account permissions on a system you administer.
+EL02-M02	Choose compute, storage and a deployment region for a sample service and explain the tradeoffs.
+EL02-M03	Run two cooperating container services and verify that selected data survives a container replacement.
+EL02-M04	Promote a tested artifact into a second environment and verify a recovery to the previous version.
+EL02-M05	Trace an actionable service alert to its logs and demonstrate the relevant recovery check.
+EL02-M06	Demonstrate recovery from a sample backup and estimate the resource implications of adding an instance.
+FREE-AI-STARTER-L01	Use a model to summarise a short passage and show which details you verified against the source.
+FREE-AI-STARTER-L02	Write a request for a particular reader with enough context and a constraint you can check.
+FREE-AI-STARTER-L03	Improve a first draft by changing one instruction and comparing both attempts against the same example.
+FREE-AI-STARTER-L04	Extract a small table from a document and distinguish an absent field from a value you actually found.
+FREE-AI-STARTER-L05	Investigate a plausible claim and revise the answer to reflect what the available evidence establishes.
+FREE-AI-STARTER-L06	Transform a sensitive example into a fictional input that still serves the original task.
+FREE-AI-STARTER-L07	Use one hint to overcome a sticking point, then solve a new example independently.
+FREE-AI-STARTER-L08	Create a repeatable AI-assisted task with a reference check and a record of one meaningful correction.
