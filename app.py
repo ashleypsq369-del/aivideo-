@@ -270,6 +270,16 @@ def _job_response(job_id: str) -> dict:
                 job.setdefault(key, f"{base}/{filename}")
         if os.path.isfile(os.path.join(JOBS_DIR, job_id, "transcript.txt")):
             job.setdefault("transcript_url", f"{base}/transcript.txt")
+        # ── Adaptive / new outputs ────────────────────────────────────────────
+        for filename, key in (
+            ("scene_plan_adapted.json",  "adapted_plan_url"),
+            ("adaptation_report.json",   "adaptation_report_url"),
+            ("learner_profile.json",     "learner_profile_url"),
+            ("certificate.png",          "certificate_url"),
+            ("next_lesson.png",          "next_lesson_url"),
+        ):
+            if os.path.isfile(os.path.join(JOBS_DIR, job_id, filename)):
+                job.setdefault(key, f"{base}/{filename}")
         if job.get("lesson") == "cl01-responsive":
             job.setdefault("practice_url", f"{base}/practice.zip")
             job.setdefault("transcript_url", f"{base}/transcript.txt")
@@ -518,8 +528,20 @@ def downloadable_video(job_id, *, low_bandwidth=False):
 
 
 @app.get("/api/jobs/{job_id}/download")
-def download_video(job_id: str, asset: Literal["video","transcript","srt","vtt"] = "video"):
+def download_video(job_id: str, asset: Literal["video","transcript","srt","vtt","certificate","next_lesson"] = "video"):
     path, filename = downloadable_video(job_id)
+    if asset == "certificate":
+        cert_path = os.path.join(os.path.dirname(path), "certificate.png")
+        if not os.path.isfile(cert_path):
+            raise HTTPException(404, "Certificate not yet generated for this lesson.")
+        return FileResponse(cert_path, media_type="image/png",
+                            filename=filename.removesuffix(".mp4") + " - Certificate.png")
+    if asset == "next_lesson":
+        nl_path = os.path.join(os.path.dirname(path), "next_lesson.png")
+        if not os.path.isfile(nl_path):
+            raise HTTPException(404, "Next-lesson preview not available.")
+        return FileResponse(nl_path, media_type="image/png",
+                            filename=filename.removesuffix(".mp4") + " - Next Lesson.png")
     if asset != "video":
         source, suffix = {"transcript":("transcript.txt"," - Transcript.txt"),
                           "srt":("captions.srt"," - Captions.srt"),

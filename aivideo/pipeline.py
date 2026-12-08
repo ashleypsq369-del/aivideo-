@@ -868,6 +868,29 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     with open(os.path.join(outdir, "07_qa_report.json"), "w") as f:
         json.dump(qa, f, indent=2)
 
+    # ── Certificate of completion ─────────────────────────────────────────────
+    # Generated for every lesson that passes QA. Saved to outdir/certificate.png.
+    try:
+        from .certificates import generate_certificate
+        from .adaptive.difficulty import band_for_lesson
+        _lid  = (curriculum or {}).get("lesson_id", "L001")
+        _band = band_for_lesson(_lid).name
+        _prof = ""
+        if learner_profile:
+            _prof = f"{learner_profile.learning_style} learner"
+        _teacher_name = teacher.id if teacher else ""
+        generate_certificate(
+            outdir        = outdir,
+            lesson_id     = _lid,
+            lesson_title  = plan.topic,
+            band          = _band,
+            profile       = _prof,
+            teacher       = _teacher_name,
+        )
+        record("certificate")
+    except Exception as _ce:
+        record("certificate", "degraded", str(_ce))
+
     # Index video in DB for history/learning
     try:
         index_video("", final_video, total_seconds=round(t, 2),

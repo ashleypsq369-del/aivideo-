@@ -359,6 +359,10 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
       <a class="dlbtn" id="dlQA" href="#" download="07_qa_report.json"><span class="dlbl">Quality report</span><span class="dsz">JSON</span></a>
       <a class="dlbtn" id="dlSpec" href="#" download="lesson_spec.json"><span class="dlbl">Lesson specification</span><span class="dsz">JSON</span></a>
       <a class="dlbtn" id="dlTeaching" href="#" download="07_teaching_report.json"><span class="dlbl">Teaching report</span><span class="dsz">JSON</span></a>
+      <a class="dlbtn" id="dlCertificate" href="#" download="certificate.png"><span class="dlbl">Certificate of completion</span><span class="dsz">PNG</span></a>
+      <a class="dlbtn" id="dlNextLesson" href="#" download="next_lesson.png"><span class="dlbl">Next lesson preview</span><span class="dsz">PNG</span></a>
+      <a class="dlbtn" id="dlAdaptedPlan" href="#" download="scene_plan_adapted.json" style="display:none"><span class="dlbl">Adapted scene plan</span><span class="dsz">JSON</span></a>
+      <a class="dlbtn" id="dlAdaptReport" href="#" download="adaptation_report.json" style="display:none"><span class="dlbl">Adaptation report</span><span class="dsz">JSON</span></a>
 
     </section>
   </aside>
@@ -1136,8 +1140,12 @@ function renderDownloads(j){
     ["dlTranscript",j.transcript_url&&download+"?asset=transcript"],["dlCover",j.cover_url],["dlQA",j.qa_url],["dlPoster",j.poster_url],
     ["dlVisualPlan",j.visual_plan_url],
     ["dlSpec",j.lesson_spec_url],["dlTeaching",j.teaching_report_url],
-    ["dlTeacherPlan",j.teacher_plan_url],["dlSelfReview",j.self_review_url]]){
-    const link=$(id);link.style.display=url?"flex":"none";
+    ["dlTeacherPlan",j.teacher_plan_url],["dlSelfReview",j.self_review_url],
+    ["dlCertificate",j.video_url&&download+"?asset=certificate"],
+    ["dlNextLesson",j.video_url&&download+"?asset=next_lesson"],
+    ["dlAdaptedPlan",j.adapted_plan_url],
+    ["dlAdaptReport",j.adaptation_report_url]]){
+    const link=$(id);if(!link)continue;link.style.display=url?"flex":"none";
     if(url)link.href=workerPath(url);
   }
   $("dlSec").hidden=false;
