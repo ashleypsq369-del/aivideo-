@@ -194,43 +194,75 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
         </div>
       </details>
       <details id="adaptiveDetails">
-        <summary>Personalise for learner type <small id="adaptiveBadge" style="color:var(--accent,#2196f3);font-weight:600;margin-left:.4em"></small></summary>
+        <summary>Personalise for learner type &amp; teaching style <small id="adaptiveBadge" style="color:var(--accent,#2196f3);font-weight:600;margin-left:.4em"></small></summary>
         <div class="field-stack" style="margin-top:.6em">
-          <label style="display:flex;align-items:center;gap:.5em;cursor:pointer">
-            <input type="checkbox" id="useAdaptive">
-            <span>Generate an adaptive version for a specific learner profile</span>
-          </label>
-          <div id="adaptiveOptions" hidden>
-            <div class="field" style="margin-top:.5em">
-              <label for="learnerProfile">Learner profile</label>
-              <select id="learnerProfile">
-                <optgroup label="Visual learners">
-                  <option value="visual_beginner">Visual · Beginner</option>
-                  <option value="visual_intermediate">Visual · Intermediate</option>
-                  <option value="visual_advanced">Visual · Advanced</option>
-                </optgroup>
-                <optgroup label="Auditory learners">
-                  <option value="auditory_beginner">Auditory · Beginner</option>
-                  <option value="auditory_intermediate">Auditory · Intermediate</option>
-                  <option value="auditory_advanced">Auditory · Advanced</option>
-                </optgroup>
-                <optgroup label="Kinesthetic learners">
-                  <option value="kinesthetic_beginner">Kinesthetic · Beginner</option>
-                  <option value="kinesthetic_intermediate">Kinesthetic · Intermediate</option>
-                  <option value="kinesthetic_advanced">Kinesthetic · Advanced</option>
-                </optgroup>
-                <optgroup label="Reading / Writing learners">
-                  <option value="reading_beginner">Reading &amp; Writing · Beginner</option>
-                  <option value="reading_intermediate">Reading &amp; Writing · Intermediate</option>
-                  <option value="reading_advanced">Reading &amp; Writing · Advanced</option>
-                </optgroup>
-                <optgroup label="Blended">
-                  <option value="visual_kinesthetic_beginner">Visual + Kinesthetic · Beginner</option>
-                </optgroup>
+
+          <!-- Quick preset -->
+          <div class="field">
+            <label for="profilePreset">Quick profile <small>(sets style, level and pace at once)</small></label>
+            <select id="profilePreset">
+              <option value="">— None (use selectors below) —</option>
+              <optgroup label="Visual learners">
+                <option value="visual_beginner">Visual · Beginner</option>
+                <option value="visual_intermediate">Visual · Intermediate</option>
+                <option value="visual_advanced">Visual · Advanced</option>
+              </optgroup>
+              <optgroup label="Auditory learners">
+                <option value="auditory_beginner">Auditory · Beginner</option>
+                <option value="auditory_intermediate">Auditory · Intermediate</option>
+                <option value="auditory_advanced">Auditory · Advanced</option>
+              </optgroup>
+              <optgroup label="Kinesthetic learners">
+                <option value="kinesthetic_beginner">Kinesthetic · Beginner</option>
+                <option value="kinesthetic_intermediate">Kinesthetic · Intermediate</option>
+                <option value="kinesthetic_advanced">Kinesthetic · Advanced</option>
+              </optgroup>
+              <optgroup label="Reading / Writing learners">
+                <option value="reading_beginner">Reading &amp; Writing · Beginner</option>
+                <option value="reading_intermediate">Reading &amp; Writing · Intermediate</option>
+                <option value="reading_advanced">Reading &amp; Writing · Advanced</option>
+              </optgroup>
+              <optgroup label="Blended">
+                <option value="visual_kinesthetic_beginner">Visual + Kinesthetic · Beginner</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- Manual selectors — updated when preset changes, or set independently -->
+          <div class="field-pair">
+            <div class="field">
+              <label for="learningStyle">Learning style</label>
+              <select id="learningStyle">
+                <option value="">— None —</option>
+                <option value="visual">Visual (diagrams, animations)</option>
+                <option value="auditory">Auditory (narration, analogies)</option>
+                <option value="kinesthetic">Kinesthetic (hands-on, terminal)</option>
+                <option value="reading_writing">Reading / Writing (annotations)</option>
               </select>
             </div>
-            <p id="profileDescription" class="meta" style="margin:.4em 0 0;font-size:.82em;color:#666"></p>
+            <div class="field">
+              <label for="skillLevel">Skill level</label>
+              <select id="skillLevel">
+                <option value="">— None —</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+            </div>
           </div>
+
+          <div class="field">
+            <label for="pacePreference">Pace preference</label>
+            <select id="pacePreference">
+              <option value="">— Default —</option>
+              <option value="slow">Slow (0.85× TTS, extra pauses)</option>
+              <option value="moderate">Moderate (1.0×)</option>
+              <option value="fast">Fast (1.15× TTS, no repeats)</option>
+            </select>
+          </div>
+
+          <!-- Live summary of what will be combined -->
+          <p id="adaptiveSummary" class="meta" style="margin:.4em 0 0;font-size:.82em;color:#666;min-height:1.4em"></p>
         </div>
       </details>
       <button class="btn primary" id="go">Generate video</button>
@@ -517,23 +549,16 @@ async function generate(){
       handoff:$("teacher").value?teacherHandoff:null,
       language_level:$("languageLevel").value.trim()||"Plain language"},
     format:$("format").value,length:$("length").value,style:$("style").value,
-    focus:$("focusInput").value.trim(),research_topic:plannerMode==="cloud"?$("researchTopic").value.trim():""
+    focus:$("focusInput").value.trim(),research_topic:plannerMode==="cloud"?$("researchTopic").value.trim():"",
+    // Adaptive learner profile fields — wired directly into the main endpoint
+    profile_preset:$("profilePreset").value||"",
+    learning_style:$("learningStyle").value||"",
+    skill_level:$("skillLevel").value||"",
+    pace_preference:$("pacePreference").value||""
   });
   // ── Adaptive routing ───────────────────────────────────────────────────────
-  if($("useAdaptive")&&$("useAdaptive").checked){
-    const profileName=$("learnerProfile").value;
-    const adaptiveBody=JSON.stringify({
-      text,topic:$("topic").value.trim()||null,engine:"kokoro",
-      voice:$("teacher").value&&!$("voiceArtist").dataset.explicit?null:voice,
-      quality,reduced_motion:$("reducedMotion").checked,low_bandwidth:$("lowBandwidth").checked,
-      planner_mode:plannerMode,
-      format:$("format").value,length:$("length").value,style:$("style").value,
-      focus:$("focusInput").value.trim(),research_topic:"",
-      profile_name:profileName
-    });
-    await runGeneration("/api/jobs/adaptive",{method:"POST",headers:{"Content-Type":"application/json"},body:adaptiveBody});
-    return;
-  }
+  // Both the main endpoint and the adaptive endpoint now carry learner profile
+  // fields. We always use /api/jobs — the server resolves get_learner_profile().
   await runGeneration("/api/jobs",{method:"POST",headers:{"Content-Type":"application/json"},body});
 }
 
@@ -1217,58 +1242,81 @@ refreshQueue();
 
 // ── Adaptive learner profile UI ─────────────────────────────────────────────
 (function(){
-  const DESCRIPTIONS={
-    visual_beginner:"Diagrams & animations. Concise narration. Scaffolded for first-time learners.",
-    visual_intermediate:"Diagrams & animations. Moderate narration. Assumes basic knowledge.",
-    visual_advanced:"Diagrams & animations. Minimal narration. Fast-paced.",
-    auditory_beginner:"Extended storytelling. Real-world analogies. Slow pace with pauses.",
-    auditory_intermediate:"Detailed verbal explanations. Analogies. Moderate pace.",
-    auditory_advanced:"Concise verbal explanations. Minimal repetition. Fast pace.",
-    kinesthetic_beginner:"Live coding. Pause-and-try prompts. Step-by-step with scaffolding.",
-    kinesthetic_intermediate:"Live coding. Build-along structure. Moderate pace.",
-    kinesthetic_advanced:"Live coding. No scaffolding. Fast-paced challenges.",
-    reading_beginner:"Text-heavy annotations. Documentation style. Slow pace.",
-    reading_intermediate:"Annotated code. Reference cards. Moderate pace.",
-    reading_advanced:"Dense annotations. Minimal narration. Fast pace.",
-    visual_kinesthetic_beginner:"60% diagrams + 40% hands-on coding. Beginner scaffolding."
+  const STYLE_DESC={
+    visual:"Whiteboard diagrams, concept maps, colour-coded bullets. Narration condensed — the visuals carry the content.",
+    auditory:"Rich narration with pauses and analogy bridges. Minimal animations. TTS slowed for clarity.",
+    kinesthetic:"Terminal and VS Code windows for code content. Pause prompts let you try before continuing.",
+    reading_writing:"How cards with annotation rows. No animations. TTS slowed. Annotation strip on slides."
+  };
+  const LEVEL_DESC={
+    beginner:"Maximum scaffolding, short bullets, knowledge checks after every concept.",
+    intermediate:"Moderate scaffolding, standard bullets.",
+    advanced:"Minimal scaffolding, condensed narration, faster TTS."
+  };
+  const PACE_DESC={
+    slow:"TTS at 0.85×, extra pause holds after kinesthetic scenes.",
+    moderate:"TTS at 1.0× — default.",
+    fast:"TTS at 1.15×, no extra holds."
+  };
+  const PRESET_MAP={
+    visual_beginner:{ls:"visual",sk:"beginner",pc:"moderate"},
+    visual_intermediate:{ls:"visual",sk:"intermediate",pc:"moderate"},
+    visual_advanced:{ls:"visual",sk:"advanced",pc:"fast"},
+    auditory_beginner:{ls:"auditory",sk:"beginner",pc:"slow"},
+    auditory_intermediate:{ls:"auditory",sk:"intermediate",pc:"moderate"},
+    auditory_advanced:{ls:"auditory",sk:"advanced",pc:"moderate"},
+    kinesthetic_beginner:{ls:"kinesthetic",sk:"beginner",pc:"moderate"},
+    kinesthetic_intermediate:{ls:"kinesthetic",sk:"intermediate",pc:"moderate"},
+    kinesthetic_advanced:{ls:"kinesthetic",sk:"advanced",pc:"fast"},
+    reading_beginner:{ls:"reading_writing",sk:"beginner",pc:"slow"},
+    reading_intermediate:{ls:"reading_writing",sk:"intermediate",pc:"moderate"},
+    reading_advanced:{ls:"reading_writing",sk:"advanced",pc:"fast"},
+    visual_kinesthetic_beginner:{ls:"visual",sk:"beginner",pc:"moderate"}
   };
 
-  const toggle=$("useAdaptive");
-  const opts=$("adaptiveOptions");
-  const sel=$("learnerProfile");
-  const desc=$("profileDescription");
+  const preset=$("profilePreset");
+  const lsEl=$("learningStyle");
+  const skEl=$("skillLevel");
+  const pcEl=$("pacePreference");
+  const summary=$("adaptiveSummary");
   const badge=$("adaptiveBadge");
 
-  function updateDesc(){
-    const d=DESCRIPTIONS[sel.value]||"";
-    if(desc)desc.textContent=d;
-  }
-
-  if(toggle){
-    toggle.addEventListener("change",function(){
-      if(opts)opts.hidden=!this.checked;
-      if(badge)badge.textContent=this.checked?"▸ "+sel.value.replace(/_/g," "):"";
-    });
-  }
-  if(sel){
-    sel.addEventListener("change",function(){
-      updateDesc();
-      if(badge&&toggle&&toggle.checked)badge.textContent="▸ "+this.value.replace(/_/g," ");
-    });
-    updateDesc();
-  }
-
-  // Fetch the profile list from the server and update descriptions if richer data available
-  fetch("/api/adaptive/profiles").then(r=>r.ok?r.json():null).then(profiles=>{
-    if(!profiles||!sel)return;
-    // Enrich descriptions from server data if the UI is already open
-    for(const[name,data] of Object.entries(profiles)){
-      const opt=sel.querySelector(`option[value="${name}"]`);
-      if(opt&&data.learning_style){
-        // Keep existing label — just ensure value matches
-      }
+  function updateSummary(){
+    const ls=lsEl.value, sk=skEl.value, pc=pcEl.value;
+    const teacher=$("teacher")&&$("teacher").value;
+    if(!ls){
+      if(summary)summary.textContent="";
+      if(badge)badge.textContent="";
+      return;
     }
-  }).catch(()=>{});
+    const parts=[];
+    if(STYLE_DESC[ls])parts.push(STYLE_DESC[ls]);
+    if(sk&&LEVEL_DESC[sk])parts.push(LEVEL_DESC[sk]);
+    if(pc&&PACE_DESC[pc])parts.push(PACE_DESC[pc]);
+    if(teacher){
+      const tnames={guide:"Guide (slow, plain, we)",mapper:"Mapper (map first, connections)",
+        challenger:"Challenger (problem first, hard recall)",coach:"Coach (high-frequency recall)",
+        storyteller:"Storyteller (narrative, context)"};
+      parts.push("Teacher: "+(tnames[teacher]||teacher)+" — style combined with learner delivery.");
+    }
+    if(summary)summary.textContent=parts.join(" ");
+    if(badge)badge.textContent=ls+(sk?" · "+sk:"")+(pc&&pc!=="moderate"?" · "+pc:"");
+  }
+
+  if(preset){
+    preset.addEventListener("change",function(){
+      const m=PRESET_MAP[this.value];
+      if(m&&lsEl&&skEl&&pcEl){
+        lsEl.value=m.ls; skEl.value=m.sk; pcEl.value=m.pc;
+      }
+      updateSummary();
+    });
+  }
+  if(lsEl)lsEl.addEventListener("change",function(){if(preset)preset.value="";updateSummary();});
+  if(skEl)skEl.addEventListener("change",function(){if(preset)preset.value="";updateSummary();});
+  if(pcEl)pcEl.addEventListener("change",function(){if(preset)preset.value="";updateSummary();});
+  // Re-run summary when teacher changes
+  if($("teacher"))$("teacher").addEventListener("change",updateSummary);
 }());
 </script>
 </body>

@@ -479,9 +479,11 @@ class TestHelpers:
 class TestExistingSystemUnaffected:
 
     def test_pipeline_imports_unchanged(self):
-        import aivideo.pipeline as m
-        import inspect
-        assert "scene_adapter" not in inspect.getsource(m)
+        # pipeline.py now has guarded adaptive wiring (Phase 6).
+        # Verify it still loads and build_video accepts learner_profile.
+        import aivideo.pipeline as m, inspect
+        assert hasattr(m, "build_video")
+        assert "learner_profile" in inspect.signature(m.build_video).parameters
 
     def test_planner_still_produces_valid_plan(self):
         from aivideo.planner import plan

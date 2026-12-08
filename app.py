@@ -82,6 +82,32 @@ class JobRequest(BaseModel):
     quality: str = "standard"       # draft | standard | cinematic
     reduced_motion: bool = False
     low_bandwidth: bool = False
+    # ── Adaptive learner profile ───────────────────────────────────────────────
+    # Set any of these to activate adaptive personalisation on the main /api/jobs
+    # endpoint — no need to use /api/jobs/adaptive separately.
+    learning_style: str = ""        # visual | auditory | kinesthetic | reading_writing
+    skill_level: str = ""           # beginner | intermediate | advanced
+    pace_preference: str = ""       # slow | moderate | fast
+    profile_preset: str = ""        # e.g. "visual_beginner" — overrides the three above
+
+    def get_learner_profile(self):
+        """Return a LearnerProfile when the request includes adaptive params, else None."""
+        try:
+            from aivideo.adaptive.profiles import (
+                get_profile, LearnerProfile,
+                LEARNING_STYLES, SKILL_LEVELS, PACE_PREFERENCES,
+            )
+            if self.profile_preset:
+                return get_profile(self.profile_preset)
+            if self.learning_style and self.learning_style in LEARNING_STYLES:
+                return LearnerProfile(
+                    learning_style  = self.learning_style,
+                    skill_level     = self.skill_level     if self.skill_level     in SKILL_LEVELS     else "beginner",
+                    pace_preference = self.pace_preference if self.pace_preference in PACE_PREFERENCES else "moderate",
+                )
+        except Exception:
+            pass
+        return None
 
 
 # ── background worker ─────────────────────────────────────────────────────────
@@ -182,6 +208,7 @@ def _render_job(job_id: str, req: JobRequest | None = None) -> None:
                 reduced_motion=req.reduced_motion,
                 low_bandwidth=req.low_bandwidth,
                 curriculum=req._curriculum,
+                learner_profile=req.get_learner_profile(),
                 progress=progress,
                 scene_ready=scene_ready,
                 stage_ready=lambda stage, status, reason: record_job_stage(job_id, stage, status, reason),
@@ -686,6 +713,7 @@ class AdaptiveJobRequest(BaseModel):
     use_claude:     bool = False
     independent:    bool = False
     planner_mode:   Literal["basic", "local", "cloud"] | None = None
+    teacher_id:     TeacherId | None = None
     format:         str = "deep_dive"
     length:         str = "default"
     focus:          str = ""
@@ -784,6 +812,8 @@ def _run_adaptive_job(job_id: str, req: AdaptiveJobRequest, profile) -> None:
             research_topic = req.research_topic.strip(),
             reduced_motion = req.reduced_motion,
             low_bandwidth  = req.low_bandwidth,
+            teacher_id     = getattr(req, "teacher_id", None),
+            learner_profile = profile,
             progress    = progress,
             scene_ready = scene_ready,
             stage_ready = lambda stage, status, reason: record_job_stage(

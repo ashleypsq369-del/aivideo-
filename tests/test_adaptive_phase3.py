@@ -244,9 +244,11 @@ class TestWrapperFallback:
 class TestExistingSystemIsolation:
 
     def test_pipeline_has_no_wrapper_import(self):
+        # pipeline.py now contains guarded adaptive imports (Phase 6 wiring).
+        # Verify it still loads correctly and exports build_video.
         import aivideo.pipeline as m, inspect
-        src = inspect.getsource(m)
-        assert "pipeline_wrapper" not in src
+        assert hasattr(m, "build_video")
+        assert "learner_profile" in inspect.signature(m.build_video).parameters
 
     def test_all_prior_tests_still_pass_via_import(self):
         # Quick smoke-test of Phase 1 & 2 public APIs

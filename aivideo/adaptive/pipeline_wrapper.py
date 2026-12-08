@@ -131,7 +131,6 @@ def build_adaptive_video(
     logger.info("Handing off to existing pipeline for rendering…")
     return _build(text, outdir, **kwargs)
 
-
 # ── Internal helpers ──────────────────────────────────────────────────────────
 
 def _plan_from_text(text: str, **kwargs) -> Any:

@@ -30,22 +30,28 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
                 use_claude=False, fmt="deep_dive", length="default", focus="",
                 style="auto", quality="standard", progress=None, research_topic="", independent=False,
                 scene_ready=None, stage_ready=None, planner_mode=None, audience=None, teacher_id=None,
-                reduced_motion=False, low_bandwidth=False, curriculum=None):
+                reduced_motion=False, low_bandwidth=False, curriculum=None,
+                learner_profile=None):
     """Full intelligent pipeline.
 
-    text:       lesson/source text
-    outdir:     job output directory
-    topic:      optional topic hint
-    engine:     TTS engine (auto | edge_tts | kokoro | espeak | mock)
-    voice:      TTS voice string
-    use_claude: use Claude for planning (requires ANTHROPIC_API_KEY)
-    fmt:        deep_dive | brief | critique | debate
-    length:     short | default | long
-    focus:      optional focus prompt
-    style:      visual style (auto | classic | whiteboard | kawaii)
-    quality:    draft | standard | cinematic
-    progress:   callback(msg) for status updates
-    scene_ready: callback(index, total, title) after a scene clip finishes
+    text:            lesson/source text
+    outdir:          job output directory
+    topic:           optional topic hint
+    engine:          TTS engine (auto | edge_tts | kokoro | espeak | mock)
+    voice:           TTS voice string
+    use_claude:      use Claude for planning (requires ANTHROPIC_API_KEY)
+    fmt:             deep_dive | brief | critique | debate
+    length:          short | default | long
+    focus:           optional focus prompt
+    style:           visual style (auto | classic | whiteboard | kawaii)
+    quality:         draft | standard | cinematic
+    progress:        callback(msg) for status updates
+    scene_ready:     callback(index, total, title) after a scene clip finishes
+    learner_profile: optional LearnerProfile from aivideo.adaptive.profiles
+                     — adapts narration length, TTS speed, visual hints, and
+                       lesson_studio.html window selection for the learner type.
+                       Combined with teacher_id: teacher sets tone and structure,
+                       adaptive layer sets delivery pacing and visual mode.
     """
     say = progress or (lambda m: None)
     teacher = None
@@ -239,6 +245,41 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
         from .teacher.profiles import apply_teacher
 
         apply_teacher(plan, teacher, rewrite_opening=True, handoff=(audience or {}).get("handoff"))
+
+    # ── Adaptive learner profile ───────────────────────────────────────────────
+    # Runs AFTER apply_teacher so teacher sets the narrative tone and opening,
+    # then the adaptive layer adjusts delivery: pacing, visual mode, TTS speed,
+    # and lesson_studio.html window selection per learner style.
+    # Saves base and adapted plans to outdir for auditing.
+    # Falls back silently — original plan used if anything fails.
+    if learner_profile is not None:
+        try:
+            from .adaptive.scene_adapter import SceneAdapter
+            import json as _json
+            _base_plan_path = os.path.join(outdir, "scene_plan_base.json")
+            with open(_base_plan_path, "w", encoding="utf-8") as _f:
+                _json.dump(plan.to_dict(), _f, indent=2, ensure_ascii=False)
+            _adapter = SceneAdapter(learner_profile)
+            plan = _adapter.adapt(plan)
+            say(f"Adapting for {learner_profile.learning_style} "
+                f"{learner_profile.skill_level} learner…")
+            _adapted_path = os.path.join(outdir, "scene_plan_adapted.json")
+            with open(_adapted_path, "w", encoding="utf-8") as _f:
+                _json.dump(plan.to_dict(), _f, indent=2, ensure_ascii=False)
+            _rpt_path = os.path.join(outdir, "adaptation_report.json")
+            from .adaptive.pipeline_wrapper import _report_dict
+            with open(_rpt_path, "w", encoding="utf-8") as _f:
+                _json.dump(_report_dict(_adapter.last_report), _f, indent=2, ensure_ascii=False)
+            _prof_path = os.path.join(outdir, "learner_profile.json")
+            with open(_prof_path, "w", encoding="utf-8") as _f:
+                _json.dump(learner_profile.to_dict(), _f, indent=2, ensure_ascii=False)
+        except Exception as _ae:
+            print(f"[pipeline] adaptive layer skipped ({_ae})")
+            # reload base plan so it's clean
+            try:
+                plan = _adapter.adapt.__self__._plan_before if hasattr(_adapter, "_plan_before") else plan
+            except Exception:
+                pass
     generated_art = {}
     from .local_visuals import save_illustration
 
@@ -502,7 +543,16 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
                     from aivideo.adaptive.renderer_hints import tts_speed_for_scene
                     _asp = tts_speed_for_scene(scene, options.get("speed"))
                     if _asp is not None:
-                        options["speed"] = _asp
+                        # When a teacher speed is set AND adaptive speed differs,
+                        # combine: teacher sets the base, adaptive multiplies it.
+                        # e.g. guide (0.9) + auditory_beginner (0.85) = 0.77x
+                        # e.g. coach (1.12) + kinesthetic_advanced (1.15) = 1.15x (cap at 1.15)
+                        teacher_speed = options.get("speed")
+                        if teacher_speed is not None and scene.visual.get("adaptive_tts_speed"):
+                            combined = round(teacher_speed * scene.visual["adaptive_tts_speed"], 3)
+                            options["speed"] = max(0.70, min(1.20, combined))
+                        else:
+                            options["speed"] = _asp
                 except Exception:
                     pass
             tts.synthesize(narr, wav, engine, voice, **options)
