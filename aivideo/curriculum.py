@@ -235,7 +235,7 @@ def _manuscript_ctx_to_pack(key: str, row: dict, ctx: dict) -> dict:
         "solution_asset": row.get("solution_asset", f"{key}_solution/"),
         "source_file":    ctx.get("file", ""),
         "lesson_purpose": "",
-        "learning_outcomes": [row.get("deliverable", "")],
+        "learning_outcomes": list(sections.get("Learning outcomes", [])),
         "prerequisites":  [row.get("prereq", "None")],
         "lesson_flow": [
             {"segment": "Opening and retrieval practice",    "suggested_time": "10 min",   "evidence": ""},
@@ -427,9 +427,11 @@ def lesson(key):
 
         if lib_root:
             mf = library()[1].get(key, {})
-            rel_file = mf.get("file", "")
+            rel_file = mf.get("file") or (result.get("manuscript") or {}).get("file", "")
             if rel_file:
                 docx_path = lib_root / rel_file
+                if not docx_path.is_file() and _Path(rel_file).parts[0] == lib_root.name:
+                    docx_path = lib_root.joinpath(*_Path(rel_file).parts[1:])
                 if docx_path.exists():
                     pack = parse_manuscript(docx_path, mf)
 

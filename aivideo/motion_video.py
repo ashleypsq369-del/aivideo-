@@ -98,12 +98,12 @@ def chromium_page(browser):
                 process.wait(timeout=10)
 
 
-def render_motion_clip(page, wav, output, sample, *, pause=0.0):
+def render_motion_clip(page, wav, output, sample, *, pause=0.0, fps=FPS):
     """Render only changing frames and repeat identical frames through narration holds."""
-    frames = round((video.audio_seconds(wav) + pause + video.PAD) * FPS)
-    duration = frames / FPS
+    frames = round((video.audio_seconds(wav) + pause + video.PAD) * fps)
+    duration = frames / fps
     command = [video._ffmpeg(), "-y", "-loglevel", "error",
-               "-f", "image2pipe", "-framerate", str(FPS), "-threads", "1",
+               "-f", "image2pipe", "-framerate", str(fps), "-threads", "1",
                "-vcodec", "mjpeg", "-i", "pipe:0", "-i", str(wav),
                "-t", f"{duration:.6f}", "-af", "apad", "-c:a", "aac",
                "-ar", "24000", "-ac", "1", "-c:v", "libx264", "-threads", "4",
@@ -113,7 +113,7 @@ def render_motion_clip(page, wav, output, sample, *, pause=0.0):
         try:
             previous = None
             for frame in range(frames):
-                state = sample(frame / FPS)
+                state = sample(frame / fps)
                 if state != previous:
                     bitmap = page.frame(state)
                     previous = state

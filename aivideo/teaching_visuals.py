@@ -470,7 +470,22 @@ def render_hero_frame(scene, progress, style="auto"):
         pass  # Never let visual upgrades break existing renders
 
     spec = scene.visual
-    kind = spec["type"]
+    # Scenes driven by desktop_steps are rendered by lesson_studio.html at
+    # video time. For the static preview thumbnail, generate a simple dark
+    # desktop-chrome placeholder so it's clear it's a live-rendered scene.
+    if not spec.get("type") and spec.get("desktop_steps"):
+        from PIL import Image, ImageDraw, ImageFont
+        img = Image.new("RGB", (1280, 720), (15, 20, 30))
+        draw = ImageDraw.Draw(img)
+        # Title bar
+        draw.rectangle([0, 0, 1280, 36], fill=(30, 35, 48))
+        draw.text((12, 8), scene.title or "Scene", fill=(200, 210, 230),
+                  font=ImageFont.load_default())
+        # Desktop chrome hint
+        draw.rectangle([80, 50, 1180, 580], fill=(22, 28, 42), outline=(50, 60, 80))
+        draw.text((90, 56), "LESSON", fill=(90, 110, 160), font=ImageFont.load_default())
+        return img
+    kind = spec.get("type", "sequence")
     addresses = spec.get("labels", [])
     if kind == "comparison" and len(addresses) == 2 and any(str(v).startswith("file:///") for v in addresses) and any(str(v).startswith(("http://", "https://")) for v in addresses):
         from .technical_visuals import board_background

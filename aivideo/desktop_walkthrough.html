@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L002 live desktop lesson</title>
+<style>
+:root{--bg:#F4F2EC;--ink:#1B2430;--mut:#4A5568;--card:#fff;--line:#CBD2DC;--acc:#9A3B00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151D;--ink:#EEF1F6;--mut:#A9B4C4;--card:#18202B;--line:#34404F;--acc:#F5A94B}}
+:root[data-theme="dark"]{--bg:#10151D;--ink:#EEF1F6;--mut:#A9B4C4;--card:#18202B;--line:#34404F;--acc:#F5A94B}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 14px 28px}
+.kick{font-weight:800;font-size:13px;letter-spacing:1.5px;color:var(--acc)}
+h1{margin:4px 0 12px;font-size:clamp(22px,3.4vw,34px)}
+#fit{width:100%;position:relative;border-radius:10px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#screen{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:linear-gradient(135deg,#0B3A6F,#1B6CA8 55%,#2B8FBF);font-family:"Segoe UI",Inter,Arial,sans-serif;overflow:hidden;user-select:none}
+.win{position:absolute;background:#1F1F1F;border-radius:8px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:opacity .4s,transform .4s}
+#vs{left:0;top:0;width:1280px;height:672px;border-radius:0;display:flex;flex-direction:column;color:#CCC}
+#br{left:150px;top:36px;width:980px;height:600px;background:#fff;opacity:0;transform:scale(.94);pointer-events:none;display:flex;flex-direction:column;color:#202124}
+#br.open{opacity:1;transform:none}
+.tb{height:30px;background:#181818;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#9D9D9D;padding:0 0 0 12px}
+.tb b{font-weight:400;letter-spacing:6px;padding-right:10px;color:#ccc}
+.menu{height:26px;background:#181818;display:flex;gap:16px;align-items:center;font-size:13px;padding-left:12px;color:#CCC;border-bottom:1px solid #2B2B2B}
+.mid{flex:1;display:flex;min-height:0}
+.act{width:48px;background:#181818;border-right:1px solid #2B2B2B;display:flex;flex-direction:column;align-items:center;gap:22px;padding-top:14px}
+.act svg{width:24px;height:24px;stroke:#858585;fill:none;stroke-width:1.6}.act svg.on{stroke:#fff}
+.side{width:220px;background:#181818;border-right:1px solid #2B2B2B;font-size:13px}
+.side h4{margin:0;padding:10px 20px;font-weight:400;font-size:11px;letter-spacing:1px;color:#BBB}
+.side .f{padding:3px 20px;font-weight:700;font-size:11px;color:#CCC}
+.it{display:flex;align-items:center;gap:8px;padding:3px 20px 3px 34px;font-size:13px;color:#CCC;height:24px}
+.it.sel{background:#04395E}
+.ic{font:700 10px "JetBrains Mono",monospace;width:18px;text-align:center}
+.edw{flex:1;display:flex;flex-direction:column;background:#1F1F1F;min-width:0}
+.tabs{height:36px;background:#181818;display:flex;border-bottom:1px solid #2B2B2B}
+.tab{display:none;align-items:center;gap:8px;padding:0 14px;background:#1F1F1F;border-top:2px solid #0078D4;font-size:13px;color:#fff}
+.tab.on{display:flex}.tab .d{color:#ddd;font-size:14px}
+.ed{flex:1;display:flex;font:500 16px/24px "JetBrains Mono",monospace;padding-top:8px;position:relative;overflow:hidden}
+.gut{width:56px;text-align:right;padding-right:16px;color:#6E7681}
+.gut .cur{color:#ccc}
+.code{flex:1;white-space:pre;color:#CCC}
+.none{margin:auto;color:#6E7681;font:14px "Segoe UI",Arial,sans-serif}
+.t{color:#569CD6;font-style:normal}.a{color:#9CDCFE;font-style:normal}.s{color:#CE9178;font-style:normal}
+mark{background:#264F78;color:#fff}
+.caret{display:inline-block;width:2px;height:19px;background:#fff;vertical-align:-3px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.sb{height:24px;background:#181818;border-top:1px solid #2B2B2B;font-size:12px;color:#CCC;display:flex;justify-content:space-between;padding:0 14px;align-items:center}
+.bt{height:40px;background:#DEE1E6;display:flex;align-items:flex-end;padding:0 10px;gap:6px}
+.btab{background:#fff;border-radius:8px 8px 0 0;height:32px;padding:0 14px;display:flex;align-items:center;font-size:13px;min-width:180px;max-width:260px;white-space:nowrap}
+.nav{height:42px;background:#fff;display:flex;align-items:center;gap:12px;padding:0 12px;border-bottom:1px solid #DADCE0}
+.nav i{font-style:normal;font-size:18px;color:#5F6368;width:24px;text-align:center}
+.nav svg{width:20px;height:20px;stroke:#5F6368;fill:none;stroke-width:2}
+#rl{display:inline-block}#rl.spin svg{animation:sp .6s linear}
+@keyframes sp{to{transform:rotate(360deg)}}
+.addr{flex:1;height:30px;border-radius:15px;background:#F1F3F4;padding:0 16px;display:flex;align-items:center;font-size:14px;color:#202124}
+.page{flex:1;padding:8px 8px;font-family:"Times New Roman",serif;color:#000;overflow:hidden}
+.page h1{font-size:32px;margin:21px 0}.page h2{font-size:24px;margin:20px 0}.page p{font-size:16px;margin:16px 0}
+#task{position:absolute;left:0;bottom:0;width:1280px;height:48px;background:rgba(20,28,40,.88);display:flex;align-items:center;justify-content:center;gap:10px}
+.ti{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;position:relative}
+.ti.act2:after{content:"";position:absolute;bottom:2px;width:14px;height:3px;border-radius:2px;background:#76B9ED}
+.ti svg{width:24px;height:24px}
+#clock{position:absolute;right:16px;color:#fff;font-size:12px;text-align:right;line-height:1.3}
+#spot{position:absolute;border:3px solid #F2B84B;border-radius:6px;box-shadow:0 0 0 2000px rgba(0,0,0,.52);opacity:0;transition:all .45s;pointer-events:none;z-index:30}
+#coach{position:absolute;max-width:230px;background:#F2B84B;color:#1B2430;font:700 17px/1.3 Inter,Arial,sans-serif;padding:10px 14px;border-radius:8px;opacity:0;transition:opacity .3s;z-index:31;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#key{position:absolute;right:30px;bottom:70px;background:#fff;color:#1B2430;font:800 22px "JetBrains Mono",monospace;padding:10px 18px;border-radius:10px;border-bottom:5px solid #9AA3AF;opacity:0;transition:opacity .2s;z-index:32}
+#cur{position:absolute;left:0;top:0;width:26px;height:26px;z-index:40;transition:transform .8s cubic-bezier(.45,.05,.25,1);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+#rip{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:4px solid #F2B84B;opacity:0;z-index:39;pointer-events:none}
+#rip.go{animation:rp .5s ease-out}
+@keyframes rp{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.6)}}
+.cap{margin-top:14px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 18px;min-height:96px;display:flex;gap:16px;align-items:center}
+.cap .n{font-weight:800;font-size:13px;letter-spacing:1px;color:var(--acc)}
+#say{font-size:clamp(19px,2.6vw,28px);line-height:1.3;font-weight:700}
+#ring{display:none;position:relative;width:60px;height:60px;flex:none}#ring.on{display:block}
+#ring svg{transform:rotate(-90deg)}#ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:24px}
+.ctl{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+button{font:700 16px Inter,Arial,sans-serif;padding:11px 18px;min-height:44px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--ink);color:var(--bg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="kick">L002 · HTML STRUCTURE · LIVE DESKTOP WALKTHROUGH</div>
+<h1>Build a page, save it, and see it in the browser</h1>
+<div id="fit"><div id="screen">
+<div class="win" id="vs">
+<div class="tb"><span>index.html - site - Visual Studio Code</span><b>– ☐ ✕</b></div>
+<div class="menu"><span>File</span><span>Edit</span><span>Selection</span><span>View</span><span>Go</span><span>Run</span><span>Terminal</span><span>Help</span></div>
+<div class="mid">
+<div class="act"><svg class="on" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/></svg><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg><svg viewBox="0 0 24 24"><circle cx="7" cy="6" r="2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="9" r="2"/><path d="M7 8v8M17 11c0 4-10 2-10 5"/></svg><svg viewBox="0 0 24 24"><path d="M7 4l12 8-12 8z"/></svg></div>
+<div class="side"><h4>EXPLORER</h4><div class="f">▾ SITE</div>
+<div class="it" id="fHtml"><span class="ic" style="color:#E37933">&lt;&gt;</span>index.html</div>
+<div class="it"><span class="ic" style="color:#42A5F5">#</span>style.css</div>
+<div class="it"><span class="ic" style="color:#F1DD3F">JS</span>script.js</div></div>
+<div class="edw"><div class="tabs"><div class="tab" id="tab"><span class="ic" style="color:#E37933">&lt;&gt;</span>index.html<span class="d" id="dirty">●</span></div></div>
+<div class="ed" id="ed"><div class="none" id="none">Select a file in the Explorer to start</div><div class="gut" id="gut"></div><div class="code" id="code"></div></div></div>
+</div>
+<div class="sb"><span>site</span><span id="pos">Ln 1, Col 1 &nbsp;&nbsp; Spaces: 2 &nbsp;&nbsp; UTF-8 &nbsp;&nbsp; HTML</span></div>
+</div>
+<div class="win" id="br">
+<div class="bt"><div class="btab" id="btab">New tab</div></div>
+<div class="nav"><i>←</i><i>→</i><span id="rl"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg></span><div class="addr" id="addr">file:///C:/Users/Learner/site/index.html</div></div>
+<iframe class="page" id="page" sandbox="allow-same-origin" title="Saved HTML page"></iframe>
+</div>
+<div id="task"><div class="ti" id="tFile"><svg viewBox="0 0 24 24"><path d="M2 6h8l2 2h10v11H2z" fill="#F2C94C"/></svg></div>
+<div class="ti act2" id="tBr"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff"/><circle cx="12" cy="12" r="4.5" fill="#2F80ED"/></svg></div>
+<div class="ti act2" id="tVs"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" fill="#1E88E5"/><path d="M9 8l-3 4 3 4M15 8l3 4-3 4" stroke="#fff" stroke-width="2" fill="none"/></svg></div>
+<div id="clock">09:41<br>Today</div></div>
+<div id="spot"></div><div id="coach"></div><div id="key"></div><div id="rip"></div>
+<svg id="cur" viewBox="0 0 26 26"><path d="M3 2l17 10-8 2 4 8-3 1-4-8-6 5z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg>
+</div></div>
+<div class="cap"><div style="flex:1"><div class="n" id="n"></div><div id="say"></div></div><div id="ring"><svg width="60" height="60"><circle cx="30" cy="30" r="25" fill="none" stroke="var(--line)" stroke-width="7"/><circle id="arc" cx="30" cy="30" r="25" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="157"/></svg><span id="num">5</span></div></div>
+<div class="ctl"><button class="p" id="pp">Pause</button><button id="re">Restart</button></div>
+</div>
+<style>
+.wrap{max-width:none;padding:0}.wrap>h1,.wrap>p,.ctl,.cap{display:none!important}#fit{position:fixed;inset:0;border-radius:0}#screen{transform:scale(1.5)}#screen *{transition:none!important;animation:none!important}#page{width:100%;flex:1;border:0;padding:0}.code,.gut{white-space:pre}.ed{overflow:auto}#cur{pointer-events:none}
+</style><style>
+#lessonBoard{position:absolute;z-index:9;top:70px;left:310px;width:790px;max-height:470px;overflow:auto;background:#fffdf8;color:#1a303a;border-radius:12px;padding:22px 32px;font:24px/1.4 "Segoe UI",sans-serif;box-shadow:0 15px 55px #15293855}
+#lessonBoard header{font-size:17px;color:#54646b;border-bottom:1px solid #d4dcda;padding-bottom:10px}#lessonBoard h2{margin:12px 0}#lessonBoard p{white-space:pre-wrap;margin:8px 0;border-left:4px solid #237e74;padding-left:16px}
+#speechLine{position:absolute;z-index:30;bottom:38px;left:50%;transform:translateX(-50%);max-width:90%;width:max-content;background:#101a22f5;color:white;border-radius:8px;padding:7px 18px;font:bold 27px/1.35 "Segoe UI",sans-serif;text-align:center}#speechLine b{display:inline-block;padding:0 4px}#speechLine .spoken{color:#131c24;background:#ffe48b;border-radius:4px}
+#screen #spot{box-shadow:none}
+</style>
+<script>
+const $=id=>document.getElementById(id);let buf="",saved="",sel=null,steps,lastPreview=null;
+function hl(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/(&lt;\/?!?[A-Za-z0-9]+)|(\s[a-z-]+)(?==)|("[^"]*")|(&gt;)/gi,function(m,a,b,c,d){return a?'<i class="t">'+a+'</i>':b?'<i class="a">'+b+'</i>':c?'<i class="s">'+c+'</i>':'<i class="t">'+d+'</i>'})}
+function render(caretOn){var L=buf.split("\n"),g="",h="";
+ L.forEach(function(l,k){g+='<div class="'+(k===L.length-1?"cur":"")+'">'+(k+1)+"</div>";var x;
+  if(sel&&sel.line===k){x=hl(l.slice(0,sel.from))+"<mark>"+hl(l.slice(sel.from,sel.to))+"</mark>"+hl(l.slice(sel.to))}else x=hl(l);
+  if(caretOn!==false&&k===(sel?sel.line:L.length-1))x+='<span class="caret"></span>';h+="<div>"+(x||" ")+"</div>"});
+ $("gut").innerHTML=g;$("code").innerHTML=h;$("pos").innerHTML="Ln "+L.length+", Col "+(L[L.length-1].length+1)+" &nbsp;&nbsp; Spaces: 2 &nbsp;&nbsp; UTF-8 &nbsp;&nbsp; HTML";
+ $("dirty").style.visibility=buf===saved?"hidden":"visible"}
+
+let spokenWords=[],board,caption;
+function setup(actions,words=[]){
+ steps=actions;spokenWords=words;
+ board=document.createElement("section");board.id="lessonBoard";board.hidden=true;
+ caption=document.createElement("div");caption.id="speechLine";caption.hidden=true;
+ $("screen").append(board,caption)
+}
+function showCaption(index){
+ caption.replaceChildren();caption.hidden=index==null||index<0;
+ if(caption.hidden)return;
+ const first=Math.floor(index/6)*6;
+ spokenWords.slice(first,first+6).forEach((word,j)=>{const el=document.createElement("b");el.textContent=word;if(first+j===index)el.className="spoken";caption.append(el)})
+}
+function point(el){const r=el.getBoundingClientRect(),s=$("screen").getBoundingClientRect();return [(r.left+r.width/2-s.left)/1.5,(r.top+r.height/2-s.top)/1.5]}
+async function drawFrame([i,p,word]){
+ showCaption(word);const step=steps[i];let draft="",disk="",preview="",opened=false,front=false;
+ for(let k=0;k<=i;k++){
+  const a=steps[k],t=k===i?p:1;
+  if(a.op==="open")opened=true;
+  if(a.op==="type")draft=a.text.slice(0,Math.ceil(t*a.text.length));
+  if(a.op==="edit"){const at=draft.indexOf(a.old);if(at>=0)draft=draft.slice(0,at)+a.text.slice(0,Math.ceil(t*a.text.length))+draft.slice(at+a.old.length)}
+  if(a.op==="save"&&t>=.5)disk=draft;
+  if(a.op==="reload"&&t>=.5)preview=disk;
+  if(a.op==="reload"||a.op==="predict")front=true;
+  if(["open","edit","type","save"].includes(a.op))front=false;
+ }
+ if(step.op==="viewport"){
+ front=true;opened=true;draft=step.css;disk=draft;
+ preview='<meta name="viewport" content="width=device-width, initial-scale=1"><style>*{box-sizing:border-box}body{font:20px Georgia;margin:16px;color:#17313b}article{background:#edf3ef;padding:18px;border-top:4px solid #28796e}'+step.css+'</style><h1>Campus news</h1><main class="cards"><article><h2>Field notes</h2>New findings from the coast.</article><article><h2>In the studio</h2>Meet the student designers.</article></main>';
+ const prev=steps[i-1];const from=prev?.op==="viewport"?prev.width:step.width;
+ const width=Math.round(from+(step.width-from)*p);
+ $("page").style.width=width+"px";$("page").style.flex="none";$("page").style.height="390px";
+ $("addr").textContent="Responsive preview  /  "+width+" CSS px"
+ }else if(step.op==="inspect"){opened=true;front=true;preview=step.html;draft=preview;disk=draft}
+ if(step.initial&&!draft){draft=step.initial;disk=draft;opened=true}
+ if(step.op==="type"||step.op==="board")opened=true;
+ if(step.file){$("fHtml").lastChild.textContent=step.file;const tabText=Array.from($("tab").childNodes).find(n=>n.nodeType===3);if(tabText)tabText.textContent=step.file}
+ board.hidden=step.op!=="board";
+ if(!board.hidden){board.replaceChildren();const bar=document.createElement("header");bar.textContent="Teaching board";const title=document.createElement("h2");title.textContent=step.heading;board.append(bar,title);
+ const values=step.values||[];values.slice(0,Math.min(values.length,1+Math.floor(p*values.length))).forEach(value=>{const line=document.createElement("p");line.textContent=value;board.append(line)});board.style.transform="translateY("+Math.round((1-Math.min(1,p*4))*14)+"px)"}
+ buf=draft;saved=disk;render(false);
+ $("tab").classList.toggle("on",opened);$("none").style.display=opened?"none":"block";
+ $("br").classList.toggle("open",front);$("br").style.zIndex=front?3:1;$("vs").style.zIndex=2;
+ if(lastPreview!==preview){const page=$("page");await new Promise(resolve=>{page.onload=resolve;page.srcdoc=preview});lastPreview=preview}
+ $("btab").textContent=$("page").contentDocument.title||"index.html";
+ if(step.op==="inspect"){const el=$("page").contentDocument.querySelector(step.selector);if(el)el.style.outline="3px solid #147b69"}
+ const targets={board:"lessonBoard",viewport:"addr",inspect:"page",open:"fHtml",type:"code",save:"tab",reload:"rl",predict:"btab",edit:"code"};
+ const end=point($(targets[step.op])),start=i?point($(targets[steps[i-1].op])):[900,500];
+ const q=Math.min(1,p*4);$("cur").style.transform="translate("+ (start[0]+(end[0]-start[0])*q)+"px,"+(start[1]+(end[1]-start[1])*q)+"px)";
+ const target=$(targets[step.op]),r=target.getBoundingClientRect(),origin=$("screen").getBoundingClientRect();
+ const spot=$("spot");Object.assign(spot.style,{left:(r.left-origin.left)/1.5+"px",top:(r.top-origin.top)/1.5+"px",width:r.width/1.5+"px",height:r.height/1.5+"px",opacity:step.op==="type"?0:.85});
+ const pulse=Math.max(0,Math.min(1,(p-.25)*5)),rip=$("rip");
+ Object.assign(rip.style,{left:end[0]+"px",top:end[1]+"px",opacity:pulse>0&&pulse<1?1-pulse:0,transform:"scale("+(.35+pulse)+")"});
+ $("key").textContent=step.op==="save"?"Ctrl + S":step.op==="predict"?"Predict the tab title":"";
+ $("key").style.opacity=$("key").textContent?1:0;
+ $("rl").style.transform=step.op==="reload"?"rotate("+Math.round(p*360)+"deg)":"none";
+}
+</script></body></html>

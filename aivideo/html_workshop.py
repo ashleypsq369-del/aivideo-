@@ -46,7 +46,10 @@ def capture_browser_evidence(plan, outdir):
                     "<section>\n  <h2>Projects</h2>\n  <p>My first website.</p>\n</section>",
                     "main\n  section\n    h2\n    p",
                 ]
-                scene.visual["panel_headings"] = [scene.visual["panel_headings"][0], "Browser and Elements tree"]
+                scene.visual["panel_headings"] = [
+                    (scene.visual.get("panel_headings") or ["Source HTML"])[0],
+                    "Browser and Elements tree"
+                ]
 
 HTML_DOCUMENT = """<!DOCTYPE html>
 <html lang="en">

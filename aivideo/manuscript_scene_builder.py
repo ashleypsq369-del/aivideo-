@@ -193,116 +193,17 @@ def _make_scene(role: str, title: str, narration: str,
 # ── segment 1: opening and retrieval (10 min) ─────────────────────────────────
 
 def _build_hook(pack: dict) -> list[Scene]:
-    """Section 12 opening_visual rule: ≤30 s, show project + final behaviour BEFORE code.
+    """Use the manuscript title, outcomes and deliverable for the opening."""
+    from .intro_stage import intro_course
+    from .lesson_with_intro import manuscript_opening
 
-    Split into two scenes:
-      Scene 1 (opening_visual): ≤30s — deliverable on screen, no code
-      Scene 2 (orientation):   full lesson intro — outcomes, retrieval question, route
-    """
-    ts = pack.get("teaching_script", {})
-    opening = ts.get("part_a_opening", [])
-    deliverable = pack.get("deliverable", "")
-    lesson_purpose = pack.get("lesson_purpose", "")
-    outcomes = pack.get("learning_outcomes", [])
-    title = pack.get("title", "Lesson")
-
-    # Strip meta-instruction lines AND filter instructor-only language
-    clean = [_filter_narration(p) for p in opening
-             if not re.match(r"^ask two retrieval", p, re.I)
-             and not re.match(r"^if the learner cannot answer", p, re.I)
-             and not re.match(r"^suggested instructor narration", p, re.I)]
-    clean = [p for p in clean if p.strip()]
-
-    # ── Scene 1: Opening visual ≤30s (Section 12 rule) ───────────────────────
-    # Short narration — just state what will be built, nothing else.
-    # At 2.6 wps, 30s = 78 words max. Keep it to ~20 words for padding.
-    opening_line = clean[0] if clean else f"Today we build: {deliverable}"
-    # Hook narration: spoken intro, NOT a copy of the deliverable text
-    opening_narration = (
-        f"Welcome to {title}. "
-        f"Today you will {deliverable[:120].lower().rstrip('.')}. "
-        "Watch the whole lesson before attempting the task. "
-        "Predict before every step."
-    )
-
-    f_open_1 = _frame("deliverable_visual", 0.10, "hook", title, deliverable, {
-        "type": "local_cover",
-        "panels": [deliverable, "What you will build"],
-        "layers": ["lesson title", "deliverable"],
-    })
-    f_open_2 = _frame("project_outcome", 0.55, "hook", title, deliverable, {
-        "type": "demo",
-        "panels": [deliverable, "Complete this by the end of the lesson."],
-        "panel_headings": ["Your deliverable", "What success looks like"],
-        "layers": ["deliverable", "success criteria"],
-    })
-    f_open_3 = _frame("before_code", 0.88, "hook", title,
-                      "No code yet — just the outcome.", {
-        "type": "sequence",
-        "labels": [deliverable[:60], "No code shown yet", "Watch the whole lesson first"],
-        "layers": ["deliverable", "rule: no code yet", "preview"],
-    })
-
-    # ── Scene 2: Lesson introduction ─────────────────────────────────────────
-    # Full narration: opening instruction + outcomes + retrieval question
-    intro_parts = []
-    intro_parts.extend(clean[:2])
-    for o in outcomes[:3]:
-        if o not in " ".join(intro_parts):
-            intro_parts.append(o)
-    if len(" ".join(intro_parts).split()) < MIN_WORDS["hook"] and lesson_purpose:
-        for s in _sentences(lesson_purpose)[:2]:
-            if s not in " ".join(intro_parts):
-                intro_parts.append(s)
-    intro_narration = _pad(_join(*intro_parts), MIN_WORDS["hook"], [
-        "Watch how each step connects to the next. Predict before we run any command.",
-        "Before we start: what do you already know about this topic?",
-    ])
-
-    retrieval_q = clean[-1] if len(clean) > 1 else \
-        f"Before we start, tell me: what do you think {deliverable} requires you to do?"
-
-    f_intro_1 = _frame("learning_outcomes", 0.15, "orientation", title,
-                       " ".join(outcomes[:3]), {
-        "type": "sequence",
-        "labels": [o[:65] for o in outcomes[:5]],
-        "intent": "sequence",
-        "assets": ["tabler/target"],
-        "beat_phrases": beat_cues_from_narration(" ".join(outcomes[:3])),
-        "layers": ["outcome 1", "outcome 2", "outcome 3"],
-    })
-    f_intro_2 = _frame("lesson_route", 0.50, "orientation", title,
-                       "Here is how the lesson is structured.", {
-        "type": "sequence",
-        "labels": [
-            "1. Concepts — understand the terms",
-            "2. Demonstration — watch step by step",
-            "3. Guided practice — predict and act",
-            "4. Debug lab — diagnose and fix",
-            "5. Independent task — build it yourself",
-        ],
-        "intent": "sequence",
-        "assets": ["tabler/map"],
-        "layers": ["segment 1", "segment 2", "segment 3"],
-    })
-    f_intro_3 = _frame("retrieval_question", 0.80, "knowledge_check", title,
-                       retrieval_q, {
-        "type": "recall",
-        "labels": [retrieval_q[:100], "Think before we begin."],
-        "answer_fraction": RECALL_PAUSE_SECONDS / max(8.0, len(intro_narration.split()) / WPS),
-        "intent": "check_understanding",
-        "layers": ["question", "think time", "continue"],
-    })
-
-    hook_scene = _make_scene("hook", title, opening_narration,
-                              [f_open_1, f_open_2, f_open_3],
-                              "Part A - Opening and retrieval")
-    hook_scene.visual["deliverable"] = deliverable
-
-    orientation_scene = _make_scene("orientation", f"Lesson overview: {title[:22]}",
-                                    intro_narration, [f_intro_1, f_intro_2, f_intro_3],
-                                    "Part A - Opening and retrieval")
-    return [hook_scene, orientation_scene]
+    title = pack.get("title") or "Lesson"
+    cover = intro_course(pack.get("course") or "", pack.get("lesson_id") or "",
+                         title, "", "", title)
+    scene = Scene("title", title, narration=title, teaching_role="hook",
+                  visual={"desktop_steps": [cover]}, source_refs=["Lesson title"])
+    opening = manuscript_opening(ScenePlan(title, [scene]), pack)
+    return opening.scenes
 
 
 # ── segment 2: concept explanation (20–25 min) ───────────────────────────────
@@ -990,6 +891,25 @@ def _build_recap_scenes(pack: dict) -> list[Scene]:
 # ── public entry point ────────────────────────────────────────────────────────
 
 def build_full_scene_plan(pack: dict) -> ScenePlan:
+    from .desktop_lesson import desktop_steps
+    from .manuscript_examples import example_steps
+
+    plan = _manuscript_plan(pack)
+    for scene in plan.scenes:
+        if scene.kind == "title" or scene.visual.get("html_workshop"):
+            continue
+        actions = desktop_steps(scene)
+        replacement = example_steps(scene, pack, actions)
+        if replacement or any("menuPhase" in step for step in actions):
+            steps = replacement or actions
+            scene.visual["desktop_steps"] = steps
+            scene.narration = " ".join(step["say"] for step in steps if step.get("say"))
+        elif actions:
+            scene.visual["desktop_steps"] = actions
+    return plan
+
+
+def _manuscript_plan(pack: dict) -> ScenePlan:
     """Build a complete ScenePlan from a lesson_pack.
 
     Follows all manuscript rules:
@@ -1002,6 +922,219 @@ def build_full_scene_plan(pack: dict) -> ScenePlan:
     title_str = pack.get("title", "Lesson")
     topic = f"{lesson_id} · {title_str}" if lesson_id else title_str
 
+    # ── L002 HTML workshop fast path ──────────────────────────────────────────
+    if lesson_id == "L002" and "html" in title_str.casefold():
+        from .html_workshop import HTML_DOCUMENT
+        from .portfolio_demo import portfolio_scenes
+        from .intro_stage import intro_today
+        from .lesson_with_intro import ensure_video_intro
+
+        demo = pack.get("teaching_script", {}).get("part_c_demo", {})
+        source = demo.get("code", "")
+        if "<html" not in source.lower():
+            source = HTML_DOCUMENT
+        workshop = portfolio_scenes(pack, source)
+
+        deliverable_stmt = (pack.get("deliverable") or
+                            "Build a valid single-page HTML document with header, "
+                            "main, sections, headings and paragraphs.").rstrip(".")
+
+        def checkpoint(title, actions, role):
+            return Scene("teaching", title, teaching_role=role,
+                         narration=" ".join(a["say"] for a in actions),
+                         source_refs=["L002: " + title],
+                         visual={"desktop_steps": actions})
+
+        # ── Part B concept scenes ─────────────────────────────────────────────
+        concept_by_key = {c["name"].strip().lower(): c
+                          for c in pack.get("teaching_script", {})
+                          .get("part_b_concepts", [])}
+        CONCEPT_ORDER = [
+            ("doctype",             "DOCTYPE",             ["<!doctype"]),
+            ("html/head/body",      "html, head and body", ["<html", "<head", "<body"]),
+            ("elements and tags",   "Elements and tags",   ["<p", "</p", "<h1", "<h2"]),
+            ("semantic hierarchy",  "Semantic hierarchy",  ["<header", "<main", "<section"]),
+            ("nesting",             "Nesting",             ["<section", "</section"]),
+        ]
+        walkthrough = {
+            "doctype": ("The browser needs to know which layout rules to use before it draws the page.",
+                        "That short declaration selects standards mode. You can see it in the source, but the browser draws no text for it.",
+                        "If you change the page heading, should you change the declaration too?",
+                        "Keep the declaration. The heading changes what readers see. The declaration still selects the same layout rules."),
+            "html/head/body": ("Think of the browser tab and the page as two places you can put a name.",
+                               "The title inside head names the tab. A heading inside body appears on the page. Both sit inside the html element.",
+                               "Which part would you edit to rename just the tab?", "Edit the title in head. The heading in body can stay as it is."),
+            "elements and tags": ("Find the paragraph in the source. Where does its content begin and end?",
+                                  "The opening tag starts the paragraph. The closing tag ends it. Those tags and the words between them form one element.",
+                                  "How would you change the sentence and keep it a paragraph?", "Edit the words between the two tags. Leave the tags in place."),
+            "semantic hierarchy": ("Imagine reading just the headings to find your way around this page.",
+                                   "The main heading names the page. A second-level heading introduces a section within it. Their levels tell readers how the topics fit together.",
+                                   "Would making a paragraph bold give it a heading level?", "Bold changes its appearance. A heading element gives it a level in the document."),
+            "nesting": ("Find the opening section tag, then follow it down to its closing tag.",
+                        "The heading and paragraph inside that pair belong to the section. Their position between the tags establishes the relationship.",
+                        "What happens if you move the paragraph below the closing section tag?", "The paragraph can still appear on the page, but it is now outside that section."),
+        }
+        concept_scenes = []
+        for key, label, tokens in CONCEPT_ORDER:
+            c = concept_by_key.get(key)
+            if not c or not (c.get("definition") or "").strip():
+                continue
+            name = c["name"]
+            raw_defn = c["definition"].strip()
+            # Strip template boilerplate ("In this lesson X is treated as...")
+            defn = re.sub(
+                r"In this lesson,.*?learner must be able.*?$", "",
+                raw_defn, flags=re.I | re.S).strip()
+            defn = re.sub(
+                r"This concept concerns.*?identify resources\.?", "",
+                defn, flags=re.I | re.S).strip()
+            defn = defn or raw_defn  # fall back if stripping removed everything
+            if not defn or len(defn.split()) < 6:
+                continue
+            prompt = (c.get("instructor_prompt") or "").strip().strip('"').strip()
+            related = [l for l in source.splitlines()
+                       if any(t.lower() in l.lower() for t in tokens)]
+            code_text = "\n".join(related[:14]) if related else "\n".join(source.splitlines()[:8])
+            lead, explanation, question, answer = walkthrough[key]
+            if key == "doctype":
+                lead = _sentences(defn)[0].rstrip(".") + ". " + lead
+            actions = [
+                dict(op="board", heading=label, values=[defn], say=lead),
+                dict(op="type", file="index.html", text=code_text, say=explanation),
+                dict(op="board", heading=question, values=[answer], say=question + " " + answer),
+            ]
+            concept_scenes.append(checkpoint(f"Concept: {label}", actions, "explain"))
+
+        # ── Enrich thin workshop scenes ───────────────────────────────────────
+        EXTRA_SAY = {
+            "give the page a heading":
+                "Before changing the first line, predict what the tree will look like "
+                "once My Portfolio is a heading. Say the prediction out loud.",
+            "start a standards-mode document":
+                "Predict what the browser would do without the declaration, then add it "
+                "and reload to compare. Write the prediction down first.",
+            "separate the tab from the page":
+                "Name one item that belongs in head and one that belongs in body before "
+                "you type either line.",
+            "read a paragraph element":
+                "Point to the opening tag, the content, and the closing tag, and say "
+                "which part of the element each one is.",
+            "give about a heading level":
+                "Say which level the About heading should be and why before switching "
+                "the div. Level one names the whole page; level two names a section.",
+            "predict the next paragraph":
+                "Predict the parent of the new paragraph before inserting it, then "
+                "verify it in Elements. Trust the tree if your prediction differs.",
+            "find the misplaced heading":
+                "Trace the parents first. The tree decides the fix, not the visual "
+                "order alone. Evidence before edits is the core debugging habit.",
+            "repair and verify the tree":
+                "Expand the section in Elements and confirm both children are inside it. "
+                "Then reload and confirm the reading order matches the repaired tree.",
+            "build a notes section":
+                f"Your deliverable: {deliverable_stmt}.",
+        }
+        for sc in workshop:
+            if sc.visual.get("desktop_steps"):
+                continue  # already word-rich
+            extra = EXTRA_SAY.get(sc.title.strip().lower()) or \
+                f"Keep the deliverable in view: {deliverable_stmt}."
+            actions = sc.visual.get("actions") or []
+            if len(actions) >= 2:
+                say, code, sel = actions[-1]
+                actions[-1] = (f"{say} {extra}", code, sel)
+                sc.narration = " ".join(a[0] for a in actions)
+
+        # ── Retrieval, mode-check, void-elements scenes ───────────────────────
+        retrieval = checkpoint("Recall how the page opens", [
+            dict(op="board", heading="Before editing",
+                 values=["Which file opens the page?", "Where do you inspect its elements?"],
+                 say="Which project file opens the page? Where can you inspect its "
+                     "elements after the browser loads it?"),
+            dict(op="board", heading="Check your prediction",
+                 values=["index.html", "DevTools > Elements"],
+                 say="Open index dot HTML from the project. The browser displays the "
+                     "page. The Elements panel shows the tree the browser built."),
+            dict(op="board", heading="From last lesson",
+                 values=["L001: project folder and files",
+                         "Today: valid page structure"],
+                 say="Yesterday you created the project folder from the terminal. "
+                     "Today you open index dot HTML and give the page valid structure."),
+        ], "orientation")
+
+        mode = checkpoint("Test the DOCTYPE prediction", [
+            dict(op="type", file="index.html", text=source,
+                 say="Look above the opening HTML tag. Predict how you could check "
+                     "that the browser used standards mode even if the page looks unchanged."),
+            dict(op="devtools", tab="Console",
+                 lines=["document.compatMode", "+CSS1Compat"],
+                 say="Inspect document dot compatMode in the Console. CSS1Compat "
+                     "confirms standards mode. The declaration selects a parsing mode; "
+                     "the placement of the section tags determines which children belong to it."),
+        ], "worked_example")
+
+        void = checkpoint("Which tags wrap content?", [
+            dict(op="type", file="index.html",
+                 text='<p>My first website.</p>\n<meta charset="UTF-8">',
+                 say="The paragraph has an opening tag, text, and a closing tag. "
+                     "The element includes all three. The meta element is void — "
+                     "its attribute is part of the opening tag and it has no closing tag."),
+            dict(op="type", file="index.html",
+                 text='<img src="images/profile.jpg" alt="Portrait of the site owner">',
+                 say="The image element is also void. Predict which elements in your "
+                     "page are void before checking the tree in Elements."),
+        ], "explain")
+
+        record = checkpoint("Record the debugging evidence", [
+            dict(op="board", heading="Before the change",
+                 values=["Observed: h2 is a child of main",
+                         "Expected: h2 belongs to section"],
+                 say="Write down the observed parent and the expected parent. "
+                     "The page can display About in both cases, so appearance alone "
+                     "cannot establish the relationship."),
+            dict(op="board", heading="After the change",
+                 values=["Move the heading inside section",
+                         "Inspect its parent",
+                         "Check the paragraph and page heading"],
+                 say="Record one change. Move the heading inside section and inspect "
+                     "its parent again. Verify the paragraph remains its sibling and "
+                     "the page heading still appears. Save the evidence with your work."),
+        ], "misconception")
+
+        handoff = checkpoint("Independent build and evidence", [
+            dict(op="board", heading="Build independently",
+                 values=[pack.get("deliverable") or "Build a valid single-page document.",
+                         "Start from L002_starter/"],
+                 say="Build a fresh single-page document with a header, main content, "
+                     "sections, headings and paragraphs. Start from the lesson starter."),
+            dict(op="board", heading="Show your evidence",
+                 values=["Tab title and page heading",
+                         "Section with heading and paragraph",
+                         "Saved source and debugging record"],
+                 say="Open the saved page. Show the title in the tab and the page "
+                     "heading. In Elements, expand a section and explain why its "
+                     "heading and paragraph are children of that section."),
+        ], "recap")
+
+        # ── Spoken objectives scene ───────────────────────────────────────────
+        workshop.insert(0, retrieval)
+        for k, cs in enumerate(concept_scenes):
+            workshop.insert(1 + k, cs)
+        shift = len(concept_scenes)
+        workshop.insert(3 + shift, mode)
+        workshop.insert(6 + shift, void)
+        workshop.insert(-1, record)
+
+        all_scenes = workshop[:-1] + workshop[-1:] + [handoff]
+
+        plan = ScenePlan(topic, all_scenes, length="long")
+        plan = ensure_video_intro(plan, title=title_str,
+                                  question="How will the browser show one HTML element "
+                                           "nested inside another in the document tree?")
+        from .lesson_with_intro import manuscript_opening
+        return manuscript_opening(plan, pack)
+
+    # ── Generic path ─────────────────────────────────────────────────────────
     scenes: list[Scene] = []
     scenes.extend(_build_hook(pack))
     scenes.extend(_build_concept_scenes(pack))

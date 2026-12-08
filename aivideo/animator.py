@@ -434,67 +434,9 @@ BUILDERS = {
 
 def make_animated_clip(scene, slide_image_path, audio_path, out_path,
                        style="auto", quality="standard"):
-    """Render an animated MP4 clip. Returns duration in seconds."""
-    if quality == "draft" or not ANIMATION_AVAILABLE:
-        return _video.make_clip(slide_image_path, audio_path, out_path)
-
-    # Ensure FFmpeg is findable
-    try:
-        from .video import _find as _ff
-        os.environ["FFMPEG_BINARY"] = _ff("ffmpeg")
-    except Exception:
-        pass
-
-    from moviepy import VideoClip, AudioFileClip
-
-    T         = _slides.THEMES.get(style, _slides.THEMES["auto"])
-    audio_dur = _wav_dur(audio_path)
-    duration  = audio_dur + 0.8
-    base_arr  = _make_base(T)
-
-    # Pre-render the visual for bullet scenes (done once, not per frame)
-    visual = None
-    if scene.kind in ("bullets",):
-        visual = _get_visual(scene, T)
-
-    builder = BUILDERS.get(scene.kind, _frame_generic)
-
-    def make_frame(t):
-        try:
-            img  = builder(t, scene, T, base_arr, visual, duration)
-            draw = ImageDraw.Draw(img)
-            # Progress bar on every frame
-            pw = W - 160
-            pf = int(pw * min(t / max(duration, 0.1), 1.0))
-            draw.rounded_rectangle([80, H - 28, 80 + pw, H - 20], 4,
-                                   fill=T.get("line", (30, 48, 80)))
-            if pf > 0:
-                draw.rounded_rectangle([80, H - 28, 80 + pf, H - 20], 4,
-                                       fill=T.get("accent", (56, 189, 248)))
-            # Takeaway strip slides up in last 1.5s
-            if scene.takeaway and t > duration - 1.5:
-                _slides._takeaway_strip(draw, scene.takeaway, T)
-            return np.array(img, dtype=np.uint8)
-        except Exception:
-            return base_arr.copy()
-
-    try:
-        clip  = VideoClip(make_frame, duration=duration)
-        audio = AudioFileClip(audio_path)
-        clip  = clip.with_audio(audio)
-        clip.write_videofile(
-            out_path, fps=FPS,
-            codec="libx264", audio_codec="aac",
-            preset="veryfast", ffmpeg_params=["-pix_fmt", "yuv420p"],
-            logger=None,
-        )
-        clip.close()
-        audio.close()
-    except Exception as e:
-        print(f"[animator] MoviePy failed ({e}), falling back to static clip.")
-        return _video.make_clip(slide_image_path, audio_path, out_path)
-
-    return duration
+    """Route older callers through the Studio scene renderer."""
+    from .portfolio_demo import render_portfolio
+    return render_portfolio(scene, audio_path, out_path, [])
 
 
 def concat_with_transitions(clip_paths, out_path, transition_duration=0.4):

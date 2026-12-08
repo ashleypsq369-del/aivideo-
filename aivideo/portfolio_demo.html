@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f2ec;color:#202c34;font:32px "Segoe UI",sans-serif;padding:48px 64px}h1{font-size:52px;margin:0 0 28px}main{display:grid;grid-template-columns:1fr 1fr;gap:30px}article{min-width:0;background:white;border:1px solid #b7bbc0;border-radius:12px;overflow:hidden}h2{font-size:29px;padding:18px 28px;margin:0;background:#e4e8e6}pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:30px/1.45 Consolas,monospace;padding:22px;color:#dcebe7;background:#19292e;height:785px;overflow:hidden}iframe{border:0;width:100%;height:330px}#tree{height:360px;overflow:hidden;padding:14px 28px;font:27px/1.18 Consolas,monospace}.selected{background:#bde6dc}.line{display:block}#tab{background:#edf1ef;padding:14px 26px;font-size:24px}
+#workshop{position:absolute;top:0;left:6%;width:100%;height:100%;padding:48px 64px;background:#f4f2ec;overflow:hidden;transform:scale(.88);transform-origin:top left}body{padding:0;background:#121b24}#captions{position:absolute;inset:88% 5% 0;display:grid;place-content:center;text-align:center;color:white;font:600 36px/1.35 "Segoe UI",sans-serif;overflow-wrap:anywhere}
+</style><section id="workshop"><h1></h1><main><article><h2>index.html</h2><pre></pre></article><article><div id="tab"></div><iframe sandbox="allow-same-origin"></iframe><h2>Document tree</h2><div id="tree"></div></article></main></section><div id="captions"></div><script>
+let actions,current=-1,source,activeLine,selected,moves=[];
+function setup(title,steps){document.querySelector("h1").textContent=title;actions=steps}
+async function drawFrame([index,t,caption=""]){
+ document.querySelector("#captions").textContent=caption;
+ if(!actions.length)return;
+ const pre=document.querySelector("pre"),tree=document.querySelector("#tree"),frame=document.querySelector("iframe");
+ if(index!==current){
+ const positions=new Map();
+ for(const el of frame.contentDocument?.querySelectorAll("h1,h2,p,div")||[]) positions.set(el.textContent,el.getBoundingClientRect().top);
+ current=index; const [,html,selector]=actions[index];
+ await new Promise(resolve=>{frame.onload=resolve;frame.srcdoc=html});
+ const doc=frame.contentDocument; doc.body.style.fontSize="28px";selected=doc.querySelector(selector);
+ // Explain an intentionally empty body in the preview chrome, outside the lesson DOM.
+ let emptyNote=document.querySelector("#empty-page-note");
+ if(!emptyNote){
+   emptyNote=document.createElement("div");emptyNote.id="empty-page-note";
+   emptyNote.textContent="The body is empty. The title appears in the browser tab.";
+   emptyNote.style.cssText="position:absolute;margin:24px 28px;color:#445861;font:26px/1.35 Segoe UI,sans-serif;max-width:690px;pointer-events:none";
+   frame.before(emptyNote);
+ }
+ emptyNote.hidden=Boolean(doc.body.textContent.trim()||doc.body.children.length);
+ document.querySelector("#tab").textContent=(doc.title||"index.html")+"   ·   Local browser preview";
+ tree.replaceChildren();pre.replaceChildren();
+ const needle="<"+(selected?.localName||"html");activeLine=null;
+ for(const text of html.split("\n")){const line=document.createElement("span");line.className="line";line.textContent=text||" ";pre.append(line);if(text.includes(needle))activeLine=line}
+ function visit(el,depth){const row=document.createElement("div");row.textContent=el.localName;row.style.paddingLeft=depth*32+"px";tree.append(row);if(el===selected)row.className="selected";for(const child of el.children)visit(child,depth+1)}
+ visit(doc.documentElement,0);
+ moves=Array.from(doc.querySelectorAll("h1,h2,p")).map(el=>[el,(positions.get(el.textContent)??(el.getBoundingClientRect().top+16))-el.getBoundingClientRect().top]);
+
+ }
+ for(const [el,delta] of moves)el.style.transform='translateY('+delta*(1-t)**2+'px)';
+ if(selected){selected.style.outline="3px solid rgba(19,128,108,"+(.25+.75*t)+")";selected.style.outlineOffset="2px"}
+ if(activeLine){activeLine.style.background="rgba(64,158,134,"+(.2+.35*t)+")";pre.scrollTop=Math.max(0,activeLine.offsetTop-pre.offsetTop-pre.clientHeight*.55)}
+ const row=tree.querySelector(".selected");if(row)tree.scrollTop=Math.max(0,row.offsetTop-tree.offsetTop-tree.clientHeight*.55);
+}
+</script>

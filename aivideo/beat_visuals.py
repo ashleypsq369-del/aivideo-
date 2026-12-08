@@ -456,96 +456,9 @@ def render_beat(beat: Beat, scene, local_progress: float,
 def render_beat_clip(scene, audio_path: str, out_path: str,
                      style: str = "auto", fps: int = 12,
                      threads: int = 4) -> float:
-    """Encode a clip with one visual frame per narration beat.
-
-    This is the central rendering function for the manuscript pipeline.
-    Every scene in every lesson is encoded here.
-
-    Flow:
-      1. analyse_narration → list[Beat]
-      2. For each beat: render_beat → Image
-      3. ffmpeg concat → MP4 (each image held for its beat's duration)
-    """
-    import os
-    import tempfile
-
-    from .video import audio_seconds, PAD, _ffmpeg, _run
-
-    dur = audio_seconds(audio_path) + PAD
-    total_frames = round(dur * fps)
-
-    beats = analyse_narration(
-        scene.narration,
-        role=scene.teaching_role or "",
-        title=scene.title,
-        visual_context=scene.visual,
-    )
-
-    if not beats:
-        # No analysable sentences — fall back to standard animated clip
-        from .video import make_clip_animated
-        return make_clip_animated(scene, audio_path, out_path, style,
-                                  fps=fps, threads=threads)
-
-    with tempfile.TemporaryDirectory(
-            dir=os.path.dirname(os.path.abspath(out_path)),
-            ignore_cleanup_errors=True) as tmp:
-
-        # Render one PNG per beat (use mid-point of beat for the image)
-        beat_starts = [b.progress for b in beats] + [1.0]
-        beat_images = []
-
-        for bi, beat in enumerate(beats):
-            # local_progress = 0.6 (mid-beat, ensures content is revealed)
-            local_p = 0.6
-            img = None
-            try:
-                img = render_beat(beat, scene, local_p, style)
-            except Exception:
-                pass
-            if img is None:
-                # Hard fallback
-                try:
-                    from .scene_visuals import draw_scene_visual
-                    img = draw_scene_visual(scene, beat.progress + 0.05, style)
-                except Exception:
-                    pass
-            if img is None:
-                from .teaching_visuals import render_teaching_frame
-                img = render_teaching_frame(scene, beat.progress + 0.05, style)
-
-            kpath = os.path.join(tmp, f"beat_{bi:03d}.png")
-            img.save(kpath, optimize=True)
-            beat_images.append(kpath)
-
-        # Build ffmpeg concat list
-        listfile = os.path.join(tmp, "frames.txt")
-        with open(listfile, "w") as f:
-            for bi, kpath in enumerate(beat_images):
-                p_start = beat_starts[bi]
-                p_end   = beat_starts[bi + 1]
-                hold    = max(1, round((p_end - p_start) * total_frames))
-                for _ in range(hold):
-                    f.write(f"file '{kpath}'\n")
-                    f.write(f"duration {1/fps:.6f}\n")
-            # Concat demuxer requires a final frame entry without duration
-            f.write(f"file '{beat_images[-1]}'\n")
-
-        cmd = [
-            _ffmpeg(), "-y", "-loglevel", "error",
-            "-f", "concat", "-safe", "0", "-i", listfile,
-            "-i", audio_path,
-            "-t", f"{dur:.4f}",
-            "-af", f"apad=pad_dur={PAD}",
-            "-c:v", "libx264", "-threads", str(threads),
-            "-preset", "ultrafast", "-tune", "zerolatency",
-            "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-ar", "24000", "-ac", "1",
-            "-shortest", out_path,
-        ]
-        _run(cmd)
-
-    return dur
+    """Route older callers through the Studio scene renderer."""
+    from .portfolio_demo import render_portfolio
+    return render_portfolio(scene, audio_path, out_path, [])
 
 
 # ── Public summary (for diagnostics) ─────────────────────────────────────────

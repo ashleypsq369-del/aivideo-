@@ -9,10 +9,54 @@ output/
 *.srt
 *.vtt
 
-# Fix / check scripts (developer scratch files)
-fix*.py
-check*.py
-scan*.py
+# Root test/debug/scratch scripts (developer temporary files, not in tests/)
+/fix*.py
+/check*.py
+/scan*.py
+/test_*.py
+/audit_*.py
+/diagnose_*.py
+/trace_*.py
+/dump_*.py
+/inspect_*.py
+/profile_*.py
+/repro_*.py
+/verify_*.py
+/smoke_*.py
+/analyse_*.py
+/compare_*.py
+/batch_*.py
+/cleanup_*.py
+/clear_*.py
+/collect_*.py
+/delete_*.py
+/deep_*.py
+/extract_*.py
+/finish_*.py
+/full_*.py
+/list_*.py
+/make_*.py
+/monitor_*.py
+/read_*.py
+/report_*.py
+/run_*.py
+/scene_*.py
+/submit_*.py
+/write_*.py
+/final_*.py
+/preflight.py
+
+# Preview HTML/PNG files
+preview_*.html
+preview_*.png
+*_preview.png
+card_preview.png
+lesson_studio.html
+view_intro_in_browser.html
+
+# Temporary text files
+temp_*.txt
+L001_NARRATION_SCRIPT.txt
 
 # Python
 __pycache__/

@@ -19,12 +19,11 @@ import json
 import os
 
 from . import planner as _old_planner
-from . import slides, tts, video
+from . import tts, video
 from .mindmap import render_mindmap, mindmap_json
 from .infographic import render_infographic
 from .report import render_report
 from .db import index_video
-from .models import ScenePlan
 
 
 def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
@@ -172,7 +171,6 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
             say("Building scene plan from manuscript…")
             from .manuscript_scene_builder import build_full_scene_plan
             from .requirements_ledger import build_ledger, save_ledger
-            from .beat_visuals import analyse_narration
 
             # Validate blockers before building anything
             blockers = manuscript_pack.get("validation", {}).get("blockers", [])
@@ -418,6 +416,9 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
             filename = "opening_cutaway.mp4"
             export_cutaway(model, spec["prompt"], spec["seed"], os.path.join(outdir, filename))
             spec["cutaway"] = filename
+    from .teaching_speech import prepare_teaching_speech
+    for scene in plan.scenes:
+        prepare_teaching_speech(scene)
     with open(os.path.join(outdir, "scene_plan.json"), "w") as f:
         json.dump(plan.to_dict(), f, indent=2)
 
@@ -431,18 +432,12 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     say("Rendering scene previews...")
     video_scenes = [(i, scene) for i, scene in enumerate(plan.scenes)
                     if scene.kind not in ("quiz", "flashcard")]
-    video_plan = ScenePlan(plan.topic, [scene for _, scene in video_scenes],
-                           plan.format, plan.length, plan.language, plan.focus)
-    images = slides.render_all(video_plan, os.path.join(outdir, "slides"), style=style,
-                              art_paths={i: generated_art[index] for i, (index, _) in enumerate(video_scenes)
-                                         if index in generated_art})
+    slide_dir = os.path.join(outdir, "slides")
+    os.makedirs(slide_dir, exist_ok=True)
+    images = [os.path.join(slide_dir, f"slide_{i:02d}.png") for i in range(len(video_scenes))]
     from .teaching_visuals import save_visual_guide
-
-    save_visual_guide(images, os.path.join(outdir, "visual-guide.png"))
-    if images:
-        from pathlib import Path
-
-        Path(outdir, "poster.png").write_bytes(Path(images[0]).read_bytes())
+    from .portfolio_demo import render_portfolio
+    from pathlib import Path
     with open(os.path.join(outdir, "transcript.txt"), "w", encoding="utf-8") as f:
         f.write("\n\n".join(f"{scene.title}\n{scene.narration or scene.title}" for _, scene in video_scenes) + "\n")
 
@@ -464,14 +459,6 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
 
     # ── Stage 5: Voice + clips ────────────────────────────────────────────────
     use_anim = quality in ("standard", "cinematic") and not reduced_motion
-    if use_anim:
-        try:
-            from .renderer import make_animated_clip as _test_import  # noqa
-            use_anim = True
-        except ImportError as e:
-            record("rendering", "degraded", str(e))
-            use_anim = False
-
     if independent and engine in ("", None, "auto"):
         engine, voice = "kokoro", voice or "af_heart"
     if independent and engine == "edge_tts":
@@ -539,25 +526,11 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
                 scene.visual["term_reveal_fractions"] = term_cues
         clip = os.path.join(outdir, "clips", f"c_{i:02d}.mp4")
 
-        if use_anim:
-            from .renderer import make_animated_clip
-            dur = make_animated_clip(scene, wav, clip, style=style, quality=quality,
-                                     art_path=generated_art.get(scene_index),
-                                     on_fallback=lambda reason: record(f"render_scene_{i + 1}", "degraded", reason))
-        elif recall_pause is not None:
-            from .teaching_visuals import render_teaching_frame
-
-            question_image = os.path.join(outdir, "slides", f"recall_{scene_index:02d}_question.png")
-            render_teaching_frame(scene, 0, style).save(question_image)
-            dur = video.make_clip(question_image, wav, clip, reveal=(img, scene.visual["answer_fraction"]))
-        elif is_manuscript_build:
-            # Manuscript build: analyse narration sentence-by-sentence and
-            # render one visual frame per sentence that matches what's being said.
-            from .beat_visuals import render_beat_clip
-            dur = render_beat_clip(scene, wav, clip, style=style)
-        else:
-            # Animated still: step through progress keyframes
-            dur = video.make_clip_animated(scene, wav, clip, style=style)
+        dur = render_portfolio(scene, wav, clip, word_timings, reduced_motion)
+        video._run([video._ffmpeg(), "-v", "error", "-y", "-ss", str(dur * .6),
+                    "-i", clip, "-frames:v", "1", str(img)])
+        if i == 0:
+            Path(outdir, "poster.png").write_bytes(Path(img).read_bytes())
 
         clips.append(clip)
         timeline.append({
@@ -585,6 +558,7 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
             scene_ready(i, len(video_scenes), scene.title)
 
     # ── Stage 6: Compose ─────────────────────────────────────────────────────
+    save_visual_guide(images, os.path.join(outdir, "visual-guide.png"))
     say("Joining clips...")
     if "rendering" not in stages:
         record("rendering")
@@ -603,6 +577,7 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
         video.concat(clips, final_video)
 
     video.normalize_mix(final_video, title=plan.topic)
+    video.add_lesson_music(final_video, final_video, timeline)
     if full_course_export:
         from .curriculum import check_runtime, production_contract
 

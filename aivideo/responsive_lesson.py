@@ -1,5 +1,4 @@
 """Render the CL01 responsive design demonstration in a real browser."""
-from base64 import b64encode
 import json
 import os
 from pathlib import Path
@@ -11,8 +10,7 @@ from . import tts, video
 from .captions import generate_captions
 from .models import Scene, ScenePlan
 from .local_visuals import cover_spec, generate_cover
-from .motion_video import chromium_page, render_motion_clip
-from .responsive_storyboard import CHAPTERS, scene_document
+from .responsive_storyboard import CHAPTERS
 
 TITLE = "Responsive Design & Mobile-first CSS"
 BASE_CSS = """* { box-sizing: border-box; }
@@ -120,42 +118,47 @@ def build_responsive_lesson(outdir, progress, *, scene_ready=None):
     opening["asset"] = "cover.png"
     cover = outdir / "cover.png"
     art.save(cover)
-    illustration = "data:image/png;base64," + b64encode(cover.read_bytes()).decode("ascii")
+    from .portfolio_demo import render_portfolio
+    from .teaching_speech import prepare_teaching_speech
     for index, chapter in enumerate(CHAPTERS):
-        progress(f"Narrating chapter {index + 1}/{len(CHAPTERS)}...")
-        wav = str(outdir / "audio" / f"a_{index:02}.wav")
-        tts.synthesize(chapter.narration, wav, voice)
-    with chromium_page(_browser()) as page:
-        for index, chapter in enumerate(CHAPTERS):
-            progress(f"Rendering motion for chapter {index + 1}/{len(CHAPTERS)}...")
-            image = None
-            if chapter.visual == "image":
-                image = "data:image/svg+xml," + quote(LANDSCAPE)
-            page.load(scene_document(
-                chapter, demo=_demo(BASE_CSS + "html { overflow-y: hidden; }", image=image),
-                illustration=illustration if chapter.visual == "illustration" else "",
-            ))
-            wav = outdir / "audio" / f"a_{index:02}.wav"
-            clip = outdir / "clips" / f"c_{index:02}.mp4"
-            duration = render_motion_clip(page, wav, clip, chapter.frame, pause=chapter.pause)
-            clips.append(str(clip))
-            scenes.append(Scene("teaching", chapter.title, narration=chapter.narration,
-                                visual=opening if index == 0 else {"type": chapter.visual}))
-            timeline.append({"scene": index, "kind": "teaching", "title": chapter.title,
-                             "visual_type": scenes[-1].visual["type"],
-                             "narration": chapter.narration, "start": round(start, 2),
-                             "duration": round(duration, 2)})
-            start += duration
-            if scene_ready:
-                scene_ready(index, len(CHAPTERS), chapter.title)
+        progress(f"Rendering Studio chapter {index + 1}/{len(CHAPTERS)}...")
+        rule = BREAKPOINT.replace("min-width", "max-width") if chapter.rule == "wrong" else BREAKPOINT
+        css = BASE_CSS + rule + "img {max-width:100%;height:auto}"
+        image = "data:image/svg+xml," + quote(LANDSCAPE) if chapter.visual == "image" else None
+        page = _demo(css, image=image)
+        steps = [{"win":"br", "br":{"u":"file:///portfolio/index.html", "ti":"Responsive preview",
+                                    "w":chapter.start_width, "live":1, "h":page},
+                  "vw":[chapter.end_width], "say":chapter.narration}]
+        if chapter.visual == "illustration":
+            from .intro_stage import intro_course
+            steps = [intro_course("CodeLaunch", "CL01", TITLE, "", "", chapter.narration)]
+        elif chapter.visual == "tools":
+            steps[0]["dt"] = {"tab":"Elements", "l":["<main class=\"projects\">"]}
+        scene = Scene("teaching", chapter.title, narration=chapter.narration,
+                      visual={"type":chapter.visual, "desktop_steps":steps})
+        wav = outdir / "audio" / f"a_{index:02}.wav"
+        prepare_teaching_speech(scene)
+        tts.synthesize(scene.narration, str(wav), voice)
+        clip = outdir / "clips" / f"c_{index:02}.mp4"
+        duration = render_portfolio(scene, wav, clip, [], pause=chapter.pause)
+        clips.append(str(clip))
+        scenes.append(scene)
+        timeline.append({"scene": index, "kind": "teaching", "title": chapter.title,
+                         "visual_type": scenes[-1].visual["type"],
+                             "narration": scene.narration, "start": round(start, 2),
+                         "duration": round(duration, 2)})
+        start += duration
+        if scene_ready:
+            scene_ready(index, len(CHAPTERS), chapter.title)
     progress("Assembling video, captions and practice files...")
     final_video = str(outdir / "lesson.mp4")
     video.concat(clips, final_video)
     video.normalize_mix(final_video)
+    video.add_lesson_music(final_video, final_video, timeline)
     generate_captions(timeline, str(outdir / "audio"), str(outdir), use_whisper=False)
     _practice_assets(outdir)
     (outdir / "transcript.txt").write_text(
-        "\n\n".join(f"{chapter.title}\n{chapter.narration}" for chapter in CHAPTERS),
+        "\n\n".join(f"{scene.title}\n{scene.narration}" for scene in scenes),
         encoding="utf-8",
     )
     scenes.append(Scene("flashcard", "Review", flashcards=[

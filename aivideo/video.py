@@ -107,88 +107,9 @@ def make_clip(image, audio, out, *, reveal=None, threads=4):
 
 def make_clip_animated(scene, audio, out, style="auto", *, threads=4,
                        fps=12, progress_frames=8):
-    """Encode a clip that steps through the scene's _frames list.
-
-    If scene.visual contains '_frames', each frame spec is rendered at its
-    declared progress value, holding between frame transitions.
-    Otherwise falls back to stepping progress 0→1 uniformly.
-
-    fps=12 is enough for step-reveals; use fps=24 for smooth motion.
-    """
-    from .teaching_visuals import render_teaching_frame
-
-    dur = audio_seconds(audio) + PAD
-    total_frames = round(dur * fps)
-
-    with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(out))) as tmp:
-        frame_specs = scene.visual.get("_frames", [])
-
-        # Build keyframe (progress, path) pairs
-        if frame_specs:
-            # Use declared progress values from the frame specs
-            kf_progress = [f.get("_frame_progress", f.get("progress", 0.5))
-                           for f in frame_specs]
-            # Always start at 0 and end at 1
-            if kf_progress[0] > 0.05:
-                kf_progress = [0.0] + kf_progress
-            if kf_progress[-1] < 0.95:
-                kf_progress = kf_progress + [1.0]
-        else:
-            kf_progress = [i / max(1, progress_frames - 1)
-                           for i in range(progress_frames)]
-
-        keyframe_paths = []
-        for k, p in enumerate(kf_progress):
-            # Temporarily override visual for this frame if a spec exists
-            if frame_specs and k > 0 and k <= len(frame_specs):
-                spec_idx = min(k - 1, len(frame_specs) - 1)
-                # Apply frame-specific visual overrides temporarily
-                orig_visual = scene.visual.copy()
-                frame_spec = dict(frame_specs[spec_idx])
-                frame_spec.pop("_frame_label", None)
-                frame_spec.pop("_frame_progress", None)
-                frame_spec.pop("progress", None)
-                # Keep _frames so sub-renderers know the full context
-                frame_spec["_frames"] = frame_specs
-                scene.visual = frame_spec
-                frame = render_teaching_frame(scene, p, style)
-                scene.visual = orig_visual
-            else:
-                frame = render_teaching_frame(scene, p, style)
-
-            kpath = os.path.join(tmp, f"kf_{k:03d}.png")
-            frame.save(kpath, optimize=True)
-            keyframe_paths.append((p, kpath))
-
-        # Distribute total_frames across keyframe intervals
-        listfile = os.path.join(tmp, "frames.txt")
-        with open(listfile, "w") as f:
-            n = len(keyframe_paths)
-            for idx, (p, kpath) in enumerate(keyframe_paths):
-                # How long to hold this frame: until next keyframe's progress
-                next_p = keyframe_paths[idx + 1][0] if idx + 1 < n else 1.0
-                hold_frames = max(1, round((next_p - p) * total_frames))
-                for _ in range(hold_frames):
-                    f.write(f"file '{kpath}'\n")
-                    f.write(f"duration {1/fps:.6f}\n")
-            # Always write the last frame once more (concat demuxer requirement)
-            f.write(f"file '{keyframe_paths[-1][1]}'\n")
-
-        cmd = [
-            _ffmpeg(), "-y", "-loglevel", "error",
-            "-f", "concat", "-safe", "0", "-i", listfile,
-            "-i", audio,
-            "-t", f"{dur:.4f}",
-            "-af", f"apad=pad_dur={PAD}",
-            "-c:v", "libx264", "-threads", str(threads),
-            "-preset", "ultrafast", "-tune", "zerolatency",
-            "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-ar", "24000", "-ac", "1",
-            "-shortest", out,
-        ]
-        _run(cmd)
-
-    return dur
+    """Route older callers through the Studio scene renderer."""
+    from .portfolio_demo import render_portfolio
+    return render_portfolio(scene, audio, out, [])
 
 
 def concat(clips, out):
@@ -233,3 +154,47 @@ def normalize_mix(path, *, title=None):
               "-c:v", "copy", "-c:a", "aac", "-ar", "44100", "-b:a", "128k",
               *metadata, "-movflags", "+faststart", output])
         os.replace(output, path)
+
+
+def add_lesson_music(source, output, timeline):
+    """Mix three short, original plucked motifs around the teaching sections."""
+    import math
+    import struct
+    import wave
+
+    duration = audio_seconds(source)
+    cues = [(0.0, (62, 66, 69, 73))]
+    practice = next((s["start"] for s in timeline
+                     if s.get("teaching_role") == "guided_practice"), None)
+    if practice is not None and 8 < practice < duration - 8:
+        cues.append((practice, (69, 73, 74)))
+    if duration >= 8:
+        cues.append((duration - 1.8, (69, 66, 62)))
+
+    rate = 24000
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(output))) as directory:
+        command = [_ffmpeg(), "-y", "-loglevel", "error", "-i", str(source)]
+        filters = []
+        for index, (start, notes) in enumerate(cues, 1):
+            samples = [0.0] * int(rate * 1.8)
+            for n, pitch in enumerate(notes):
+                offset = round(n * .24 * rate)
+                frequency = 440 * 2 ** ((pitch - 69) / 12)
+                for j in range(rate):
+                    t = j / rate
+                    angle = 2 * math.pi * frequency * t
+                    envelope = min(t / .018, 1) * math.exp(-4.6 * t) * min((1-t)/.08, 1)
+                    samples[offset+j] += .042 * envelope * (math.sin(angle) + .22 * math.sin(2*angle))
+            wav = os.path.join(directory, f"cue-{index}.wav")
+            with wave.open(wav, "wb") as stream:
+                stream.setparams((1, 2, rate, 0, "NONE", ""))
+                stream.writeframes(struct.pack(f"<{len(samples)}h", *(round(v*32767) for v in samples)))
+            command.extend(["-i", wav])
+            filters.append(f"[{index}:a]adelay={round(start*1000)}:all=1[m{index}]")
+        tracks = "".join(f"[m{i}]" for i in range(1, len(cues)+1))
+        filters.append(f"[0:a:0]{tracks}amix=inputs={1+len(cues)}:duration=first:normalize=0[a]")
+        mixed = os.path.join(directory, "mixed.mp4")
+        _run(command + ["-filter_complex", ";".join(filters), "-map", "0:v:0", "-map", "[a]",
+                        "-map_metadata", "0", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
+                        "-movflags", "+faststart", mixed])
+        os.replace(mixed, output)

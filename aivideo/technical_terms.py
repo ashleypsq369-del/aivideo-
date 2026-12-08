@@ -51,6 +51,10 @@ def attach_terms(plan, extra_definitions=None):
         chosen=sorted(matches)[:2]
         # Keep the original sentence intact so authored browser cues still match.
         for start,term,definition in reversed(chosen):
+            if scene.visual.get("desktop_steps") or scene.visual.get("actions"):
+                continue  # Authored speech is timed to the actions.
+            if definition.rstrip(".").casefold() in text.casefold():
+                continue
             end=re.search(r"[.!?](?=\s|$)",text[start:])
             offset = start + end.end() if end else len(text)
             sentence = text[start:offset]
