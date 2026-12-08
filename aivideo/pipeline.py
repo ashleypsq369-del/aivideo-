@@ -493,7 +493,29 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
                 options["speed"] = teacher.speed
             elif curriculum and engine == "kokoro":
                 options["speed"] = .84
+            # ── Adaptive TTS speed override ───────────────────────────────────
+            # If an adaptive_tts_speed hint was stamped onto scene.visual by
+            # SceneAdapter, use it.  It overrides curriculum/teacher defaults
+            # but only when explicitly set — never silently changes behaviour.
+            if engine == "kokoro":
+                try:
+                    from aivideo.adaptive.renderer_hints import tts_speed_for_scene
+                    _asp = tts_speed_for_scene(scene, options.get("speed"))
+                    if _asp is not None:
+                        options["speed"] = _asp
+                except Exception:
+                    pass
             tts.synthesize(narr, wav, engine, voice, **options)
+            # ── Adaptive pause hold ───────────────────────────────────────────
+            # Kinesthetic high-pause-frequency profiles get extra silence so
+            # the learner has time to try before the next scene starts.
+            try:
+                from aivideo.adaptive.renderer_hints import pause_hold_seconds
+                _hold = pause_hold_seconds(scene)
+                if _hold > 0:
+                    tts.add_visual_hold(wav, _hold)
+            except Exception:
+                pass
             if curriculum and scene.teaching_role in ("worked_example", "guided_practice", "misconception"):
                 tts.add_visual_hold(wav, 6 if scene.teaching_role == "guided_practice" else 2)
         phrases = scene.visual.get("beat_phrases") or (

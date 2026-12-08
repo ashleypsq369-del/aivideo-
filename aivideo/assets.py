@@ -865,7 +865,12 @@ def make_visual(visual_type, spec, T):
 # ── heuristic visual chooser ──────────────────────────────────────────────────
 
 def choose_visual_spec(scene):
-    """Return (visual_type, spec_dict) for a scene using content heuristics."""
+    """Return (visual_type, spec_dict) for a scene using content heuristics.
+
+    When adaptive hints are present in scene.visual the result is passed
+    through the adaptive renderer_hints layer which may override the type
+    or spec to better match the learner profile.
+    """
     icon     = getattr(scene, "icon", "book")
     bullets  = getattr(scene, "bullets", [])
     title    = getattr(scene, "title", "")
@@ -946,4 +951,15 @@ def choose_visual_spec(scene):
         return "process_flow", {"steps": [b[:24] for b in bullets[:5]]}
 
     # Default: concept map
-    return "concept_map", {"center": title[:18], "concepts": [b[:20] for b in bullets[:7]]}
+    default_type = "concept_map"
+    default_spec = {"center": title[:18], "concepts": [b[:20] for b in bullets[:7]]}
+
+    # ── Adaptive override ─────────────────────────────────────────────────────
+    # When adaptive hints exist, let renderer_hints refine the choice.
+    try:
+        from aivideo.adaptive.renderer_hints import visual_type_for_scene
+        return visual_type_for_scene(scene, default_type, default_spec)
+    except Exception:
+        pass
+
+    return default_type, default_spec

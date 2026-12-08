@@ -238,6 +238,13 @@ class SceneAdapter:
         # 3. Visual hints (kept in scene.visual so the renderer can read them)
         adapted.visual = self._add_visual_hints(dict(adapted.visual))
 
+        # 4. Stamp all rendering hints (TTS speed, animation level, font scale)
+        try:
+            from aivideo.adaptive.renderer_hints import stamp_all
+            stamp_all(adapted, self._profile)
+        except Exception as exc:
+            logger.debug("stamp_all skipped: %s", exc)
+
         return adapted
 
     # ── Narration transformers ────────────────────────────────────────────────

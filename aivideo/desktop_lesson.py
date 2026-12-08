@@ -982,6 +982,144 @@ def desktop_steps(scene) -> list:
     return result
 
 
+def _apply_adaptive_design(scene, narration: str, cn: str):
+    """Return lesson_studio steps tailored to the adaptive learner profile,
+    or None to let the normal role dispatch proceed unchanged.
+
+    Reads adaptive_* keys from scene.visual stamped by SceneAdapter.
+    Only overrides when the profile genuinely changes what the learner
+    should see — never fires for scenes without adaptive hints.
+    """
+    visual = scene.visual or {}
+    sents  = _sents(narration)
+
+    # No adaptive hints → pass through
+    if not any(k.startswith("adaptive_") for k in visual):
+        return None
+
+    skill   = visual.get("adaptive_skill_level", "")
+    style   = visual.get("adaptive_animation_level", "")
+
+    # ── Kinesthetic: live-coding terminal when content is code-related ────────
+    if visual.get("adaptive_prefer_live_code"):
+        combined = (cn + " " + narration).lower()
+        code_words = {
+            "html", "css", "javascript", "python", "function", "variable",
+            "loop", "class", "method", "terminal", "command", "mkdir",
+            "cd ", "npm", "git ", "code", "script", "debug", "syntax",
+        }
+        if any(w in combined for w in code_words):
+            # Extract shell commands from narration
+            cmds = _shell_commands(narration)
+            if cmds:
+                return _timed([
+                    {"win": "tm", "tm": "bash",
+                     "say": sents[0] if sents else narration,
+                     "run": cmds[:5]},
+                    *([{"say": " ".join(sents[1:3]), "show": "all"}]
+                      if len(sents) > 1 else []),
+                ], narration)
+            # Extract code snippets into VS Code editor
+            code_m = re.search(r'`([^`]{5,120})`', narration)
+            if code_m:
+                snippet = code_m.group(1)
+                fname   = _extract_files(narration, cn)
+                fname   = fname[0] if fname else "main.js"
+                lines   = [l.strip() for l in snippet.splitlines() if l.strip()][:8] \
+                          or [snippet]
+                return _timed([
+                    {"win": "vs",
+                     "code": {"f": fname, "l": lines},
+                     "say": sents[0] if sents else narration},
+                    *([{"say": " ".join(sents[1:3]) or "", "show": "all"}]
+                      if len(sents) > 1 else []),
+                ], narration)
+
+    # ── Kinesthetic + pause prompt: countdown hero challenge ──────────────────
+    if visual.get("adaptive_pause_prompt") and visual.get("adaptive_prefer_live_code"):
+        # Wrap the scene in a countdown challenge card
+        from .design_stage import build_countdown_hero
+        hint_sents = [s for s in sents if re.match(
+            r"\b(open|create|make|type|run|add|write|set|move|cd|mkdir|try)\b",
+            s, re.I)][:4]
+        if hint_sents:
+            steps = build_countdown_hero(
+                tag     = "Your turn",
+                title   = cn or scene.title,
+                steps   = hint_sents,
+                seconds = 30,
+                answer  = "",
+            )
+            _assign_beat_says(scene, steps)
+            return steps
+
+    # ── Auditory: rich def card with ALL sentence rows and reflection cue ─────
+    if visual.get("adaptive_background_simple") and not visual.get("adaptive_prefer_diagram"):
+        # Auditory learners get every sentence visible — no truncation
+        rows = _iconify(sents[:6] or [narration[:200]])
+        # Append a reflection cue row
+        if skill == "beginner":
+            rows.append("→ Think: how does this connect to what you already know?")
+        return _timed([
+            {"win": "lb",
+             "card": {"k": "def", "t": cn or scene.title, "r": rows},
+             "say": sents[0] if sents else narration, "show": 1},
+            {"say": " ".join(sents[1:4]) or "", "show": "all"},
+        ], narration)
+
+    # ── Visual: force whiteboard concept-map when no better diagram exists ────
+    if visual.get("adaptive_prefer_diagram") and not visual.get("adaptive_background_simple"):
+        # Only apply when we have enough bullets to make a good concept map
+        bullets = getattr(scene, "bullets", [])
+        if len(bullets) >= 2:
+            concepts = [b[:22] for b in bullets[:6]]
+            center   = (cn or scene.title)[:20]
+            return _timed([
+                {"win": "wb", "clr": f"Board: {center}",
+                 "say": sents[0] if sents else narration,
+                 "wps": _reveal_wps(sents[0] if sents else narration)},
+                {"bd": [["cm", 180, 90, [center] + concepts[:5]]],
+                 "say": " ".join(sents[1:3]) or "",
+                 "wps": _reveal_wps(" ".join(sents[1:3]) or narration[:60])},
+            ], narration)
+
+    # ── Reading/Writing: annotation card with header row ─────────────────────
+    if visual.get("adaptive_show_annotations") and visual.get("adaptive_text_density") == "high":
+        # Rich card with every bullet as a labelled definition row
+        bullets = getattr(scene, "bullets", [])
+        rows = []
+        for b in (bullets or sents)[:5]:
+            rows.append(b[:100])
+        rows.append("→ See the annotations on screen for full detail.")
+        return _timed([
+            {"win": "lb",
+             "card": {"k": "how", "t": cn or scene.title, "r": rows},
+             "say": sents[0] if sents else narration, "show": 1},
+            {"say": " ".join(sents[1:4]) or "", "show": "all"},
+        ], narration)
+
+    # No applicable override → fall through to normal dispatch
+    return None
+
+
+def _extract_project_name(narration, cn=""):
+    """Extract a project/folder name from narration or concept name."""
+    m = re.search(r"\b([\w][\w-]*(?:-site|-app|-project|-demo|-api|\.dev))\b",
+                  narration + " " + cn, re.I)
+    return m.group(1).lower() if m else "my-project"
+
+
+def _extract_files(narration, cn=""):
+    """Extract filenames mentioned in narration."""
+    files = []
+    for m in re.finditer(
+            r"\b([\w-]+\.(?:html?|css|js|ts|py|json|md|txt|sh|jsx|tsx))\b",
+            narration + " " + cn):
+        if m.group(1) not in files:
+            files.append(m.group(1))
+    return files
+
+
 def _desktop_steps(scene) -> list:
     """Generate lesson_studio steps for one scene.
 
@@ -1015,6 +1153,14 @@ def _desktop_steps(scene) -> list:
         if fixed is not raw:
             visual["desktop_steps"] = fixed
         return visual["desktop_steps"]
+
+    # ── Adaptive profile override (runs before role dispatch) ─────────────────
+    # Reads adaptive_* hints stamped by SceneAdapter._add_visual_hints.
+    # Returns steps only when a meaningful adaptive override applies — otherwise
+    # falls through to the normal role-based dispatch unchanged.
+    _adaptive = _apply_adaptive_design(scene, narration, cn)
+    if _adaptive is not None:
+        return _adaptive
 
     # Title / intro scenes → set intro_slide type, return []
     if getattr(scene, "kind", "") == "title":

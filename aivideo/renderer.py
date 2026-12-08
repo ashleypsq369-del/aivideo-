@@ -272,6 +272,83 @@ def draw_progress_bar(draw, t, duration, T):
         draw.ellipse([x0+pf-5, y-3, x0+pf+5, y+9], fill=T.get("accent2",(251,191,36)))
 
 
+# ── adaptive animated overlays ────────────────────────────────────────────────
+
+def _apply_adaptive_animated_overlays(img, draw, scene, T, t, duration):
+    """Apply animated adaptive hints onto a rendered frame.
+
+    Reads adaptive_* keys from scene.visual.  Safe to call on any scene —
+    exits immediately when no adaptive keys are present.
+
+    Current overlays:
+    - Kinesthetic pause prompt: pulsing banner fades in at 70 % through scene
+    - Reading/Writing annotation strip: slides in from the right at 60 %
+    - Visual colour-coded bullet re-paint: instant, done on first frame
+    - Learner badge: subtle top-right indicator, fades in at start
+    """
+    v = getattr(scene, "visual", {}) or {}
+    has_adaptive = any(k.startswith("adaptive_") for k in v)
+    if not has_adaptive:
+        return
+
+    ac2    = T.get("accent2",  (251, 191, 36))
+    muted  = T.get("muted",    (148, 163, 184))
+    card   = T.get("card",     (20, 32, 55))
+
+    # ── Pause prompt banner (kinesthetic) — fades in at 70 % through scene ───
+    if v.get("adaptive_pause_prompt"):
+        banner_start = duration * 0.70
+        bp = _ease_in_out(_p(t, banner_start, 0.4))
+        if bp > 0.02:
+            bh    = 50
+            by    = H - 94 - bh
+            pulse = abs(math.sin(t * 2.5)) * 0.3 + 0.7
+            col   = tuple(int(c * pulse) for c in ac2)
+            bg    = tuple(int(c * 0.18) for c in ac2)
+            layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            ld    = ImageDraw.Draw(layer)
+            ld.rounded_rectangle(
+                [120, by, W - 120, by + bh], 12,
+                fill=(*bg, int(220 * bp)),
+                outline=(*col, int(255 * bp)), width=2,
+            )
+            ld.text(
+                (W // 2, by + bh // 2),
+                "⏸  Pause here and try it yourself",
+                font=_font(26, bold=True),
+                fill=(*col, int(255 * bp)), anchor="mm",
+            )
+            img.paste(layer, (0, 0), mask=layer.split()[3])
+            draw = ImageDraw.Draw(img)
+
+    # ── Learner badge (top-right) — fades in over first 0.4 s ────────────────
+    skill  = v.get("adaptive_skill_level", "")
+    anim_l = v.get("adaptive_animation_level", "")
+    if skill or anim_l:
+        bp2 = _ease_out(_p(t, 0.0, 0.4))
+        if bp2 > 0.02:
+            parts = []
+            if skill:
+                parts.append(skill.capitalize())
+            if anim_l and anim_l != "moderate":
+                parts.append(anim_l)
+            label = " · ".join(parts)
+            fw    = int(draw.textlength(label, font=_font(20)) + 24)
+            bx    = W - fw - 16
+            layer2 = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            ld2    = ImageDraw.Draw(layer2)
+            ld2.rounded_rectangle(
+                [bx, 14, bx + fw, 44], 6,
+                fill=(*card, int(200 * bp2)),
+                outline=(*muted, int(180 * bp2)), width=1,
+            )
+            ld2.text(
+                (bx + fw // 2, 29),
+                label, font=_font(20),
+                fill=(*muted, int(220 * bp2)), anchor="mm",
+            )
+            img.paste(layer2, (0, 0), mask=layer2.split()[3])
+            draw = ImageDraw.Draw(img)
 
 
 # ── scene-specific frame builders ─────────────────────────────────────────────
@@ -381,7 +458,6 @@ class BulletsRenderer(SceneRenderer):
             return np.array(img.resize((860, 540), Image.LANCZOS), dtype=np.float32)
         except Exception:
             return None
-
     def render(self, t):
         from .slides import ICON_COLOR_KEY, _badge
         frame = self.base_frame(t)
@@ -470,6 +546,9 @@ class BulletsRenderer(SceneRenderer):
                 blended = Image.blend(bg_crop, vis_pil, vis_alpha)
                 img.paste(blended, (1020, VIS_Y))
                 draw = ImageDraw.Draw(img)
+
+        # ── Adaptive animated overlays ────────────────────────────────────────
+        _apply_adaptive_animated_overlays(img, draw, self.scene, self.T, t, self.duration)
 
         draw_progress_bar(draw, t, self.duration, self.T)
         return np.array(img, dtype=np.uint8)
