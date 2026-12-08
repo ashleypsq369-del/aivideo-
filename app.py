@@ -665,3 +665,154 @@ def download_visual_pack():
 @app.get("/")
 def index():
     return FileResponse(os.path.join(BASE, "static", "index.html"))
+
+
+# ── Adaptive teaching endpoints ───────────────────────────────────────────────
+# These are ADDITIVE — no existing endpoint is modified.
+# Gated by AIVIDEO_ADAPTIVE=1; returns 503 when the flag is off so callers
+# get a clear error rather than a silent no-op.
+
+class AdaptiveJobRequest(BaseModel):
+    """Request model for the adaptive generation endpoint.
+
+    All fields except ``profile_name`` mirror ``JobRequest`` exactly so the
+    Studio form can share the same payload builder.
+    """
+    text:           str
+    profile_name:   str                      # e.g. "visual_beginner"
+    topic:          str | None = None
+    engine:         str = "kokoro"
+    voice:          str | None = None
+    use_claude:     bool = False
+    independent:    bool = False
+    planner_mode:   Literal["basic", "local", "cloud"] | None = None
+    format:         str = "deep_dive"
+    length:         str = "default"
+    focus:          str = ""
+    style:          str = "auto"
+    research_topic: str = ""
+    quality:        str = "standard"
+    reduced_motion: bool = False
+    low_bandwidth:  bool = False
+
+
+@app.get("/api/adaptive/profiles")
+def list_adaptive_profiles():
+    """Return all available learner profile names and their metadata.
+
+    Available regardless of the AIVIDEO_ADAPTIVE flag — the UI uses this
+    to populate the profile selector.
+    """
+    from aivideo.adaptive.profiles import list_profiles, get_profile
+    return {
+        name: get_profile(name).to_dict()
+        for name in list_profiles()
+    }
+
+
+@app.post("/api/jobs/adaptive")
+def create_adaptive_job(req: AdaptiveJobRequest):
+    """Submit an adaptive lesson generation job.
+
+    Requires AIVIDEO_ADAPTIVE=1 in the server environment.
+    Returns the same ``{job_id}`` shape as ``POST /api/jobs``.
+    """
+    from aivideo.adaptive import ENABLED
+    if not ENABLED:
+        raise HTTPException(
+            503,
+            "Adaptive generation is not enabled on this server. "
+            "Set AIVIDEO_ADAPTIVE=1 and restart."
+        )
+
+    from aivideo.adaptive.profiles import get_profile
+    try:
+        profile = get_profile(req.profile_name)
+    except KeyError as exc:
+        raise HTTPException(400, str(exc)) from exc
+
+    job_id = str(uuid.uuid4())
+    create_job(job_id, source_hash=hashlib.md5(req.text.encode()).hexdigest(),
+               settings={
+                   "profile":  req.profile_name,
+                   "format":   req.format,
+                   "quality":  req.quality,
+                   "engine":   req.engine,
+                   "adaptive": True,
+               })
+
+    threading.Thread(
+        target=_run_adaptive_job,
+        args=(job_id, req, profile),
+        daemon=True,
+    ).start()
+
+    return {"job_id": job_id}
+
+
+def _run_adaptive_job(job_id: str, req: AdaptiveJobRequest, profile) -> None:
+    """Background worker for adaptive jobs — mirrors ``_run`` / ``_render_job``."""
+    outdir = os.path.join(JOBS_DIR, job_id)
+    try:
+        update_job(job_id, state="running", status="Starting adaptive generation")
+
+        def progress(message):
+            update_job(job_id, status=message)
+
+        previews = []
+
+        def scene_ready(index, total, title):
+            previews.append({"title": title, "url": f"/files/{job_id}/clips/c_{index:02d}.mp4"})
+            update_job(job_id, result_json={"render_preview": {"total": total, "scenes": previews}})
+
+        from aivideo.adaptive.pipeline_wrapper import build_adaptive_video
+        result = build_adaptive_video(
+            text    = req.text,
+            outdir  = outdir,
+            profile = profile,
+            topic   = req.topic,
+            engine  = req.engine,
+            voice   = req.voice,
+            use_claude   = req.use_claude,
+            independent  = req.independent,
+            planner_mode = req.planner_mode,
+            fmt          = req.format,
+            length       = req.length,
+            focus        = req.focus,
+            style        = req.style,
+            quality      = req.quality,
+            research_topic = req.research_topic.strip(),
+            reduced_motion = req.reduced_motion,
+            low_bandwidth  = req.low_bandwidth,
+            progress    = progress,
+            scene_ready = scene_ready,
+            stage_ready = lambda stage, status, reason: record_job_stage(
+                job_id, stage, status, reason
+            ),
+        )
+
+        video_path = os.path.join(JOBS_DIR, job_id, "lesson.mp4")
+        if os.path.exists(video_path):
+            index_video(
+                job_id, video_path,
+                total_seconds = result.get("total_seconds", 0) if result else 0,
+                scene_count   = len(result.get("timeline", [])) if result else 0,
+                quality_score = result.get("qa", {}).get("overall_score") if result else None,
+            )
+
+        ready = (result or {}).get("qa", {}).get("ready", True)
+        title = (result or {}).get("plan", {}).get("topic")
+        update_job(
+            job_id,
+            state  = "done" if ready else "degraded",
+            status = "Ready" if ready else "Needs review",
+            **({"topic": title} if title else {}),
+            result_json = result or {},
+        )
+
+    except Exception as exc:
+        import traceback as _tb
+        record_job_stage(job_id, "job", "failed", str(exc))
+        update_job(job_id, state="error",
+                   status=f"Failed: {exc}",
+                   traceback=_tb.format_exc())
