@@ -738,6 +738,28 @@ def list_adaptive_profiles():
     }
 
 
+@app.get("/api/adaptive/difficulty-bands")
+def list_difficulty_bands():
+    """Return all curriculum difficulty bands (L001-L020 Foundation, etc.)."""
+    from aivideo.adaptive.difficulty import all_bands
+    return {"bands": all_bands()}
+
+
+@app.get("/api/adaptive/difficulty-bands/{lesson_id}")
+def get_lesson_band(lesson_id: str):
+    """Return the difficulty band and recommended profile for a lesson id."""
+    from aivideo.adaptive.difficulty import band_for_lesson, scaffold_level_for_lesson
+    band = band_for_lesson(lesson_id)
+    return {
+        "lesson_id":    lesson_id,
+        "band":         band.name,
+        "lessons":      f"L{band.first:03d}-L{band.last:03d}",
+        "assume":       band.assume,
+        "scaffold":     band.scaffold,
+        "description":  band.description,
+    }
+
+
 @app.post("/api/jobs/adaptive")
 def create_adaptive_job(req: AdaptiveJobRequest):
     """Submit an adaptive lesson generation job.
@@ -838,6 +860,134 @@ def _run_adaptive_job(job_id: str, req: AdaptiveJobRequest, profile) -> None:
             status = "Ready" if ready else "Needs review",
             **({"topic": title} if title else {}),
             result_json = result or {},
+        )
+
+    except Exception as exc:
+        import traceback as _tb
+        record_job_stage(job_id, "job", "failed", str(exc))
+        update_job(job_id, state="error",
+                   status=f"Failed: {exc}",
+                   traceback=_tb.format_exc())
+
+
+# ── Batch adaptive generation endpoint ───────────────────────────────────────
+
+class BatchRequest(BaseModel):
+    """Request to generate one lesson across multiple learner profiles."""
+    text:         str
+    lesson_id:    str = "L001"
+    topic:        str | None = None
+    profiles:     list[str] = []        # empty = all three default beginner profiles
+    quality:      str = "draft"
+    engine:       str = "kokoro"
+    voice:        str | None = None
+    teacher_id:   TeacherId | None = None
+
+
+@app.post("/api/jobs/batch")
+def create_batch_job(req: BatchRequest):
+    """Submit a batch job: generate one video per learner profile for a lesson.
+
+    Returns a list of job_ids, one per profile.  Each job can be polled
+    via GET /api/jobs/{job_id}.
+    """
+    from aivideo.adaptive.profiles import get_profile, list_profiles, DEFAULT_PROFILES  # noqa: F401
+    from aivideo.adaptive.batch import DEFAULT_PROFILES as _DEF_PROFILES
+
+    profiles = req.profiles or _DEF_PROFILES
+    job_ids  = []
+
+    for profile_name in profiles:
+        try:
+            get_profile(profile_name)       # validate
+        except KeyError:
+            raise HTTPException(400, f"Unknown profile: {profile_name!r}")
+
+        job_id = str(uuid.uuid4())
+        create_job(
+            job_id,
+            source_hash = hashlib.md5(req.text.encode()).hexdigest(),
+            settings    = {
+                "profile":   profile_name,
+                "lesson_id": req.lesson_id,
+                "quality":   req.quality,
+                "engine":    req.engine,
+                "batch":     True,
+            },
+        )
+        threading.Thread(
+            target = _run_batch_job,
+            args   = (job_id, req, profile_name),
+            daemon = True,
+        ).start()
+        job_ids.append({"job_id": job_id, "profile": profile_name})
+
+    return {"jobs": job_ids, "lesson_id": req.lesson_id,
+            "total": len(job_ids)}
+
+
+def _run_batch_job(job_id: str, req: BatchRequest, profile_name: str) -> None:
+    """Background worker for one batch-job slot."""
+    outdir = os.path.join(JOBS_DIR, job_id)
+    try:
+        update_job(job_id, state="running",
+                   status=f"Starting {profile_name} generation")
+
+        def progress(msg):
+            update_job(job_id, status=msg)
+
+        previews = []
+
+        def scene_ready(index, total, title):
+            previews.append({"title": title,
+                              "url": f"/files/{job_id}/clips/c_{index:02d}.mp4"})
+            update_job(job_id, result_json={
+                "render_preview": {"total": total, "scenes": previews}})
+
+        from aivideo.adaptive.profiles import get_profile
+        from aivideo.pipeline import build_video
+
+        profile = get_profile(profile_name)
+
+        # Apply curriculum difficulty band tightening
+        from aivideo.adaptive.difficulty import band_for_lesson
+        band = band_for_lesson(req.lesson_id)
+        from aivideo.adaptive.batch import _skill_rank
+        if _skill_rank(band.scaffold) < _skill_rank(profile.skill_level):
+            profile = profile.copy(skill_level=band.scaffold)
+
+        result = build_video(
+            req.text,
+            outdir,
+            topic          = req.topic,
+            engine         = req.engine,
+            voice          = req.voice,
+            quality        = req.quality,
+            teacher_id     = req.teacher_id,
+            learner_profile= profile,
+            progress       = progress,
+            scene_ready    = scene_ready,
+            stage_ready    = lambda stage, status, reason: record_job_stage(
+                job_id, stage, status, reason),
+        )
+
+        video_path = os.path.join(outdir, "lesson.mp4")
+        if os.path.exists(video_path):
+            index_video(
+                job_id, video_path,
+                total_seconds = (result or {}).get("total_seconds", 0),
+                scene_count   = len((result or {}).get("timeline", [])),
+                quality_score = (result or {}).get("qa", {}).get("overall_score"),
+            )
+
+        ready = (result or {}).get("qa", {}).get("ready", True)
+        title = (result or {}).get("plan", {}).get("topic")
+        update_job(
+            job_id,
+            state       = "done" if ready else "degraded",
+            status      = "Ready" if ready else "Needs review",
+            result_json = result or {},
+            **({"topic": title} if title else {}),
         )
 
     except Exception as exc:

@@ -205,7 +205,8 @@ class SceneAdapter:
                 and scene.kind == "bullets"
                 and len(plan.scenes) > 3        # don't pad tiny plans
             ):
-                kc = _make_knowledge_check(adapted)
+                _quiz_idx = sum(1 for c in report.changes if c.quiz_inserted_after)
+                kc = _make_knowledge_check(adapted, _quiz_idx)
                 adapted_scenes.append(kc)
                 change.quiz_inserted_after = True
 
@@ -444,30 +445,75 @@ def _validate_scene(adapted: Any, original: Any) -> bool:
     return True
 
 
-def _make_knowledge_check(scene: Any) -> Any:
-    """Create a minimal quiz scene following a content scene.
+def _make_knowledge_check(scene: Any, quiz_index: int = 0) -> Any:
+    """Create a knowledge-check quiz scene following a content scene.
 
-    Keeps it simple: a recall prompt with the scene takeaway as the answer.
-    The existing quiz renderer displays these normally.
+    Rotates through three quiz types so a lesson doesn't have all MCQs:
+      0 → multiple_choice  (default, most familiar)
+      1 → true_false       (fast, binary)
+      2 → fill_in_blank    (recall, highest effort)
     """
     from aivideo.models import Scene
 
+    qt = ["multiple_choice", "true_false", "fill_in_blank"][quiz_index % 3]
     question = f"What is the key idea from: {scene.title}?"
-    answer   = scene.takeaway or scene.narration[:80].rstrip() + "..."
+    answer   = scene.takeaway or scene.narration[:80].rstrip() + "…"
 
+    # ── multiple choice ───────────────────────────────────────────────────────
+    if qt == "multiple_choice":
+        return Scene(
+            kind         = "quiz",
+            title        = f"Quick check: {scene.title}"[:60],
+            narration    = "Let's check your understanding.",
+            question     = question,
+            options      = [
+                answer,
+                "It was not covered in this lesson.",
+                "The opposite of what was explained.",
+                "This applies to a different topic.",
+            ],
+            answer_index = 0,
+            takeaway     = answer,
+            icon         = "check",
+            teaching_role= "recall",
+            visual       = {"adaptive_quiz": True, "quiz_type": "multiple_choice"},
+        )
+
+    # ── true / false ──────────────────────────────────────────────────────────
+    if qt == "true_false":
+        # Build a true statement from the scene takeaway
+        statement = scene.takeaway or scene.narration.split(".")[0]
+        return Scene(
+            kind         = "quiz",
+            title        = f"True or False: {scene.title}"[:60],
+            narration    = "Is this statement true or false?",
+            question     = statement[:120] if statement else question,
+            options      = ["TRUE", "FALSE"],
+            answer_index = 0,            # answer is TRUE
+            takeaway     = answer,
+            icon         = "check",
+            teaching_role= "recall",
+            visual       = {"adaptive_quiz": True, "quiz_type": "true_false"},
+        )
+
+    # ── fill in the blank ─────────────────────────────────────────────────────
+    # Extract the most significant word from the takeaway as the blank
+    words = [w for w in answer.split() if len(w) > 4 and w.isalpha()]
+    blank_word = words[0] if words else "concept"
     return Scene(
         kind         = "quiz",
-        title        = f"Quick check: {scene.title}"[:60],
-        narration    = "Let's check your understanding.",
-        question     = question,
-        options      = [
-            answer,
-            "It was not covered in this lesson.",
-            "The opposite of what was explained.",
-        ],
+        title        = f"Fill in the blank: {scene.title}"[:60],
+        narration    = "Complete the sentence.",
+        question     = scene.narration.split(".")[0][:120] + ".",
+        options      = [answer],
         answer_index = 0,
         takeaway     = answer,
         icon         = "check",
         teaching_role= "recall",
-        visual       = {"adaptive_quiz": True},
+        visual       = {
+            "adaptive_quiz":  True,
+            "quiz_type":      "fill_in_blank",
+            "blank_word":     blank_word,
+            "quiz_hint":      f"Think about {scene.title}",
+        },
     )

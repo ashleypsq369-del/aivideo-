@@ -393,7 +393,7 @@ class TestKnowledgeCheckInsertion:
         assert len(inserted) > 0
         for q in inserted:
             assert q.question
-            assert len(q.options) == 3
+            assert len(q.options) >= 1   # MCQ has 4, fill_in_blank has 1, TF has 2
             assert q.answer_index == 0
 
 
@@ -470,7 +470,7 @@ class TestHelpers:
         kc     = _make_knowledge_check(scene)
         assert kc.kind == "quiz"
         assert kc.question
-        assert len(kc.options) == 3
+        assert len(kc.options) >= 1   # MCQ=4, TF=2, fill_in_blank=1
         assert kc.answer_index == 0
 
 

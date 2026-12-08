@@ -275,11 +275,29 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
                 _json.dump(learner_profile.to_dict(), _f, indent=2, ensure_ascii=False)
         except Exception as _ae:
             print(f"[pipeline] adaptive layer skipped ({_ae})")
-            # reload base plan so it's clean
-            try:
-                plan = _adapter.adapt.__self__._plan_before if hasattr(_adapter, "_plan_before") else plan
-            except Exception:
-                pass
+
+    # ── Curriculum difficulty band (runs for any lesson id available) ──────────
+    # Stamps curriculum_band / band_assume hints on every scene so the
+    # renderer and QA know the expected scaffolding level.  Foundation
+    # lessons stay beginner even for confident learners.
+    try:
+        from .adaptive.difficulty import apply_difficulty, band_for_lesson
+        _lesson_id = (curriculum or {}).get("lesson_id") or "L001"
+        apply_difficulty(plan, _lesson_id)
+    except Exception:
+        pass
+
+    # ── Real-world connection scene (before final recap) ───────────────────────
+    # Shows how the lesson's concepts map to real sites and careers.
+    try:
+        from .realworld import inject_realworld_scenes
+        if not is_manuscript_build and len(plan.scenes) >= 4:
+            inject_realworld_scenes(
+                plan,
+                lesson_id=(curriculum or {}).get("lesson_id", "L001"),
+            )
+    except Exception as _rwe:
+        print(f"[pipeline] real-world scene skipped ({_rwe})")
     generated_art = {}
     from .local_visuals import save_illustration
 
@@ -557,13 +575,26 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
                     pass
             tts.synthesize(narr, wav, engine, voice, **options)
             # ── Adaptive pause hold ───────────────────────────────────────────
-            # Kinesthetic high-pause-frequency profiles get extra silence so
-            # the learner has time to try before the next scene starts.
             try:
                 from aivideo.adaptive.renderer_hints import pause_hold_seconds
                 _hold = pause_hold_seconds(scene)
                 if _hold > 0:
                     tts.add_visual_hold(wav, _hold)
+            except Exception:
+                pass
+            # ── SFX: typing clicks on terminal / VS Code scenes ───────────────
+            # Overlay subtle keyboard clicks onto the WAV while code types.
+            # Runs after pause-hold so the click track sits under the narration
+            # and not under the silence tail.
+            try:
+                _steps = (scene.visual or {}).get("desktop_steps") or []
+                _has_typing = any(
+                    s.get("win") in ("tm", "vs") and (s.get("run") or s.get("code"))
+                    for s in _steps
+                )
+                if _has_typing:
+                    from . import sfx as _sfx
+                    _sfx.add_typing_to_audio(wav, typing_seconds=2.5)
             except Exception:
                 pass
             if curriculum and scene.teaching_role in ("worked_example", "guided_practice", "misconception"):
@@ -650,6 +681,32 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
 
     video.normalize_mix(final_video, title=plan.topic)
     video.add_lesson_music(final_video, final_video, timeline)
+
+    # ── Next-lesson preview thumbnail ────────────────────────────────────────
+    # Saved to outdir/next_lesson.png and referenced in timeline.json.
+    try:
+        from .next_lesson import generate_next_preview
+        _lid = (curriculum or {}).get("lesson_id", "L001")
+        _next_num = generate_next_preview.__globals__.get("_lesson_num", None)
+        # derive next lesson number from current id
+        import re as _re
+        _m = _re.search(r"(\d+)", _lid)
+        _n = (int(_m.group(1)) if _m else 1) + 1
+        _next_title = (curriculum or {}).get("next_lesson_title") or \
+                      f"Lesson {_n:03d}"
+        _preview = generate_next_preview(
+            outdir       = outdir,
+            lesson_id    = _lid,
+            next_title   = _next_title,
+            next_bullets = (curriculum or {}).get("next_lesson_bullets") or
+                           [s.get("title", "") for s in plan.scenes[1:4]][:3],
+            style        = style,
+        )
+        if _preview:
+            record("next_lesson_preview")
+    except Exception as _nle:
+        record("next_lesson_preview", "degraded", str(_nle))
+
     if full_course_export:
         from .curriculum import check_runtime, production_contract
 

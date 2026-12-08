@@ -198,8 +198,13 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
         <div class="field-stack" style="margin-top:.6em">
 
           <!-- Quick preset -->
-          <div class="field">
-            <label for="profilePreset">Quick profile <small>(sets style, level and pace at once)</small></label>
+          <div class="field-pair">
+            <div class="field">
+              <label for="lessonIdInput">Lesson ID <small>(for curriculum bands)</small></label>
+              <input id="lessonIdInput" type="text" maxlength="6" placeholder="L001" style="width:7em">
+            </div>
+            <div class="field">
+              <label for="profilePreset">Quick profile <small>(sets style, level and pace at once)</small></label>
             <select id="profilePreset">
               <option value="">— None (use selectors below) —</option>
               <optgroup label="Visual learners">
@@ -227,6 +232,7 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
               </optgroup>
             </select>
           </div>
+          </div><!-- end field-pair: lesson id + preset -->
 
           <!-- Manual selectors — updated when preset changes, or set independently -->
           <div class="field-pair">
@@ -266,6 +272,7 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
         </div>
       </details>
       <button class="btn primary" id="go">Generate video</button>
+      <button class="btn" id="goBatch" style="margin-left:.5em" title="Generate one video per learner profile for this lesson">Generate all profiles</button>
       <div id="statusMsg" role="status"></div>
       <div class="utility">
         <button type="button" class="text-btn" id="loadSample">Load sample</button>
@@ -507,6 +514,27 @@ $("teacherHandoff").onchange=async()=>{
   }catch{$("handoffStatus").textContent="Choose a Studio handoff file.";}
 };
 $("lessonForm").onsubmit=event=>{event.preventDefault();generate();};
+$("goBatch").onclick=async()=>{await generateBatch();};
+
+async function generateBatch(){
+  const text=$("text").value.trim();
+  if(text.length<20){setStatus("Enter at least 20 characters of lesson text.");return;}
+  const profiles=[];
+  if($("profilePreset").value)profiles.push($("profilePreset").value);
+  else if($("learningStyle").value){
+    profiles.push($("learningStyle").value+"_beginner",
+                  $("learningStyle").value+"_intermediate",
+                  $("learningStyle").value+"_advanced");
+  }else{
+    profiles.push("visual_beginner","auditory_beginner","kinesthetic_beginner");
+  }
+  const body=JSON.stringify({
+    text,topic:$("topic").value.trim()||null,engine:"kokoro",
+    profiles,quality:$("quality").value,teacher_id:$("teacher").value||null,
+    lesson_id:$("lessonIdInput")?$("lessonIdInput").value.trim()||"L001":"L001"
+  });
+  await runGeneration("/api/jobs/batch",{method:"POST",headers:{"Content-Type":"application/json"},body});
+}
 $("cl01Responsive").onclick=()=>runGeneration("/api/lessons/cl01-responsive",{method:"POST"});
 
 function switchTab(name){
@@ -1317,6 +1345,25 @@ refreshQueue();
   if(pcEl)pcEl.addEventListener("change",function(){if(preset)preset.value="";updateSummary();});
   // Re-run summary when teacher changes
   if($("teacher"))$("teacher").addEventListener("change",updateSummary);
+
+  // ── Difficulty band live-lookup ───────────────────────────────────────────
+  const lidEl=$("lessonIdInput");
+  if(lidEl){
+    lidEl.addEventListener("input",function(){
+      const lid=this.value.trim().toUpperCase();
+      if(!lid){return;}
+      fetch("/api/adaptive/difficulty-bands/"+encodeURIComponent(lid))
+        .then(r=>r.ok?r.json():null)
+        .then(data=>{
+          if(!data)return;
+          const bandInfo=`Band: ${data.band} (${data.lessons}) · assumes ${data.assume}`;
+          if(summary){
+            const existing=summary.textContent.replace(/Band:.*?\)/,"").trim();
+            summary.textContent=(existing?existing+" — ":"")+bandInfo;
+          }
+        }).catch(()=>{});
+    });
+  }
 }());
 </script>
 </body>

@@ -314,6 +314,14 @@ def render_bullets(draw, img, scene, index, total, T):
 
 
 def render_quiz(draw, scene, index, total, T):
+    """Render a quiz slide.  Supports three quiz types via scene.visual:
+
+      quiz_type = "multiple_choice"  (default) — 4 options A/B/C/D
+      quiz_type = "true_false"       — two large YES/NO tiles
+      quiz_type = "fill_in_blank"    — question with blanked word + answer reveal
+    """
+    qt = (scene.visual or {}).get("quiz_type", "multiple_choice")
+
     draw.rectangle([0, 0, 14, H], fill=T["accent2"])
     _badge(draw, "check", 128, 118, 54, T)
     draw.text((218, 88), "KNOWLEDGE CHECK", font=_font(44, bold=True), fill=T["accent2"])
@@ -325,6 +333,49 @@ def render_quiz(draw, scene, index, total, T):
         draw.text((108, y), ln, font=f_q, fill=T["text"])
         y += 68
 
+    # ── true / false ──────────────────────────────────────────────────────────
+    if qt == "true_false":
+        correct_true  = scene.answer_index == 0
+        for i, (label, is_correct) in enumerate([("TRUE ✓", correct_true),
+                                                  ("FALSE ✗", not correct_true)]):
+            col = T["green"] if is_correct else T["red"]
+            bg  = tuple(int(c * 0.15) for c in col) if T["dark"] \
+                  else tuple(min(255, int(c * 0.1) + 230) for c in col)
+            x0 = 108 + i * (W // 2 - 40)
+            draw.rounded_rectangle([x0, y + 24, x0 + W // 2 - 80, y + 180],
+                                   24, fill=bg,
+                                   outline=col, width=4 if is_correct else 1)
+            draw.text((x0 + (W // 2 - 80) // 2, y + 102), label,
+                      font=_font(52, bold=True), fill=col, anchor="mm")
+        if scene.takeaway:
+            draw.text((W // 2, y + 220), scene.takeaway[:90],
+                      font=_font(32), fill=T["muted"], anchor="mm")
+        return
+
+    # ── fill in the blank ─────────────────────────────────────────────────────
+    if qt == "fill_in_blank":
+        answer  = scene.options[scene.answer_index] if scene.options else \
+                  scene.takeaway or "?"
+        hint    = (scene.visual or {}).get("quiz_hint", "")
+        blank   = (scene.visual or {}).get("blank_word", answer)
+        # Show blanked sentence
+        blanked = scene.question.replace(blank, " ______ ")
+        f_b = _font(44, bold=True)
+        for ln in _wrap(draw, blanked, f_b, W - 220)[:2]:
+            draw.text((108, y + 10), ln, font=f_b, fill=T["text"])
+            y += 56
+        # Answer box revealed
+        draw.rounded_rectangle([108, y + 36, W - 108, y + 110],
+                               16, fill=T["card"],
+                               outline=T["green"], width=3)
+        draw.text((W // 2, y + 73), f"Answer: {answer}",
+                  font=_font(44, bold=True), fill=T["green"], anchor="mm")
+        if hint:
+            draw.text((W // 2, y + 130), f"Hint: {hint}",
+                      font=_font(32), fill=T["muted"], anchor="mm")
+        return
+
+    # ── multiple choice (default) ─────────────────────────────────────────────
     opt_colors = [T["accent"], T["green"], T["red"], T["purple"]]
     y += 28
     for i, opt in enumerate(scene.options[:4]):
