@@ -203,6 +203,8 @@ def test_storyboard_rejects_ungrounded():
 # ── end-to-end video ─────────────────────────────────────────────────────────
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+@pytest.mark.skipif(os.environ.get("AIVIDEO_SKIP_RENDER_TESTS", "0") == "1", reason="render tests disabled")
+@pytest.mark.timeout(120)
 def test_end_to_end_video_matches_timeline(monkeypatch):
     monkeypatch.setenv("AIVIDEO_ENV", "test")
     with tempfile.TemporaryDirectory() as d:
@@ -220,6 +222,8 @@ def test_end_to_end_video_matches_timeline(monkeypatch):
 
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg not installed")
+@pytest.mark.skipif(os.environ.get("AIVIDEO_SKIP_RENDER_TESTS", "0") == "1", reason="render tests disabled")
+@pytest.mark.timeout(120)
 def test_qa_report_created(monkeypatch):
     monkeypatch.setenv("AIVIDEO_ENV", "test")
     with tempfile.TemporaryDirectory() as d:

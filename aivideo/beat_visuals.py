@@ -455,8 +455,54 @@ def render_beat(beat: Beat, scene, local_progress: float,
 
 def render_beat_clip(scene, audio_path: str, out_path: str,
                      style: str = "auto", fps: int = 12,
-                     threads: int = 4) -> float:
-    """Route older callers through the Studio scene renderer."""
+                     threads: int = 4,
+                     word_timings: list | None = None) -> float:
+    """Render a scene as a motion clip, optionally driven by word-level timings.
+
+    When word_timings is provided, beats are synchronised to spoken words:
+    each beat's start time is determined by the first word of its narration
+    sentence.  render_beat is called for each frame at the right timestamp.
+    Returns clip duration in seconds.
+    """
+    if word_timings:
+        from . import video as _video
+        beats = analyse_narration(
+            scene.narration,
+            role=scene.teaching_role or "",
+            title=scene.title,
+            visual_context=scene.visual,
+        )
+        # Map each beat's start time from word_timings
+        # Build word→time lookup
+        word_starts = {entry["word"].lower(): entry["start"] for entry in word_timings}
+        # Assign each beat a start time: first word of its narration
+        beat_times = []
+        for beat in beats:
+            first_word = (beat.sentence or "").split()[0].lower().rstrip(".,!?") if beat.sentence else ""
+            t = word_starts.get(first_word, beat_times[-1] if beat_times else 0.0)
+            beat_times.append(t)
+
+        from . import video as _video
+        total_dur = word_timings[-1]["start"] + 0.5 if word_timings else 5.0
+
+        def frame_fn(timestamp):
+            # Find which beat is active at this timestamp
+            active_idx = 0
+            for i, t in enumerate(beat_times):
+                if timestamp >= t:
+                    active_idx = i
+            beat = beats[active_idx]
+            # Compute progress within this beat
+            beat_start = beat_times[active_idx]
+            beat_end = beat_times[active_idx + 1] if active_idx + 1 < len(beat_times) else total_dur
+            beat_dur = max(0.001, beat_end - beat_start)
+            progress = min(1.0, (timestamp - beat_start) / beat_dur)
+            return render_beat(beat, scene, progress, style)
+
+        scene.visual["motion_timing"] = "speech"
+        return _video.encode_motion(frame_fn, audio_path, out_path, fps=fps, threads=threads)
+
+    # Legacy path: delegate to portfolio renderer
     from .portfolio_demo import render_portfolio
     return render_portfolio(scene, audio_path, out_path, [])
 

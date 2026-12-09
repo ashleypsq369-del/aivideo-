@@ -54,6 +54,8 @@ def find_picture(catalog, subject, used=()):
     for asset in catalog.values():
         if asset["id"] in used:
             continue
+        if asset.get("type") == "dz_design":
+            continue  # DZ design templates are not raster images
         matched = [term for term in map(_terms, asset["subjects"]) if term and f" {term} " in subject]
         if matched:
             candidates.append((max(map(len, matched)), asset["id"], asset))

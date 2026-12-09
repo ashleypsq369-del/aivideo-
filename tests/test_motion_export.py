@@ -1,5 +1,6 @@
 from PIL import Image, ImageChops
 
+from PIL import Image, ImageChops
 from aivideo import beat_visuals, video
 from aivideo.course_diagrams import draw_css_box_model
 from aivideo.manuscript_scene_builder import _build_concept_scenes

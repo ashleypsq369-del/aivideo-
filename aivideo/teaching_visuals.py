@@ -474,7 +474,6 @@ def render_hero_frame(scene, progress, style="auto"):
     # video time. For the static preview thumbnail, generate a simple dark
     # desktop-chrome placeholder so it's clear it's a live-rendered scene.
     if not spec.get("type") and spec.get("desktop_steps"):
-        from PIL import Image, ImageDraw, ImageFont
         img = Image.new("RGB", (1280, 720), (15, 20, 30))
         draw = ImageDraw.Draw(img)
         # Title bar

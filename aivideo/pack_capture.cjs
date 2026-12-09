@@ -200,7 +200,7 @@ async function capture() {
         stopped=true;
       }
       await page.evaluate(word => {
-            if(window.lastReadingWord!==word){markReading(captureWords[word]);window.lastReadingWord=word;}
+            if(window.lastReadingWord!==word){if(typeof markReading==='function'){markReading(captureWords[word]);}window.lastReadingWord=word;}
             const line = document.getElementById('say');
             line.replaceChildren();
             if (word < 0) return;

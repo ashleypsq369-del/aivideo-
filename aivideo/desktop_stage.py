@@ -42,10 +42,46 @@ TERMINAL_TYPES = {
 }
 
 
+def _extract_narration_template(say: str) -> dict | None:
+    """Parse a narration sentence and return a template dict if it matches a known pattern.
+
+    Supported patterns:
+      "Read the list [a, b, c]."           → {"tpl":"array",  "data":{"values":[...], "say":...}}
+      "Draw a N-column grid."              → {"tpl":"grid",   "data":{"cols":N,       "say":...}}
+      "Trace the cycle: a → b → c."       → {"tpl":"cycle",  "data":{"items":[...],  "say":...}}
+    """
+    # Array:  "... list [3, 6, 9] ..."
+    m = re.search(r"\[([^\]]+)\]", say)
+    if m and re.search(r"\blist\b|\barray\b|\bsequence\b", say, re.I):
+        raw = m.group(1)
+        values = [v.strip().strip("'\"") for v in raw.split(",") if v.strip()]
+        return {"tpl": "array", "data": {"values": values, "say": say}}
+
+    # Grid:  "Draw a 4-column grid."  or "… 4 column grid …"
+    m = re.search(r"\b(\d+)[- ]col(?:umn)?s?\b", say, re.I)
+    if m and re.search(r"\bgrid\b", say, re.I):
+        return {"tpl": "grid", "data": {"cols": int(m.group(1)), "say": say}}
+
+    # Cycle:  "… cycle: a → b → c …"  (arrow or ->)
+    m = re.search(r"cycle\s*[:：]\s*(.+?)\.?\s*$", say, re.I)
+    if m:
+        raw = m.group(1)
+        items = [p.strip() for p in re.split(r"\s*[→\->]+\s*", raw) if p.strip()]
+        if len(items) >= 2:
+            return {"tpl": "cycle", "data": {"items": items, "say": say}}
+
+    return None
+
+
 def pack_lesson(scene, steps, with_intro=True):
     lesson = _pack_lesson(scene, steps, with_intro)
     lesson["narration"] = scene.narration
-    # Display examples only on the action that introduces them.
+    # Annotate each beat with template data extracted from the narration
+    say_text = scene.narration or ""
+    tpl_info = _extract_narration_template(say_text)
+    if tpl_info and lesson.get("scenes"):
+        lesson["scenes"][0]["tpl"] = tpl_info["tpl"]
+        lesson["scenes"][0]["data"] = tpl_info["data"]
     return lesson
 
 
@@ -70,7 +106,7 @@ def _pack_lesson(scene, steps, with_intro=True):  # Enable intro by default
     is_new_format = steps and not steps[0].get("op") and (
         steps[0].get("win") or steps[0].get("hero") or
         steps[0].get("card") or steps[0].get("run") or
-        steps[0].get("xw")
+        steps[0].get("xw") or steps[0].get("dz")
     )
 
     if is_new_format:

@@ -112,6 +112,43 @@ def make_clip_animated(scene, audio, out, style="auto", *, threads=4,
     return render_portfolio(scene, audio, out, [])
 
 
+def encode_motion(frame_fn, audio, out, *, fps=12, threads=4, **options):
+    """Encode a motion clip by calling frame_fn(timestamp) for each frame.
+
+    frame_fn(t) must return a PIL Image.  Frames are written to a temp
+    directory and assembled with FFmpeg alongside the audio track.
+
+    Returns the clip duration in seconds.
+    """
+    import tempfile
+    from PIL import Image as _Image
+    dur = audio_seconds(audio) + PAD
+    n_frames = max(1, int(dur * fps))
+    with tempfile.TemporaryDirectory() as tmpdir:
+        frame_paths = []
+        for i in range(n_frames):
+            t = i / fps
+            img = frame_fn(t)
+            if img is None:
+                img = _Image.new("RGB", (1280, 720), (0, 0, 0))
+            path = os.path.join(tmpdir, f"frame_{i:06d}.png")
+            img.save(path)
+            frame_paths.append(path)
+        # Write concat list
+        list_path = os.path.join(tmpdir, "frames.txt")
+        with open(list_path, "w") as f:
+            for p in frame_paths:
+                f.write(f"file '{p}'\nduration {1/fps:.6f}\n")
+        _run([_ffmpeg(), "-y", "-loglevel", "error",
+              "-f", "concat", "-safe", "0", "-i", list_path,
+              "-i", audio,
+              "-c:v", "libx264", "-pix_fmt", "yuv420p",
+              "-c:a", "aac", "-ar", "24000", "-ac", "1",
+              "-threads", str(threads), "-preset", "ultrafast",
+              "-shortest", out])
+    return dur
+
+
 def concat(clips, out):
     listfile = out + ".txt"
     with open(listfile, "w") as f:

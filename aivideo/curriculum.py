@@ -546,12 +546,16 @@ def teaching_plan(row):
 
     # Orientation scene — lessons in {L003,L004,L005} use walkthrough text; others use standard
     _WALKTHROUGH_PREVIEW = {"L003", "L004", "L005"}
-    orientation_narration = (
-        walk["explanation"] if row["lesson_id"] in _WALKTHROUGH_PREVIEW and not row["edited"]
-        else "Start with the expected outcome on screen. As we work, watch which step produces it. "
-             + ("You can begin with basic computer skills." if row["prereq"].lower().startswith("none")
-                else "Before you begin, review these starting skills. " + row["prereq"])
-    )
+    if row["lesson_id"] in _WALKTHROUGH_PREVIEW and not row["edited"]:
+        # Use only the first sentence to avoid verbatim duplication with the explain scene
+        first_sentence = re.split(r"(?<=[.!?])\s", walk["explanation"])[0]
+        orientation_narration = first_sentence + " Watch the full worked example to see how each piece fits together."
+    else:
+        orientation_narration = (
+            "Start with the expected outcome on screen. As we work, watch which step produces it. "
+            + ("You can begin with basic computer skills." if row["prereq"].lower().startswith("none")
+               else "Before you begin, review these starting skills. " + row["prereq"])
+        )
     scenes.insert(1, Scene("teaching", " ".join(f"Preview: {row['title']}".split()[:8]),
         narration=orientation_narration,
         source_excerpt=row["prereq"], teaching_role="orientation",
@@ -743,10 +747,47 @@ def coverage(row, plan):
         from .curriculum import visual_variety
         evidence = {}
         for concept in row.get("concepts", []):
-            pattern = r"(?<!\w)" + re.escape(concept) + r"(?!\w)"
-            evidence[concept] = [s.title for s in plan.scenes
-                                  if s.teaching_role == "explain"
-                                  and re.search(pattern, s.narration, re.I)]
+            parts = [p.strip() for p in re.split(r"[/]", concept) if p.strip()]
+            if len(parts) > 1:
+                # Slash-separated concept: match the full phrase or any individual part
+                primary_pattern = r"(?<!\w)" + re.escape(concept) + r"(?!\w)"
+                matched = [s.title for s in plan.scenes
+                           if s.teaching_role == "explain"
+                           and re.search(primary_pattern, s.narration, re.I)]
+                if not matched:
+                    # Fall back to matching any part across all explain scenes
+                    combined = " ".join(s.narration for s in plan.scenes if s.teaching_role == "explain")
+                    if all(re.search(r"(?<!\w)" + re.escape(p) + r"(?!\w)", combined, re.I) for p in parts):
+                        for s in plan.scenes:
+                            if s.teaching_role == "explain":
+                                if any(re.search(r"(?<!\w)" + re.escape(p) + r"(?!\w)", s.narration, re.I) for p in parts):
+                                    matched.append(s.title)
+                                    break
+                # Also check worked_example and misconception roles
+                if not matched:
+                    for s in plan.scenes:
+                        if s.teaching_role in ("worked_example", "misconception"):
+                            text = s.narration + " " + " ".join(s.visual.get("panels", []))
+                            if re.search(primary_pattern, text, re.I) or any(
+                                re.search(r"(?<!\w)" + re.escape(p) + r"(?!\w)", text, re.I) for p in parts
+                            ):
+                                matched.append(s.title)
+                                break
+                evidence[concept] = matched
+            else:
+                pattern = r"(?<!\w)" + re.escape(concept) + r"(?!\w)"
+                matched = [s.title for s in plan.scenes
+                           if s.teaching_role == "explain"
+                           and re.search(pattern, s.narration, re.I)]
+                # Also search worked_example and misconception if not found in explain
+                if not matched:
+                    for s in plan.scenes:
+                        if s.teaching_role in ("worked_example", "misconception"):
+                            text = s.narration + " " + " ".join(s.visual.get("panels", []))
+                            if re.search(pattern, text, re.I):
+                                matched.append(s.title)
+                                break
+                evidence[concept] = matched
         return {
             "requirements": {k: True for k in
                              ("worked_example_and_output","diagnosis_and_fix",
@@ -765,9 +806,34 @@ def coverage(row, plan):
 
     evidence = {}
     for concept in row["concepts"]:
-        pattern = r"(?<!\w)" + re.escape(concept) + r"(?!\w)"
-        evidence[concept] = [s.title for s in plan.scenes if s.teaching_role in ("explain","worked_example","misconception") and re.search(pattern,
-            s.narration+" "+" ".join(s.visual.get("panels", [])), re.I)]
+        # Build alternate patterns: "html/head/body" → also match all three parts
+        # "semantic hierarchy" → also try both words independently
+        parts = [p.strip() for p in re.split(r"[/]", concept) if p.strip()]
+        if len(parts) > 1:
+            # Slash-separated: covered if ALL parts appear in the same scene set
+            def _all_parts_covered(scenes, parts=parts):
+                combined = " ".join(
+                    s.narration + " " + " ".join(s.visual.get("panels", []))
+                    for s in scenes
+                    if s.teaching_role in ("explain", "worked_example", "misconception")
+                )
+                return all(re.search(r"(?<!\w)" + re.escape(p) + r"(?!\w)", combined, re.I) for p in parts)
+            primary_pattern = r"(?<!\w)" + re.escape(concept) + r"(?!\w)"
+            matched = [s.title for s in plan.scenes if s.teaching_role in ("explain", "worked_example", "misconception")
+                       and re.search(primary_pattern, s.narration + " " + " ".join(s.visual.get("panels", [])), re.I)]
+            if not matched and _all_parts_covered(plan.scenes):
+                # Mark as covered by the first explain scene that mentions any part
+                for s in plan.scenes:
+                    if s.teaching_role in ("explain", "worked_example", "misconception"):
+                        text = s.narration + " " + " ".join(s.visual.get("panels", []))
+                        if any(re.search(r"(?<!\w)" + re.escape(p) + r"(?!\w)", text, re.I) for p in parts):
+                            matched.append(s.title)
+                            break
+            evidence[concept] = matched
+        else:
+            pattern = r"(?<!\w)" + re.escape(concept) + r"(?!\w)"
+            evidence[concept] = [s.title for s in plan.scenes if s.teaching_role in ("explain", "worked_example", "misconception") and re.search(pattern,
+                s.narration + " " + " ".join(s.visual.get("panels", [])), re.I)]
     beginner_evidence = {}
     for scene in plan.scenes:
         for concept in scene.visual.get("explains_concepts", []):

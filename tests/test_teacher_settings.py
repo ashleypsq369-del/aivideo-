@@ -69,6 +69,7 @@ def test_job_worker_forwards_video_settings(monkeypatch):
 
     monkeypatch.setattr(studio, "build_video", build)
     monkeypatch.setattr(studio, "update_job", lambda *args, **options: None)
+    monkeypatch.setattr(studio, "get_job", lambda job_id: {"state": "running"})
     request = studio.JobRequest.model_validate({
         "text": "A lesson with enough words.", "topic": "Topic", "voice": "bf_emma",
         "format": "critique", "length": "long", "focus": "mechanism", "style": "whiteboard",
