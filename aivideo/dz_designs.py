@@ -1055,6 +1055,36 @@ def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = Non
 
     # Apply tailored narration (teacher × learner style)
     base_beats = info.get("beats", [{"i": 0, "say": ""}])
+
+    # If the scene has its own narration, use it split into beats
+    # rather than the registry's fixed beat text.
+    # The registry beats are authoritative only when no scene narration exists
+    # (i.e. when this is a standalone DZ scene built directly from dz_designs).
+    n_registry_beats = max(b["i"] for b in base_beats) + 1
+    scene_narration = ""
+    if scene is not None:
+        scene_narration = getattr(scene, "narration", "") or ""
+    if scene_narration.strip():
+        # Split scene narration into sentences and distribute across beats
+        import re as _re
+        raw_sentences = [s.strip() for s in _re.split(r"(?<=[.!?])\s+", scene_narration.strip()) if s.strip()]
+        if raw_sentences:
+            # Distribute sentences across beat slots
+            # e.g. 4 beats, 6 sentences → beats get [2,2,1,1] sentences
+            n_b = n_registry_beats
+            per_beat = max(1, len(raw_sentences) // n_b)
+            scene_beat_says = []
+            idx = 0
+            for bi in range(n_b):
+                remaining_beats = n_b - bi
+                remaining_sentences = len(raw_sentences) - idx
+                take = max(1, min(per_beat, remaining_sentences - (remaining_beats - 1)))
+                scene_beat_says.append(" ".join(raw_sentences[idx:idx + take]))
+                idx += take
+            # Rebuild base_beats with scene narration
+            base_beats = [{"i": bi, "say": scene_beat_says[bi] if bi < len(scene_beat_says) else ""}
+                          for bi in range(n_b)]
+
     try:
         from aivideo.dz_narration import apply_narration, has_pause, strip_pause
         beats = apply_narration(base_beats, design_id, teacher_id, learner_style)
