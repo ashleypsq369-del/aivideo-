@@ -308,7 +308,7 @@ DZ_REGISTRY: dict[str, dict] = {
     "d-19": {
         "name": "Live code to live render",
         "lessons": ["L002","L003","L004","L005","L006","L007","L008","L009","L011","L012","L013","L014","L015","L016","L017"],
-        "subjects": ["html","css","javascript","editor","browser","live","render","vscode"],
+        "subjects": ["html","css","javascript","editor","browser","live","render","vscode","vs code","code editor","interface","sidebar","terminal","integrated","pane","tab"],
         "slots": {"filename":"index.html","code_lines":"<!DOCTYPE html>\n<html>","render_title":"My Page","render_h1":"Hello World!"},
         "beats": [
             {"i":0,"say":"Open VS Code and create a new file. The editor is blank, ready for your first HTML."},
@@ -1000,6 +1000,8 @@ def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
     scene_title = (getattr(scene, "title", "") or "").lower()
     scene_narr  = (getattr(scene, "narration", "") or "")[:300].lower()
     combined    = scene_title + " " + scene_narr
+    # Normalised version: collapse spaces so "VS Code" matches "vscode"
+    combined_nospace = combined.replace(" ", "").replace("-", "")
 
     # Lesson-level match — score each candidate against scene title
     if lesson_id:
@@ -1013,7 +1015,8 @@ def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
                 info = DZ_REGISTRY.get(did, {})
                 score = 0
                 for subj in info.get("subjects", []):
-                    if subj in scene_title:
+                    subj_ns = subj.replace(" ", "").replace("-", "")
+                    if subj in scene_title or subj_ns in combined_nospace:
                         score += 4   # title match is worth more
                     elif subj in scene_narr:
                         score += 1
@@ -1031,8 +1034,9 @@ def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
     for subj, design_ids in _SUBJECT_INDEX.items():
         if len(subj) < 3:
             continue
-        title_hits = scene_title.count(subj) * 4
-        narr_hits  = scene_narr.count(subj)
+        subj_ns = subj.replace(" ", "").replace("-", "")
+        title_hits  = (scene_title.count(subj) + combined_nospace.count(subj_ns)) * 4
+        narr_hits   = scene_narr.count(subj)
         score = title_hits + narr_hits
         if score > best_score:
             best_score = score

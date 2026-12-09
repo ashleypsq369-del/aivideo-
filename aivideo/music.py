@@ -120,9 +120,12 @@ STYLE_DENSITY: dict[str, float] = {
 }
 
 # Master background level.
-# Calibrated so the bed lands at approximately -23 dBFS RMS at hook/auditory
-# (energy=0.9, density=1.0).  After normalize_mix brings narration to -16.5
-# LUFS, the bed sits ~6-7 dB below speech — clearly audible but not intrusive.
+# Target: bed at ~-22 dBFS RMS at hook/auditory (energy=0.9, density=1.0).
+# Peak stays below -3 dBFS so the WAV has no clipping before mixing.
+# normalize_mix runs AFTER music is added, so loudnorm measures the entire
+# combined signal (narration + music) and normalises it to -16.5 LUFS.
+# Because narration is far louder, the music ends up clearly audible (~-22 dBFS)
+# while narration stays dominant at -16.5 LUFS.
 _BED_LEVEL = 1.10
 
 

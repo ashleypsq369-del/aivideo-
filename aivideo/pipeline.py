@@ -679,12 +679,10 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     else:
         video.concat(clips, final_video)
 
-    video.normalize_mix(final_video, title=plan.topic)
-    video.add_lesson_music(final_video, final_video, timeline)
-
     # ── Adaptive background music bed ────────────────────────────────────────
-    # Mixed in AFTER loudnorm so the music is included in the already-normalised
-    # output.  The bed sits at −24 dBFS, well below the narration floor.
+    # Mixed in BEFORE normalize_mix so loudnorm measures narration + music
+    # together and sets the final balanced level.  The narration dominates
+    # because it has far higher RMS; the music bed just raises the floor.
     # Skipped on draft quality to keep test cycles fast.
     if quality != "draft":
         try:
@@ -704,6 +702,9 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
             record("adaptive_music")
         except Exception as _me:
             record("adaptive_music", "degraded", str(_me))
+
+    video.normalize_mix(final_video, title=plan.topic)
+    video.add_lesson_music(final_video, final_video, timeline)
 
     # ── Next-lesson preview thumbnail ────────────────────────────────────────
     # Saved to outdir/next_lesson.png and referenced in timeline.json.
