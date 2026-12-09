@@ -682,6 +682,29 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     video.normalize_mix(final_video, title=plan.topic)
     video.add_lesson_music(final_video, final_video, timeline)
 
+    # ── Adaptive background music bed ────────────────────────────────────────
+    # Mixed in AFTER loudnorm so the music is included in the already-normalised
+    # output.  The bed sits at −24 dBFS, well below the narration floor.
+    # Skipped on draft quality to keep test cycles fast.
+    if quality != "draft":
+        try:
+            from .music import add_adaptive_music
+            _teacher_id = teacher.id if teacher else (teacher_id or "guide")
+            _learner_style = (
+                learner_profile.learning_style
+                if learner_profile and hasattr(learner_profile, "learning_style")
+                else "auditory"
+            )
+            add_adaptive_music(
+                final_video, final_video, timeline,
+                teacher_id=_teacher_id,
+                learner_style=_learner_style,
+                enabled=True,
+            )
+            record("adaptive_music")
+        except Exception as _me:
+            record("adaptive_music", "degraded", str(_me))
+
     # ── Next-lesson preview thumbnail ────────────────────────────────────────
     # Saved to outdir/next_lesson.png and referenced in timeline.json.
     try:

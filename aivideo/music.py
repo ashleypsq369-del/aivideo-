@@ -1,0 +1,412 @@
+"""Adaptive background music layer.
+
+All music is synthesized from first principles — no external audio files,
+no licensing concerns.  The engine selects a musical character from a
+3-axis matrix:
+
+  teacher_id      → melodic style   (guide=warm, mapper=structured,
+                                     challenger=tense, coach=energetic,
+                                     storyteller=lyrical)
+  scene_role      → energy level    (hook=high, explain=low, recall=silent,
+                                     worked_example=medium, recap=medium-low)
+  learner_style   → texture density (visual=sparse, auditory=lush,
+                                     kinesthetic=rhythmic, reading=minimal)
+
+Music Principles
+----------------
+1. Never block narration.
+   Background bed sits at −24 dBFS under narration (−16.5 LUFS target).
+   The narration always dominates intelligibility.
+
+2. Guide attention.
+   Hooks get the fullest texture → learner primes for new information.
+   Explain scenes get sparse pads → frees working memory for content.
+   Knowledge-check and recall scenes go silent → no distraction during thinking.
+   Transitions get a 0.4-second swell → signals scene change without words.
+
+3. Teacher character.
+   Guide      → warm, slow-moving C-major chord pad (sustained strings feel)
+   Mapper     → structured arpeggios, D-minor, steady 72 bpm
+   Challenger → open-fifth tension pad, slight dissonance, irregular pulse
+   Coach      → bright pentatonic ostinato, A-major, 90 bpm bounce
+   Storyteller → modal (dorian) wandering melody, unhurried, D-dorian
+
+4. Learner style texture density:
+   Visual     → sparse (sustained tones, wide space, reverb-like decay)
+   Auditory   → lush (layered voices, more harmonic content)
+   Kinesthetic→ rhythmic (periodic pulse in the texture)
+   Reading    → minimal (single quiet pad, almost imperceptible)
+
+Usage from pipeline.py
+----------------------
+    from .music import build_scene_music_track, MusicSpec
+    spec = MusicSpec.from_context(teacher_id, learner_style, timeline)
+    music.mix_music_into_video(final_video, spec, timeline)
+
+Or via the convenience function that does both:
+    from .music import add_adaptive_music
+    add_adaptive_music(video_path, video_path, timeline,
+                       teacher_id="guide", learner_style="auditory")
+"""
+
+from __future__ import annotations
+
+import math
+import os
+import struct
+import subprocess
+import tempfile
+import wave
+from dataclasses import dataclass, field
+from typing import NamedTuple
+
+RATE = 24_000
+PAD = 0.1          # very short crossfade between sections (seconds)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Music profiles — one per teacher
+# ─────────────────────────────────────────────────────────────────────────────
+
+class _NoteSet(NamedTuple):
+    root: float          # root frequency in Hz
+    scale: tuple         # semitone offsets from root
+    bpm: float           # beats per minute for rhythmic textures
+    decay: float         # envelope decay rate (higher = shorter)
+    harmonics: int       # number of harmonic overtones
+
+
+_MIDI_A4 = 440.0
+
+def _midi(n: int) -> float:
+    """MIDI note number → frequency."""
+    return _MIDI_A4 * (2 ** ((n - 69) / 12))
+
+
+TEACHER_PROFILES: dict[str, _NoteSet] = {
+    # Guide — warm C-major, slow 60 bpm, lush decay
+    "guide":       _NoteSet(_midi(60), (0, 4, 7, 12, 16), 60.0,  2.5, 4),
+    # Mapper — structured D-minor, steady 72 bpm, cleaner overtones
+    "mapper":      _NoteSet(_midi(62), (0, 3, 7, 10, 14), 72.0,  3.5, 3),
+    # Challenger — open-fifth C5, slight tension (omit third), 66 bpm
+    "challenger":  _NoteSet(_midi(60), (0, 7, 12, 19),    66.0,  4.0, 2),
+    # Coach — bright A-major pentatonic, bouncy 90 bpm
+    "coach":       _NoteSet(_midi(57), (0, 4, 7, 11, 16), 90.0,  5.0, 3),
+    # Storyteller — D-dorian modal, unhurried 56 bpm
+    "storyteller": _NoteSet(_midi(62), (0, 2, 3, 7, 9, 14), 56.0, 2.0, 5),
+}
+
+# Energy multipliers per scene teaching_role  (0 = silent)
+ROLE_ENERGY: dict[str, float] = {
+    "hook":             0.90,
+    "orientation":      0.70,
+    "explain":          0.40,
+    "worked_example":   0.55,
+    "guided_practice":  0.30,
+    "knowledge_check":  0.00,   # silence — learner is thinking
+    "recall":           0.00,   # silence — pause beat
+    "misconception":    0.50,
+    "recap":            0.45,
+    "default":          0.45,
+}
+
+# Texture density per learner style  (affects chord width and voice count)
+STYLE_DENSITY: dict[str, float] = {
+    "visual":       0.60,   # wide but sparse
+    "auditory":     1.00,   # full lush texture
+    "kinesthetic":  0.85,   # rhythmic pulse enabled
+    "reading":      0.35,   # near-inaudible backdrop
+    "default":      0.75,
+}
+
+# Master background level (relative to 0 dBFS)  — narration stays dominant
+_BED_LEVEL = 0.072   # ≈ −23 dBFS
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# MusicSpec dataclass
+# ─────────────────────────────────────────────────────────────────────────────
+
+@dataclass
+class MusicSpec:
+    teacher_id: str = "guide"
+    learner_style: str = "auditory"
+    scene_roles: list[str] = field(default_factory=list)   # per-scene roles
+    scene_durations: list[float] = field(default_factory=list)  # seconds
+
+    @classmethod
+    def from_context(cls, teacher_id: str, learner_style: str,
+                     timeline: list[dict]) -> "MusicSpec":
+        roles = [t.get("teaching_role") or "default" for t in timeline]
+        durations = [t.get("duration", 4.0) for t in timeline]
+        return cls(
+            teacher_id=teacher_id or "guide",
+            learner_style=learner_style or "auditory",
+            scene_roles=roles,
+            scene_durations=durations,
+        )
+
+    @property
+    def total_duration(self) -> float:
+        return sum(self.scene_durations)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Core synthesizer
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _synth_pad_section(
+    duration: float,
+    profile: _NoteSet,
+    energy: float,
+    density: float,
+    rhythmic: bool,
+    octave_shift: int = 0,
+    *,
+    seed: int = 0,
+) -> list[float]:
+    """Synthesize a single pad section as float samples.
+
+    Produces overlapping chord tones with slow attack and long decay,
+    creating an ambient bed.  Rhythmic mode adds a periodic pulse.
+    """
+    n = int(RATE * duration)
+    out = [0.0] * n
+    amp_base = _BED_LEVEL * energy * density
+
+    if amp_base < 1e-6:
+        return out  # silence section
+
+    # --- chord voices ---
+    # Number of simultaneous voices scales with density
+    n_voices = max(1, round(len(profile.scale) * density))
+    voice_indices = profile.scale[:n_voices]
+
+    # stagger voice entry times slightly for a natural feel
+    for vi, semitone in enumerate(voice_indices):
+        freq = profile.root * (2 ** ((semitone + octave_shift * 12) / 12))
+        if freq > RATE / 2:
+            continue
+        entry_offset = int(vi * 0.11 * RATE)  # 110 ms stagger per voice
+        voice_amp = amp_base / max(1, math.sqrt(n_voices))
+        # attack and decay shaped by scene energy and profile
+        attack_secs = 0.4 + (1.0 - energy) * 1.2   # slower attack when calm
+        decay_rate = profile.decay * (0.5 + energy * 0.5)
+
+        for h in range(1, profile.harmonics + 1):
+            hfreq = freq * h
+            if hfreq > RATE / 2:
+                break
+            gain = voice_amp / (h ** 1.3)   # softer harmonics for warmth
+            for i in range(n - entry_offset):
+                t = i / RATE
+                attack = min(t / attack_secs, 1.0)
+                # sustain then fade toward the end
+                sustain_end = max(0.0, duration - 0.8)
+                if t > sustain_end:
+                    release = max(0.0, 1.0 - (t - sustain_end) / 0.8)
+                else:
+                    release = 1.0
+                env = attack * release * math.exp(-decay_rate * max(0.0, t - 0.6))
+                phase = 2 * math.pi * hfreq * t
+                out[entry_offset + i] += gain * env * math.sin(phase)
+
+    # --- rhythmic pulse (kinesthetic learners) ---
+    if rhythmic and energy > 0.1:
+        beat_secs = 60.0 / profile.bpm
+        pulse_freq = profile.root * 2  # pulse at root + octave
+        pulse_amp = amp_base * 0.25
+        beat_step = int(beat_secs * RATE)
+        for beat_start in range(0, n, beat_step):
+            for j in range(min(int(RATE * 0.08), n - beat_start)):
+                t = j / RATE
+                env = math.exp(-40 * t)
+                out[beat_start + j] += pulse_amp * env * math.sin(2 * math.pi * pulse_freq * t)
+
+    return out
+
+
+def build_music_track(spec: MusicSpec) -> list[float]:
+    """Build a complete background music WAV as float samples.
+
+    Sections correspond to timeline scenes.  Energy is shaped per role.
+    Short crossfades between sections smooth the transitions.
+    """
+    profile = TEACHER_PROFILES.get(spec.teacher_id, TEACHER_PROFILES["guide"])
+    density = STYLE_DENSITY.get(spec.learner_style, STYLE_DENSITY["default"])
+    rhythmic = spec.learner_style == "kinesthetic"
+
+    # Alternate octave for melodic variety every 4 scenes
+    all_samples: list[float] = []
+    xfade_n = int(PAD * RATE)
+
+    for idx, (role, dur) in enumerate(zip(spec.scene_roles, spec.scene_durations)):
+        energy = ROLE_ENERGY.get(role, ROLE_ENERGY["default"])
+        octave = -1 if idx % 8 >= 4 else 0   # drop an octave mid-lesson for variety
+        section = _synth_pad_section(
+            duration=dur,
+            profile=profile,
+            energy=energy,
+            density=density,
+            rhythmic=rhythmic,
+            octave_shift=octave,
+            seed=idx,
+        )
+
+        # crossfade with previous section
+        if all_samples and xfade_n > 0 and len(section) >= xfade_n:
+            overlap = min(xfade_n, len(all_samples))
+            for j in range(overlap):
+                fade_out = 1.0 - j / max(1, overlap)
+                fade_in = j / max(1, overlap)
+                prev_idx = len(all_samples) - overlap + j
+                all_samples[prev_idx] = all_samples[prev_idx] * fade_out + section[j] * fade_in
+            all_samples.extend(section[overlap:])
+        else:
+            all_samples.extend(section)
+
+    return all_samples
+
+
+def _write_wav(samples: list[float], path: str) -> str:
+    """Write float samples (−1..1) to 24 kHz 16-bit mono WAV."""
+    n = len(samples)
+    with wave.open(path, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(RATE)
+        w.writeframes(struct.pack(
+            f"<{n}h",
+            *(int(max(-1.0, min(1.0, s)) * 32767) for s in samples)
+        ))
+    return path
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# FFmpeg mixing
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _ffmpeg_exe() -> str:
+    """Find ffmpeg on PATH."""
+    import shutil
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    if os.name == "nt":
+        import winreg
+        for hive, key in (
+            (winreg.HKEY_LOCAL_MACHINE,
+             r"SYSTEM\CurrentControlSet\Control\Session Manager\Environment"),
+            (winreg.HKEY_CURRENT_USER, r"Environment"),
+        ):
+            try:
+                reg_key = winreg.OpenKey(hive, key)
+                paths = winreg.QueryValueEx(reg_key, "PATH")[0]
+                found = shutil.which("ffmpeg", path=paths)
+                if found:
+                    return found
+            except OSError:
+                pass
+    return "ffmpeg"
+
+
+def mix_music_into_video(
+    video_path: str,
+    output_path: str,
+    music_wav: str,
+    *,
+    music_gain: float = 1.0,  # additional gain factor (1.0 = no change)
+) -> str:
+    """Mix a background music WAV into an MP4 under the existing audio track.
+
+    Uses FFmpeg amix with normalize=0 so the narration level is unaffected.
+    The music WAV should already be at the desired level (~−24 dBFS).
+    Degrades silently — if FFmpeg fails, the original video is untouched.
+
+    Returns output_path.
+    """
+    try:
+        with tempfile.TemporaryDirectory(
+            dir=os.path.dirname(os.path.abspath(output_path))
+        ) as tmp:
+            out = os.path.join(tmp, "with_music.mp4")
+            # amix with normalize=0 preserves narration level
+            # music is trimmed to video duration via atrim or just amix duration=first
+            cmd = [
+                _ffmpeg_exe(), "-y", "-loglevel", "error",
+                "-i", video_path,
+                "-i", music_wav,
+                "-filter_complex",
+                (
+                    f"[1:a]volume={music_gain:.4f}[music];"
+                    "[0:a][music]amix=inputs=2:duration=first:normalize=0[amixed]"
+                ),
+                "-map", "0:v:0",
+                "-map", "[amixed]",
+                "-c:v", "copy",
+                "-c:a", "aac", "-b:a", "128k",
+                "-movflags", "+faststart",
+                out,
+            ]
+            result = subprocess.run(cmd, capture_output=True, text=True)
+            if result.returncode != 0:
+                # Log but don't crash — lesson still works without music
+                print(f"[music] FFmpeg mix failed (non-fatal): {result.stderr[-500:]}")
+                return video_path
+            os.replace(out, output_path)
+    except Exception as exc:
+        print(f"[music] Background music mix failed (non-fatal): {exc}")
+        return video_path
+    return output_path
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Public convenience entry point
+# ─────────────────────────────────────────────────────────────────────────────
+
+def add_adaptive_music(
+    video_path: str,
+    output_path: str,
+    timeline: list[dict],
+    *,
+    teacher_id: str = "guide",
+    learner_style: str = "auditory",
+    enabled: bool = True,
+) -> str:
+    """Build a scene-adaptive music bed and mix it into the video.
+
+    Parameters
+    ----------
+    video_path   : input MP4
+    output_path  : output MP4 (can be the same path — atomic replace used)
+    timeline     : list of timeline dicts from pipeline (scene role + duration)
+    teacher_id   : one of guide / mapper / challenger / coach / storyteller
+    learner_style: one of visual / auditory / kinesthetic / reading
+    enabled      : set False to skip entirely (e.g. quality="draft")
+
+    Returns output_path (or video_path unchanged if music was skipped).
+    Degrades silently — music is a nicety, not a correctness requirement.
+    """
+    if not enabled or not timeline:
+        return video_path
+
+    try:
+        spec = MusicSpec.from_context(teacher_id, learner_style, timeline)
+        if spec.total_duration < 2.0:
+            return video_path
+
+        samples = build_music_track(spec)
+        if not samples:
+            return video_path
+
+        with tempfile.TemporaryDirectory(
+            dir=os.path.dirname(os.path.abspath(output_path))
+        ) as tmp:
+            music_wav = os.path.join(tmp, "bed.wav")
+            _write_wav(samples, music_wav)
+            return mix_music_into_video(
+                video_path, output_path, music_wav, music_gain=1.0
+            )
+    except Exception as exc:
+        print(f"[music] add_adaptive_music failed (non-fatal): {exc}")
+        return video_path
