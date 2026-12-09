@@ -24,6 +24,7 @@ from .intro_stage import (
 )
 
 _TEMPLATE = Path(__file__).parent.parent / "lesson_studio.html"
+_TEMPLATE_V18 = Path(__file__).parent / "design_stage_v18.html"
 
 # Terminal type mappings
 TERMINAL_TYPES = {
@@ -440,8 +441,11 @@ def pack_capture(scene, steps, words):
         capture = PackCapture(process)
         try:
             lesson_data = pack_lesson(scene, steps)
+            # Route DZ design-stage scenes to the v18 template
+            has_dz = any(isinstance(s, dict) and "dz" in s for s in steps)
+            template_url = _TEMPLATE_V18.as_uri() if has_dz else _TEMPLATE.as_uri()
             print(f"Capturing {len(lesson_data.get('scenes', []))} scenes...")
-            capture.send({"browser": str(_browser()), "url": _TEMPLATE.as_uri(),
+            capture.send({"browser": str(_browser()), "url": template_url,
                           "lesson": lesson_data, "words": words})
             yield capture
             capture.send("finish")
