@@ -989,32 +989,54 @@ def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
 
     Priority:
     1. scene.visual["dz_design"] if explicitly set
-    2. lesson_id direct match
-    3. Title / narration subject keyword match
+    2. lesson_id direct match — but pick the design whose name/subjects best
+       match the scene title, not always the first registered design
+    3. Title / narration subject keyword match — weighted by title proximity
     """
     # Explicit override
     if hasattr(scene, "visual") and (scene.visual or {}).get("dz_design"):
         return scene.visual["dz_design"]
 
-    # Lesson-level match — pick the first registered design
+    scene_title = (getattr(scene, "title", "") or "").lower()
+    scene_narr  = (getattr(scene, "narration", "") or "")[:300].lower()
+    combined    = scene_title + " " + scene_narr
+
+    # Lesson-level match — score each candidate against scene title
     if lesson_id:
         lesson_designs = designs_for_lesson(lesson_id)
         if lesson_designs:
-            return lesson_designs[0]
+            if len(lesson_designs) == 1:
+                return lesson_designs[0]
+            # Multiple designs for this lesson — pick the one whose
+            # subjects best match the scene title + narration
+            def _lesson_score(did: str) -> int:
+                info = DZ_REGISTRY.get(did, {})
+                score = 0
+                for subj in info.get("subjects", []):
+                    if subj in scene_title:
+                        score += 4   # title match is worth more
+                    elif subj in scene_narr:
+                        score += 1
+                # Exact design name word match is a strong signal
+                name_words = info.get("name", "").lower().split()
+                for w in name_words:
+                    if len(w) > 3 and w in scene_title:
+                        score += 3
+                return score
+            best = max(lesson_designs, key=_lesson_score)
+            return best
 
-    # Subject keyword scan
-    combined = " ".join(filter(None, [
-        getattr(scene, "title", ""),
-        (getattr(scene, "narration", "") or "")[:200],
-    ])).lower()
-
-    best_id, best_hits = None, 0
+    # Subject keyword scan — weight title hits 4×, narration hits 1×
+    best_id, best_score = None, 0
     for subj, design_ids in _SUBJECT_INDEX.items():
-        if subj in combined:
-            count = combined.count(subj)
-            if count > best_hits:
-                best_hits = count
-                best_id = design_ids[0]
+        if len(subj) < 3:
+            continue
+        title_hits = scene_title.count(subj) * 4
+        narr_hits  = scene_narr.count(subj)
+        score = title_hits + narr_hits
+        if score > best_score:
+            best_score = score
+            best_id = design_ids[0]
 
     return best_id
 
@@ -1110,7 +1132,13 @@ def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = Non
         step: dict = {
             "dz": {"beat": beat_i},
             "say": say_raw,
-            "w": _tts_ms(say_raw),
+            # w = post-speech hold so the learner can absorb the visual.
+            # h.say() in design_stage_v18.html already waits for speech to
+            # finish; h.sl(w) then adds this hold on top.
+            # Short beats (< 6 words): 800 ms hold — animation finishes first.
+            # Medium beats (6-14 words): 500 ms — animation well settled.
+            # Long beats (15+ words): 300 ms — narration is the hold itself.
+            "w": _post_hold_ms(say_raw),
         }
 
         if beat_i == 0:
@@ -1132,3 +1160,25 @@ def _tts_ms(text: str) -> int:
     """Estimate TTS duration in milliseconds (2.6 words/sec × 1000)."""
     words = len(text.split())
     return max(500, int(words / 2.6 * 1000))
+
+
+def _post_hold_ms(text: str) -> int:
+    """Post-speech hold in milliseconds — time for learner to absorb the visual.
+
+    h.say() already waits for speech to finish; this is added on top via h.sl().
+    - No text (silent beat): 1200 ms so the frame is captured fully rendered.
+    - Very short (1-5 words): 900 ms — animation is still transitioning.
+    - Short (6-10 words): 700 ms — transition finishes during speech; small top-up.
+    - Medium (11-18 words): 450 ms — narration itself is the natural pause.
+    - Long (19+ words): 250 ms — speech is long; minimal hold needed.
+    """
+    words = len(text.split())
+    if words == 0:
+        return 1200
+    if words <= 5:
+        return 900
+    if words <= 10:
+        return 700
+    if words <= 18:
+        return 450
+    return 250

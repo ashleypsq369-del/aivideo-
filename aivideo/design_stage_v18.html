@@ -398,8 +398,10 @@ mark{background:#FDE68A;color:#1B2430;border-radius:3px;padding:0 .15em}
 --syn-kw:#569CD6;--syn-str:#CE9178;--syn-num:#B5CEA8;--syn-cm:#6A9955;
 --font-ui:"Segoe UI",Arial,sans-serif;--font-mono:"JetBrains Mono",Consolas,monospace;--beat-gap:90ms;
 position:absolute;inset:0 0 48px;z-index:60;display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-ui);
-background:radial-gradient(80% 120% at 50% 30%,#1D8FD0 0%,transparent 55%),linear-gradient(160deg,#071A33,#0B3A6F)}
-#dz[hidden]{display:none}
+background:radial-gradient(80% 120% at 50% 30%,#1D8FD0 0%,transparent 55%),linear-gradient(160deg,#071A33,#0B3A6F);
+opacity:0;transition:opacity .4s ease}
+#dz.visible{opacity:1}
+#dz[hidden]{display:none!important;opacity:0}
 #dz .dz-frame{width:1200px;height:640px;position:relative;flex:none}
 #dz .mono{font-family:var(--font-mono)}
 #dz .rv{opacity:0;transform:translateY(14px);transition:opacity .55s,transform .55s cubic-bezier(.2,.7,.3,1);transition-delay:calc(var(--d,0)*var(--beat-gap))}
@@ -3357,9 +3359,12 @@ function dfExtra(bar,page,changed){var rng=null;["keyup","mouseup","focusout"].f
 
 /* ===== Design stage engine (Part 1 integration contract) ===== */
 var DZ={map:{},
- hide(){var z=$("dz");z.hidden=true;z.innerHTML=""},
+ hide(){var z=$("dz");z.classList.remove("visible");setTimeout(()=>{z.hidden=true;z.innerHTML=""},420)},
  mount(id,fills){var def=DZ.map[id],t=$(id.replace(/-/g,""));if(!def||!t)throw new Error("Unknown design: "+id);
   var z=$("dz");z.innerHTML="";z.appendChild(t.content.cloneNode(true));z.hidden=false;
+  z.classList.remove("visible");
+  z.offsetWidth;/* force reflow */
+  requestAnimationFrame(()=>z.classList.add("visible"));
   var v={};Object.keys(def.slots).forEach(k=>v[k]=def.slots[k].default);Object.assign(v,fills);
   z.querySelectorAll("[data-list]").forEach(e=>{var m=e.firstElementChild;e.innerHTML="";lines(v[e.dataset.list]).slice(0,6).forEach((x,j)=>{var c=m.cloneNode(true);if(j)c.querySelectorAll("[id]").forEach(q=>q.id+="-"+(j+1));(c.querySelector("[data-item]")||c).textContent=x;c.querySelectorAll("[data-jc]").forEach(q=>q.style.justifyContent=x);e.appendChild(c)})});
   z.querySelectorAll("[data-slot]").forEach(e=>{if(v[e.dataset.slot]!=null)e.textContent=v[e.dataset.slot]});
@@ -3383,12 +3388,26 @@ var _stepDz=step;step=async function(h,s){
  var rest=Object.assign({},s);delete rest.dz;if(rest.hero&&rest.hero.frag)delete rest.hero;
  var say=rest.say;delete rest.say;rest.w=1;
  await _stepDz(h,rest);
- if(z.frag)DZ.mount(z.frag,z.fills);
- DZ.beat(z.beat||0);
+ if(z.frag){
+  /* Beat 0: mount the design, then pause 650 ms so the reveal animation
+     is well under way before speech starts.  The learner sees the design
+     appear BEFORE they hear the explanation. */
+  DZ.mount(z.frag,z.fills);
+  DZ.beat(0);
+  await h.sl(650);
+ } else {
+  /* Later beats: advance the reveal, then wait 300 ms for the CSS
+     transition to settle before speech catches up. */
+  DZ.beat(z.beat||0);
+  await h.sl(300);
+ }
  if(say)await h.say(say);
  if(z.pause){var r=document.createElement("div");r.className="dz-wait";$("dz").appendChild(r);
   try{for(var k=3;k;k--){r.textContent=k;await h.sl(1000)}}finally{r.remove()}}
- await h.sl(s.w||500)};
+ /* Post-speech hold: keep design visible so learner can absorb it.
+    s.w is calibrated as a post-hold (not TTS duration), minimum 250 ms. */
+ await h.sl(Math.max(250,s.w||500))
+};
 var _playDz=play;play=function(n){var sc=L&&L.scenes&&L.scenes[Math.max(0,Math.min((L.scenes.length-1),n))];var nextHasDz=sc&&sc.s&&sc.s.length&&sc.s[0].dz;if(!nextHasDz)DZ.hide();return _playDz(n)};
 DZ.register({"id": "d-01", "name": "D-01 HTTP request and response", "slots": {"url": {"default": "codelaunch.dev"}, "method": {"default": "GET"}, "path": {"default": "/index.html"}, "status": {"default": "200 OK · HTML"}, "render_content": {"default": "Hello World"}}, "beats": [{"i": 0, "el": "d01-url", "say": "You type a web address, and your browser prepares a request.", "pause": false}, {"i": 1, "el": "d01-req", "say": "The browser sends a GET request, asking for a file.", "pause": false}, {"i": 2, "el": "d01-server", "say": "The server receives the request and finds the file.", "pause": false}, {"i": 3, "el": "d01-res", "say": "It sends back status 200, with the HTML.", "pause": false}, {"i": 4, "el": "d01-render", "say": "Your browser reads the HTML and draws the page.", "pause": false}], "lessons": ["L001", "L034", "L036", "L054", "L061", "L020"]});
 DZ.register({"id": "d-02", "name": "D-02 DNS lookup", "slots": {"domain": {"default": "codelaunch.dev"}, "ip": {"default": "104.21.0.1"}}, "beats": [{"i": 0, "el": "d02-step1", "say": "Your browser asks: what is this domain's IP address?", "pause": false}, {"i": 1, "el": "d02-step2", "say": "A DNS resolver takes the question and checks its records.", "pause": false}, {"i": 2, "el": "d02-step3", "say": "The authoritative DNS server answers with the IP address.", "pause": false}, {"i": 3, "el": "d02-step4", "say": "Now the browser can connect to that address using HTTPS.", "pause": false}], "lessons": ["L020", "L080"]});
