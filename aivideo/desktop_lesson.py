@@ -1170,10 +1170,20 @@ def _desktop_steps(scene) -> list:
     # the learner needs to understand a NEW concept with a visual diagram.
     # Never use DZ for: guided_practice, knowledge_check, recall, recap,
     # misconception (these need interactive/quiz/debug steps, not diagrams).
+    # Also skip for worked_example scenes that are demonstrating a command
+    # (title starts with "Command:") — those need live terminal steps.
     _DZ_ALLOWED_ROLES = {"explain", "hook", "orientation", "worked_example"}
     _role_allows_dz = (not role) or (role in _DZ_ALLOWED_ROLES)
 
-    if _role_allows_dz and not visual.get("skip_dz"):
+    # worked_example titled "Command: X" = terminal demo, not concept diagram
+    _is_command_demo = (role == "worked_example" and
+                        re.match(r"command:", cn, re.I))
+    # worked_example titled "Instructor demo" with no clear concept keyword
+    # also should not use DZ — the overview/intro step uses a card
+    _is_demo_overview = (role == "worked_example" and
+                         re.search(r"instructor demo|demo.*overview|overview.*demo", cn, re.I))
+
+    if _role_allows_dz and not visual.get("skip_dz") and not _is_command_demo and not _is_demo_overview:
         try:
             from .dz_designs import design_for_scene, steps_for_design
             _dz_id = design_for_scene(
