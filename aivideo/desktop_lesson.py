@@ -1165,19 +1165,27 @@ def _desktop_steps(scene) -> list:
     # ── DZ design-stage (v18 templates) ───────────────────────────────────
     # Consult the DZ registry before the role dispatcher so rich HTML designs
     # take priority over generic lb/wb steps for known lesson/subject pairs.
-    # Guarded: if dz_designs is not importable or no match, falls through.
-    try:
-        from .dz_designs import design_for_scene, steps_for_design
-        _dz_id = design_for_scene(
-            scene,
-            lesson_id=visual.get("curriculum_id", "") or visual.get("lesson_id", ""),
-        )
-        if _dz_id and not visual.get("skip_dz"):
-            _dz_steps = steps_for_design(_dz_id, scene)
-            if _dz_steps:
-                return _dz_steps
-    except Exception as _dz_err:
-        pass  # never block existing dispatch
+    #
+    # DZ designs are concept-teaching tools — only use them for roles where
+    # the learner needs to understand a NEW concept with a visual diagram.
+    # Never use DZ for: guided_practice, knowledge_check, recall, recap,
+    # misconception (these need interactive/quiz/debug steps, not diagrams).
+    _DZ_ALLOWED_ROLES = {"explain", "hook", "orientation", "worked_example"}
+    _role_allows_dz = (not role) or (role in _DZ_ALLOWED_ROLES)
+
+    if _role_allows_dz and not visual.get("skip_dz"):
+        try:
+            from .dz_designs import design_for_scene, steps_for_design
+            _dz_id = design_for_scene(
+                scene,
+                lesson_id=visual.get("curriculum_id", "") or visual.get("lesson_id", ""),
+            )
+            if _dz_id:
+                _dz_steps = steps_for_design(_dz_id, scene)
+                if _dz_steps:
+                    return _dz_steps
+        except Exception:
+            pass  # never block existing dispatch
 
     # Title / intro scenes → set intro_slide type, return []
     if getattr(scene, "kind", "") == "title":

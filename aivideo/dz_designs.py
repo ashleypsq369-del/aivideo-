@@ -1030,6 +1030,8 @@ def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
             return best
 
     # Subject keyword scan — weight title hits 4×, narration hits 1×
+    # Require a minimum score of 4 (at least one title hit or 4 narration hits)
+    # to avoid spurious matches from incidental keyword mentions.
     best_id, best_score = None, 0
     for subj, design_ids in _SUBJECT_INDEX.items():
         if len(subj) < 3:
@@ -1038,7 +1040,7 @@ def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
         title_hits  = (scene_title.count(subj) + combined_nospace.count(subj_ns)) * 4
         narr_hits   = scene_narr.count(subj)
         score = title_hits + narr_hits
-        if score > best_score:
+        if score >= 4 and score > best_score:   # minimum threshold
             best_score = score
             best_id = design_ids[0]
 

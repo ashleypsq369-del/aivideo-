@@ -955,9 +955,19 @@ def build_full_scene_plan(pack: dict) -> ScenePlan:
         if replacement or any("menuPhase" in step for step in actions):
             steps = replacement or actions
             scene.visual["desktop_steps"] = steps
-            scene.narration = " ".join(step["say"] for step in steps if step.get("say"))
+            # Only overwrite narration from non-DZ steps — DZ beat says
+            # are derived from scene.narration and must not replace it.
+            has_dz = any(step.get("dz") for step in steps)
+            if not has_dz:
+                scene.narration = " ".join(step["say"] for step in steps if step.get("say"))
         elif actions:
             scene.visual["desktop_steps"] = actions
+            # Same guard: never overwrite narration from DZ-only steps
+            has_dz = any(step.get("dz") for step in actions)
+            if not has_dz:
+                new_narr = " ".join(step["say"] for step in actions if step.get("say"))
+                if new_narr.strip():
+                    scene.narration = new_narr
     return plan
 
 
