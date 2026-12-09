@@ -26,7 +26,7 @@ from aivideo.music import (
 
 # ── helpers ────────────────────────────────────────────────────────────────────
 
-def _dummy_timeline(roles: list[str], duration: float = 4.0) -> list[dict]:
+def _dummy_timeline(roles: list[str], duration: float = 1.5) -> list[dict]:
     return [{"teaching_role": r, "duration": duration} for r in roles]
 
 
@@ -103,16 +103,15 @@ def test_rhythmic_section_differs_from_non_rhythmic():
 
 def test_track_total_length_matches_timeline():
     from aivideo.music import RATE
-    tl = _dummy_timeline(["hook", "explain", "recall", "recap"], 4.0)
+    tl = _dummy_timeline(["hook", "explain", "recall", "recap"], 2.0)
     spec = MusicSpec.from_context("guide", "auditory", tl)
     samples = build_music_track(spec)
-    # Length may differ very slightly due to crossfades but should be within 1 s
     expected = int(RATE * spec.total_duration)
     assert abs(len(samples) - expected) <= RATE
 
 
 def test_all_teachers_produce_non_empty_track():
-    tl = _dummy_timeline(["hook", "explain"], 3.0)
+    tl = _dummy_timeline(["hook", "explain"], 1.5)
     for tid in TEACHER_PROFILES:
         spec = MusicSpec.from_context(tid, "auditory", tl)
         samples = build_music_track(spec)
@@ -121,7 +120,7 @@ def test_all_teachers_produce_non_empty_track():
 
 
 def test_all_learner_styles_produce_valid_track():
-    tl = _dummy_timeline(["explain"], 3.0)
+    tl = _dummy_timeline(["explain"], 1.5)
     for style in ("visual", "auditory", "kinesthetic", "reading"):
         spec = MusicSpec.from_context("guide", style, tl)
         samples = build_music_track(spec)
@@ -132,24 +131,22 @@ def test_all_learner_styles_produce_valid_track():
 def test_recall_scene_produces_silence_in_track():
     """Energy=0 for recall means its section in the final track is silent."""
     from aivideo.music import RATE
-    # Make recall scene long and explain scene short so the recall silence is obvious
     tl = [
-        {"teaching_role": "explain", "duration": 2.0},
-        {"teaching_role": "recall", "duration": 6.0},
+        {"teaching_role": "explain", "duration": 1.0},
+        {"teaching_role": "recall", "duration": 3.0},
     ]
     spec = MusicSpec.from_context("guide", "auditory", tl)
     samples = build_music_track(spec)
-    # The last 5 seconds should be (near) silence — recall section
-    tail = samples[-int(RATE * 5):]
+    # The last 2 seconds should be (near) silence — recall section
+    tail = samples[-int(RATE * 2):]
     rms = math.sqrt(sum(s**2 for s in tail) / len(tail))
     assert rms < 0.005, f"Recall section not silent enough (RMS={rms:.4f})"
 
 
 def test_hook_louder_than_explain():
-    """hook section energy > explain section energy."""
     tl = [
-        {"teaching_role": "hook", "duration": 4.0},
-        {"teaching_role": "explain", "duration": 4.0},
+        {"teaching_role": "hook", "duration": 2.0},
+        {"teaching_role": "explain", "duration": 2.0},
     ]
     spec = MusicSpec.from_context("guide", "auditory", tl)
     samples = build_music_track(spec)
@@ -161,7 +158,7 @@ def test_hook_louder_than_explain():
 
 
 def test_reading_style_quieter_than_auditory():
-    tl = _dummy_timeline(["hook"], 4.0)
+    tl = _dummy_timeline(["hook"], 2.0)
     spec_a = MusicSpec.from_context("guide", "auditory", tl)
     spec_r = MusicSpec.from_context("guide", "reading", tl)
     samples_a = build_music_track(spec_a)
@@ -239,12 +236,11 @@ def test_add_adaptive_music_degrades_silently_on_bad_path(monkeypatch):
 
 def test_challenger_track_different_from_guide():
     """Different teacher profiles must produce audibly distinct music."""
-    tl = _dummy_timeline(["explain", "worked_example"], 4.0)
+    tl = _dummy_timeline(["explain", "worked_example"], 2.0)
     spec_g = MusicSpec.from_context("guide", "auditory", tl)
     spec_c = MusicSpec.from_context("challenger", "auditory", tl)
     samples_g = build_music_track(spec_g)
     samples_c = build_music_track(spec_c)
-    # Compare RMS energy and ensure they differ
     n = min(len(samples_g), len(samples_c))
     diff_rms = math.sqrt(sum((a - b)**2 for a, b in zip(samples_g[:n], samples_c[:n])) / n)
     assert diff_rms > 0.0005, "Guide and challenger tracks should differ significantly"
@@ -253,16 +249,14 @@ def test_challenger_track_different_from_guide():
 def test_kinesthetic_pulse_audible():
     """Kinesthetic style adds a rhythmic pulse — track should have non-trivial variation."""
     from aivideo.music import RATE
-    tl = _dummy_timeline(["hook"], 8.0)
+    tl = _dummy_timeline(["hook"], 4.0)
     spec = MusicSpec.from_context("coach", "kinesthetic", tl)
     samples = build_music_track(spec)
-    # Measure short-time energy variation — rhythmic track will have higher variance
-    window = RATE // 4  # 250 ms windows
+    window = RATE // 4
     energies = []
     for i in range(0, len(samples) - window, window):
         chunk = samples[i:i + window]
         energies.append(sum(s**2 for s in chunk) / window)
     if len(energies) > 2:
         variance = sum((e - sum(energies)/len(energies))**2 for e in energies) / len(energies)
-        # Kinesthetic track should show non-trivial energy variance (not flat)
         assert variance > 1e-10, "Kinesthetic track should have rhythmic energy variation"

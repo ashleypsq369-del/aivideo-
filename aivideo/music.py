@@ -119,8 +119,11 @@ STYLE_DENSITY: dict[str, float] = {
     "default":      0.75,
 }
 
-# Master background level (relative to 0 dBFS)  — narration stays dominant
-_BED_LEVEL = 0.072   # ≈ −23 dBFS
+# Master background level.
+# Calibrated so the bed lands at approximately -23 dBFS RMS at hook/auditory
+# (energy=0.9, density=1.0).  After normalize_mix brings narration to -16.5
+# LUFS, the bed sits ~6-7 dB below speech — clearly audible but not intrusive.
+_BED_LEVEL = 1.10
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -165,65 +168,73 @@ def _synth_pad_section(
     *,
     seed: int = 0,
 ) -> list[float]:
-    """Synthesize a single pad section as float samples.
+    """Synthesize a single pad section as float samples (numpy-accelerated).
 
     Produces overlapping chord tones with slow attack and long decay,
     creating an ambient bed.  Rhythmic mode adds a periodic pulse.
     """
+    import numpy as np
+
     n = int(RATE * duration)
-    out = [0.0] * n
     amp_base = _BED_LEVEL * energy * density
 
     if amp_base < 1e-6:
-        return out  # silence section
+        return [0.0] * n
+
+    out = np.zeros(n, dtype=np.float64)
+    t = np.arange(n, dtype=np.float64) / RATE
 
     # --- chord voices ---
-    # Number of simultaneous voices scales with density
     n_voices = max(1, round(len(profile.scale) * density))
     voice_indices = profile.scale[:n_voices]
+    voice_amp = amp_base / max(1, n_voices)
 
-    # stagger voice entry times slightly for a natural feel
+    attack_secs = 0.4 + (1.0 - energy) * 1.2
+    decay_rate = profile.decay * (0.5 + energy * 0.5)
+    sustain_end = max(0.0, duration - 0.8)
+
+    # precompute envelope (same for all voices after offset)
+    attack_env = np.minimum(t / attack_secs, 1.0)
+    release_env = np.where(
+        t > sustain_end,
+        np.maximum(0.0, 1.0 - (t - sustain_end) / 0.8),
+        1.0
+    )
+    decay_env = np.exp(-decay_rate * np.maximum(0.0, t - 0.6))
+    base_env = attack_env * release_env * decay_env
+
     for vi, semitone in enumerate(voice_indices):
         freq = profile.root * (2 ** ((semitone + octave_shift * 12) / 12))
         if freq > RATE / 2:
             continue
-        entry_offset = int(vi * 0.11 * RATE)  # 110 ms stagger per voice
-        voice_amp = amp_base / max(1, math.sqrt(n_voices))
-        # attack and decay shaped by scene energy and profile
-        attack_secs = 0.4 + (1.0 - energy) * 1.2   # slower attack when calm
-        decay_rate = profile.decay * (0.5 + energy * 0.5)
+        entry_offset = int(vi * 0.11 * RATE)   # 110 ms stagger per voice
+        n_active = n - entry_offset
+        if n_active <= 0:
+            continue
+        t_v = t[:n_active]
+        env_v = base_env[:n_active]
 
         for h in range(1, profile.harmonics + 1):
             hfreq = freq * h
             if hfreq > RATE / 2:
                 break
-            gain = voice_amp / (h ** 1.3)   # softer harmonics for warmth
-            for i in range(n - entry_offset):
-                t = i / RATE
-                attack = min(t / attack_secs, 1.0)
-                # sustain then fade toward the end
-                sustain_end = max(0.0, duration - 0.8)
-                if t > sustain_end:
-                    release = max(0.0, 1.0 - (t - sustain_end) / 0.8)
-                else:
-                    release = 1.0
-                env = attack * release * math.exp(-decay_rate * max(0.0, t - 0.6))
-                phase = 2 * math.pi * hfreq * t
-                out[entry_offset + i] += gain * env * math.sin(phase)
+            gain = voice_amp / (h ** 1.8)
+            wave_v = gain * env_v * np.sin(2 * math.pi * hfreq * t_v)
+            out[entry_offset:entry_offset + n_active] += wave_v
 
     # --- rhythmic pulse (kinesthetic learners) ---
     if rhythmic and energy > 0.1:
         beat_secs = 60.0 / profile.bpm
-        pulse_freq = profile.root * 2  # pulse at root + octave
+        pulse_freq = profile.root * 2
         pulse_amp = amp_base * 0.25
         beat_step = int(beat_secs * RATE)
-        for beat_start in range(0, n, beat_step):
-            for j in range(min(int(RATE * 0.08), n - beat_start)):
-                t = j / RATE
-                env = math.exp(-40 * t)
-                out[beat_start + j] += pulse_amp * env * math.sin(2 * math.pi * pulse_freq * t)
+        pulse_len = min(int(RATE * 0.08), n)
+        t_p = np.arange(pulse_len, dtype=np.float64) / RATE
+        pulse_shape = pulse_amp * np.exp(-40 * t_p) * np.sin(2 * math.pi * pulse_freq * t_p)
+        for beat_start in range(0, n - pulse_len, beat_step):
+            out[beat_start:beat_start + pulse_len] += pulse_shape
 
-    return out
+    return out.tolist()
 
 
 def build_music_track(spec: MusicSpec) -> list[float]:
