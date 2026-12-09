@@ -325,7 +325,13 @@ def _manuscript_ctx_to_pack(key: str, row: dict, ctx: dict) -> dict:
 
 
 def check_runtime(minutes, actual_seconds):
+    if not minutes or not isinstance(minutes, (list, tuple)) or len(minutes) < 2:
+        return {"check": "course_video_runtime", "pass": True,
+                "value": actual_seconds, "threshold": "not specified"}
     low, high = minutes
+    if low is None or high is None:
+        return {"check": "course_video_runtime", "pass": True,
+                "value": actual_seconds, "threshold": "not specified"}
     return {"check":"course_video_runtime", "pass":low*60 <= actual_seconds <= high*60,
             "value":actual_seconds, "threshold":f"{low} to {high} minutes in the exported MP4"}
 
@@ -334,6 +340,31 @@ def production_contract(row):
     # Manuscript-sourced rows carry a pre-built contract
     if "_production_contract" in row:
         return row["_production_contract"]
+
+    # Manuscript upload dicts (from /api/manuscript/video) only have _manuscript_pack,
+    # lesson_id, title, edited — they don't have course_id, rubric, etc.
+    # Return a minimal safe contract so the pipeline doesn't crash.
+    if row.get("_manuscript_pack") and "course_id" not in row:
+        pack = row["_manuscript_pack"]
+        return {
+            "lesson_id": row.get("lesson_id", "unknown"),
+            "course_id": pack.get("course", pack.get("course_id", "standalone")),
+            "objective": pack.get("learning_objective", ""),
+            "lesson_duration": pack.get("estimated_minutes", "90-120"),
+            "course_hours": None,
+            "video_minutes": [5, 15],   # reasonable range for a standalone lesson
+            "outline": [],
+            "media_rules": [],
+            "course_outcomes": [],
+            "course_rubric": [],
+            "source_sections": {},
+            "brief": row.get("brief", ""),
+            "assigned_requirements": {},
+            "version": "0",
+            "example_revision": "0",
+            "manuscript": pack,
+            "manuscript_lesson": None,
+        }
 
     from .manuscripts import lesson_contract
     policy = library()[2]

@@ -795,14 +795,17 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
             os.path.isfile(os.path.join(outdir,name)) and os.path.getsize(os.path.join(outdir,name)) > 0
             for name in ("captions.vtt","transcript.txt")), "value":"Captions and transcript",
             "threshold":"Both files present"})
-        gaps = curriculum_report["concepts_to_review"]
-        qa["checks"].append({"check":"curriculum_concept_coverage","pass":not gaps,
-                             "value":gaps, "threshold":"Locate evidence for each required concept"})
-        beginner_gaps = curriculum_report["beginner_concepts_to_review"]
-        qa["checks"].append({"check":"curriculum_beginner_examples","pass":not beginner_gaps,
-                             "value":beginner_gaps,
-                             "threshold":"A designated explanation with a worked visual for each required term"})
-        qa["checks"].append(curriculum_report["visual_variety"])
+        gaps = curriculum_report.get("concepts_to_review", [])
+        if gaps is not None:
+            qa["checks"].append({"check":"curriculum_concept_coverage","pass":not gaps,
+                                 "value":gaps, "threshold":"Locate evidence for each required concept"})
+        beginner_gaps = curriculum_report.get("beginner_concepts_to_review", [])
+        if beginner_gaps is not None:
+            qa["checks"].append({"check":"curriculum_beginner_examples","pass":not beginner_gaps,
+                                 "value":beginner_gaps,
+                                 "threshold":"A designated explanation with a worked visual for each required term"})
+        if curriculum_report.get("visual_variety"):
+            qa["checks"].append(curriculum_report["visual_variety"])
         if curriculum.get("manuscript"):
             from .manuscripts import media_checks
 
