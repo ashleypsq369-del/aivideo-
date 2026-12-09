@@ -1019,7 +1019,8 @@ def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
     return best_id
 
 
-def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = None) -> list[dict]:
+def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = None,
+                     teacher_id: str = "", learner_style: str = "") -> list[dict]:
     """Return a list of step dicts with {dz:{frag, fills, beat}, say, w} pairs.
 
     Beat 0 mounts the template (DZ.mount).
@@ -1027,12 +1028,11 @@ def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = Non
 
     Parameters
     ----------
-    design_id : str
-        One of the keys in DZ_REGISTRY (e.g. "d-01").
-    scene : Scene, optional
-        Used to extract slot values from scene.visual when fills not provided.
-    fills : dict, optional
-        Explicit slot overrides.  Merged over default slot values.
+    design_id    : str  — one of the keys in DZ_REGISTRY (e.g. "d-01").
+    scene        : Scene, optional — used to extract slot values and profile hints.
+    fills        : dict, optional — explicit slot overrides.
+    teacher_id   : str  — teacher persona key ("guide"|"mapper"|"challenger"|"coach"|"storyteller").
+    learner_style: str  — learner style key ("visual"|"auditory"|"kinesthetic"|"reading").
     """
     info = DZ_REGISTRY.get(design_id)
     if info is None:
@@ -1045,26 +1045,44 @@ def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = Non
         for k in resolved:
             if k in visual:
                 resolved[k] = str(visual[k])
+        # Pull teacher/learner from scene visual if not passed explicitly
+        if not teacher_id:
+            teacher_id = visual.get("teacher_id", "") or visual.get("adaptive_teacher", "")
+        if not learner_style:
+            learner_style = visual.get("adaptive_learning_style", "") or visual.get("learning_style", "")
     if fills:
         resolved.update(fills)
 
-    beats = info.get("beats", [{"i": 0, "say": ""}])
+    # Apply tailored narration (teacher × learner style)
+    base_beats = info.get("beats", [{"i": 0, "say": ""}])
+    try:
+        from aivideo.dz_narration import apply_narration, has_pause, strip_pause
+        beats = apply_narration(base_beats, design_id, teacher_id, learner_style)
+    except Exception:
+        beats = base_beats
+
     n_beats = max(b["i"] for b in beats) + 1
 
     steps = []
     for beat_i in range(n_beats):
-        # Narration for this beat
         beat_says = [b["say"] for b in beats if b["i"] == beat_i]
-        say = " ".join(beat_says) if beat_says else ""
+        say_raw = " ".join(beat_says) if beat_says else ""
         paused = any(b.get("pause") for b in beats if b["i"] == beat_i)
+
+        # Challenger scripts embed [PAUSE] — convert to pause beat
+        try:
+            if has_pause(say_raw):
+                paused = True
+                say_raw = strip_pause(say_raw)
+        except Exception:
+            pass
 
         step: dict = {
             "dz": {"beat": beat_i},
-            "say": say,
-            "w": _tts_ms(say),
+            "say": say_raw,
+            "w": _tts_ms(say_raw),
         }
 
-        # Beat 0: mount the template
         if beat_i == 0:
             step["dz"] = {
                 "frag": design_id,
