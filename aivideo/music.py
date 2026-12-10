@@ -84,16 +84,16 @@ def _midi(n: int) -> float:
 
 
 TEACHER_PROFILES: dict[str, _NoteSet] = {
-    # Guide — warm C-major, slow 60 bpm, lush decay
-    "guide":       _NoteSet(_midi(60), (0, 4, 7, 12, 16), 60.0,  2.5, 4),
-    # Mapper — structured D-minor, steady 72 bpm, cleaner overtones
-    "mapper":      _NoteSet(_midi(62), (0, 3, 7, 10, 14), 72.0,  3.5, 3),
-    # Challenger — open-fifth C5, slight tension (omit third), 66 bpm
+    # Guide — warm C-major, slow 60 bpm, 2 harmonics (fundamental + octave only = warm, no buzz)
+    "guide":       _NoteSet(_midi(60), (0, 4, 7, 12, 16), 60.0,  2.5, 2),
+    # Mapper — structured D-minor, steady 72 bpm, 2 harmonics
+    "mapper":      _NoteSet(_midi(62), (0, 3, 7, 10, 14), 72.0,  3.5, 2),
+    # Challenger — open-fifth C5, 66 bpm, 2 harmonics
     "challenger":  _NoteSet(_midi(60), (0, 7, 12, 19),    66.0,  4.0, 2),
-    # Coach — bright A-major pentatonic, bouncy 90 bpm
-    "coach":       _NoteSet(_midi(57), (0, 4, 7, 11, 16), 90.0,  5.0, 3),
-    # Storyteller — D-dorian modal, unhurried 56 bpm
-    "storyteller": _NoteSet(_midi(62), (0, 2, 3, 7, 9, 14), 56.0, 2.0, 5),
+    # Coach — bright A-major pentatonic, 90 bpm, 2 harmonics
+    "coach":       _NoteSet(_midi(57), (0, 4, 7, 11, 16), 90.0,  5.0, 2),
+    # Storyteller — D-dorian modal, 56 bpm, 2 harmonics
+    "storyteller": _NoteSet(_midi(62), (0, 2, 3, 7, 9, 14), 56.0, 2.0, 2),
 }
 
 # Energy multipliers per scene teaching_role  (0 = silent)
@@ -237,6 +237,14 @@ def _synth_pad_section(
         for beat_start in range(0, n - pulse_len, beat_step):
             out[beat_start:beat_start + pulse_len] += pulse_shape
 
+    # --- low-pass filter to remove inter-voice beating hiss ---
+    # Applies a smoothing box-filter (moving average) which acts as a low-pass.
+    # Window of 3 samples at 24kHz cuts frequencies above ~8kHz — well above
+    # the fundamental tones but removes the aliasing/beating artifacts.
+    if n > 4 and amp_base > 1e-6:
+        # 3-sample box filter: y[i] = (x[i-1] + x[i] + x[i+1]) / 3
+        out[1:-1] = (out[:-2] + out[1:-1] + out[2:]) / 3.0
+
     return out.tolist()
 
 
@@ -352,13 +360,15 @@ def mix_music_into_video(
                 "-i", music_wav,
                 "-filter_complex",
                 (
-                    f"[1:a]volume={music_gain:.4f}[music];"
+                    # Resample music to match video sample rate (44100 after normalize_mix)
+                    # before amix — mixing at mismatched sample rates causes hissing/static.
+                    f"[1:a]aresample=44100,volume={music_gain:.4f}[music];"
                     "[0:a][music]amix=inputs=2:duration=first:normalize=0[amixed]"
                 ),
                 "-map", "0:v:0",
                 "-map", "[amixed]",
                 "-c:v", "copy",
-                "-c:a", "aac", "-b:a", "128k",
+                "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
                 "-movflags", "+faststart",
                 out,
             ]
