@@ -2126,11 +2126,19 @@ def _steps_demo(scene) -> list:
     vtype     = visual.get("type", "")
 
     # Command scene: title is "Command: X" — terminal only
-    # Review E2: command scenes must show the terminal, not a text card preamble
     if re.match(r"command:", scene.title, re.I):
         cmd_text = re.sub(r"(?i)^command:\s*", "", scene.title).strip()
         if cmd_text:
-            lang = "ps" if cmd_text.split()[0].lower() in ("powershell","get-childitem","set-location") else "bash"
+            # Determine terminal type from the command word and scene language
+            lang = _scene_tm_type(scene)
+            # Override with command-specific detection for unambiguous cases
+            first_word = cmd_text.split()[0].lower()
+            if first_word in ("powershell", "get-childitem", "set-location",
+                              "get-content", "invoke-webrequest", "new-item"):
+                lang = "ps"
+            elif first_word in ("python", "python3", "pip", "pip3",
+                                "pytest", "venv", "django-admin", "flask"):
+                lang = "py"
             cmds = _shell_commands(cmd_text) or [[cmd_text, []]]
             return _timed([
                 {"win": "tm", "tm": lang,
