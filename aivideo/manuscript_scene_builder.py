@@ -52,12 +52,33 @@ MIN_WORDS = {
 
 # Sentences that should NEVER appear in learner-facing narration
 # because they are instructor-only instructions from the manuscript.
+# Anchored patterns (sentence starts):
 _INSTRUCTOR_PATTERNS = re.compile(
-    r"^(ask (the learner|two|them)|tell (me|the learner)|require the learner|"
-    r"the learner should|instructor (prompt|note|response)|"
+    r"^(ask (the learner|two|them)\b|tell (me|the learner)\b|"
+    r"require the learner|the learner should|"
+    r"instructor (prompt|note|response|narration)\b|"
     r"if the learner cannot|do not reveal|repair the missing|"
-    r"suggested instructor narration)",
-    re.I
+    r"suggested instructor|have the learner\b|"
+    r"prompt the learner|check that the learner|"
+    r"confirm (?:the learner|they) (?:can|know|have|understand)|"
+    r"ensure the learner|remind the learner)",
+    re.I,
+)
+
+# Mid-sentence instructor phrases (remove the whole sentence if found)
+_INSTRUCTOR_MID = re.compile(
+    r"\b(?:ask the learner to|tell the learner|have the learner|"
+    r"require the learner|instruct the learner|prompt the learner)\b",
+    re.I,
+)
+
+# Meta-instruction sentence prefixes (whole sentence dropped):
+_META_PREFIX = re.compile(
+    r"^(suggested |reference demonstration[: —]|"
+    r"do not ask the learner to memorise|"
+    r"narrator:?\s|instructor:?\s|note to instructor|"
+    r"production cue|section 12|manuscript note)",
+    re.I,
 )
 
 # These sentence starters should be rewritten from "tell them" to "you"
@@ -69,28 +90,37 @@ _REWRITE_MAP = [
     (re.compile(r"^learner\s+", re.I),                  "You "),
     (re.compile(r"^then ask\s+", re.I),                 "Think about: "),
     (re.compile(r"^ask (what|how|why|where|which)\s+", re.I), ""),
+    (re.compile(r"^have the learner\s+", re.I),         "Now "),
 ]
 
 
 def _filter_narration(text: str) -> str:
     """Remove instructor-only sentences and rewrite second-person instructions.
-    
-    Takes the raw manuscript text and returns clean learner-facing narration.
+
+    Three-pass filter:
+    1. Drop sentences that START with instructor patterns.
+    2. Drop sentences that CONTAIN mid-sentence instructor phrases.
+    3. Drop meta-instruction sentences (reference demonstration, etc.)
+    4. Rewrite remaining sentences from instructor-voice to learner-voice.
     """
     sentences = _sentences(text)
     cleaned = []
     for sent in sentences:
-        # Drop instructor-only lines
-        if _INSTRUCTOR_PATTERNS.match(sent.strip()):
+        stripped = sent.strip()
+        # Pass 1 — anchored instructor starts
+        if _INSTRUCTOR_PATTERNS.match(stripped):
             continue
-        # Drop lines that are purely meta-instructions
-        if re.match(r"^(suggested |reference demonstration |do not ask the learner to memorise)", sent, re.I):
+        # Pass 2 — mid-sentence instructor references
+        if _INSTRUCTOR_MID.search(stripped):
             continue
-        # Rewrite second-person instructional language
-        result = sent
+        # Pass 3 — meta-instruction prefixes
+        if _META_PREFIX.match(stripped):
+            continue
+        # Pass 4 — rewrite voice
+        result = stripped
         for pattern, replacement in _REWRITE_MAP:
-            if pattern.match(result.strip()):
-                result = pattern.sub(replacement, result.strip()).strip()
+            if pattern.match(result):
+                result = pattern.sub(replacement, result).strip()
                 result = result[:1].upper() + result[1:] if result else result
                 break
         if result.strip():
@@ -228,8 +258,17 @@ def _build_concept_scenes(pack: dict) -> list[Scene]:
 
         # Find relevant knowledge check answer for this concept
         kc_answer = ""
+        # A malformed manuscript can pair a question with an answer copied
+        # from another concept.  Do not put that answer on this concept's
+        # visual card merely because the question contains its name.  Keep
+        # it only when the answer shares a meaningful term with the concept.
+        name_terms = [w for w in re.findall(r"[a-z0-9]+", name.lower())
+                      if len(w) >= 4]
+        required_terms = 2 if len(name_terms) >= 3 else 1
         for qk, qa in kc_map.items():
-            if name.lower() in qk:
+            answer_l = (qa or "").lower()
+            matched_terms = sum(term in answer_l for term in name_terms)
+            if name.lower() in qk and matched_terms >= required_terms:
                 kc_answer = qa[:120]
                 break
 
@@ -358,8 +397,23 @@ def _build_concept_scenes(pack: dict) -> list[Scene]:
             "layers": ["question", "think time", "answer"],
         })
 
-        scenes.append(_make_scene("explain", name, narration, [f1, f2, f3],
-                                  "Part B - Core concepts"))
+        scene = _make_scene("explain", name, narration, [f1, f2, f3],
+                            "Part B - Core concepts")
+        # Keep the manuscript's actual concept payload beside the visual
+        # frame.  The v18 design dispatcher uses these fields to replace
+        # template defaults with lesson-specific labels, examples and code;
+        # without them a visually correct template can still show unrelated
+        # placeholder content such as "Hello World" or "users/orders".
+        scene.visual.update({
+            "concept_name": name,
+            "concept_definition": defn,
+            "concept_prompt": prompt,
+            "concept_example": kc_answer,
+            "lesson_deliverable": pack.get("deliverable", ""),
+            "lesson_title": pack.get("title", ""),
+            "lesson_id": pack.get("lesson_id", ""),
+        })
+        scenes.append(scene)
         # Merge any concept-specific visual extras into the last scene
         if box_model_visual_extra:
             scenes[-1].visual.update(box_model_visual_extra)
@@ -547,46 +601,99 @@ def _build_demo_scenes(pack: dict) -> list[Scene]:
             "highlight_lines": [0, 0],
             "layers": ["command", "actual output", "highlight"],
         })
-        scenes.append(_make_scene("worked_example", f"Command: {line}",
-                                  narration, [f1, f2, f3, f4],
-                                  "Part C - Instructor demonstration"))
+
+        # ── Build live terminal steps directly ────────────────────────────────
+        # Store the actual terminal steps in desktop_steps so the renderer
+        # shows the live animated terminal, not a static text card.
+        # Beat 1: explain intent (card)
+        # Beat 2: live terminal types the command and shows its output
+        # Beat 3: narrate what changed (follow-up card)
+        tm_type = "ps" if language.lower() in ("powershell", "ps1") else \
+                  "py" if language.lower() in ("python", "py") else "bash"
+
+        # Build realistic output for this command
+        output_lines: list = []
+        if cmd_word == "pwd":
+            output_lines = ["/Users/alex/codelaunch-site"]
+        elif cmd_word == "ls":
+            # Use files extracted from the lesson pack
+            files = [l.strip() for l in code.splitlines() if "." in l and l.strip()]
+            if not files:
+                files = ["index.html", "style.css", "script.js"]
+            output_lines = [" ".join(files[:6])]
+        elif cmd_word in ("mkdir", "cd", "touch"):
+            output_lines = []  # silence = success
+        else:
+            output_lines = [info.get("output", "(see terminal)")]
+
+        intent_rows = [info["intent"][:90], f"Command: {line}",
+                       info["prediction"][:70]]
+        desktop_steps_for_scene = [
+            # Step 1: narrate intent before showing the terminal
+            {"win": "lb",
+             "card": {"k": "how", "t": f"Command: {cmd_word}",
+                      "r": intent_rows},
+             "say": info["intent"], "show": "all"},
+            # Step 2: live terminal with the actual command
+            {"win": "tm", "tm": tm_type,
+             "run": [[line, output_lines]],
+             "say": f"Type: {line}"},
+            # Step 3: narrate what happened
+            {"say": f"Result: {info['output']}"},
+        ]
+
+        cmd_scene = _make_scene("worked_example", f"Command: {line}",
+                                narration, [f1, f2, f3, f4],
+                                "Part C - Instructor demonstration")
+        # Stamp the live terminal steps directly — prevents any downstream
+        # dispatcher or example_steps() from replacing them with a card.
+        cmd_scene.visual["desktop_steps"] = desktop_steps_for_scene
+        cmd_scene.visual["code"] = line
+        cmd_scene.visual["language"] = language
+        scenes.append(cmd_scene)
     return scenes
 
 
 # ── segment 4: guided practice (20–25 min) ───────────────────────────────────
 
 def _build_guided_scenes(pack: dict) -> list[Scene]:
-    """One scene per guided step. Each step gets unique coaching so scenes don't repeat."""
+    """One scene per guided step. Each step gets unique coaching so scenes don't repeat.
+
+    Coaching text is derived from the manuscript step and lesson deliverable so
+    each lesson's guided practice is unique. No hardcoded coaching sentences.
+    """
     ts = pack.get("teaching_script", {})
     steps = ts.get("part_d_guided", [])
     deliverable = pack.get("deliverable", "")
-    all_labels = [s[:60] for s in steps]
+    lesson_title = pack.get("title", "")
+    all_labels = [_filter_narration(s)[:60] for s in steps]
     scenes = []
 
-    # Unique coaching per step — no repeated sentences
-    COACHING = [
-        # Step 1
-        "Before you edit anything: read the step, locate the relevant file, "
-        "and state out loud what you expect to change and why.",
-        # Step 2
-        "Now make the change. Use the concept demonstrated earlier. "
-        "Keep it small — one edit at a time.",
-        # Step 3
-        "Save and reload. Compare what you see with what you predicted. "
-        "If the result is different, inspect the evidence before editing again.",
-        # Step 4
-        "Extend the change until it satisfies the full deliverable. "
-        "Check each sub-requirement before moving on.",
-        # Step 5
-        "Explain what you built in your own words. "
-        "Point to the specific line or element that proves each requirement is met.",
-    ]
+    # Coaching is derived from the lesson's own step text — unique per lesson
+    # Template: predict → act → compare (invariant structure, lesson-specific words)
+    def _coaching(step_text: str, step_num: int, total: int) -> str:
+        clean = _filter_narration(step_text)
+        verb = re.search(r"\b(open|create|add|write|type|run|set|build|fix|change|find|locate|read|view)\b",
+                         clean, re.I)
+        action_verb = verb.group(0).lower() if verb else "complete"
+        positions = {
+            1: f"Before you {action_verb}: read the step, predict what will change, then act.",
+            2: f"Now {action_verb}. Keep it small — one edit at a time. Verify after each change.",
+            3: f"Save and reload. Compare what you see with what you predicted. "
+               f"If it differs from your prediction, inspect the evidence before changing anything else.",
+            4: f"Extend your change so it fully satisfies the deliverable: {deliverable[:80]}.",
+            5: f"Explain in your own words what you just built. "
+               f"Point to the specific part of the project that proves it works.",
+        }
+        if step_num in positions:
+            return positions[step_num]
+        return f"Complete step {step_num} of {total} and verify the result matches your prediction."
 
     for i, step in enumerate(steps):
-        coaching = COACHING[i] if i < len(COACHING) else (
-            f"Complete step {i+1} and verify the result matches your prediction."
-        )
-        narration = _join(step, coaching)
+        # Filter out any instructor-language from the manuscript step text
+        clean_step = _filter_narration(step)
+        coaching = _coaching(step, i + 1, len(steps))
+        narration = _join(clean_step, coaching)
 
         hint = hint_for_text(step)
         pause_frac = RECALL_PAUSE_SECONDS / max(8.0, len(narration.split()) / WPS)
@@ -649,56 +756,59 @@ def _build_guided_scenes(pack: dict) -> list[Scene]:
 def _build_debug_scenes(pack: dict) -> list[Scene]:
     """3 scenes: show failure → evidence/hypothesis → fix/verify.
 
-    Section 12 debugging_segment rule:
-    - Show FAILURE first (no jump cuts)
-    - Capture the evidence used to localise the cause
-    - No jump cuts that make the diagnosis look magical
+    All narration is derived from the manuscript's part_e_debug fields so
+    each lesson's debug section is unique and lesson-specific.
     """
     ts = pack.get("teaching_script", {})
     part_e = ts.get("part_e_debug", {})
-    # Filter instructor language from the debug scenario
-    raw_scenario = part_e.get("scenario", "The feature does not behave as expected.")
-    scenario = _filter_narration(raw_scenario)
-    if not scenario.strip():
-        scenario = "The feature does not behave as expected. Inspect the evidence."
+    lesson_title = pack.get("title", "")
+    deliverable  = pack.get("deliverable", "")
+
+    # Pull lesson-specific debug content and filter instructor language
+    raw_scenario  = part_e.get("scenario", "")
+    raw_evidence  = part_e.get("evidence", "")
+    raw_hypothesis = part_e.get("hypothesis", "")
+    raw_fix        = part_e.get("fix", "") or part_e.get("fix_description", "")
+    err_code       = part_e.get("error_code", "") or part_e.get("broken_code", "")
+    fix_code       = part_e.get("fix_code", "") or part_e.get("fixed_code", "")
+
+    scenario   = _filter_narration(raw_scenario) or f"A feature related to {lesson_title} does not behave as expected."
+    evidence   = _filter_narration(raw_evidence) or "Open the browser console or DevTools and read the output."
+    hypothesis = _filter_narration(raw_hypothesis) or "Form one theory about what is causing the symptom before touching the code."
+    fix        = _filter_narration(raw_fix) or "Make exactly one change. Re-test immediately."
+
     record_fields = part_e.get("record_fields", [
         "Observed symptom", "Expected behaviour", "Evidence inspected",
         "Hypothesis", "Single change made", "Result after re-test", "Regression check",
     ])
 
-    # ── Scene 1: Show the failure first (the rule) ────────────────────────────
+    # ── Scene 1: Show the failure first ───────────────────────────────────────
     fail_narration = _pad(_join(
-        "Show the failure first. Do not skip to the fix.",
         scenario,
-        "Reproduce the problem so you can see it reliably. "
-        "Open the relevant tool. Do not change anything yet.",
+        "Reproduce the problem so you can see it clearly before changing anything.",
         "A problem you can reproduce is a problem you can solve.",
     ), MIN_WORDS["misconception"], [
+        "Open the relevant tool. Do not change anything yet.",
         "One symptom at a time.",
-        "Do not change two things at once — you will not know which one fixed it.",
     ])
 
     # ── Scene 2: Evidence and hypothesis ─────────────────────────────────────
     evidence_narration = _pad(_join(
-        "Now inspect the evidence. What does the tool show?",
-        "Form one hypothesis: what single thing could cause this symptom?",
-        "Write it down before you change anything.",
+        evidence,
+        hypothesis,
         "Your hypothesis must be testable: change one thing and re-test.",
     ), MIN_WORDS["misconception"], [
-        "Inspect: look at the tag, path, selector, or console output.",
-        "If your fix does not work, your hypothesis was wrong — go back to the evidence.",
         "The evidence tells you where to look, not what to change.",
+        "If your fix does not work, your hypothesis was wrong — return to the evidence.",
     ])
 
     # ── Scene 3: Fix and verify ────────────────────────────────────────────────
     fix_narration = _pad(_join(
-        "Make exactly one change. Re-test immediately.",
-        "If the symptom is gone, run the original test again to check nothing else broke.",
+        fix,
+        "If the symptom is gone, run the original test again to confirm nothing else broke.",
         "Complete every field of the debugging record.",
-        "The seven-field record is part of the assessment — vague entries do not count.",
     ), MIN_WORDS["misconception"], [
-        "Regression check: does the original feature still work?",
-        "If not: you introduced a new bug — undo and try again.",
+        "Regression check: does the original feature still work after your change?",
         "The record proves you used evidence, not random edits.",
     ])
 
@@ -709,10 +819,11 @@ def _build_debug_scenes(pack: dict) -> list[Scene]:
                               fail_narration, [
         _frame("show_failure", 0.10, "misconception", "Failure", scenario[:80], {
             "type": "demo",
-            "panels": [scenario[:100], "SHOW THIS FAILURE FIRST — do not hide it"],
-            "panel_headings": ["Observed symptom", "Production rule: failure first"],
+            "panels": [scenario[:100], err_code[:100] if err_code else "Open the tool and observe the failure"],
+            "panel_headings": ["Observed symptom", "Show this first"],
             "intent": "cause_and_effect",
-            "layers": ["symptom", "rule reminder", ""],
+            "error_code": err_code,
+            "layers": ["symptom", "tool output", ""],
             "assets": ["tabler/alert-triangle"],
         }),
         _frame("reproduce", 0.48, "misconception", "Reproduce",
@@ -947,6 +1058,24 @@ def build_full_scene_plan(pack: dict) -> ScenePlan:
     from .manuscript_examples import example_steps
 
     plan = _manuscript_plan(pack)
+    # Stamp manuscript identity and context before visual dispatch.  The
+    # dispatcher runs while this plan is being built; stamping the lesson ID
+    # later in pipeline.py is too late, so multi-design lessons otherwise
+    # fall back to a keyword guess and can pick the wrong diagram.
+    lesson_id    = pack.get("lesson_id", "")
+    lesson_title = pack.get("title", "")
+    deliverable  = pack.get("deliverable", "")
+    # Stamp teacher_id if the pipeline passed it in before calling us —
+    # this ensures S6 cards and per-teacher hints are built with the real
+    # teacher persona rather than always defaulting to "guide".
+    teacher_id   = pack.get("_teacher_id", "")
+    for scene in plan.scenes:
+        scene.visual.setdefault("lesson_id", lesson_id)
+        scene.visual.setdefault("lesson_title", lesson_title)
+        scene.visual.setdefault("lesson_deliverable", deliverable)
+        scene.visual.setdefault("manuscript_context", pack.get("lesson_purpose", ""))
+        if teacher_id:
+            scene.visual.setdefault("teacher_id", teacher_id)
     for scene in plan.scenes:
         if scene.kind == "title" or scene.visual.get("html_workshop"):
             continue

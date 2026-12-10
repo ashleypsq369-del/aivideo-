@@ -267,6 +267,11 @@ def synthesize(text: str, path: str,
     The engine is resolved once and locked — no silent mid-lesson fallback.
     If the chosen engine fails, the job fails with a clear error.
     """
+    # Final instructor-language guard: strip sentences that should never be
+    # spoken to a learner in a teaching video.  This catches anything that
+    # slipped past the earlier _filter_narration passes.
+    text = _strip_instructor_text(text)
+
     automatic = engine in ("", None, "auto")
     selected = _detect_engine() if automatic else engine
     if selected not in ENGINES:
@@ -302,6 +307,43 @@ def synthesize(text: str, path: str,
 RECALL_PAUSE_MIN = 3   # seconds — from the manuscript production cues
 RECALL_PAUSE_MAX = 5   # seconds — single authoritative range; lesson_designer checks this too
 RECALL_PAUSE_SECONDS = 4  # default midpoint used when no explicit value is supplied
+
+
+# ── TTS-level instructor-language guard ──────────────────────────────────────
+# Last-resort filter applied before every synthesis call.  Removes sentences
+# written for instructors that should never be spoken to learners.
+
+_TTS_INSTRUCTOR_RE = re.compile(
+    r"(?:^|(?<=[.!?])\s+)"           # sentence boundary (start or after punctuation)
+    r"(?:"
+    r"ask the learner\b|"
+    r"have the learner\b|"
+    r"tell the learner\b|"
+    r"require the learner\b|"
+    r"instructor(?:\s+(?:note|prompt|response|narration))?\s*[:\-]|"
+    r"reference demonstration\s*[:\-—]|"
+    r"do not ask the learner\b|"
+    r"suggested instructor\b|"
+    r"prompt the learner\b"
+    r")"
+    r"[^\\.!?]*(?:[.!?]|$)",         # consume to end of sentence
+    re.I | re.MULTILINE,
+)
+
+
+def _strip_instructor_text(text: str) -> str:
+    """Remove any remaining instructor-only sentences from narration text.
+
+    Called at the final synthesis choke-point so nothing escapes to TTS.
+    Returns the cleaned text, or the original if cleaning would leave it empty.
+    """
+    if not text:
+        return text
+    cleaned = _TTS_INSTRUCTOR_RE.sub("", text).strip()
+    # Remove double spaces left behind
+    cleaned = re.sub(r"  +", " ", cleaned)
+    # Fallback: if stripping removed everything, keep the original to avoid silence
+    return cleaned if len(cleaned.split()) >= 3 else text
 
 
 # ── shared pronunciation normaliser ──────────────────────────────────────────

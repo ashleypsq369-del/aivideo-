@@ -190,6 +190,12 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
             ledger = build_ledger(manuscript_pack)
             save_ledger(manuscript_pack, outdir)
 
+            # Stamp teacher_id into the pack BEFORE building the scene plan so
+            # S6 card "say" text and per-teacher hints are built with the real
+            # teacher, not always the "guide" default.
+            if teacher_id:
+                manuscript_pack.setdefault("_teacher_id", teacher_id)
+
             # Build full scene plan from manuscript content
             plan = build_full_scene_plan(manuscript_pack)
             say(f"Scene plan: {len(plan.scenes)} scenes from manuscript.")
@@ -245,6 +251,13 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
         from .teacher.profiles import apply_teacher
 
         apply_teacher(plan, teacher, rewrite_opening=True, handoff=(audience or {}).get("handoff"))
+        # Carry the selected teacher into the visual dispatch layer.  DZ
+        # scenes use this value to choose the matching beat script (guide,
+        # mapper, challenger, coach, or storyteller); without the stamp the
+        # audio opening changed but the on-screen phases still used the
+        # neutral registry narration.
+        for _scene in plan.scenes:
+            _scene.visual["teacher_id"] = teacher.id
 
     # ── Adaptive learner profile ───────────────────────────────────────────────
     # Runs AFTER apply_teacher so teacher sets the narrative tone and opening,
@@ -330,6 +343,14 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
 
         glossary = curriculum["manuscript"]["sections"].get("Glossary", [])
         attach_terms(plan, glossary_definitions(glossary))
+
+    # Make the authoritative lesson ID available to the v18 visual
+    # dispatcher before it chooses a design by keyword.
+    _visual_lesson_id = ((curriculum or {}).get("lesson_id")
+                         or (manuscript_pack or {}).get("lesson_id"))
+    if _visual_lesson_id:
+        for _scene in plan.scenes:
+            _scene.visual.setdefault("lesson_id", _visual_lesson_id)
 
     # ── Lesson-specific capture steps (data-driven registry, not if/elif) ────
     # Maps lesson_id -> (capture_fn, stage_name, degraded_on_draft)

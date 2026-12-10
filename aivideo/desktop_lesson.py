@@ -2233,7 +2233,7 @@ def _steps_guided(scene) -> list:
 
     Beat 0: show step 1 active (card mounts).
     Beat 1–N: advance step each beat.
-    If a terminal command is in the step, prepend a terminal step.
+    The "say" text for each beat is voiced in the teacher's style.
     Falls back to the old lb:gp card if no structured steps exist.
     """
     visual    = scene.visual or {}
@@ -2244,15 +2244,35 @@ def _steps_guided(scene) -> list:
     teacher   = visual.get("teacher_id") or visual.get("adaptive_teacher") or "guide"
     style     = visual.get("adaptive_learning_style") or visual.get("learning_style") or "visual"
 
+    # Teacher-voiced opening sentence per step
+    def _teacher_intro(label: str, t: str) -> str:
+        clean = label.strip()
+        if t == "guide":
+            return f"We {clean[:60].lower()}." if not clean.lower().startswith(("we ", "let ")) else clean
+        elif t == "mapper":
+            return f"This step fits the pattern: {clean[:60]}."
+        elif t == "challenger":
+            verb = re.search(r"\b(open|create|add|write|type|run|build|set|find)\b", clean, re.I)
+            vb = verb.group(0).lower() if verb else "complete"
+            return f"Before you {vb}: predict what will change. Then act."
+        elif t == "coach":
+            return f"{clean[:60]}. Do it now."
+        elif t == "storyteller":
+            return f"Your task: {clean[:60]}."
+        return clean
+
     # Build S6 step objects with per-teacher hints
     if all_steps:
         s6_steps = []
         for label in all_steps:
             label_str = str(label).strip()
+            # Per-teacher hints shown on the card (not spoken)
+            guide_hint = f"We {label_str[:80].lower()}"
+            mapper_hint = f"This maps to the full workflow. {label_str[:80]}."
             s6_steps.append({
                 "label": label_str,
                 "hints": {
-                    "guide":       f"We {label_str[:80].lower()}",
+                    "guide":       guide_hint,
                     "mapper":      f"Context: {label_str[:80]}",
                     "challenger":  f"Before this step: predict the outcome.",
                     "coach":       f"Your turn: {label_str[:60]}",
@@ -2262,6 +2282,16 @@ def _steps_guided(scene) -> list:
         # One step per beat — emit one step per narration sentence
         result = []
         for i, sent in enumerate(sents[:len(s6_steps)] or [narration]):
+            step_label = s6_steps[min(i, len(s6_steps)-1)]["label"]
+            # Teacher-voiced say: intro phrase + narration sentence
+            intro = _teacher_intro(step_label, teacher)
+            # For reading style, narration sentence is the primary say; others get the intro prefix
+            if style == "reading":
+                say_text = sent
+            elif intro.endswith(sent.rstrip(".")):
+                say_text = intro  # avoid repetition
+            else:
+                say_text = f"{intro} {sent}".strip() if intro and not sent.startswith(intro[:20]) else sent
             result.append({
                 "gp": {
                     "title": scene.title or "Guided practice",
@@ -2270,8 +2300,8 @@ def _steps_guided(scene) -> list:
                     "teacher": teacher,
                     "style": style,
                 },
-                "say": sent,
-                "w": _tts_ms(sent),
+                "say": say_text,
+                "w": _tts_ms(say_text),
             })
         if result:
             # If this step involves a terminal command, prepend it
@@ -2454,9 +2484,12 @@ def _steps_debug(scene) -> list:
                 break
     remaining = [s for i, s in enumerate(sents) if i not in used]
     failure    = fields.get("failure",    remaining[0] if remaining else narration)
-    evidence   = fields.get("evidence",   remaining[1] if len(remaining) > 1 else "Open DevTools → Network and inspect the request.")
-    hypothesis = fields.get("hypothesis", remaining[2] if len(remaining) > 2 else "Form one theory before making any change.")
-    fix        = fields.get("fix",        remaining[-1] if remaining else "Make one change, then re-test.")
+    evidence   = fields.get("evidence",   remaining[1] if len(remaining) > 1 else
+                             visual.get("error_evidence") or "Open the tool and read the output carefully.")
+    hypothesis = fields.get("hypothesis", remaining[2] if len(remaining) > 2 else
+                             "Form one specific theory about the cause before making any change.")
+    fix        = fields.get("fix",        remaining[-1] if remaining else
+                             "Make exactly one change, then re-test immediately.")
 
     stages = [
         {"num": "01 · Failure",    "name": "Observe the symptom",    "desc": failure.strip()},
@@ -2474,20 +2507,51 @@ def _steps_debug(scene) -> list:
     if fix_code:
         evidence_lines.append(f"+{fix_code}")
     if not evidence_lines:
-        evidence_lines = ["# DevTools → Network", "!404  GET  resource  0 B", "+200  GET  index.html  1.4 kB"]
+        # Build lesson-specific evidence from scene title/narration rather than web-specific defaults
+        tool_hint = "DevTools" if re.search(r"\bhtml\b|\bcss\b|\bdom\b|\bbrowser\b", narration, re.I) else \
+                    "terminal" if re.search(r"\bpython\b|\bbash\b|\bterminal\b|\bcommand\b", narration, re.I) else \
+                    "the tool"
+        evidence_lines = [
+            f"# Open {tool_hint} and inspect the output",
+            f"! Symptom: {failure[:60]}",
+            f"+ After fix: {fix[:60]}",
+        ]
 
     kc_data = {"title": scene.title or "Debug workflow",
                "stages": stages, "evidence": evidence_lines,
                "teacher": teacher, "style": style}
 
-    # One beat per stage
+    # Teacher-voiced debug says — each teacher frames the stage differently
+    def _dbg_say(stage_text: str, stage_idx: int, t: str) -> str:
+        intros = {
+            "guide": ["We start by observing the symptom.", "Now we inspect the evidence.",
+                      "We form one hypothesis before touching anything.", "We make one change and re-test."],
+            "mapper": ["Stage 1 of 4: observe. No changes yet.",
+                       "Stage 2 of 4: gather evidence. What does the tool tell you?",
+                       "Stage 3 of 4: hypothesis. One theory, one test.",
+                       "Stage 4 of 4: fix and verify. Then regression check."],
+            "challenger": ["Before we look at the evidence: what do you think is wrong?",
+                           "What does the evidence tell you? Form your theory now.",
+                           "You have one theory. What is the single change that tests it?",
+                           "Make that one change. What do you predict will happen?"],
+            "coach": ["Observe. No changes.", "Evidence. Read the tool.",
+                      "One theory. Write it down.", "One change. Re-test."],
+            "storyteller": ["Every bug begins with a symptom. Here is ours.",
+                            "The tool is your witness. Let it speak.",
+                            "A theory is a guess with a test attached.",
+                            "One change, one test. That is how experts debug."],
+        }
+        prefix = intros.get(t, intros["guide"])[min(stage_idx, 3)]
+        return f"{prefix} {stage_text}".strip()
+
     stage_says = [failure, evidence, hypothesis, fix]
     result = []
     for i, say in enumerate(stage_says):
+        voiced = _dbg_say(say.strip(), i, teacher)
         result.append({
             "dbg": dict(kc_data, stage=i),
-            "say": say.strip(),
-            "w": _tts_ms(say),
+            "say": voiced,
+            "w": _tts_ms(voiced),
         })
     return result
 
@@ -2536,9 +2600,28 @@ def _steps_recap(scene) -> list:
         sub  = m[1].strip() if len(m) > 1 else ""
         items.append({"icon": ICONS[i % len(ICONS)], "text": text, "sub": sub})
 
+    # Teacher-voiced recap say — each teacher closes a lesson differently
+    def _recap_say(text: str, sub: str, t: str, is_last: bool) -> str:
+        body = text + (". " + sub if sub else "")
+        if t == "guide":
+            return body
+        elif t == "mapper":
+            return f"{body} This connects to everything else in the course."
+        elif t == "challenger":
+            return f"{body} Can you explain this without looking at the notes?"
+        elif t == "coach":
+            return body  # brief — no additions
+        elif t == "storyteller":
+            if is_last:
+                return f"{body} That is what you built today."
+            return body
+        return body
+
     # One item per beat
     result = []
     for i, item in enumerate(items):
+        is_last = i == len(items) - 1
+        say_text = _recap_say(item["text"], item["sub"], teacher, is_last)
         result.append({
             "recap": {
                 "title": scene.title or "What you built today",
@@ -2547,8 +2630,8 @@ def _steps_recap(scene) -> list:
                 "teacher": teacher,
                 "style": style,
             },
-            "say": item["text"] + (". " + item["sub"] if item["sub"] else ""),
-            "w": _tts_ms(item["text"]),
+            "say": say_text,
+            "w": _tts_ms(say_text),
         })
     return result
 
