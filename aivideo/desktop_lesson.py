@@ -288,6 +288,21 @@ def _tm_type(language):
     return "bash"
 
 
+def _scene_tm_type(scene) -> str:
+    """Return the correct terminal type for a scene based on its language."""
+    lang = (scene.visual or {}).get("language", "") or ""
+    # Infer from narration/title if not explicit
+    combined = ((scene.narration or "") + " " + (scene.title or "")).lower()
+    if not lang:
+        if re.search(r"\bpowershell\b|\bps1\b|\bget-childitem\b|\bset-location\b", combined):
+            lang = "ps"
+        elif re.search(r"\bcmd\.exe\b|\bcommand prompt\b|\bdir\b.*\bwindows\b", combined):
+            lang = "cmd"
+        elif re.search(r"\bpython\b|\bpip\b|\bvenv\b|\bdjango\b|\bflask\b", combined):
+            lang = "py"
+    return _tm_type(lang)
+
+
 def _is_shell(language, code):
     SHELL = {"bash", "sh", "shell", "zsh", "terminal", "cmd", "powershell", "ps1"}
     if (language or "").lower() in SHELL:
@@ -1909,8 +1924,11 @@ def _steps_explain(scene) -> list:
             # CSS cascade / specificity concepts
             (re.compile(r"\b(selector|specificit|cascade|inherit|origin)\b", re.I),
              "Board: cascade and specificity", [["cas", 40, 90]]),
-            # CSS flexbox concepts
-            (re.compile(r"\b(flex.?(box|wrap|item|container)|align.items|justify)\b", re.I),
+            # CSS flexbox concepts — axes and justify-content variations
+            (re.compile(r"\b(main.axis|cross.axis|justify.content)\b", re.I),
+             "Board: flexbox axes", [["fx", 80, 70, "flex-start"],
+              ["fx", 80, 190, "center"], ["fx", 80, 310, "space-between"]]),
+            (re.compile(r"\b(flex.?(box|wrap|item|container)|align.items)\b", re.I),
              "Board: flex wrap and align", [["fw", 120, 100]]),
             # CSS grid
             (re.compile(r"\b(grid|auto.fit|minmax|fr\s+unit|track)\b", re.I),
@@ -2313,7 +2331,7 @@ def _steps_guided(scene) -> list:
                 cmd_m = re.search(r"\b(mkdir|cd|touch|pwd|ls)\s*([\w.\s/-]*)", combined, re.I)
                 if cmd_m:
                     cmd = cmd_m.group(0).strip()
-                    result.insert(0, {"win": "tm", "tm": "bash",
+                    result.insert(0, {"win": "tm", "tm": _scene_tm_type(scene),
                                       "say": sents[0] if sents else narration,
                                       "run": [[cmd, []]]})
             return result
@@ -2590,6 +2608,13 @@ def _steps_recap(scene) -> list:
              "say": scene.narration, "show": "all"},
         ], scene.narration)
 
+    # Decide card type: sum (checkmarks) for summary-labelled scenes, rec for recap
+    is_summary = bool(re.search(
+        r"\b(summary|what we covered|what you covered|today you learned|"
+        r"key points|in summary|you have learned|you now know)\b",
+        title_lc + " " + narr_lc, re.I))
+    card_key = "sum" if is_summary else "rec"
+
     # Build S6 recap items — one per sentence, with emoji icon
     ICONS = ["🌐", "📁", "🖥️", "✅", "🎯", "💡", "⚡", "🔑"]
     items = []
@@ -2624,11 +2649,12 @@ def _steps_recap(scene) -> list:
         say_text = _recap_say(item["text"], item["sub"], teacher, is_last)
         result.append({
             "recap": {
-                "title": scene.title or "What you built today",
+                "title": scene.title or ("Summary" if card_key == "sum" else "What you built today"),
                 "items": items,
                 "beat": i,
                 "teacher": teacher,
                 "style": style,
+                "card_key": card_key,   # sum = checkmarks, rec = recap bullets
             },
             "say": say_text,
             "w": _tts_ms(say_text),
