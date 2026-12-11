@@ -53,8 +53,10 @@ def fit_text(text, max_chars=90, truncate_suffix='...'):
         # Can wrap - return as is, board_rows will handle it
         return text
     
-    # Single long word - truncate
-    return text[:max_chars - len(truncate_suffix)] + truncate_suffix
+    # A long token is still lesson content (for example a URL, selector, or
+    # command).  Let the renderer wrap/break it instead of silently changing
+    # what the learner hears.
+    return text
 
 
 def escape_svg(text):
@@ -147,6 +149,6 @@ def fit_card_row(text, max_chars=90):
     if len(text) <= max_chars:
         return text
     
-    # Let board_rows handle the wrapping
-    rows = board_rows([text], limit=max_chars)
-    return rows[0] if rows else text[:max_chars]
+    # Keep the complete row.  Native v18 cards wrap and paginate it; returning
+    # only the first wrapped line used to cut document explanations mid-sentence.
+    return text

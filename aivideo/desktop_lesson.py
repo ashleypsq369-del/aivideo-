@@ -288,21 +288,6 @@ def _tm_type(language):
     return "bash"
 
 
-def _scene_tm_type(scene) -> str:
-    """Return the correct terminal type for a scene based on its language."""
-    lang = (scene.visual or {}).get("language", "") or ""
-    # Infer from narration/title if not explicit
-    combined = ((scene.narration or "") + " " + (scene.title or "")).lower()
-    if not lang:
-        if re.search(r"\bpowershell\b|\bps1\b|\bget-childitem\b|\bset-location\b", combined):
-            lang = "ps"
-        elif re.search(r"\bcmd\.exe\b|\bcommand prompt\b|\bdir\b.*\bwindows\b", combined):
-            lang = "cmd"
-        elif re.search(r"\bpython\b|\bpip\b|\bvenv\b|\bdjango\b|\bflask\b", combined):
-            lang = "py"
-    return _tm_type(lang)
-
-
 def _is_shell(language, code):
     SHELL = {"bash", "sh", "shell", "zsh", "terminal", "cmd", "powershell", "ps1"}
     if (language or "").lower() in SHELL:
@@ -997,144 +982,6 @@ def desktop_steps(scene) -> list:
     return result
 
 
-def _apply_adaptive_design(scene, narration: str, cn: str):
-    """Return lesson_studio steps tailored to the adaptive learner profile,
-    or None to let the normal role dispatch proceed unchanged.
-
-    Reads adaptive_* keys from scene.visual stamped by SceneAdapter.
-    Only overrides when the profile genuinely changes what the learner
-    should see — never fires for scenes without adaptive hints.
-    """
-    visual = scene.visual or {}
-    sents  = _sents(narration)
-
-    # No adaptive hints → pass through
-    if not any(k.startswith("adaptive_") for k in visual):
-        return None
-
-    skill   = visual.get("adaptive_skill_level", "")
-    style   = visual.get("adaptive_animation_level", "")
-
-    # ── Kinesthetic: live-coding terminal when content is code-related ────────
-    if visual.get("adaptive_prefer_live_code"):
-        combined = (cn + " " + narration).lower()
-        code_words = {
-            "html", "css", "javascript", "python", "function", "variable",
-            "loop", "class", "method", "terminal", "command", "mkdir",
-            "cd ", "npm", "git ", "code", "script", "debug", "syntax",
-        }
-        if any(w in combined for w in code_words):
-            # Extract shell commands from narration
-            cmds = _shell_commands(narration)
-            if cmds:
-                return _timed([
-                    {"win": "tm", "tm": "bash",
-                     "say": sents[0] if sents else narration,
-                     "run": cmds[:5]},
-                    *([{"say": " ".join(sents[1:3]), "show": "all"}]
-                      if len(sents) > 1 else []),
-                ], narration)
-            # Extract code snippets into VS Code editor
-            code_m = re.search(r'`([^`]{5,120})`', narration)
-            if code_m:
-                snippet = code_m.group(1)
-                fname   = _extract_files(narration, cn)
-                fname   = fname[0] if fname else "main.js"
-                lines   = [l.strip() for l in snippet.splitlines() if l.strip()][:8] \
-                          or [snippet]
-                return _timed([
-                    {"win": "vs",
-                     "code": {"f": fname, "l": lines},
-                     "say": sents[0] if sents else narration},
-                    *([{"say": " ".join(sents[1:3]) or "", "show": "all"}]
-                      if len(sents) > 1 else []),
-                ], narration)
-
-    # ── Kinesthetic + pause prompt: countdown hero challenge ──────────────────
-    if visual.get("adaptive_pause_prompt") and visual.get("adaptive_prefer_live_code"):
-        # Wrap the scene in a countdown challenge card
-        from .design_stage import build_countdown_hero
-        hint_sents = [s for s in sents if re.match(
-            r"\b(open|create|make|type|run|add|write|set|move|cd|mkdir|try)\b",
-            s, re.I)][:4]
-        if hint_sents:
-            steps = build_countdown_hero(
-                tag     = "Your turn",
-                title   = cn or scene.title,
-                steps   = hint_sents,
-                seconds = 30,
-                answer  = "",
-            )
-            _assign_beat_says(scene, steps)
-            return steps
-
-    # ── Auditory: rich def card with ALL sentence rows and reflection cue ─────
-    if visual.get("adaptive_background_simple") and not visual.get("adaptive_prefer_diagram"):
-        # Auditory learners get every sentence visible — no truncation
-        rows = _iconify(sents[:6] or [narration[:200]])
-        # Append a reflection cue row
-        if skill == "beginner":
-            rows.append("→ Think: how does this connect to what you already know?")
-        return _timed([
-            {"win": "lb",
-             "card": {"k": "def", "t": cn or scene.title, "r": rows},
-             "say": sents[0] if sents else narration, "show": 1},
-            {"say": " ".join(sents[1:4]) or "", "show": "all"},
-        ], narration)
-
-    # ── Visual: force whiteboard concept-map when no better diagram exists ────
-    if visual.get("adaptive_prefer_diagram") and not visual.get("adaptive_background_simple"):
-        # Only apply when we have enough bullets to make a good concept map
-        bullets = getattr(scene, "bullets", [])
-        if len(bullets) >= 2:
-            concepts = [b[:22] for b in bullets[:6]]
-            center   = (cn or scene.title)[:20]
-            return _timed([
-                {"win": "wb", "clr": f"Board: {center}",
-                 "say": sents[0] if sents else narration,
-                 "wps": _reveal_wps(sents[0] if sents else narration)},
-                {"bd": [["cm", 180, 90, [center] + concepts[:5]]],
-                 "say": " ".join(sents[1:3]) or "",
-                 "wps": _reveal_wps(" ".join(sents[1:3]) or narration[:60])},
-            ], narration)
-
-    # ── Reading/Writing: annotation card with header row ─────────────────────
-    if visual.get("adaptive_show_annotations") and visual.get("adaptive_text_density") == "high":
-        # Rich card with every bullet as a labelled definition row
-        bullets = getattr(scene, "bullets", [])
-        rows = []
-        for b in (bullets or sents)[:5]:
-            rows.append(b[:100])
-        rows.append("→ See the annotations on screen for full detail.")
-        return _timed([
-            {"win": "lb",
-             "card": {"k": "how", "t": cn or scene.title, "r": rows},
-             "say": sents[0] if sents else narration, "show": 1},
-            {"say": " ".join(sents[1:4]) or "", "show": "all"},
-        ], narration)
-
-    # No applicable override → fall through to normal dispatch
-    return None
-
-
-def _extract_project_name(narration, cn=""):
-    """Extract a project/folder name from narration or concept name."""
-    m = re.search(r"\b([\w][\w-]*(?:-site|-app|-project|-demo|-api|\.dev))\b",
-                  narration + " " + cn, re.I)
-    return m.group(1).lower() if m else "my-project"
-
-
-def _extract_files(narration, cn=""):
-    """Extract filenames mentioned in narration."""
-    files = []
-    for m in re.finditer(
-            r"\b([\w-]+\.(?:html?|css|js|ts|py|json|md|txt|sh|jsx|tsx))\b",
-            narration + " " + cn):
-        if m.group(1) not in files:
-            files.append(m.group(1))
-    return files
-
-
 def _desktop_steps(scene) -> list:
     """Generate lesson_studio steps for one scene.
 
@@ -1168,49 +1015,6 @@ def _desktop_steps(scene) -> list:
         if fixed is not raw:
             visual["desktop_steps"] = fixed
         return visual["desktop_steps"]
-
-    # ── Adaptive profile override (runs before role dispatch) ─────────────────
-    # Reads adaptive_* hints stamped by SceneAdapter._add_visual_hints.
-    # Returns steps only when a meaningful adaptive override applies — otherwise
-    # falls through to the normal role-based dispatch unchanged.
-    _adaptive = _apply_adaptive_design(scene, narration, cn)
-    if _adaptive is not None:
-        return _adaptive
-
-    # ── DZ design-stage (v18 templates) ───────────────────────────────────
-    # Consult the DZ registry before the role dispatcher so rich HTML designs
-    # take priority over generic lb/wb steps for known lesson/subject pairs.
-    #
-    # DZ designs are concept-teaching tools — only use them for roles where
-    # the learner needs to understand a NEW concept with a visual diagram.
-    # Never use DZ for: guided_practice, knowledge_check, recall, recap,
-    # misconception (these need interactive/quiz/debug steps, not diagrams).
-    # Also skip for worked_example scenes that are demonstrating a command
-    # (title starts with "Command:") — those need live terminal steps.
-    _DZ_ALLOWED_ROLES = {"explain", "hook", "orientation", "worked_example"}
-    _role_allows_dz = (not role) or (role in _DZ_ALLOWED_ROLES)
-
-    # worked_example titled "Command: X" = terminal demo, not concept diagram
-    _is_command_demo = (role == "worked_example" and
-                        re.match(r"command:", cn, re.I))
-    # worked_example titled "Instructor demo" with no clear concept keyword
-    # also should not use DZ — the overview/intro step uses a card
-    _is_demo_overview = (role == "worked_example" and
-                         re.search(r"instructor demo|demo.*overview|overview.*demo", cn, re.I))
-
-    if _role_allows_dz and not visual.get("skip_dz") and not _is_command_demo and not _is_demo_overview:
-        try:
-            from .dz_designs import design_for_scene, steps_for_design
-            _dz_id = design_for_scene(
-                scene,
-                lesson_id=visual.get("curriculum_id", "") or visual.get("lesson_id", ""),
-            )
-            if _dz_id:
-                _dz_steps = steps_for_design(_dz_id, scene)
-                if _dz_steps:
-                    return _dz_steps
-        except Exception:
-            pass  # never block existing dispatch
 
     # Title / intro scenes → set intro_slide type, return []
     if getattr(scene, "kind", "") == "title":
@@ -1924,11 +1728,8 @@ def _steps_explain(scene) -> list:
             # CSS cascade / specificity concepts
             (re.compile(r"\b(selector|specificit|cascade|inherit|origin)\b", re.I),
              "Board: cascade and specificity", [["cas", 40, 90]]),
-            # CSS flexbox concepts — axes and justify-content variations
-            (re.compile(r"\b(main.axis|cross.axis|justify.content)\b", re.I),
-             "Board: flexbox axes", [["fx", 80, 70, "flex-start"],
-              ["fx", 80, 190, "center"], ["fx", 80, 310, "space-between"]]),
-            (re.compile(r"\b(flex.?(box|wrap|item|container)|align.items)\b", re.I),
+            # CSS flexbox concepts
+            (re.compile(r"\b(flex.?(box|wrap|item|container)|align.items|justify)\b", re.I),
              "Board: flex wrap and align", [["fw", 120, 100]]),
             # CSS grid
             (re.compile(r"\b(grid|auto.fit|minmax|fr\s+unit|track)\b", re.I),
@@ -2126,19 +1927,11 @@ def _steps_demo(scene) -> list:
     vtype     = visual.get("type", "")
 
     # Command scene: title is "Command: X" — terminal only
+    # Review E2: command scenes must show the terminal, not a text card preamble
     if re.match(r"command:", scene.title, re.I):
         cmd_text = re.sub(r"(?i)^command:\s*", "", scene.title).strip()
         if cmd_text:
-            # Determine terminal type from the command word and scene language
-            lang = _scene_tm_type(scene)
-            # Override with command-specific detection for unambiguous cases
-            first_word = cmd_text.split()[0].lower()
-            if first_word in ("powershell", "get-childitem", "set-location",
-                              "get-content", "invoke-webrequest", "new-item"):
-                lang = "ps"
-            elif first_word in ("python", "python3", "pip", "pip3",
-                                "pytest", "venv", "django-admin", "flask"):
-                lang = "py"
+            lang = "ps" if cmd_text.split()[0].lower() in ("powershell","get-childitem","set-location") else "bash"
             cmds = _shell_commands(cmd_text) or [[cmd_text, []]]
             return _timed([
                 {"win": "tm", "tm": lang,
@@ -2255,117 +2048,111 @@ def _steps_demo(scene) -> list:
 
 
 def _steps_guided(scene) -> list:
-    """Guided practice — emits S6 gp card beats, one per narration sentence.
-
-    Beat 0: show step 1 active (card mounts).
-    Beat 1–N: advance step each beat.
-    The "say" text for each beat is voiced in the teacher's style.
-    Falls back to the old lb:gp card if no structured steps exist.
+    """gp card — checklist with progressive reveal and tick-off.
+    When the step involves a terminal command, prepend a terminal window
+    so the learner sees the environment they're working in.
     """
     visual    = scene.visual or {}
     all_steps = visual.get("_all_steps") or []
     step_num  = visual.get("_step_num", 1)
     narration = scene.narration or ""
     sents     = _sents(narration)
-    teacher   = visual.get("teacher_id") or visual.get("adaptive_teacher") or "guide"
-    style     = visual.get("adaptive_learning_style") or visual.get("learning_style") or "visual"
 
-    # Teacher-voiced opening sentence per step
-    def _teacher_intro(label: str, t: str) -> str:
-        clean = label.strip()
-        if t == "guide":
-            return f"We {clean[:60].lower()}." if not clean.lower().startswith(("we ", "let ")) else clean
-        elif t == "mapper":
-            return f"This step fits the pattern: {clean[:60]}."
-        elif t == "challenger":
-            verb = re.search(r"\b(open|create|add|write|type|run|build|set|find)\b", clean, re.I)
-            vb = verb.group(0).lower() if verb else "complete"
-            return f"Before you {vb}: predict what will change. Then act."
-        elif t == "coach":
-            return f"{clean[:60]}. Do it now."
-        elif t == "storyteller":
-            return f"Your task: {clean[:60]}."
-        return clean
+    rows = []
+    for i, s in enumerate(all_steps[:6]):
+        step_text_clean = str(s).strip()
+        # No hard truncation — let CSS word-wrap handle long lines
+        rows.append(step_text_clean)
+    if not rows:
+        rows = _iconify(_rows(narration, max_rows=4))
 
-    # Build S6 step objects with per-teacher hints
-    if all_steps:
-        s6_steps = []
-        for label in all_steps:
-            label_str = str(label).strip()
-            # Per-teacher hints shown on the card (not spoken)
-            guide_hint = f"We {label_str[:80].lower()}"
-            mapper_hint = f"This maps to the full workflow. {label_str[:80]}."
-            s6_steps.append({
-                "label": label_str,
-                "hints": {
-                    "guide":       guide_hint,
-                    "mapper":      f"Context: {label_str[:80]}",
-                    "challenger":  f"Before this step: predict the outcome.",
-                    "coach":       f"Your turn: {label_str[:60]}",
-                    "storyteller": f"{label_str[:80]}",
-                },
-            })
-        # One step per beat — emit one step per narration sentence
-        result = []
-        for i, sent in enumerate(sents[:len(s6_steps)] or [narration]):
-            step_label = s6_steps[min(i, len(s6_steps)-1)]["label"]
-            # Teacher-voiced say: intro phrase + narration sentence
-            intro = _teacher_intro(step_label, teacher)
-            # For reading style, narration sentence is the primary say; others get the intro prefix
-            if style == "reading":
-                say_text = sent
-            elif intro.endswith(sent.rstrip(".")):
-                say_text = intro  # avoid repetition
-            else:
-                say_text = f"{intro} {sent}".strip() if intro and not sent.startswith(intro[:20]) else sent
-            result.append({
-                "gp": {
-                    "title": scene.title or "Guided practice",
-                    "step": min(i, len(s6_steps) - 1),
-                    "steps": s6_steps,
-                    "teacher": teacher,
-                    "style": style,
-                },
-                "say": say_text,
-                "w": _tts_ms(say_text),
-            })
-        if result:
-            # If this step involves a terminal command, prepend it
-            combined = narration
-            gp_project = _extract_project_name(narration, visual.get("concept_name", ""))
-            gp_files   = _extract_files(narration) or ["main.html"]
-            gp_file_str = " ".join(gp_files[:4])
-            if re.search(r"\b(mkdir|cd|touch|pwd|ls)\b", combined, re.I):
-                cmd_m = re.search(r"\b(mkdir|cd|touch|pwd|ls)\s*([\w.\s/-]*)", combined, re.I)
-                if cmd_m:
-                    cmd = cmd_m.group(0).strip()
-                    result.insert(0, {"win": "tm", "tm": _scene_tm_type(scene),
-                                      "say": sents[0] if sents else narration,
-                                      "run": [[cmd, []]]})
-            return result
+    # If this step is a pure explanation (no terminal command verb, step 5+),
+    # and the narration is different from the previous step's content,
+    # use an 'out' card to break the visual repetition the QA detects.
+    # Only match terminal verbs when they appear as commands (run X / type X),
+    # not when they appear as concept mentions ("pwd matters because...").
+    no_command = not re.search(
+        r"\brun\s+(pwd|ls|mkdir|touch|cd)\b"
+        r"|\btype\s+(pwd|ls|mkdir|touch|cd)\b"
+        r"|\b(mkdir|touch)\s+\w"
+        r"|\bcd\s+\w",
+        narration, re.I)
+    if step_num >= 5 and no_command and len(sents) >= 2:
+        explain_rows = _iconify(sents[:4])
+        step_title = scene.title.replace(f"Step {step_num}: ", "")[:45]
+        return _timed([
+            {"win": "lb",
+             "card": {"k": "out", "t": f"Step {step_num}: {step_title}", "r": explain_rows},
+             "say": sents[0] if sents else narration, "show": 1},
+            {"say": " ".join(sents[1:3]), "show": "all"},
+        ], narration)
 
-    # ── Fallback: old lb:gp card ──────────────────────────────────────────────
-    rows = _iconify(_rows(narration, max_rows=4))
-    steps = [
+    steps = []
+
+    # If this guided step involves running a terminal command, show the terminal first.
+    # Extract actual project/file names from the step narration — no hardcoded fallbacks.
+    gp_project = _extract_project_name(narration, (scene.visual or {}).get("concept_name", ""))
+    gp_files   = _extract_files(narration) or ["main.html"]
+    gp_file_str = " ".join(gp_files[:4])
+    gp_pwd_out  = f"/{gp_project}"
+
+    terminal_cmds = {
+        "pwd":   [["pwd",                 [gp_pwd_out]]],
+        "mkdir": [[f"mkdir {gp_project}", []]],
+        "cd":    [[f"cd {gp_project}",    []]],
+        "touch": [[f"touch {gp_file_str}",[]]],
+        "ls":    [["ls",                  [gp_file_str]]],
+    }
+    # Detect which command this step uses
+    step_text = all_steps[step_num - 1] if step_num - 1 < len(all_steps) else narration
+    combined  = step_text + " " + narration
+    for verb, cmds in terminal_cmds.items():
+        if re.search(rf"\b{verb}\b", combined, re.I):
+            # Build combined commands for steps that mention multiple verbs
+            if re.search(r"\bmkdir\b.*\bcd\b|\bcd\b.*\bmkdir\b", combined, re.I):
+                cmds = [
+                    [f"mkdir {gp_project}", []],
+                    [f"cd {gp_project}",    []],
+                ]
+            elif re.search(r"\btouch\b.*\bls\b|\bls\b.*\btouch\b", combined, re.I):
+                cmds = [
+                    [f"touch {gp_file_str}", []],
+                    ["ls",                   [gp_file_str]],
+                ]
+            elif re.search(r"\bpwd\b.*\bls\b|\bls\b.*\bpwd\b", combined, re.I):
+                cmds = [
+                    ["pwd", [gp_pwd_out]],
+                    ["ls",  [gp_file_str]],
+                ]
+            steps.append({"win": "tm", "tm": "bash",
+                          "say": sents[0] if sents else narration,
+                          "run": cmds})
+            break
+
+    # Checklist card — always present
+    steps.append(
         {"win": "lb", "card": {"k": "gp", "t": f"Step {step_num}: guided practice", "r": rows},
-         "say": sents[0] if sents else narration, "show": step_num},
-    ]
-    if len(sents) > 1:
-        steps.append({"say": " ".join(sents[1:3]), "show": "all"})
+         "say": (sents[1] if len(sents) > 1 and steps else sents[0] if sents else narration),
+         "show": step_num}
+    )
+    if len(sents) > (2 if steps else 1):
+        steps.append({"say": " ".join(sents[2:4] if steps else sents[1:3]), "show": "all"})
+    if step_num > 1:
+        steps.append({"tick": list(range(step_num - 1))})
     return _timed(steps, narration)
 
 
 def _steps_kc(scene) -> list:
-    """Knowledge check — emits S6 kc card beats: question, then options one per beat, then answer.
-
-    Falls back to old q/qz card if no structured labels exist.
+    """
+    q card   — multiple-choice with pr: countdown timer
+    qz       — full quiz round with answer key
+    q open   — open-ended question
+    pr value is set in seconds: 5s for MC, 4s for open
     """
     visual    = scene.visual or {}
     narration = scene.narration or ""
     sents     = _sents(narration)
     labels    = visual.get("labels") or []
-    teacher   = visual.get("teacher_id") or visual.get("adaptive_teacher") or "guide"
-    style     = visual.get("adaptive_learning_style") or visual.get("learning_style") or "visual"
 
     if visual.get("qz"):
         return _timed([
@@ -2375,51 +2162,51 @@ def _steps_kc(scene) -> list:
 
     question = str(labels[0]) if labels else (sents[0] if sents else scene.title)
     answer   = str(labels[1]) if len(labels) > 1 else (" ".join(sents[1:3]) if len(sents) > 1 else "")
-    raw_opts = [str(o) for o in labels[2:5]] if len(labels) > 2 else []
+    options  = [str(o) for o in labels[2:5]] if len(labels) > 2 else []
 
-    # Clean up filler answers
+    # Discard wrong-subject or filler answers — replace from narration
     _FILLER = ("data model defines", "entities, fields, constraints",
-               "This concept concerns", "State is data that changes",
-               "is treated as a practical", "learner must be able")
+               "is treated as a practical", "learner must be able",
+               "This concept concerns", "State is data that changes")
     if any(f in answer for f in _FILLER):
+        # Pull answer from the narration sentences instead
         answer = " ".join(sents[1:3]) if len(sents) > 1 else ""
 
-    # Build S6 options (mark correct = last option by convention when no * prefix)
-    if raw_opts:
-        opts = []
-        has_correct = any(o.startswith("*") for o in raw_opts)
-        for i, o in enumerate(raw_opts):
-            is_correct = o.startswith("*") if has_correct else (i == len(raw_opts) - 1)
-            opts.append({"label": o.lstrip("*"), "correct": is_correct})
-        # Build beat steps: beat 0=question, beats 1..n=options, beat n+1=answer
-        n = len(opts)
-        result = [
-            # Beat 0: question only
-            {"kc": {"question": question, "explanation": answer,
-                    "options": opts, "beat": 0,
-                    "teacher": teacher, "style": style},
-             "say": question, "w": _tts_ms(question)},
-        ]
-        # Beats 1..n: reveal one option per beat
-        for i, opt in enumerate(opts):
-            result.append({
-                "kc": {"question": question, "explanation": answer,
-                       "options": opts, "beat": i + 1,
-                       "teacher": teacher, "style": style},
-                "say": f"Option {'ABCDE'[i]}: {opt['label']}",
-                "w": _tts_ms(opt["label"]),
-            })
-        # Final beat: reveal answer
-        result.append({
-            "kc": {"question": question, "explanation": answer,
-                   "options": opts, "beat": n + 2, "answer": True,
-                   "teacher": teacher, "style": style},
-            "say": answer or "The correct answer is highlighted.",
-            "w": _tts_ms(answer or ""),
-        })
-        return result
+    if options:
+        # HTML requires one option prefixed with * to mark the correct answer.
+        # Our open-recall cards don't have multiple choice — only add * when
+        # exactly 3-4 short options are present (classic multiple choice format).
+        needs_star = len(options) >= 3 and not any(o.startswith("*") for o in options)
+        if needs_star:
+            # Mark the last option as correct (the answer row from labels[1])
+            options[-1] = "*" + options[-1]
+        return _timed([
+            {"win": "lb", "card": {"k": "q", "t": question[:120], "r": options},
+             "say": narration, "show": "all", "pr": 5},
+        ], narration)
 
-    # ── Fallback: old q card ──────────────────────────────────────────────────
+    # design-countdown: "pause and try" language in a KC → timed challenge card
+    if re.search(
+            r"\bpause.*try\b|\btry this yourself\b|\byour turn\b"
+            r"|\bpause.*attempt\b|\bchallenge\b",
+            narration, re.I):
+        hint_sents = [s for s in sents if re.match(
+            r"\b(open|create|make|type|run|add|write|set|move|cd|mkdir|touch)\b",
+            s, re.I)][:5]
+        answer_m = re.search(
+            r"(?:one way|answer|solution)[:\s]+(.+?)(?:\.|$)", narration, re.I)
+        countdown_answer = answer_m.group(1).strip() if answer_m else answer
+        steps = build_countdown_hero(
+            tag     = "Knowledge check",
+            title   = question[:80] if question else cn,
+            steps   = hint_sents or sents[1:4],
+            seconds = 30,
+            answer  = countdown_answer,
+        )
+        _assign_beat_says(scene, steps)
+        return steps   # already timed
+
+    # Ask once, allow thinking time, then reveal the answer as an explanation.
     return _timed([
         {"win": "lb", "card": {"k": "q", "open": True, "t": question, "r": [answer]},
          "say": question, "pr": 4},
@@ -2451,54 +2238,21 @@ def _steps_error_fix(scene) -> list:
 
 
 def _steps_debug(scene) -> list:
-    """Debug workflow — emits S6 dbg card beats: one stage per beat + evidence at beat 2.
-    For misconception scenes with wrong/right visual keys, emits S6 mis card instead.
-    Falls back to old dw card if stage extraction fails.
+    """
+    dw card  — Failure|Evidence|Fix|Retest (sequential field extraction)
+    dbg card — 7-field debugging record
     """
     visual    = scene.visual or {}
     narration = scene.narration or ""
     sents     = _sents(narration)
-    teacher   = visual.get("teacher_id") or visual.get("adaptive_teacher") or "guide"
-    style     = visual.get("adaptive_learning_style") or visual.get("learning_style") or "visual"
 
-    # ── Misconception fast-path: emit S6 mis card ─────────────────────────────
-    wrong_body = visual.get("wrong_body") or visual.get("mistake") or ""
-    right_body = visual.get("right_body") or visual.get("fix") or ""
-    if not wrong_body and len(sents) >= 3:
-        # Heuristic: first sentence = wrong, last sentence = fix, middle = reason
-        wrong_body = sents[0]
-        right_body = sents[-1]
-    if wrong_body and right_body:
-        reason = " ".join(sents[1:-1]) if len(sents) > 2 else narration
-        mis_data = {
-            "title": scene.title or "Misconception",
-            "wrong": {
-                "head": "Common mistake",
-                "body": wrong_body,
-                "code": visual.get("error_code") or "",
-            },
-            "right": {
-                "head": "Correct approach",
-                "body": right_body,
-                "code": visual.get("fix_code") or "",
-            },
-            "reason": reason,
-            "teacher": teacher,
-            "style": style,
-        }
-        return [
-            {"mis": dict(mis_data, beat=0), "say": sents[0] if sents else narration, "w": _tts_ms(sents[0] if sents else narration)},
-            {"mis": dict(mis_data, beat=1), "say": wrong_body[:120], "w": _tts_ms(wrong_body)},
-            {"mis": dict(mis_data, beat=2), "say": right_body[:120], "w": _tts_ms(right_body)},
-            {"mis": dict(mis_data, beat=3), "say": reason[:120], "w": _tts_ms(reason)},
-        ]
-
-    # Extract the 4 debug stages from narration
+    # Sequential extraction: assign each sentence to the FIRST field it matches,
+    # then mark it used so it can't appear in a later field.
+    # This prevents the same sentence appearing under Failure, Evidence AND Fix.
     _FIELD_PATTERNS = [
-        ("failure",    re.compile(r"\bfailure\b|\bnot listed\b|\bmissing\b|\bdoes not\b|\bwrong\b|\bsymptom\b|\bbroken\b|\berror\b|\bmistake\b", re.I)),
-        ("evidence",   re.compile(r"\binspect\b|\bevidence\b|\bconsole\b|\bhypothes\b|\bconfirm\b|\bnetwork\b|\bdevtools\b|\breveals\b", re.I)),
-        ("hypothesis", re.compile(r"\bhypothes\b|\btheory\b|\bform\b|\bcause\b|\bpath\b|\bwrong\b.*\blocation\b", re.I)),
-        ("fix",        re.compile(r"\bfix\b|\bchange\b|\bcorrect\b|\bre-test\b|\bverify\b|\bone change\b|\breload\b", re.I)),
+        ("failure",  re.compile(r"\bfailure\b|\bnot listed\b|\bmissing\b|\bdoes not\b|\bwrong\b|\bsymptom\b|\bbroken\b|\berror\b|\bmistake\b|\bforget\b", re.I)),
+        ("evidence", re.compile(r"\binspect\b|\bevidence\b|\bpwd\b|\bconsole\b|\bhypothes\b|\bconfirm\b|\brun\b.*\bls\b|\breveals\b", re.I)),
+        ("fix",      re.compile(r"\bfix\b|\bchange\b|\bcorrect\b|\bre-test\b|\bverify\b|\bcd\b.*\binto\b|\bone\s+change\b|\bmove\b.*\bfiles\b|\bdelete\b.*\brecreate\b", re.I)),
     ]
     used = set()
     fields = {}
@@ -2508,92 +2262,73 @@ def _steps_debug(scene) -> list:
                 fields[field_name] = s
                 used.add(i)
                 break
-    remaining = [s for i, s in enumerate(sents) if i not in used]
-    failure    = fields.get("failure",    remaining[0] if remaining else narration)
-    evidence   = fields.get("evidence",   remaining[1] if len(remaining) > 1 else
-                             visual.get("error_evidence") or "Open the tool and read the output carefully.")
-    hypothesis = fields.get("hypothesis", remaining[2] if len(remaining) > 2 else
-                             "Form one specific theory about the cause before making any change.")
-    fix        = fields.get("fix",        remaining[-1] if remaining else
-                             "Make exactly one change, then re-test immediately.")
 
-    stages = [
-        {"num": "01 · Failure",    "name": "Observe the symptom",    "desc": failure.strip()},
-        {"num": "02 · Evidence",   "name": "Inspect the evidence",   "desc": evidence.strip()},
-        {"num": "03 · Hypothesis", "name": "Form one theory",        "desc": hypothesis.strip()},
-        {"num": "04 · Fix & Retest","name": "Make one change, verify","desc": fix.strip()},
+    # Fallbacks for any field that didn't match
+    remaining = [s for i, s in enumerate(sents) if i not in used]
+    failure  = fields.get("failure",  remaining[0] if remaining else narration)
+    evidence = fields.get("evidence", remaining[1] if len(remaining) > 1 else "Open the terminal or DevTools and read the output.")
+    fix      = fields.get("fix",      remaining[-1] if remaining else "Make one change, then re-test.")
+
+    dw_rows = [
+        f"Failure|{failure.strip()}",
+        f"Evidence|{evidence.strip()}",
+        f"Fix|{fix.strip()}",
+        "Retest|Run the original test again. Does it now work?",
+    ]
+    wrong_code = visual.get("error_code") or ""
+    right_code = visual.get("fix_code")   or ""
+    if wrong_code:
+        dw_rows.append(f"```!{wrong_code}")
+    if right_code:
+        dw_rows.append(f"```+{right_code}")
+
+    steps = [
+        {"win": "lb", "card": {"k": "dw", "t": "Debug workflow", "r": dw_rows},
+         "say": sents[0] if sents else narration, "show": 1},
+        {"say": " ".join(sents[1:3]) or "", "show": 2},
+        {"say": " ".join(sents[3:5]) or "", "show": "all"},
     ]
 
-    # Build evidence lines from code/output in visual
-    evidence_lines = []
-    err_code = visual.get("error_code") or ""
-    fix_code = visual.get("fix_code")   or ""
-    if err_code:
-        evidence_lines.append(f"!{err_code}")
-    if fix_code:
-        evidence_lines.append(f"+{fix_code}")
-    if not evidence_lines:
-        # Build lesson-specific evidence from scene title/narration rather than web-specific defaults
-        tool_hint = "DevTools" if re.search(r"\bhtml\b|\bcss\b|\bdom\b|\bbrowser\b", narration, re.I) else \
-                    "terminal" if re.search(r"\bpython\b|\bbash\b|\bterminal\b|\bcommand\b", narration, re.I) else \
-                    "the tool"
-        evidence_lines = [
-            f"# Open {tool_hint} and inspect the output",
-            f"! Symptom: {failure[:60]}",
-            f"+ After fix: {fix[:60]}",
-        ]
+    # Terminal: reproduce failure live
+    demo_code = visual.get("code") or ""
+    if not demo_code:
+        m = re.search(r"\brun\s+(\w[\w ./-]+)", failure, re.I)
+        demo_code = m.group(1).strip() if m else ""
+    if demo_code and _is_shell("bash", demo_code):
+        cmds = _shell_commands(demo_code)
+        if cmds:
+            steps.insert(0, {"win": "tm", "tm": "bash", "say": failure, "run": cmds[:2]})
 
-    kc_data = {"title": scene.title or "Debug workflow",
-               "stages": stages, "evidence": evidence_lines,
-               "teacher": teacher, "style": style}
-
-    # Teacher-voiced debug says — each teacher frames the stage differently
-    def _dbg_say(stage_text: str, stage_idx: int, t: str) -> str:
-        intros = {
-            "guide": ["We start by observing the symptom.", "Now we inspect the evidence.",
-                      "We form one hypothesis before touching anything.", "We make one change and re-test."],
-            "mapper": ["Stage 1 of 4: observe. No changes yet.",
-                       "Stage 2 of 4: gather evidence. What does the tool tell you?",
-                       "Stage 3 of 4: hypothesis. One theory, one test.",
-                       "Stage 4 of 4: fix and verify. Then regression check."],
-            "challenger": ["Before we look at the evidence: what do you think is wrong?",
-                           "What does the evidence tell you? Form your theory now.",
-                           "You have one theory. What is the single change that tests it?",
-                           "Make that one change. What do you predict will happen?"],
-            "coach": ["Observe. No changes.", "Evidence. Read the tool.",
-                      "One theory. Write it down.", "One change. Re-test."],
-            "storyteller": ["Every bug begins with a symptom. Here is ours.",
-                            "The tool is your witness. Let it speak.",
-                            "A theory is a guess with a test attached.",
-                            "One change, one test. That is how experts debug."],
-        }
-        prefix = intros.get(t, intros["guide"])[min(stage_idx, 3)]
-        return f"{prefix} {stage_text}".strip()
-
-    stage_says = [failure, evidence, hypothesis, fix]
-    result = []
-    for i, say in enumerate(stage_says):
-        voiced = _dbg_say(say.strip(), i, teacher)
-        result.append({
-            "dbg": dict(kc_data, stage=i),
-            "say": voiced,
-            "w": _tts_ms(voiced),
-        })
-    return result
+    # dbg record card
+    dbg_rows = [
+        "**1** Observed symptom", "**2** Expected behaviour",
+        "**3** Evidence inspected", "**4** Hypothesis",
+        "**5** Single change made", "**6** Result after re-test",
+        "**7** Regression check",
+    ]
+    steps.append({"win": "lb",
+                  "card": {"k": "dbg", "t": "Debugging record", "r": dbg_rows},
+                  "say": "Record the evidence that helped you find the cause.",
+                  "show": "all"})
+    return _timed(steps, narration)
 
 
 def _steps_recap(scene) -> list:
-    """Recap / summary — emits S6 recap card, one item revealed per beat.
-
-    Falls back to old rec/sum card if narration has no sentence structure.
+    """
+    rec/sum card  — recap or summary
+    task card     — appended for independent-task scenes
     """
     sents    = _sents(scene.narration or "")
-    teacher  = (scene.visual or {}).get("teacher_id") or (scene.visual or {}).get("adaptive_teacher") or "guide"
-    style    = (scene.visual or {}).get("adaptive_learning_style") or (scene.visual or {}).get("learning_style") or "visual"
+    rows     = _iconify(sents[:6] or [scene.narration[:160]])
     title_lc = (scene.title or "").lower()
     narr_lc  = (scene.narration or "").lower()
 
-    # Independent task scene — keep the task card
+    card_key = "sum" if re.search(
+        r"\b(summary|what we covered|what you covered|today you learned|"
+        r"key points|in summary)\b",
+        title_lc + " " + narr_lc, re.I) else "rec"
+
+    # Scene 31 / independent task: use task card as primary, rec as secondary
     if re.search(r"\b(attempt|independent task|your turn)\b", title_lc + " " + narr_lc, re.I):
         deliverable = scene.visual.get("deliverable") or _first(scene.narration)
         task_rows = [
@@ -2609,65 +2344,13 @@ def _steps_recap(scene) -> list:
             {"say": " ".join(sents[1:3]) or "", "show": "all"},
         ], scene.narration)
 
-    if not sents:
-        return _timed([
-            {"win": "lb",
-             "card": {"k": "rec", "t": "Recap", "r": _iconify([scene.narration[:160]])},
-             "say": scene.narration, "show": "all"},
-        ], scene.narration)
-
-    # Decide card type: sum (checkmarks) for summary-labelled scenes, rec for recap
-    is_summary = bool(re.search(
-        r"\b(summary|what we covered|what you covered|today you learned|"
-        r"key points|in summary|you have learned|you now know)\b",
-        title_lc + " " + narr_lc, re.I))
-    card_key = "sum" if is_summary else "rec"
-
-    # Build S6 recap items — one per sentence, with emoji icon
-    ICONS = ["🌐", "📁", "🖥️", "✅", "🎯", "💡", "⚡", "🔑"]
-    items = []
-    for i, sent in enumerate(sents[:8]):
-        # Split sentence into headline + sub-note at the semicolon or em-dash
-        m = re.split(r"[;—–]", sent, maxsplit=1)
-        text = m[0].strip()
-        sub  = m[1].strip() if len(m) > 1 else ""
-        items.append({"icon": ICONS[i % len(ICONS)], "text": text, "sub": sub})
-
-    # Teacher-voiced recap say — each teacher closes a lesson differently
-    def _recap_say(text: str, sub: str, t: str, is_last: bool) -> str:
-        body = text + (". " + sub if sub else "")
-        if t == "guide":
-            return body
-        elif t == "mapper":
-            return f"{body} This connects to everything else in the course."
-        elif t == "challenger":
-            return f"{body} Can you explain this without looking at the notes?"
-        elif t == "coach":
-            return body  # brief — no additions
-        elif t == "storyteller":
-            if is_last:
-                return f"{body} That is what you built today."
-            return body
-        return body
-
-    # One item per beat
-    result = []
-    for i, item in enumerate(items):
-        is_last = i == len(items) - 1
-        say_text = _recap_say(item["text"], item["sub"], teacher, is_last)
-        result.append({
-            "recap": {
-                "title": scene.title or ("Summary" if card_key == "sum" else "What you built today"),
-                "items": items,
-                "beat": i,
-                "teacher": teacher,
-                "style": style,
-                "card_key": card_key,   # sum = checkmarks, rec = recap bullets
-            },
-            "say": say_text,
-            "w": _tts_ms(say_text),
-        })
-    return result
+    steps = [
+        {"win": "lb",
+         "card": {"k": card_key, "t": "Summary" if card_key == "sum" else "Recap", "r": rows},
+         "say": scene.narration, "show": 1},
+        {"say": " ".join(sents[1:3]) or "", "show": "all"},
+    ]
+    return _timed(steps, scene.narration)
 
 
 def _steps_glossary(scene) -> list:

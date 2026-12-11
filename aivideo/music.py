@@ -1,5 +1,9 @@
 """Adaptive background music layer.
 
+Production lessons use a locally stored, license-tracked stock library with
+scene-aware selection and crossfades. A first-principles synthesizer remains
+available as an offline fallback.
+
 All music is synthesized from first principles — no external audio files,
 no licensing concerns.  The engine selects a musical character from a
 3-axis matrix:
@@ -53,11 +57,15 @@ from __future__ import annotations
 
 import math
 import os
+import hashlib
+import json
 import struct
 import subprocess
 import tempfile
 import wave
 from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
 from typing import NamedTuple
 
 RATE = 24_000
@@ -127,6 +135,143 @@ STYLE_DENSITY: dict[str, float] = {
 # Because narration is far louder, the music ends up clearly audible (~-22 dBFS)
 # while narration stays dominant at -16.5 LUFS.
 _BED_LEVEL = 1.10
+
+
+# ---------------------------------------------------------------------------
+# Licensed stock-music library
+# ---------------------------------------------------------------------------
+# The procedural synthesizer remains available as a fallback for offline
+# installs.  Production generation uses the downloaded Mixkit tracks when the
+# library is present, because long-form lessons need musical variation rather
+# than a short loop repeated under every scene.
+STOCK_MANIFEST = Path(__file__).parent / "assets" / "music" / "stock_manifest.json"
+STOCK_CROSSFADE = 0.65
+STOCK_ROLE_GAIN: dict[str, float] = {
+    "hook": 0.18,
+    "orientation": 0.14,
+    "explain": 0.105,
+    "worked_example": 0.13,
+    "guided_practice": 0.09,
+    "misconception": 0.13,
+    "recap": 0.11,
+    "default": 0.10,
+}
+
+
+@lru_cache(maxsize=1)
+def _stock_manifest() -> dict:
+    try:
+        return json.loads(STOCK_MANIFEST.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def stock_music_available() -> bool:
+    """Return True only when every declared stock track is locally present."""
+    manifest = _stock_manifest()
+    tracks = manifest.get("tracks", {})
+    if not tracks:
+        return False
+    root = STOCK_MANIFEST.parent
+    return all((root / item.get("file", "")).is_file() for item in tracks.values())
+
+
+def stock_music_plan(timeline: list[dict]) -> list[dict]:
+    """Select varied stock tracks for a lesson timeline without random drift.
+
+    The title and scene index are part of the selection key, so regenerating a
+    lesson is repeatable while adjacent scenes do not keep receiving the same
+    loop.  Silent roles remain explicitly represented in the plan.
+    """
+    manifest = _stock_manifest()
+    roles = manifest.get("roles", {})
+    silent = set(manifest.get("silent_roles", []))
+    tracks = manifest.get("tracks", {})
+    plan: list[dict] = []
+    previous = None
+    for index, scene in enumerate(timeline):
+        role = scene.get("teaching_role") or "default"
+        duration = float(scene.get("duration", 0.0) or 0.0)
+        title = scene.get("title") or scene.get("narration", "")[:80]
+        if role in silent or duration <= 0:
+            plan.append({"scene": scene.get("scene", index), "index": index,
+                         "role": role, "title": title, "track": None,
+                         "start": float(scene.get("start", 0.0) or 0.0),
+                         "duration": duration})
+            previous = None
+            continue
+        pool = [key for key in roles.get(role, roles.get("default", [])) if key in tracks]
+        if not pool:
+            plan.append({"scene": scene.get("scene", index), "index": index,
+                         "role": role, "title": title, "track": None,
+                         "start": float(scene.get("start", 0.0) or 0.0),
+                         "duration": duration})
+            previous = None
+            continue
+        digest = hashlib.sha256(f"{index}:{role}:{title}".encode("utf-8")).digest()
+        pick = int.from_bytes(digest[:4], "big") % len(pool)
+        if len(pool) > 1 and pool[pick] == previous:
+            pick = (pick + 1) % len(pool)
+        key = pool[pick]
+        plan.append({"scene": scene.get("scene", index), "index": index,
+                     "role": role, "title": title, "track": key,
+                     "track_file": tracks[key].get("file"),
+                     "start": float(scene.get("start", 0.0) or 0.0),
+                     "duration": duration})
+        previous = key
+    return plan
+
+
+def _stock_bed_file(timeline: list[dict], output_wav: str) -> bool:
+    """Render a crossfaded stock-track bed aligned to scene durations."""
+    if not stock_music_available() or not timeline:
+        return False
+    plan = stock_music_plan(timeline)
+    durations = [item["duration"] for item in plan if item["duration"] > 0]
+    if not durations or sum(durations) < 2.0:
+        return False
+    transition = min(STOCK_CROSSFADE, max(0.05, min(durations) / 2.0))
+    root = STOCK_MANIFEST.parent
+    command = [_ffmpeg_exe(), "-y", "-loglevel", "error"]
+    filters: list[str] = []
+    labels: list[str] = []
+    for index, item in enumerate(plan):
+        duration = max(0.1, float(item["duration"]))
+        # Add one transition length to every non-final section. acrossfade
+        # consumes that overlap and preserves the exact lesson duration.
+        section_length = duration + transition if index < len(plan) - 1 else duration
+        track = item.get("track")
+        if track:
+            source = root / item["track_file"]
+            command.extend(["-stream_loop", "-1", "-i", str(source)])
+        else:
+            command.extend(["-f", "lavfi", "-t", f"{section_length:.3f}",
+                            "-i", "anullsrc=r=44100:cl=stereo"])
+        gain = STOCK_ROLE_GAIN.get(item["role"], STOCK_ROLE_GAIN["default"])
+        label = f"s{index}"
+        filters.append(
+            f"[{index}:a]atrim=0:{section_length:.3f},asetpts=PTS-STARTPTS,"
+            f"aresample=44100,volume={gain:.4f},"
+            f"afade=t=in:st=0:d={transition:.3f},"
+            f"afade=t=out:st={max(0.0, section_length-transition):.3f}:d={transition:.3f}"
+            f"[{label}]"
+        )
+        labels.append(f"[{label}]")
+    current = labels[0]
+    for index in range(1, len(labels)):
+        out = f"x{index}"
+        filters.append(f"{current}{labels[index]}acrossfade=d={transition:.3f}:c1=tri:c2=tri[{out}]")
+        current = f"[{out}]"
+    command.extend([
+        "-filter_complex", ";".join(filters), "-map", current,
+        "-ac", "2", "-ar", "44100", "-c:a", "pcm_s16le", output_wav,
+    ])
+    try:
+        subprocess.run(command, check=True, capture_output=True, text=True)
+    except (OSError, subprocess.CalledProcessError) as exc:
+        print(f"[music] stock bed failed; procedural fallback will be used: {exc}")
+        return False
+    return True
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -368,7 +513,7 @@ def mix_music_into_video(
                 "-map", "0:v:0",
                 "-map", "[amixed]",
                 "-c:v", "copy",
-                "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
+                "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2",
                 "-movflags", "+faststart",
                 out,
             ]
@@ -419,15 +564,19 @@ def add_adaptive_music(
         if spec.total_duration < 2.0:
             return video_path
 
-        samples = build_music_track(spec)
-        if not samples:
-            return video_path
-
         with tempfile.TemporaryDirectory(
             dir=os.path.dirname(os.path.abspath(output_path))
         ) as tmp:
             music_wav = os.path.join(tmp, "bed.wav")
-            _write_wav(samples, music_wav)
+            # Prefer the varied licensed library.  The procedural track is a
+            # deterministic offline fallback for fresh installs or an asset
+            # download failure.
+            built = _stock_bed_file(timeline, music_wav)
+            if not built:
+                samples = build_music_track(spec)
+                if not samples:
+                    return video_path
+                _write_wav(samples, music_wav)
             return mix_music_into_video(
                 video_path, output_path, music_wav, music_gain=1.0
             )

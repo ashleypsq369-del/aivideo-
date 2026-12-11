@@ -12,7 +12,9 @@ async function run() {
   const br = await pw.chromium.launch();
   const pg = await br.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1.5});
   await pg.route(/^https?:/,r=>r.abort());
-  await pg.goto('file:///'+path.resolve('lesson_studio.html').replace(/\\/g,'/'));
+  // Use the same v18 runtime as production capture.  The legacy root
+  // template no longer exports the runtime API reliably.
+  await pg.goto('file:///'+path.resolve('aivideo','design_stage_v18.html').replace(/\\/g,'/'));
   await pg.waitForTimeout(500);
   const sc = await pg.$('#screen');
 

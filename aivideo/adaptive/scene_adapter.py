@@ -231,13 +231,35 @@ class SceneAdapter:
         p = self._profile
 
         # 1. Narration transformation (style-driven)
-        adapted.narration = self._adapt_narration(adapted.narration)
+        # Authored manuscript scenes are already complete teaching
+        # explanations.  Condensing them for visual learners or appending a
+        # generic question for auditory learners can delete key steps and make
+        # the voice sound mechanical.  Learner style is expressed through the
+        # visual/pacing hints below; keep the authored spoken content intact.
+        if adapted.visual.get("_authored_scene"):
+            adapted.narration = adapted.narration
+        else:
+            adapted.narration = self._adapt_narration(adapted.narration)
 
         # 2. Bullets transformation (skill-level-driven)
         adapted.bullets = self._adapt_bullets(adapted.bullets)
 
         # 3. Visual hints (kept in scene.visual so the renderer can read them)
         adapted.visual = self._add_visual_hints(dict(adapted.visual))
+
+        # Manuscript builds may already contain steps generated for the
+        # default learner before this adapter runs.  Keeping those cached
+        # steps would make the new profile hints inert because
+        # desktop_lesson.py quite correctly gives authored steps priority.
+        # Rebuild generated steps after adaptation, while preserving the
+        # deliberately authored HTML workshop and any explicitly locked
+        # sequence.
+        if (
+            adapted.visual.get("desktop_steps")
+            and not adapted.visual.get("html_workshop")
+            and not adapted.visual.get("desktop_steps_authoritative")
+        ):
+            adapted.visual.pop("desktop_steps", None)
 
         # 4. Stamp all rendering hints (TTS speed, animation level, font scale)
         try:
@@ -360,6 +382,13 @@ class SceneAdapter:
         The renderer uses them if it understands them; otherwise ignores.
         """
         p = self._profile
+
+        # These two keys are consumed by the v18 design registry.  Keeping
+        # them on the scene (rather than passing profile state through every
+        # renderer call) makes the learner-specific beat scripts work for
+        # manuscript scenes and ordinary planner scenes alike.
+        visual["adaptive_learning_style"] = p.learning_style
+        visual.setdefault("adaptive_teacher", "guide")
 
         if p.learning_style == "visual":
             visual["adaptive_prefer_diagram"]    = True

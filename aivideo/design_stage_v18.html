@@ -19,8 +19,8 @@ h1{margin:4px 0 12px;font-size:clamp(22px,3.4vw,34px)}
 #screen{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;background:linear-gradient(135deg,#0B3A6F,#1B6CA8 55%,#2B8FBF);font-family:"Segoe UI",Inter,Arial,sans-serif;overflow:hidden;user-select:none}
 .win{position:absolute;background:#1F1F1F;border-radius:8px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;opacity:0;transform:scale(.96);pointer-events:none;transition:opacity .45s,transform .45s}
 .win.on{opacity:1;transform:none}
-#vs{left:0;top:0;width:1280px;height:648px;border-radius:0;color:#CCC}
-#tm,#br,#lb,#wb{left:70px;top:12px;width:1140px;height:632px}
+#vs{left:0;top:0;width:1280px;height:672px;border-radius:0;color:#CCC}
+#tm,#br,#lb,#wb{left:90px;top:30px;width:1100px;height:620px}
 .tb{height:30px;background:#181818;display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#9D9D9D;padding:0 0 0 12px;flex:none}
 .tb b{font-weight:400;letter-spacing:6px;padding-right:10px}
 .tb.l{background:#F3F3F3;color:#444;border-bottom:1px solid #DDD}
@@ -61,22 +61,24 @@ h1{margin:4px 0 12px;font-size:clamp(22px,3.4vw,34px)}
 #wb{background:#fff}#wbs{flex:1;min-height:0;background:#fff}
 #wbs .it{opacity:0;transition:opacity .6s;display:block;padding:0;height:auto}#wbs .it.on{opacity:1}
 #wbs path.d{stroke-dasharray:1000;stroke-dashoffset:1000;transition:stroke-dashoffset 1.6s ease}#wbs .on path.d{stroke-dashoffset:0}
-#task{display:none}
-.ti{display:none}
-#clock{display:none}
+#task{position:absolute;left:0;bottom:0;width:1280px;height:48px;background:rgba(20,28,40,.88);display:flex;align-items:center;justify-content:center;gap:10px;z-index:60}
+.ti{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;position:relative}
+.ti.k:after{content:"";position:absolute;bottom:2px;width:14px;height:3px;border-radius:2px;background:#76B9ED}
+.ti svg{width:24px;height:24px}
+#clock{position:absolute;right:16px;color:#fff;font-size:12px;line-height:1.3;text-align:right}
 #spot{position:absolute;border:3px solid #F2B84B;border-radius:6px;box-shadow:0 0 0 2000px rgba(0,0,0,.52);opacity:0;transition:all .45s;pointer-events:none;z-index:30}
 #coach{position:absolute;max-width:230px;background:#F2B84B;color:#1B2430;font:700 17px/1.3 Inter,Arial,sans-serif;padding:10px 14px;border-radius:8px;opacity:0;transition:opacity .3s;z-index:61;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #key{position:absolute;right:30px;bottom:70px;background:#fff;color:#1B2430;font:800 22px "JetBrains Mono",monospace;padding:10px 18px;border-radius:10px;border-bottom:5px solid #9AA3AF;opacity:0;transition:opacity .2s;z-index:62}
 #cur{position:absolute;left:0;top:0;width:26px;height:26px;z-index:70;transition:transform .8s cubic-bezier(.45,.05,.25,1);pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
 #rip{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:4px solid #F2B84B;opacity:0;z-index:69;pointer-events:none}
 #rip.go{animation:rp .5s ease-out}@keyframes rp{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.6)}}
-.cap{position:absolute;bottom:0;left:0;right:0;z-index:80;background:rgba(0,0,0,.82);backdrop-filter:blur(2px);padding:14px 48px 16px;min-height:72px;display:flex;gap:16px;align-items:center;justify-content:center;border-top:2px solid rgba(255,255,255,.08)}
-.cap .n{display:none}
-#say{font-size:clamp(20px,2.2vw,30px);line-height:1.35;font-weight:800;color:#fff;text-align:center;letter-spacing:.01em;text-shadow:0 2px 8px rgba(0,0,0,.7)}
-.w{opacity:.45;transition:opacity .18s,color .18s;color:#fff}.w.r{opacity:1;color:#fff}.w.now{opacity:1;color:#F2B84B;text-shadow:0 0 16px rgba(242,184,75,.6)}
-#say b{color:#F2B84B;border-bottom:none;text-shadow:0 0 16px rgba(242,184,75,.5)}
-#ring{display:none;position:relative;width:52px;height:52px;flex:none}#ring.on{display:block}
-#ring svg{transform:rotate(-90deg)}#ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff}
+.cap{margin-top:14px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:14px 18px;min-height:96px;display:flex;gap:16px;align-items:center}
+.cap .n{font-weight:800;font-size:13px;letter-spacing:1px;color:var(--acc)}
+#say{font-size:clamp(19px,2.6vw,28px);line-height:1.3;font-weight:700}
+.w{opacity:.38;transition:opacity .25s,color .25s}.w.r{opacity:1}.w.now{opacity:1;color:var(--acc)}
+#say b{border-bottom:3px solid var(--acc)}
+#ring{display:none;position:relative;width:60px;height:60px;flex:none}#ring.on{display:block}
+#ring svg{transform:rotate(-90deg)}#ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:24px}
 .ctl{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center}
 button,select{font:700 16px Inter,Arial,sans-serif;padding:11px 18px;min-height:44px;border-radius:10px;border:2px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}
 select{padding:8px}button.p{background:var(--ink);color:var(--bg)}
@@ -106,15 +108,15 @@ textarea{width:100%;margin-top:8px;font:12px/1.4 "JetBrains Mono",monospace;back
 #wbs{background:linear-gradient(#1B24300d 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#1B24300d 1px,transparent 1px) 0 0/32px 32px,radial-gradient(circle at 92% 0%,#DBEAFE,transparent 50%),#fff}
 #wbs path.d{transition-delay:calc(var(--i,0)*.35s)}
 #wbs .pop,#wbs .bar{transform-box:fill-box;transform-origin:center}#wbs .bar{transform-origin:bottom}
-#wbs .on .pop{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*.4s)}
+#wbs .on .pop{animation:pop .8s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(var(--i)*.4s)}
 #wbs .on .bar{animation:grow .9s ease-out both;animation-delay:calc(var(--i)*.3s)}
 @keyframes pop{from{opacity:0;transform:scale(.5)}}@keyframes grow{from{transform:scaleY(0)}}
-#dt{left:70px;top:12px;width:1140px;height:632px;background:#202124}
+#dt{left:90px;top:30px;width:1100px;height:620px;background:#202124}
 #dtt{display:flex;background:#292A2D;border-bottom:1px solid #444;font:14px "Segoe UI",Arial,sans-serif;flex:none}#dtt span{padding:9px 18px;color:#9AA0A6}#dtt .on{color:#8AB4F8;border-bottom:2px solid #8AB4F8}
 #dtb{flex:1;padding:12px 18px;font:500 18px/1.6 "JetBrains Mono",monospace;color:#E8EAED;white-space:pre;overflow:hidden}
 #cb.task{grid-template-columns:1fr}
 .page iframe{display:block;margin:0 auto}
-#xw{left:70px;top:12px;width:1140px;height:632px;background:#1F1F1F;color:#E8EAED;font:16px "Segoe UI",Arial,sans-serif}
+#xw{left:90px;top:30px;width:1100px;height:620px;background:#1F1F1F;color:#E8EAED;font:16px "Segoe UI",Arial,sans-serif}
 #xb{flex:1;padding:16px 22px;overflow:hidden}
 .xa>*{opacity:0;animation:xi .5s both;animation-delay:calc(var(--k,0)*.3s);margin-bottom:8px}@keyframes xi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .xr{display:flex;gap:14px;align-items:center;padding:9px 12px;border-bottom:1px solid #333}
@@ -138,6 +140,7 @@ textarea{width:100%;margin-top:8px;font:12px/1.4 "JetBrains Mono",monospace;back
 .r.st:not(:nth-child(4))::after{content:"→";position:absolute;right:-17px;top:38%;color:var(--c);font-weight:800}
 .r.ok{background:#ECFDF5}
 #tfs{position:absolute;right:0;top:30px;bottom:0;width:230px;background:#0006;border-left:1px solid #fff3;padding:10px 12px;font:14px/1.6 "JetBrains Mono",monospace;color:#E8EAED;overflow:hidden}
+#tfs{display:none}
 #tbd{padding-right:250px}
 #cb{display:block;column-count:2;column-gap:36px;padding:10px 26px 14px;font-size:19px;line-height:1.55;overflow:hidden}
 #cb.how,#cb.sum,#cb.q,#cb.task,#cb.gp,#cb.out,#cb.rec,#cb.tb{column-count:1}
@@ -207,7 +210,7 @@ button:disabled{opacity:.35;cursor:default}.filebtn{font:700 16px Inter,Arial;bo
 #hero i{width:200px;height:8px;border-radius:4px;background:#F2B84B;animation:wipe 1s 1s ease-out both}
 #hero .brand{font-weight:800;letter-spacing:.3em;font-size:1.25em;color:#F2B84B}
 #hero .chip{background:#F2B84B;color:#10203A;font-weight:800;font-size:1.3em;padding:.3em 1em;border-radius:99px}
-#hero .hw{display:inline-block;animation:up .6s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i)*.14s)}
+#hero .hw{display:inline-block;animation:up .35s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(var(--i)*.04s)}
 #hero .row{display:flex;gap:30px;align-items:center;background:#fff;border-radius:24px;padding:26px 44px}#hero .row b{font-size:3em;color:#B45309}
 #hero ol{list-style:none;padding:0;width:900px;text-align:left}#hero li.hw{display:flex;gap:.7em;font-size:1.65em;line-height:1.35;margin:.45em 0}
 #hero li em{font-style:normal;flex:none;width:1.45em;height:1.45em;border-radius:50%;background:#F2B84B;color:#10203A;font-weight:800;display:grid;place-items:center}
@@ -395,12 +398,12 @@ mark{background:#FDE68A;color:#1B2430;border-radius:3px;padding:0 .15em}
 --ed-bg:#1F1F1F;--ed-bar:#181818;--ed-sel:#04395E;--ed-tab:#0078D4;--tm-bash:#2B0A22;--tm-ps:#012456;
 --syn-kw:#569CD6;--syn-str:#CE9178;--syn-num:#B5CEA8;--syn-cm:#6A9955;
 --font-ui:"Segoe UI",Arial,sans-serif;--font-mono:"JetBrains Mono",Consolas,monospace;--beat-gap:90ms;
-position:absolute;inset:0 0 72px;z-index:60;display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-ui);
-background:radial-gradient(80% 120% at 50% 30%,#1D8FD0 0%,transparent 55%),linear-gradient(160deg,#071A33,#0B3A6F);
-opacity:0;transition:opacity .4s ease}
+position:absolute;inset:0 0 48px;z-index:60;display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--font-ui);
+background:radial-gradient(80% 120% at 50% 30%,#1D8FD0 0%,transparent 55%),linear-gradient(160deg,#071A33,#0B3A6F)}
+#dz[hidden]{display:none}
+#dz{opacity:0;transition:opacity .42s ease}
 #dz.visible{opacity:1}
-#dz[hidden]{display:none!important;opacity:0}
-#dz .dz-frame{width:1200px;height:620px;position:relative;flex:none}
+#dz .dz-frame{width:1200px;height:640px;position:relative;flex:none}
 #dz .mono{font-family:var(--font-mono)}
 #dz .rv{opacity:0;transform:translateY(14px);transition:opacity .55s,transform .55s cubic-bezier(.2,.7,.3,1);transition-delay:calc(var(--d,0)*var(--beat-gap))}
 #dz .rv.on{opacity:1;transform:none}
@@ -435,7 +438,36 @@ opacity:0;transition:opacity .4s ease}
 body[data-style="light"] #dz{background:var(--bg-soft)}
 body[data-style="light"] #dz [data-design] h2{color:var(--ink)}
 body[data-style="light"] #dz [data-design="d-01"] .wire{stroke:var(--c-blue)}
+/* Native polished cards used by the Python packer.  v22 supplies the
+   visual library; this small contract keeps recap/debug/practice cards out
+   of the legacy Word-document surface. */
+#lb.s6polished{background:radial-gradient(circle at 92% -8%,rgba(47,128,237,.24),transparent 52%),radial-gradient(circle at -4% 106%,rgba(57,211,187,.12),transparent 46%),radial-gradient(#FFFFFF0B 1.2px,transparent 1.4px) 0 0/22px 22px,#071A33;color:#E6EDF3;font-family:Inter,"Segoe UI",Arial,sans-serif;border-top:0}
+#lb.s6polished .tb.l,#lb.s6polished .ribbon{display:none}
+#lb.s6polished .ch{width:auto;margin:0;padding:26px 52px 8px;background:transparent;display:flex;color:#E6EDF3}
+#lb.s6polished .bd{display:inline-flex;color:#071A33;background:#F2B84B;border:0;box-shadow:none}
+#lb.s6polished #cti{display:block;font:800 30px/1.2 Inter,"Segoe UI",Arial,sans-serif;color:#E6EDF3;letter-spacing:-.2px;max-width:none}
+#lb.s6polished #cb{display:block;column-count:1;width:auto;margin:0;background:transparent;color:#E6EDF3;padding:12px 52px 22px;flex:1;min-height:0;overflow:hidden;font:500 19px/1.5 Inter,"Segoe UI",Arial,sans-serif}
+#lb.s6polished #cb .r{display:block;color:#D3DCE8;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.025));border:1px solid #2B3B55;border-left:4px solid #58A6FF;border-radius:12px;box-shadow:0 10px 24px -16px #000;min-height:44px;padding:11px 16px;margin:0 0 10px;transform:translateX(-14px);transition:opacity .45s ease,transform .5s cubic-bezier(.2,.9,.3,1),border-color .3s,background .3s;font:inherit;overflow-wrap:anywhere;text-align:left}
+#lb.s6polished #cb .r.on{display:block;transform:none;border-left-color:#F2B84B;background:linear-gradient(180deg,rgba(242,184,75,.16),rgba(242,184,75,.05))}
+#lb.s6polished #cb .r.lead{color:#fff;background:linear-gradient(120deg,#1F5FBF,#0F766E);border:0;font-size:22px}
+#lb.s6polished #cb.rec .r,#lb.s6polished #cb.sum .r{border-left-color:#3FB950}
+#lb.s6polished #cb.dbg .r{border-left-color:#F85149}
+#lb.s6polished #cb.how .r{border-left-color:#BC8CFF}
+#lb.s6polished #cb.gp .r{border-left-color:#F2B84B}
+#lb.s6polished #cb .r em{background:#F2B84B;color:#1B1300;border-radius:99px;padding:1px 7px;margin-right:8px;font:800 14px/1.5 Inter,"Segoe UI",Arial,sans-serif}
 </style>
+<style>
+.lv{height:100%;overflow:hidden;background:#fff;color:#1B2430;padding:22px 40px;display:flex;flex-direction:column;gap:18px;font:calc(23px*var(--z,1))/1.45 Carlito,Calibri,"Segoe UI",sans-serif;text-align:left}
+#xb:has(>.lv){padding:0;background:#fff;display:flex;flex-direction:column;flex:1;min-height:0}#xb>.lv{flex:1}
+.lv *{margin:0;box-sizing:border-box}.lv h1{font-size:1.6em;font-weight:400;color:#2B579A}.lv h2{font-size:1.2em;margin-bottom:12px}.lv p{margin-bottom:12px}
+.lv main{flex:1;min-height:0;overflow:hidden;display:grid;gap:40px;align-content:start}.lv .split{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}.lv .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lv ol{list-style:none;padding:0}.lv li{border:3px solid transparent;border-radius:6px;padding:7px 12px;opacity:.5}.lv li.on{opacity:1}
+.lv pre{font:.78em/1.6 "JetBrains Mono",monospace;background:#111827;color:#eef;padding:14px 18px;border-radius:6px;white-space:pre-wrap;overflow-wrap:anywhere}.lv pre i{display:block;font-style:normal;opacity:.4}.lv pre i.on{opacity:1;background:#28344d}
+.lv .opt{border:2px solid #CBD2DC;border-radius:6px;padding:12px 18px;margin-bottom:12px}.lv .opt.no{opacity:.45}
+.lv .h{visibility:hidden}.lv .big{align-content:center}.lv .big h2{font-size:2.3em;line-height:1.15}.lv strong{color:#1D5FBF}.lv code{font-family:"JetBrains Mono",monospace;font-size:.88em}
+.lv .gold{border:3px solid #F2B84B!important;border-radius:6px;background:#F2B84B22;opacity:1}
+</style>
+<style>#tiles{max-height:70vh;align-content:start}#tiles .ghead{grid-column:1/-1;margin:14px 0 2px;font-size:15px;border-bottom:2px solid var(--line);padding-bottom:4px}#tiles .tile small{font-size:12px}</style>
 </head>
 <body>
 <div class="wrap">
@@ -467,8 +499,8 @@ body[data-style="light"] #dz [data-design="d-01"] .wire{stroke:var(--c-blue)}
 <div id="clock">09:41<br>Today</div></div>
 <div id="spot"></div><div id="coach"></div><div id="key"></div><div id="rip"></div>
 <svg id="cur" viewBox="0 0 26 26"><path d="M3 2l17 10-8 2 4 8-3 1-4-8-6 5z" fill="#fff" stroke="#000" stroke-width="1.6" stroke-linejoin="round"/></svg>
-<div class="cap"><div style="flex:1"><div class="n" id="n"></div><div id="say"></div></div><div id="ring"><svg width="52" height="52"><circle cx="26" cy="26" r="21" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="6"/><circle id="arc" cx="26" cy="26" r="21" fill="none" stroke="#F2B84B" stroke-width="6" stroke-linecap="round" stroke-dasharray="132"/></svg><span id="num">5</span></div></div>
 </div></div></div>
+<div class="cap"><div style="flex:1"><div class="n" id="n"></div><div id="say"></div></div><div id="ring"><svg width="60" height="60"><circle cx="30" cy="30" r="25" fill="none" stroke="var(--line)" stroke-width="7"/><circle id="arc" cx="30" cy="30" r="25" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="157"/></svg><span id="num">5</span></div></div>
 <div class="ctl"><button id="pv">Previous</button><button class="p" id="pp">Pause</button><button id="nx">Next</button><button id="re">Replay scene</button>
 <label><input type="checkbox" id="auto" checked> Auto-play next</label><label><input type="checkbox" id="vo"> Voice</label>
 <select id="spd" aria-label="Narration speed"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></div>
@@ -2201,7 +2233,7 @@ H.code=async c=>{fn=c.f||fn;if(!c.add)buf=[];for(const l of c.l){buf.push("");fo
 H.br=b=>{$("addr").textContent=b.u;$("bti").textContent=b.ti||"Preview";$("page").innerHTML=b.live?'<iframe sandbox="allow-scripts" style="border:1px solid #ccc;height:440px;width:'+(b.w||900)+'px;transition:width .9s;background:#fff"></iframe>':b.h;if(b.live)$("page").firstChild.srcdoc=b.h};
 H.vw=w=>{var f=$("page").firstChild;if(f)f.style.width=w+"px"};
 H.dt=async d=>{for(var i=1;i<=d.l.length;i++){dtr(d.tab,d.l.slice(0,i));await H.sl(d.ms||600)}};
-H.card=c=>{var k=CK[c.k];$("lb").style.setProperty("--c",k[1]);$("bdg").textContent=k[0];$("bdg").style.background=k[1];$("cti").innerHTML=md(c.t);$("cb").className=c.k;$("lb").dataset.g={def:"“",ex:"≈",demo:"▶",how:"1.",sum:"✓",fm:"Σ",tb:"▦",cmp:"⇄",q:"?",dbg:"!",task:"☐"}[c.k];
+H.card=c=>{var k=CK[c.k]||CK.def;$("lb").style.setProperty("--c",k[1]);$("lb").classList.toggle("s6polished",!!c.s6_style);$("lb").dataset.s6style=c.s6_style||"";$("bdg").textContent=k[0];$("bdg").style.background=k[1];$("cti").innerHTML=md(c.t);$("cb").className=c.k;$("lb").dataset.g={def:"“",ex:"≈",demo:"▶",how:"1.",sum:"✓",fm:"Σ",tb:"▦",cmp:"⇄",q:"?",dbg:"!",task:"☐",gp:"☐",rec:"✓",out:"▸"}[c.k];
 $("cb").innerHTML=c.r.map((r,i)=>{var cl="r",x,a=0;if(r.slice(0,3)=="```"){var b=r[3]=="!"?" bad":r[3]=="+"?" good":"";return'<div class="r pre'+b+'">'+esc(r.slice(b?4:3)).replace(/\n/g,"<br>")+"</div>"}if(c.k=="tb"||c.k=="cmp"){cl+=" g"+(i?"":" hd");x=r.split("|").map(s=>"<span>"+md(s)+"</span>").join("")}else{x=md(r);if(c.k=="fm"&&!i)cl+=" big";else if(!i&&"def ex demo hook".indexOf(c.k)>=0)cl+=" lead";if(c.k=="dw"&&i<4){cl+=" st";var p=r.split("|");x="<em>"+(i+1)+"</em><b>"+p[0]+"</b>"+md(p[1])}if(c.k=="how"||c.k=="dbg")x="<em>"+(i+1)+"</em>"+x;if("sum task gp rec out".indexOf(c.k)>=0)x="<em>"+({sum:"✓",rec:"✓",task:"☐",gp:"☐",out:"▸"})[c.k]+"</em>"+x;if(c.k=="q"){a=r[0]=="*";x="<em>"+"ABCD"[i]+"</em>"+md(a?r.slice(1):r)}}
 return'<div class="'+cl+'"'+(a?' data-a="1"':"")+">"+x+"</div>"}).join("");fitc()};
 H.show=async n=>{var R=[...$("cb").children].filter(r=>!r.classList.contains("on"));if(n!="all")R=R.slice(0,n);for(const r of R){var rp=+r.dataset.p||0,b=$("cb");if(rp!=(+b.dataset.pg||0)){await H.sl(1500);b.dataset.pg=rp;[...b.children].forEach(x=>x.style.display=(+x.dataset.p||0)==rp?"":"none");pgl()}var h=r.innerHTML,i=0,L=h.length,k=0;r.style.minHeight=r.offsetHeight+"px";r.innerHTML="";r.classList.add("on");H.mv(r,24,14).catch(()=>{});while(i<L){var c=h[i],v=1;if(c=="<"){i=h.indexOf(">",i)+1;v=0}else if(c=="&"){i=h.indexOf(";",i)+1}else i++;r.innerHTML=h.slice(0,i)+(i<L?'<span class="caret" style="height:1em"></span>':"");if(v&&++k%3==0)await H.sl(60)}}};
@@ -2908,6 +2940,52 @@ var _step2=step;step=async function(h,s){
 var _play=play;play=function(n){$("intro").className="";$("screen").classList.remove("paused");$("wbs").unpauseAnimations();return _play(n)};
 var _pp=$("pp").onclick;$("pp").onclick=function(){_pp.call(this);S.classList.toggle("paused",paused);paused?$("wbs").pauseAnimations():$("wbs").unpauseAnimations()};
 
+/* ================= VIDEO LAYOUTS (data driven, gold highlight) ================= */
+(()=>{
+const t=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`(.+?)`/g,'<code>$1</code>');
+const o={teacher:'guide'};
+const hid=(v)=>v?'':' h';
+const rail=(a,i,key)=>'<ol>'+a.map((x,n)=>`<li class="${n==i?'on':''}">${n+1}. ${t(x[key])}</li>`).join('')+'</ol>';
+const code=(s,hl)=>s?'<pre>'+String(s).split('\n').map((l,n)=>`<i class="${!hl||hl.includes(n+1)?'on':''}">${t(l)||' '}</i>`).join('')+'</pre>':'';
+const R={
+intro:d=>['big',`<div><h2>${t(d.heading)}</h2><p>${t(d.summary)}</p></div><ol>${d.goals.map((g,n)=>`<li class="on${hid(n<d.beat)}">${t(g)}</li>`).join('')}</ol>`,'two big'],
+concept:d=>['',`<div>${d.paragraphs.map((x,n)=>`<p class="${hid(n<=d.beat)}">${t(x)}</p>`).join('')}</div><div><h2>Key points</h2><ol>${d.points.map((x,n)=>`<li class="on${hid(n<=d.beat)}">${t(x)}</li>`).join('')}</ol></div>`,'two'],
+code:d=>{const s=d.notes[Math.min(d.beat|0,d.notes.length-1)];return['',`<div>${code(d.code,s.lines)}</div><div><h2>${t(s.title)}</h2><p>${t(s.text)}</p></div>`,'two']},
+how:d=>{const i=d.active|0,s=d.steps[i];return['',rail(d.steps,i,'title')+`<div><h2>${t(s.title)}</h2><p>${t(s.desc)}</p>${code(s.code)}</div>`,'split']},
+gp:d=>{const i=d.step|0,s=d.steps[i],h=s.hints||{};return['',rail(d.steps,i,'label')+`<div><h2>${t(s.label)}</h2><p>${t(h[o.teacher]||h.guide)}</p>${code(s.code)}</div>`,'split']},
+dbg:d=>{const i=d.stage|0,s=d.stages[i];return['',rail(d.stages,i,'name')+`<div><h2>${t(s.name)}</h2><p>${t(s.desc)}</p>${i?code((d.evidence||[]).map(l=>l.replace(/^[!+#]/,'')).join('\n')):''}</div>`,'split']},
+kc:d=>{const b=d.beat|0,n=d.options.length,a=b>n;return['',`<div><h2>${t(d.question)}</h2><p class="${hid(a)}">${t(d.explanation)}</p></div><div>${d.options.map((x,k)=>`<div class="opt${hid(k<b)}${a?(x.correct?' ok':' no'):''}">${'ABCDEF'[k]}. ${t(x.label)}${a&&x.correct?' ✓':''}</div>`).join('')}</div>`,'two']},
+recap:d=>['',d.items.map((x,n)=>`<div class="${hid(n<=d.beat)}"><h2>${t(x.text)}</h2><p>${t(x.sub)}</p></div>`).join(''),'two'],
+mis:d=>{const b=d.beat|0,col=(x,on)=>`<div class="${hid(on)}"><h2>${t(x.head)}</h2><p>${t(x.body)}</p>${code(x.code)}</div>`;return['',col(d.wrong,b>0)+col(d.right,b>1)+`<p class="${hid(b>2)}" style="grid-column:1/-1">${t(d.reason)}</p>`,'two']}
+};
+const D={
+intro:{title:'Lesson 1',label:'Introduction',heading:'How a web page reaches your screen',summary:'In this lesson you will build your first page and learn what happens each time a browser loads it.',goals:['Explain what a browser and a server do','Create a project folder','Write and view an HTML page'],narration:'Here is what you will be able to do by the end.'},
+concept:{title:'Requests and responses',label:'Concept',paragraphs:['When you type an address, your **browser** sends a request across the network to a computer called a **server**.','The server finds the file you asked for and sends back a response. The browser reads it and draws the page.','A page often needs more files, such as images and styles. The browser requests each one separately.'],points:['The browser asks','The server answers','Each file is its own request'],narration:'Every page load is a conversation between two computers.'},
+code:{title:'Reading an HTML page',label:'Code walkthrough',code:'<!doctype html>\n<html>\n  <head>\n    <title>My portfolio</title>\n  </head>\n  <body>\n    <h1>Hello</h1>\n  </body>\n</html>',notes:[{title:'The document type',text:'The first line tells the browser to read this as modern HTML.',lines:[1]},{title:'The head',text:'Information about the page goes here. The title appears on the browser tab.',lines:[3,4,5]},{title:'The body',text:'Everything the visitor sees on the page goes inside the body.',lines:[6,7,8]}]},
+how:{title:'Create your project folder',label:'Instructions',steps:[{title:'Open the terminal',desc:'In VS Code choose Terminal, then New Terminal.'},{title:'Create the folder',desc:'Type the command and press Enter. No message means it worked.',code:'mkdir codelaunch-site'},{title:'Move into it',desc:'Change directory, then print where you are.',code:'cd codelaunch-site\npwd'}]},
+gp:{title:'Build the portfolio page',label:'Guided practice',steps:[{label:'Create index.html',hints:{guide:'Right-click the project folder, choose New File and name it `index.html`.',coach:'Your turn. Create the file now.',challenger:'Before you start: why is this file usually called index?'}},{label:'Write the skeleton',code:'<!doctype html>\n<html>\n<head></head>\n<body></body>\n</html>',hints:{guide:'Type the doctype, then the html, head and body tags.'}},{label:'Save and view',hints:{guide:'Press **Ctrl+S**, then open the file in your browser.'}}]},
+dbg:{title:'The image does not appear',label:'Debugging',stages:[{name:'Observe',desc:'The browser shows a broken image icon, but there is no message on the page.'},{name:'Gather evidence',desc:'Open DevTools, choose Network, reload and find the image request.'},{name:'Form one idea',desc:'The path in `src` may not match where the file really is.'},{name:'Fix and retest',desc:'Correct the path and reload. The request should now show 200.'}],evidence:['!404  GET  /images/me.jpg','+200  GET  /index.html']},
+kc:{title:'Check your understanding',label:'Quiz',question:'Where should you look first in a JavaScript error?',options:[{label:'The error type and message',correct:true},{label:'The longest line'},{label:'The browser version'}],explanation:'The message says what went wrong. Then find the first line in the trace that points to your own file.'},
+mis:{title:'Why did my CSS change not show?',label:'Common mistake',wrong:{head:'What often happens',body:'You edit the file and reload the browser without saving.',code:'h1 { color: red }\n/* not saved */'},right:{head:'What to do instead',body:'Save first, then reload.',code:'1. Edit\n2. Ctrl+S\n3. Reload'},reason:'The browser reads the file on disk, so unsaved changes are invisible to it.'},
+recap:{title:'What you learned',label:'Recap',items:[{text:'Browsers and servers',sub:'The browser requests files and the server sends them.'},{text:'The terminal',sub:'`mkdir` makes a folder and `cd` moves into it.'},{text:'HTML structure',sub:'The head holds information and the body holds content.'},{text:'Saving',sub:'The browser only sees what you have saved.'}]}};
+const beat={intro:'beat',concept:'beat',code:'beat',how:'active',gp:'step',dbg:'stage',kc:'beat',mis:'beat',recap:'beat'};
+const last={intro:d=>d.goals.length,concept:d=>d.paragraphs.length-1,code:d=>d.notes.length-1,how:d=>d.steps.length-1,gp:d=>d.steps.length-1,dbg:d=>d.stages.length-1,kc:d=>d.options.length+1,mis:()=>3,recap:d=>d.items.length-1};
+
+const html=(k,d,b)=>{d[beat[k]]=b;const [,body,cls]=R[k](d),x=document.createElement('div');
+ x.innerHTML=`<h1>${t(d.title)}</h1><main class="${cls}">${body}</main>`;
+ const m=x.lastChild,all=s=>m.querySelectorAll(s),
+ el={intro:all('li')[b-1],concept:all('p')[b],kc:m.querySelector('.ok'),mis:b==3?all(':scope>p')[0]:all(':scope>div')[b-1],recap:all(':scope>div')[b]}[k]||all('li')[b];
+ el&&el.classList.add('gold');return x.innerHTML};
+const prev=step;step=async function(h,s){if(s.lv==null)return prev(h,s);
+ await h.go('xw');$('xt').textContent='Lesson';$('xb').innerHTML='<div class="lv">'+s.lv+'</div>';
+ const f=$('xb').firstChild,m=f.querySelector('main');let z=1;while(m.scrollHeight>m.clientHeight+1&&z>.75)f.style.setProperty('--z',z-=.025);
+ const rest=Object.assign({},s);delete rest.lv;delete rest.fresh;delete rest.intro;return prev(h,rest)};
+const say={intro:'Here is what you will be able to do.',concept:'Read the idea with me.',code:'Read the code one part at a time.',how:'Follow each instruction in order.',gp:'Now build it with me.',dbg:'Find the fault one stage at a time.',kc:'Think of your answer first.',mis:'Here is a common mistake.',recap:'These are the ideas to keep.'};
+for(const k in R){const sample=Object.assign({},D[k]),title=sample.title;delete sample.title;delete sample.label;delete sample.narration;
+ T('lv-'+k,'Video: '+D[k].label,'Video layouts',[['title','Heading','text',title],['json','Content (keep the quotes and brackets)','code',JSON.stringify(sample,null,1)],SAY(say[k])],
+ d=>{const c=Object.assign(JSON.parse(d.json),{title:d.title}),st=[];for(let b=0,n=last[k](c);b<=n;b++)st.push({lv:html(k,c,b),w:1800});return voice(d,st)})}
+})();
+
 /* ================= STUDIO UI ================= */
 var sel=null,mine=[],group="All",KEY="lessonTemplates.v1";
 try{mine=JSON.parse(localStorage.getItem(KEY)||"[]").filter(s=>TPL_MAP[s.tpl])}catch(e){mine=[]}
@@ -3061,8 +3139,14 @@ I("intro-predict","Intro: question and predict",[["tag","Small label","text","PR
 TPL_LIST.unshift(...TPL_LIST.splice(before));
 var hideHero=()=>{$("hero").className="";$("hero").innerHTML=""};
 var _step3=step;step=async function(h,s){if(s.fresh||s.win||s.card||s.qz)hideHero();
- if(s.hero){var e=$("hero");e.innerHTML=s.hero.h;e.className="on "+s.hero.c;var z=100;e.style.fontSize=z+"%";while(z>25&&e.scrollHeight>e.clientHeight+2)e.style.fontSize=(z-=5)+"%";dzFit(e)}
- return _step3(h,s)};
+ var e;
+ if(s.hero){e=$("hero");e.innerHTML=s.hero.h;e.className="on "+s.hero.c;var z=100;e.style.fontSize=z+"%";while(z>25&&e.scrollHeight>e.clientHeight+2)e.style.fontSize=(z-=5)+"%";dzFit(e)}
+ await _step3(h,s);
+ // The capture clock can finish a short beat before the browser's CSS
+ // animation timeline has painted its last frame.  Commit the final hero
+ // state after the narrated hold so no title/objective text is cut off.
+ if(s.hero&&e){e.querySelectorAll(".hw").forEach(x=>{x.style.animationDelay="0s";x.style.opacity="1";x.style.transform="none"});e.querySelectorAll("i").forEach(x=>x.style.opacity="1")}
+};
 var _play3=play;play=function(n){hideHero();return _play3(n)};
 
 /* ================= SCENE DESIGNS: VS Code tour, split-screen hook, path tree, countdown card =================
@@ -3320,7 +3404,6 @@ try{mine=JSON.parse(localStorage.getItem(KEY)||"[]").filter(s=>TPL_MAP[s.tpl])}c
 lesson();
 if(sel)fill(Object.assign(defaults(sel),editing>=0?mine[editing].data:{}));
 groups();tiles();
-if($("boot")){try{var B0=JSON.parse($("boot").textContent);$("ltitle").value=B0.title;mine=B0.scenes;lesson();setL(B0);play(0)}catch(e){note("Saved lesson could not be loaded")}}
 
 /* ================= v2: fitting, icon pickers, format toolbar ================= */
 function dzFit(root){var f=(t,b,min,lh)=>{if(!t||!b)return;var fs=parseFloat(getComputedStyle(t).fontSize)||16;min=min||9;
@@ -3357,12 +3440,9 @@ function dfExtra(bar,page,changed){var rng=null;["keyup","mouseup","focusout"].f
 
 /* ===== Design stage engine (Part 1 integration contract) ===== */
 var DZ={map:{},
- hide(){var z=$("dz");z.classList.remove("visible");setTimeout(()=>{z.hidden=true;z.innerHTML=""},420)},
+  hide(){var z=$("dz");z.classList.remove("visible");clearTimeout(z._hideTimer);z._hideTimer=setTimeout(()=>{z.hidden=true;z.innerHTML=""},420)},
  mount(id,fills){var def=DZ.map[id],t=$(id.replace(/-/g,""));if(!def||!t)throw new Error("Unknown design: "+id);
-  var z=$("dz");z.innerHTML="";z.appendChild(t.content.cloneNode(true));z.hidden=false;
-  z.classList.remove("visible");
-  z.offsetWidth;/* force reflow */
-  requestAnimationFrame(()=>z.classList.add("visible"));
+   var z=$("dz");clearTimeout(z._hideTimer);z.hidden=false;z.innerHTML="";z.appendChild(t.content.cloneNode(true));z.offsetWidth;requestAnimationFrame(()=>z.classList.add("visible"));
   var v={};Object.keys(def.slots).forEach(k=>v[k]=def.slots[k].default);Object.assign(v,fills);
   z.querySelectorAll("[data-list]").forEach(e=>{var m=e.firstElementChild;e.innerHTML="";lines(v[e.dataset.list]).slice(0,6).forEach((x,j)=>{var c=m.cloneNode(true);if(j)c.querySelectorAll("[id]").forEach(q=>q.id+="-"+(j+1));(c.querySelector("[data-item]")||c).textContent=x;c.querySelectorAll("[data-jc]").forEach(q=>q.style.justifyContent=x);e.appendChild(c)})});
   z.querySelectorAll("[data-slot]").forEach(e=>{if(v[e.dataset.slot]!=null)e.textContent=v[e.dataset.slot]});
@@ -3386,27 +3466,14 @@ var _stepDz=step;step=async function(h,s){
  var rest=Object.assign({},s);delete rest.dz;if(rest.hero&&rest.hero.frag)delete rest.hero;
  var say=rest.say;delete rest.say;rest.w=1;
  await _stepDz(h,rest);
- if(z.frag){
-  /* Beat 0: mount the design, then pause 650 ms so the reveal animation
-     is well under way before speech starts.  The learner sees the design
-     appear BEFORE they hear the explanation. */
-  DZ.mount(z.frag,z.fills);
-  DZ.beat(0);
-  await h.sl(650);
- } else {
-  /* Later beats: advance the reveal, then wait 300 ms for the CSS
-     transition to settle before speech catches up. */
-  DZ.beat(z.beat||0);
-  await h.sl(300);
- }
- if(say)await h.say(say);
+  if(z.frag)DZ.mount(z.frag,z.fills);
+ DZ.beat(z.beat||0);
+  if(z.frag)await h.sl(650);else if((z.beat||0)>0)await h.sl(180);
+  if(say)await h.say(say);
  if(z.pause){var r=document.createElement("div");r.className="dz-wait";$("dz").appendChild(r);
   try{for(var k=3;k;k--){r.textContent=k;await h.sl(1000)}}finally{r.remove()}}
- /* Post-speech hold: keep design visible so learner can absorb it.
-    s.w is calibrated as a post-hold (not TTS duration), minimum 250 ms. */
- await h.sl(Math.max(250,s.w||500))
-};
-var _playDz=play;play=function(n){var sc=L&&L.scenes&&L.scenes[Math.max(0,Math.min((L.scenes.length-1),n))];var nextHasDz=sc&&sc.s&&sc.s.length&&sc.s[0].dz;if(!nextHasDz)DZ.hide();return _playDz(n)};
+  await h.sl(Math.max(250,s.w||500))};
+var _playDz=play;play=function(n){var sc=L&&L.scenes&&L.scenes[Math.max(0,Math.min(L.scenes.length-1,n))],nextHasDz=sc&&sc.s&&sc.s.length&&sc.s[0].dz;if(!nextHasDz)DZ.hide();return _playDz(n)};
 DZ.register({"id": "d-01", "name": "D-01 HTTP request and response", "slots": {"url": {"default": "codelaunch.dev"}, "method": {"default": "GET"}, "path": {"default": "/index.html"}, "status": {"default": "200 OK · HTML"}, "render_content": {"default": "Hello World"}}, "beats": [{"i": 0, "el": "d01-url", "say": "You type a web address, and your browser prepares a request.", "pause": false}, {"i": 1, "el": "d01-req", "say": "The browser sends a GET request, asking for a file.", "pause": false}, {"i": 2, "el": "d01-server", "say": "The server receives the request and finds the file.", "pause": false}, {"i": 3, "el": "d01-res", "say": "It sends back status 200, with the HTML.", "pause": false}, {"i": 4, "el": "d01-render", "say": "Your browser reads the HTML and draws the page.", "pause": false}], "lessons": ["L001", "L034", "L036", "L054", "L061", "L020"]});
 DZ.register({"id": "d-02", "name": "D-02 DNS lookup", "slots": {"domain": {"default": "codelaunch.dev"}, "ip": {"default": "104.21.0.1"}}, "beats": [{"i": 0, "el": "d02-step1", "say": "Your browser asks: what is this domain's IP address?", "pause": false}, {"i": 1, "el": "d02-step2", "say": "A DNS resolver takes the question and checks its records.", "pause": false}, {"i": 2, "el": "d02-step3", "say": "The authoritative DNS server answers with the IP address.", "pause": false}, {"i": 3, "el": "d02-step4", "say": "Now the browser can connect to that address using HTTPS.", "pause": false}], "lessons": ["L020", "L080"]});
 DZ.register({"id": "d-03", "name": "D-03 HTML skeleton", "slots": {"title_text": {"default": "My Portfolio"}, "body_elements": {"type": "lines", "default": ["<h1> heading", "<p> paragraph", "<img> image"]}}, "beats": [{"i": 0, "el": "d03-html", "say": "One html element wraps the whole document.", "pause": false}, {"i": 1, "el": "d03-head", "say": "The head holds information about the page, not its content.", "pause": false}, {"i": 2, "el": "d03-title-chip", "say": "The title in the head names the browser tab.", "pause": false}, {"i": 3, "el": "d03-body", "say": "The body holds what users see on screen.", "pause": false}, {"i": 4, "el": "d03-body-chips", "say": "Headings, paragraphs and images all go inside the body.", "pause": false}, {"i": 5, "el": "d03-labels", "say": "Remember: head describes the page; body shows it.", "pause": false}], "lessons": ["L002", "L006", "L009"]});
@@ -3569,6 +3636,627 @@ DZ.register({"id": "d-65", "name": "D-65 JOIN Venn circles with result", "lesson
 DZ.register({"id": "d-66", "name": "D-66 Network timing waterfall", "lessons": ["L005", "L034", "L090"], "slots": {}, "beats": [{"i": 0, "el": "d66-panel", "say": "Each row in the Network panel is one request. The bar on the right shows when it started and where its time went.", "pause": false}, {"i": 1, "el": "d66-row1", "say": "index.html has a long grey segment. That is waiting for the server's first byte, and it is the most common bottleneck.", "pause": false}, {"i": 2, "el": "d66-row2", "say": "style.css is quick. It reuses the open connection, so the DNS and connect segments are missing.", "pause": false}, {"i": 3, "el": "d66-row3", "say": "photo.jpg returned 404. Its bar stops after the wait segment, because the server sent an error and no file.", "pause": false}, {"i": 4, "el": "d66-legend", "say": "Each colour is a phase. Purple is DNS, blue is connecting, grey is waiting for the server, amber is downloading. Knowing the phase tells you what to fix.", "pause": false}]});
 Object.keys(DZ.map).filter(id=>/^d-(26|53|57|58|31|42|51|55|56|28|33|34|35|36|61|62|38|43)$/.test(id)).forEach(id=>{DZFIX[id]=(z,v)=>z.querySelectorAll("pre[data-slot]").forEach(e=>{var x=v[e.dataset.slot];e.textContent=(Array.isArray(x)?x.join("\n"):String(x)).replace(/»/g,"    ")})});
 tiles();groups();
+/* ================= LIBRARY: numbered, grouped, every template editable ================= */
+const ORDER=['Intro & titles','Video layouts','Scene designs','Pages','Code & terminals','Browser & DevTools','Diagrams','Web concepts','Programming concepts','Data, backend & security','Databases','React & full stack','Engineering & delivery','Tool windows','CodeLaunch designs'];
+const rank=t=>{const i=ORDER.indexOf(t.group);return i<0?99:i};
+TPL_LIST.sort((a,b)=>rank(a)-rank(b));
+TPL_LIST.forEach((t,i)=>t.no=String(i+1).padStart(3,'0'));
+/* templates with fixed wording get an editable list of the words they show */
+TPL_LIST.filter(t=>!t.f.some(f=>f[0]!='heading'&&f[0]!='say')).forEach(t=>{
+ const make=t.make,re=/>([^<>]*[A-Za-z][^<>]*)</g,css=/[{}]/;
+ const walk=(x,fn)=>typeof x=='string'?fn(x):Array.isArray(x)?x.map(y=>walk(y,fn)):x&&typeof x=='object'?Object.fromEntries(Object.entries(x).map(([k,y])=>[k,k=='say'?y:walk(y,fn)])):x;
+ const found=[];walk(make(defaults(t)),s=>{for(const m of s.matchAll(re)){const w=m[1].trim();if(!css.test(w)&&!found.includes(w))found.push(w)}return s});
+ if(!found.length)return;
+ t.f.unshift(['words','Words on screen (change a line, keep the line order)','lines',found]);
+ t.make=d=>{const n=lines(d.words);return walk(make(d),s=>s.replace(re,(all,w)=>{const i=found.indexOf(w.trim());return i<0||n[i]==null||n[i]==found[i]?all:'>'+w.replace(w.trim(),()=>X(n[i]))+'<'}))}});
+
+const textNodes=root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),out=[];let n;while(n=w.nextNode())if(!n.parentNode.closest?.('style,script')&&/[A-Za-z]/.test(n.nodeValue))out.push(n);return out};
+TPL_LIST.filter(t=>!t.f.some(f=>f[0]!='heading'&&f[0]!='say')).forEach(t=>{const src=$(t.id.replace(/-/g,''));if(!src||!DZ.map[t.id])return;
+ const found=[...new Set(textNodes(src.content||src).map(n=>n.nodeValue.trim()))],make=t.make;
+ t.f.unshift(['words','Words on screen (change a line, keep the line order)','lines',found]);
+ t.make=d=>{const st=make(d),n=lines(d.words);if(st[0].dz)st[0].dz.fills=Object.assign({},st[0].dz.fills,{_swap:found.map((w,i)=>[w,n[i]]).filter(x=>x[1]!=null&&x[0]!=x[1])});return st}});
+const mountPrev=DZ.mount;DZ.mount=function(id,fills){mountPrev.call(DZ,id,fills);const m=new Map((fills&&fills._swap)||[]);if(m.size)textNodes($('screen')).forEach(n=>{const w=n.nodeValue.trim();if(m.has(w))n.nodeValue=n.nodeValue.replace(w,()=>m.get(w))})};
+tiles=function(){const q=$('find').value.toLowerCase().trim(),box=$('tiles');box.innerHTML='';
+ const list=TPL_LIST.filter(t=>(group=='All'||t.group==group)&&(t.no+' '+t.name+' '+t.group).toLowerCase().includes(q));
+ let head='';for(const t of list){
+  if(t.group!=head){head=t.group;box.appendChild(el('h3',{className:'ghead',textContent:head+' ('+list.filter(x=>x.group==head).length+')'}))}
+  const b=el('button',{className:'tile'+(sel==t?' on':''),type:'button'},[el('small',{textContent:t.no}),el('span',{textContent:t.name.replace(/^(Page|Video|Intro): (.)/,(m,a,c)=>c.toUpperCase())})]);
+  b.dataset.id=t.id;b.onclick=()=>pick(t.id,true);box.appendChild(b)}
+ $('count').textContent=list.length+' of '+TPL_LIST.length+' templates'};
+groups=function(){$('groups').innerHTML='';['All',...new Set(TPL_LIST.map(t=>t.group))].forEach(g=>{const n=g=='All'?TPL_LIST.length:TPL_LIST.filter(t=>t.group==g).length,
+ b=el('button',{type:'button',textContent:g+' ('+n+')',className:g==group?'on':''});b.onclick=()=>{group=g;groups();tiles();$('tiles').scrollTop=0};$('groups').appendChild(b)})};
+groups();tiles();
+/* ================= LIVE DESIGNS: realistic, animated versions of selected templates =================
+   LV(id, fields, narration, view(d) -> html, [beat functions]). Every field stays editable. */
+(function(){
+var css=`
+#lv{position:absolute;inset:0;overflow:hidden;color:#202124;font:15px/1.45 "Segoe UI",Inter,Arial,sans-serif;text-align:left;background:radial-gradient(circle at 15% 15%,#2b8fbf66,transparent 45%),linear-gradient(135deg,#0B3A6F,#1B6CA8 55%,#14537f)}
+#lv *{box-sizing:border-box;margin:0;padding:0}
+#lv b,#lv strong{font-weight:700}
+#lv .mono,#lv pre,#lv code,#lv .ed,#lv .tm{font-family:"JetBrains Mono","Cascadia Code",Consolas,"DejaVu Sans Mono",monospace}
+#lv .w_{position:absolute;display:flex;flex-direction:column;border-radius:10px;overflow:hidden;box-shadow:0 18px 50px #0008,0 0 0 1px #0004;background:#fff;transition:left .8s,top .8s,width .9s,height .8s,opacity .4s,transform .4s}
+#lv .tbar{height:36px;flex:none;display:flex;align-items:center;gap:10px;padding:0 0 0 12px;font-size:13px;background:#323233;color:#ccc;white-space:nowrap}
+#lv .tbar .wc{margin-left:auto;display:flex;height:100%}#lv .wc i{width:44px;display:grid;place-items:center;font-style:normal;font-size:12px}
+#lv .strip{height:40px;flex:none;display:flex;align-items:flex-end;background:#DEE1E6;padding:0 0 0 10px}
+#lv .ctab{height:32px;min-width:220px;max-width:280px;background:#fff;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12.5px;white-space:nowrap;overflow:hidden}
+#lv .ctab u{width:14px;height:14px;border-radius:4px;background:#1a73e8;flex:none;text-decoration:none}
+#lv .strip .wc{margin-left:auto;align-self:stretch;display:flex;color:#444}
+#lv .bar{height:42px;flex:none;display:flex;align-items:center;gap:14px;padding:0 14px;border-bottom:1px solid #dadce0;color:#5f6368;font-size:17px;background:#fff}
+#lv .url{flex:1;height:30px;border-radius:16px;background:#f1f3f4;display:flex;align-items:center;gap:8px;padding:0 14px;font-size:13.5px;color:#202124;white-space:nowrap;overflow:hidden}
+#lv .load{position:absolute;left:0;top:81px;height:3px;width:0;background:#1a73e8;z-index:3}#lv .load.go{width:100%;transition:width 1s ease-out}
+#lv .view{flex:1;position:relative;overflow:hidden;background:#fff}
+#lv .vs{flex:1;display:flex;min-height:0;background:#1E1E1E;color:#d4d4d4}
+#lv .act{width:46px;background:#333;display:flex;flex-direction:column;align-items:center;padding-top:10px;gap:18px;color:#858585;font-size:19px;flex:none}#lv .act i{font-style:normal}#lv .act i:first-child{color:#fff}
+#lv .side{width:200px;background:#252526;flex:none;font-size:13.5px;color:#ccc;overflow:hidden}#lv .side h5{font-size:11px;letter-spacing:.08em;padding:10px 16px 6px;color:#bbb;font-weight:500}
+#lv .fi{display:flex;gap:7px;align-items:center;padding:3px 12px 3px 18px;white-space:nowrap;transition:background .3s,opacity .4s,max-height .4s}#lv .fi.sel{background:#37373D;color:#fff}
+#lv .col{flex:1;display:flex;flex-direction:column;min-width:0}
+#lv .tabs{height:36px;background:#252526;display:flex;flex:none}#lv .tab{padding:0 16px;display:flex;align-items:center;gap:8px;font-size:13px;color:#969696;border-right:1px solid #1e1e1e;white-space:nowrap}#lv .tab.on{background:#1E1E1E;color:#fff}
+#lv .ed{display:block;flex:1;font-size:16px;line-height:27px;padding:8px 0;overflow:hidden;position:relative}
+#lv .ln{display:flex;white-space:pre;height:27px;position:relative;transition:background .3s}#lv .ln>u{width:46px;text-align:right;padding-right:14px;color:#6e7681;text-decoration:none;flex:none}#lv .ln.hi{background:#ffffff14;box-shadow:inset 3px 0 #e2c08d}#lv .ln.bad{background:#f4877122;box-shadow:inset 3px 0 #f48771}
+#lv .k{color:#c586c0}#lv .s{color:#ce9178}#lv .n{color:#b5cea8}#lv .f{color:#dcdcaa}#lv .c{color:#6a9955}#lv .t{color:#569cd6}#lv .a{color:#9cdcfe}
+#lv .pn{border-top:1px solid #444;background:#1E1E1E;flex:none;display:flex;flex-direction:column;min-height:0}
+#lv .ph{display:flex;gap:20px;padding:7px 16px 4px;font-size:11.5px;color:#999;text-transform:uppercase}#lv .ph b{color:#fff;border-bottom:1px solid #e7e7e7;font-weight:500}
+#lv .tm{font-size:14.5px;line-height:23px;padding:6px 16px;overflow:hidden;color:#ccc;flex:1;white-space:pre-wrap;word-break:break-word}
+#lv .tm .p{color:#4ec9b0}#lv .tm .t-g{color:#89d185}#lv .tm .t-r{color:#f48771}#lv .tm .y{color:#e2c08d}#lv .tm .d{color:#808080}
+#lv .st{height:24px;flex:none;background:#007ACC;color:#fff;display:flex;gap:18px;align-items:center;padding:0 12px;font-size:12px;white-space:nowrap}
+#lv .caret_{display:inline-block;width:2px;height:1.1em;background:currentColor;vertical-align:text-bottom;animation:lvb 1s steps(1) infinite}@keyframes lvb{50%{opacity:0}}
+#lv .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:36px;padding:0 18px;border-radius:6px;background:#1a73e8;color:#fff;font-weight:600;font-size:14px;border:1px solid #0000;transition:transform .15s,filter .15s,background .3s;white-space:nowrap}
+#lv .btn.press{transform:scale(.94);filter:brightness(.85)}#lv .btn.g{background:#1f883d}#lv .btn.w{background:#fff;color:#24292f;border-color:#d0d7de}#lv .btn.red{background:#d93025}
+#lv .inp{height:36px;border:1px solid #c7ccd1;border-radius:6px;display:flex;align-items:center;padding:0 11px;background:#fff;color:#202124;font-size:14px;white-space:pre;overflow:hidden;transition:box-shadow .2s,border-color .2s}
+#lv .inp.focus{border-color:#1a73e8;box-shadow:0 0 0 3px #1a73e833}#lv .lbl{font-size:13px;font-weight:600;margin:12px 0 5px;display:block}
+#lv table{border-collapse:collapse;width:100%}#lv th{background:#f6f8fa;text-align:left;font-size:12.5px;color:#57606a}#lv th,#lv td{border:1px solid #d8dee4;padding:6px 10px;white-space:nowrap;transition:background .3s,color .3s,opacity .4s}
+#lv .hide{opacity:0!important;pointer-events:none}#lv .gone{display:none!important}
+#lv .pop{animation:lvp .45s cubic-bezier(.2,1.4,.4,1) both}@keyframes lvp{from{opacity:0;transform:translateY(10px) scale(.92)}}
+#lv .shake{animation:lvs .45s}@keyframes lvs{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+#lv .spin{width:34px;height:34px;border-radius:50%;border:4px solid #1a73e833;border-top-color:#1a73e8;animation:lvr .8s linear infinite}@keyframes lvr{to{transform:rotate(360deg)}}
+#lv .sk{border-radius:6px;background:linear-gradient(90deg,#eceff1 25%,#f8f9fa 40%,#eceff1 55%);background-size:300% 100%;animation:lvk 1.2s linear infinite}@keyframes lvk{from{background-position:100% 0}to{background-position:0 0}}
+#lv .pkt{position:absolute;z-index:9;padding:7px 14px;border-radius:18px;background:#fbbc04;color:#202124;font:700 13px "JetBrains Mono",Consolas,monospace;box-shadow:0 4px 14px #0007;white-space:nowrap;transition:left .9s ease-in-out,top .9s ease-in-out;transform:translate(-50%,-50%)}
+#lv .toast{position:absolute;z-index:8;padding:11px 18px;border-radius:8px;background:#323232;color:#fff;font-size:14px;box-shadow:0 8px 24px #0006}
+#lv .card{background:#fff;border-radius:10px;box-shadow:0 12px 34px #0006;overflow:hidden}
+`;
+/* kept in a shadow root so the app's own ids and class names can never restyle these designs, or the reverse */
+var host=document.getElementById("lvhost")||document.createElement("div");host.id="lvhost";host.style.cssText="position:absolute;left:0;top:0;right:0;bottom:48px;z-index:56;display:none";$("screen").insertBefore(host,$("task"));
+var root=host.shadowRoot||host.attachShadow({mode:"open"});root.innerHTML="<style>"+css+"</style><div id='lv'></div>";var box=root.getElementById("lv");
+
+var WC='<span class="wc"><i>—</i><i>▢</i><i>✕</i></span>',
+pos=g=>"left:"+g[0]+"px;top:"+g[1]+"px;width:"+g[2]+"px;height:"+g[3]+"px";
+var U={
+ pos:pos,
+ /* syntax colouring for js, python, sql and html */
+ hl:function(src){var re=/(<\/?[A-Za-z][\w-]*|\/?>)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)|((?:\/\/|#\s|--\s).*$)|\b(const|let|var|function|return|if|else|elif|for|in|of|await|async|try|catch|except|finally|throw|raise|new|with|as|def|class|import|from|SELECT|FROM|WHERE|ORDER BY|UPDATE|SET|INSERT|INTO|VALUES|DELETE|BEGIN|COMMIT|ROLLBACK|CREATE|INDEX|ON|True|False|None|true|false|null)\b|\b(\d+(?:\.\d+)?)\b|([A-Za-z_]\w*)(?=\()/g,out="",i=0,m;src=String(src);
+  while((m=re.exec(src))){out+=X(src.slice(i,m.index));out+='<span class="'+(m[1]?"t":m[2]?"s":m[3]?"c":m[4]?"k":m[5]?"n":"f")+'">'+X(m[0])+"</span>";i=re.lastIndex}return out+X(src.slice(i))},
+ code:function(list,cls){return list.map((l,i)=>'<div class="ln'+(cls?" "+cls:"")+'" data-l="'+(i+1)+'"><u>'+(i+1)+"</u><span>"+U.hl(String(l).replace(/»/g,"    "))+"</span></div>").join("")},
+ /* a desktop window with a plain title bar */
+ win:function(g,title,body,o){o=o||{};return'<div class="w_ '+(o.cls||"")+'" style="'+pos(g)+";"+(o.style||"")+'"><div class="tbar" style="'+(o.bar||"")+'">'+title+WC+'</div><div class="view" style="'+(o.view||"")+'">'+body+"</div></div>"},
+ chrome:function(g,tab,url,body,o){o=o||{};return'<div class="w_ '+(o.cls||"")+'" style="'+pos(g)+'"><div class="strip"><div class="ctab"><u style="'+(o.icon?"background:"+o.icon:"")+'"></u><span class="tt">'+X(tab)+"</span></div>"+WC+'</div><div class="bar"><span>←</span><span>→</span><span>⟳</span><div class="url">'+(o.lock===0?"ⓘ":"🔒")+' <span class="u">'+X(url)+'</span></div><span>☆</span><span>⋮</span></div><i class="load"></i><div class="view">'+body+"</div></div>"},
+ /* VS Code: o={g,title,files:[[name,icon,indent]],tabs:[names],code:html,panel:html,ph:px,lang} */
+ vscode:function(o){return'<div class="w_ '+(o.cls||"")+'" style="'+pos(o.g)+'"><div class="tbar">▚ &nbsp;File&nbsp; Edit&nbsp; Selection&nbsp; View&nbsp; Run&nbsp; Terminal<span style="margin:0 auto;color:#999">'+X(o.title||"Visual Studio Code")+"</span>"+WC+'</div><div class="vs"><div class="act"><i>🗎</i><i>⌕</i><i>⑂</i><i>▷</i><i>⊞</i></div>'
+  +(o.files?'<div class="side"><h5>EXPLORER</h5>'+o.files.map((f,i)=>'<div class="fi'+(f[3]?" "+f[3]:"")+'" style="padding-left:'+(14+(f[2]||0)*14)+'px">'+f[1]+" <span>"+X(f[0])+"</span></div>").join("")+"</div>":"")
+  +'<div class="col"><div class="tabs">'+(o.tabs||[]).map((t,i)=>'<div class="tab'+(i==0?" on":"")+'">'+U.ico(t)+" "+X(t)+"</div>").join("")+'</div><div class="ed">'+(o.code||"")+"</div>"+(o.panel!=null?'<div class="pn" style="height:'+(o.ph||180)+'px">'+o.panel+"</div>":"")+'</div></div><div class="st"><span>⑂ main</span><span class="stm">ⓧ 0 ⚠ 0</span><span style="margin-left:auto">UTF-8</span><span>'+(o.lang||"")+"</span></div></div>"},
+ term:function(extra){return'<div class="ph"><span>Problems</span><span>Output</span><b>Terminal</b></div><div class="tm">'+(extra||"")+"</div>"},
+ ico:function(n){var e=String(n).split(".").pop(),m={html:["‹›","#e37933"],css:["#","#519aba"],js:["JS","#cbcb41"],py:["PY","#519aba"],txt:["≡","#ccc"],md:["M↓","#519aba"],json:["{}","#cbcb41"]}[e]||["▸","#c09553"];return'<span style="color:'+m[1]+';font:700 11px monospace">'+m[0]+"</span>"}
+};
+
+var token=0;
+function api(h){var q=s=>typeof s=="string"?box.querySelector(s):s;
+ var a={h:h,q:q,all:s=>[...box.querySelectorAll(s)],wait:ms=>h.sl(ms),
+  cls:(s,c)=>{var e=q(s);if(e)e.classList.add(c||"on");return e},uncls:(s,c)=>{var e=q(s);if(e)e.classList.remove(c)},
+  show:s=>{var e=q(s);if(e){e.classList.remove("hide","gone");e.classList.add("pop")}return e},
+  hide:s=>{var e=q(s);if(e)e.classList.add("gone")},
+  html:(s,v)=>{var e=q(s);if(e)e.innerHTML=v;return e},text:(s,v)=>{var e=q(s);if(e)e.textContent=v;return e},
+  css:(s,v)=>{var e=q(s);if(e)e.style.cssText+=";"+v;return e},
+  hi:(list,cls)=>{a.all(".ln").forEach(e=>e.classList.remove("hi","bad"));[].concat(list||[]).forEach(n=>{var e=box.querySelector('.ln[data-l="'+n+'"]');if(e)e.classList.add(cls||"hi")})},
+  to:async s=>{var e=q(s);if(e)await h.mv(e)},
+  click:async s=>{var e=q(s);if(!e)return;await h.mv(e);await h.click();e.classList.add("press");await h.sl(160);e.classList.remove("press")},
+  type:async(s,text,ms)=>{var e=q(s);if(!e)return;e.classList.add("focus");var c=Array.from(String(text));for(var i=1;i<=c.length;i++){e.textContent=c.slice(0,i).join("");await h.sl(ms||40)}e.classList.remove("focus")},
+  /* terminal: type a command, then print output lines [class,text] */
+  cmd:async(s,prompt,command,out)=>{var t=q(s);if(!t)return;var l=document.createElement("div");l.innerHTML='<span class="p">'+X(prompt)+'</span> <span></span><i class="caret_"></i>';t.appendChild(l);var sp=l.children[1];
+   for(var i=1;i<=command.length;i++){sp.textContent=command.slice(0,i);await h.sl(34)}l.lastChild.remove();await h.sl(260);
+   for(const o of out||[]){a.line(t,o[1],o[0]);await h.sl(230)}t.scrollTop=1e6},
+  line:(s,text,cls)=>{var t=q(s);if(!t)return;var l=document.createElement("div");l.className="pop"+(cls?(cls=="r"||cls=="g"?" t-":" ")+cls:"");l.textContent=text;t.appendChild(l);t.scrollTop=1e6;return l},
+  add:(s,html)=>{var t=q(s);if(!t)return;t.insertAdjacentHTML("beforeend",html);var e=t.lastElementChild;e.classList.add("pop");return e},
+  /* a labelled packet that travels from one element to another */
+  fly:async(from,to,label,color)=>{var f=q(from),t=q(to);if(!f||!t)return;var A=rect(f),B=rect(t),p=document.createElement("div");p.className="pkt";p.textContent=label;if(color)p.style.background=color,p.style.color="#fff";p.style.left=A.x+A.w/2+"px";p.style.top=A.y+A.h/2+"px";box.appendChild(p);p.offsetWidth;await h.sl(60);p.style.left=B.x+B.w/2+"px";p.style.top=B.y+B.h/2+"px";await h.sl(1000);p.remove()},
+  load:async()=>{var l=box.querySelector(".load");if(!l)return;l.classList.remove("go");l.offsetWidth;l.classList.add("go");await h.sl(900);l.classList.remove("go")}
+ };return a}
+
+var MAP={};
+window.LV=function(id,fields,say,view,beats){var t=TPL_MAP[id];if(!t)return;MAP[id]={view:view,beats:beats};
+ t.f=fields.concat([TITLE,SAY(say)]);
+ t.make=d=>{var n=lines(d.say).map(rich),N=Math.max(beats.length,n.length);return Array.from({length:N},(_,i)=>({rx:{id:id,beat:i,d:d},say:n[i]||"",w:450}))}};
+var _stepLv=step;step=async function(h,s){
+ if(!s.rx){host.style.display="none";box.innerHTML="";return _stepLv(h,s)}
+ var L_=MAP[s.rx.id],i=s.rx.beat;
+ if(i==0){host.style.display="none";box.innerHTML=""}
+ await _stepLv(h,{fresh:s.fresh,intro:s.intro,w:1});
+ var a=api(h),d=s.rx.d;
+ if(i==0){box.innerHTML=L_.view(d,U);host.style.display="block";await h.sl(250)}else host.style.display="block";
+ await Promise.all([s.say?h.say(s.say):0,L_.beats[i]?L_.beats[i](a,d,U):0]);await h.sl(s.w)};
+window.LVU=U;
+})();
+/* ---- tool windows and DevTools ---- */
+(function(){var U=LVU,T_=(v)=>["title","Window title","text",v];
+
+LV("tool-editor",[T_("my-site - Visual Studio Code"),["tabs","File tabs","lines",["index.html","style.css","script.js"]],["code","Code","code",'<h1>Hello</h1>\n<p class="intro">Welcome</p>\n<img src="pic.jpg">'],["problem","Problem message","text","img is missing an alt attribute"],["fix","Fix typed on the image line","text",' alt="My photo"']],
+"Type in the editor on the left and the live preview updates on the right.\nThe Problems panel flags what to fix, with the exact line.\nClick the problem, add the missing attribute, and the warning clears.",
+d=>{var code=String(d.code).split("\n");return U.vscode({g:[24,20,760,632],title:d.title,files:lines(d.tabs).map((f,i)=>[f,U.ico(f),0,i?"":"sel"]),tabs:lines(d.tabs),lang:"HTML",
+ code:code.map((l,i)=>'<div class="ln" data-l="'+(i+1)+'"><u>'+(i+1)+'</u><span class="src"></span></div>').join(""),
+ panel:'<div class="ph"><b>Problems</b><span>Output</span><span>Terminal</span></div><div class="tm" id="pr" style="font-family:inherit"><div class="d">No problems have been detected.</div></div>',ph:170})
+ +U.chrome([800,20,456,632],"Live preview","127.0.0.1:5500/index.html",'<div id="pv" style="padding:26px 30px;font-family:Georgia,serif"></div>',{lock:0})},
+[async(a,d)=>{var code=String(d.code).split("\n"),els=a.all(".src");for(var i=0;i<code.length;i++){a.hi(i+1);for(var k=1;k<=code[i].length;k++){els[i].innerHTML=U.hl(code[i].slice(0,k))+'<i class="caret_"></i>';await a.wait(26)}els[i].innerHTML=U.hl(code[i]);
+   var t=code[i].replace(/<[^>]+>/g,"").trim();if(/<h1/i.test(code[i]))a.add("#pv",'<h1 style="font-size:34px;margin-bottom:14px">'+X(t)+"</h1>");else if(/<img/i.test(code[i]))a.add("#pv",'<div id="img" style="width:260px;height:170px;border:1px solid #bbb;border-radius:4px;background:linear-gradient(#bfe3ff 60%,#7cb342 60%);position:relative;margin-top:14px"><i style="position:absolute;right:34px;top:24px;width:40px;height:40px;border-radius:50%;background:#ffd54f"></i></div>');else if(t)a.add("#pv",'<p style="font-size:18px">'+X(t)+"</p>");await a.wait(250)}},
+ async(a,d)=>{var n=String(d.code).split("\n").findIndex(l=>/<img/i.test(l))+1||1;a.html("#pr",'<div class="pop">⌄ index.html</div><div class="pop" id="pb" style="padding-left:20px"><span class="y">⚠</span> '+X(d.problem)+' <span class="d">HTML [Ln '+n+', Col 1]</span></div>');a.html(".stm","ⓧ 0 ⚠ 1");a.hi(n,"bad")},
+ async(a,d)=>{var code=String(d.code).split("\n"),n=code.findIndex(l=>/<img/i.test(l));if(n<0)n=code.length-1;await a.click("#pb");a.hi(n+1);var el=a.all(".src")[n],base=code[n].replace(/\s*\/?>\s*$/,""),fix=String(d.fix);for(var k=1;k<=fix.length;k++){el.innerHTML=U.hl(base+fix.slice(0,k))+'<i class="caret_"></i>';await a.wait(55)}el.innerHTML=U.hl(base+fix+">");await a.wait(300);a.hi();a.html("#pr",'<div class="t-g pop">✓ No problems have been detected.</div>');a.html(".stm","ⓧ 0 ⚠ 0");var m=a.q("#img");if(m)m.title="alt"}]);
+
+LV("tool-explorer",[T_("my-site - Visual Studio Code"),["folder","Project folder","text","my-site"],["files","Files to create","lines",["index.html","style.css","script.js"]],["dir","Folder to create","text","images"]],
+"The explorer on the left shows the folder, and the terminal sits underneath.\nEach touch command creates a file, and it appears in the explorer at once.\nmkdir makes a folder, and ls proves what is there.",
+d=>U.vscode({g:[110,24,1060,624],title:d.title,files:[["▾ "+d.folder,"📂",0]],tabs:["Welcome"],code:'<div style="display:grid;place-items:center;height:100%;color:#555;font-size:90px">▚</div>',panel:U.term(),ph:340}),
+[async(a,d)=>{await a.cmd(".tm","~/"+d.folder+"$","pwd",[["","/home/learner/"+d.folder]])},
+ async(a,d)=>{for(const f of lines(d.files)){await a.cmd(".tm","~/"+d.folder+"$","touch "+f);a.add(".side",'<div class="fi sel" style="padding-left:30px">'+U.ico(f)+" <span>"+X(f)+"</span></div>");await a.wait(450);a.all(".side .fi").pop().classList.remove("sel")}},
+ async(a,d)=>{await a.cmd(".tm","~/"+d.folder+"$","mkdir "+d.dir);a.add(".side",'<div class="fi sel" style="padding-left:30px">▸ 📁 <span>'+X(d.dir)+"</span></div>");await a.cmd(".tm","~/"+d.folder+"$","ls",[["a",lines(d.files).concat(d.dir).join("   ")]])}]);
+
+LV("tool-git",[T_("learner@lab: ~/my-site"),["repo","Folder","text","my-site"],["file","Changed file","text","index.html"],["msg","Commit message","text","Add navigation"],["hash","Commit id","text","3f2a9c1"]],
+"git status shows what changed. Red means not staged yet.\ngit add stages the file, and status turns it green.\ngit commit saves a snapshot with your message.\ngit log lists the snapshots, newest first.",
+d=>U.win([150,30,980,612],"▣ &nbsp;"+X(d.title),'<div class="tm" style="height:100%;font-size:17px;line-height:27px;padding:16px 20px"></div>',{view:"background:#1b1b1d"}),
+[async(a,d)=>{await a.cmd(".tm","~/"+d.repo+" (main)$","git status",[["","On branch main"],["","Changes not staged for commit:"],["d",'  (use "git add <file>..." to update what will be committed)'],["r","        modified:   "+d.file]])},
+ async(a,d)=>{await a.cmd(".tm","~/"+d.repo+" (main)$","git add "+d.file);await a.cmd(".tm","~/"+d.repo+" (main)$","git status",[["","Changes to be committed:"],["g","        modified:   "+d.file]])},
+ async(a,d)=>{await a.cmd(".tm","~/"+d.repo+" (main)$",'git commit -m "'+d.msg+'"',[["","[main "+d.hash+"] "+d.msg],["",' 1 file changed, 6 insertions(+)']])},
+ async(a,d)=>{await a.cmd(".tm","~/"+d.repo+" (main)$","git log --oneline",[["y",d.hash+" (HEAD -> main) "+d.msg],["y","8b1d7e0 (origin/main) First page"]])}]);
+
+LV("tool-github",[["owner","Owner","text","learner"],["repo","Repository","text","my-site"],["commits","Commits: message | when","rows",["Add navigation | 2 minutes ago","First page | yesterday"]],["readme","README text","area","My portfolio site, built with HTML, CSS and JavaScript."],["live","Live address","text","https://learner.github.io/my-site"]],
+"This is your repository on GitHub: files, the latest commit and the README.\nOpen the commit history to see each saved snapshot.\nIn Settings, Pages gives your site its live address.",
+d=>{var c=rows(d.commits),u="github.com/"+d.owner+"/"+d.repo;return U.chrome([90,14,1100,644],d.owner+"/"+d.repo,u,
+ '<div style="height:100%;font-size:14px;color:#1f2328"><div style="background:#f6f8fa;border-bottom:1px solid #d0d7de;padding:12px 24px 0"><div style="font-size:18px;color:#0969da">◉ &nbsp;'+X(d.owner)+' / <b>'+X(d.repo)+'</b> <span style="border:1px solid #d0d7de;border-radius:12px;font-size:12px;color:#57606a;padding:1px 8px">Public</span></div><div style="display:flex;gap:26px;margin-top:12px"><span id="tc" style="padding-bottom:9px;border-bottom:2px solid #fd8c73;font-weight:600">&lt;&gt; Code</span><span>⊙ Issues</span><span>⇄ Pull requests</span><span>▷ Actions</span><span id="ts" style="padding-bottom:9px">⚙ Settings</span></div></div>'
+ +'<div id="code" style="padding:18px 24px"><div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><span class="btn w">⑂ main ▾</span><span class="btn w" id="hist" style="margin-left:auto">🕘 '+c.length+' Commits</span><span class="btn g">&lt;&gt; Code ▾</span></div>'
+ +'<table><tr><th colspan="3">● <b>'+X(d.owner)+"</b> &nbsp;"+X((c[0]||[""])[0])+"</th></tr>"+["index.html","style.css","script.js","README.md"].map((f,i)=>"<tr><td>🗎 "+f+"</td><td style='color:#57606a'>"+X((c[i%c.length]||[""])[0])+"</td><td style='color:#57606a;text-align:right'>"+X((c[i%c.length]||["",""])[1]||"")+"</td></tr>").join("")+"</table>"
+ +'<div style="border:1px solid #d0d7de;border-radius:6px;margin-top:14px;padding:14px 20px"><b>📖 README</b><h2 style="font-size:26px;border-bottom:1px solid #d8dee4;margin:6px 0 8px">'+X(d.repo)+"</h2><p>"+X(d.readme)+"</p></div></div>"
+ +'<div id="log" class="gone" style="padding:20px 24px"><h3 style="margin-bottom:12px">Commits</h3>'+c.map((r,i)=>'<div class="pop" style="border:1px solid #d0d7de;border-radius:6px;padding:12px 16px;margin-bottom:10px;display:flex;animation-delay:'+i*.2+'s"><div><b>'+X(r[0])+'</b><div style="color:#57606a;font-size:12.5px">● '+X(d.owner)+" committed "+X(r[1]||"")+'</div></div><code style="margin-left:auto;align-self:center;color:#0969da">'+["3f2a9c1","8b1d7e0","c04aa12","91e3b7f"][i%4]+"</code></div>").join("")+"</div>"
+ +'<div id="pages" class="gone" style="padding:22px 24px;display:flex;gap:34px"><div style="width:180px;line-height:34px;color:#57606a">General<br>Collaborators<br>Branches<br><b style="color:#1f2328;border-left:3px solid #0969da;padding-left:8px">Pages</b></div><div style="flex:1"><h2 style="border-bottom:1px solid #d8dee4;padding-bottom:8px">GitHub Pages</h2><span class="lbl">Branch</span><div style="display:flex;gap:10px"><span class="btn w">⑂ main ▾</span><span class="btn w">/ (root) ▾</span><span class="btn w" id="save">Save</span></div><div id="live" class="hide" style="margin-top:20px;border:1px solid #4ac26b;background:#dafbe1;border-radius:6px;padding:16px;display:flex;align-items:center;gap:14px">✅ <span>Your site is live at <b style="color:#0969da">'+X(d.live)+'</b></span><span class="btn w" style="margin-left:auto">Visit site ↗</span></div></div></div></div>')},
+[async a=>{await a.to("#hist")},
+ async a=>{await a.click("#hist");await a.load();a.hide("#code");a.show("#log")},
+ async(a,d)=>{await a.click("#ts");await a.load();a.hide("#log");a.hide("#code");a.show("#pages");a.css("#tc","border-color:transparent;font-weight:400");a.css("#ts","border-bottom:2px solid #fd8c73;font-weight:600");a.text(".u","github.com/"+d.owner+"/"+d.repo+"/settings/pages");await a.click("#save");await a.wait(900);a.show("#live")}]);
+
+LV("tool-validator",[["code","HTML to check","code",'<h1>My Portfolio</h1>\n<img src="me.jpg">\n<div>\n  <p>About me</p>\n</div></div>'],["errors","Messages: type | message | line","rows",["Error | Element img is missing required attribute alt. | 2","Error | Stray end tag div. | 5"]]],
+"Paste your HTML into the validator and press Check.\nEach message names the problem and the line it is on.\nFix the code, check again, and the document passes.",
+d=>U.chrome([90,14,1100,644],"Ready to check - Nu Html Checker","validator.w3.org/nu/",
+ '<div style="height:100%;padding:18px 30px;font-size:14px;overflow:hidden"><h2 style="font-size:23px">Nu Html Checker</h2><p style="color:#555;margin-bottom:8px">Checker Input — Check by text input</p><pre id="src" class="inp" style="display:block;height:150px;padding:8px 12px;line-height:21px;font-size:13.5px"></pre><div style="margin:10px 0"><span class="btn" id="chk">Check</span></div><div id="res"></div></div>'),
+[async(a,d)=>{var s=a.q("#src"),t=String(d.code);s.textContent="";await a.click(s);s.textContent=t;await a.wait(500);await a.click("#chk");await a.load()},
+ async(a,d)=>{var m=rows(d.errors);a.html("#res",'<div class="pop" style="background:#ffe6e6;border-left:6px solid #c00;padding:8px 14px;font-weight:700">'+m.length+" message(s) found</div>");for(const r of m){a.add("#res",'<div style="border-bottom:1px solid #ddd;padding:9px 0"><b style="background:#ffd5d5;padding:1px 8px;border-radius:3px">'+X(r[0])+"</b> "+X(r[1]||"")+'<div style="color:#555;font-size:12.5px;margin-top:2px">From line '+X(r[2]||"1")+"</div></div>");await a.wait(600)}},
+ async(a,d)=>{var s=a.q("#src");await a.click(s);var t=String(d.code).replace(/<img(?![^>]*alt=)([^>]*)>/g,'<img$1 alt="Me">').replace(/<\/div><\/div>/,"</div>");s.textContent=t;await a.wait(500);await a.click("#chk");await a.load();a.html("#res",'<div class="pop" style="background:#d9f2d9;border-left:6px solid #1f883d;padding:12px 14px;font-weight:700">Document checking completed. No errors or warnings to show.</div>')}]);
+
+LV("tool-taborder",[["site","Site name","text","My Portfolio"],["order","Links in tab order","lines",["Skip to content","Home","About","Projects","Contact"]]],
+"Press Tab to move focus. Every control needs a visible ring.\nA screen reader announces each one as you land on it.\nPress Enter on the skip link to jump straight to the main content.",
+d=>{var o=lines(d.order);return U.chrome([50,20,800,632],d.site,"mysite.com",
+ '<div style="padding:18px 30px"><div id="l0" class="lk" style="display:inline-block;padding:6px 12px;border-radius:4px;color:#1a73e8;text-decoration:underline">'+X(o[0]||"")+'</div><div style="display:flex;gap:8px;align-items:center;border-bottom:1px solid #ddd;padding:12px 0"><b style="font-size:21px;margin-right:auto">'+X(d.site)+"</b>"+o.slice(1).map((n,i)=>'<span id="l'+(i+1)+'" class="lk" style="padding:7px 14px;border-radius:5px">'+X(n)+"</span>").join("")+'</div><div id="main" style="padding:24px 0;border-radius:6px"><h1 style="font-size:34px">'+X(d.site)+'</h1><p style="margin:8px 0 18px;color:#555">I build accessible web pages.</p><h3>About</h3><div style="height:12px;background:#eceff1;margin:12px 0;width:90%"></div><div style="height:12px;background:#eceff1;width:70%"></div></div></div>',{lock:1})
+ +U.win([870,20,360,632],"🔊 &nbsp;Screen reader speech viewer",'<div class="tm" id="sr" style="height:100%;font-size:14px;line-height:25px"></div>',{view:"background:#111"})+'<div id="kb" class="toast mono" style="left:380px;top:560px;font-size:20px">Tab ⇥</div>'},
+(function(){var ring=async(a,i,d)=>{var o=lines(d.order),n=a.q("#kb");n.classList.remove("shake");n.offsetWidth;n.classList.add("shake");a.all(".lk").forEach(e=>{e.style.outline="";e.style.background=""});var e=a.q("#l"+i);if(!e)return;e.style.outline="3px solid #1a73e8";e.style.background="#e8f0fe";a.line("#sr",o[i]+", link");await a.wait(850)};
+ return[async(a,d)=>{a.line("#sr",d.site+", document","d");await a.wait(400);await ring(a,0,d);await ring(a,1,d)},
+  async(a,d)=>{for(var i=2;i<lines(d.order).length;i++)await ring(a,i,d)},
+  async(a,d)=>{await ring(a,0,d);a.text("#kb","Enter ↵");await a.wait(600);var m=a.q("#main");m.style.outline="3px solid #1a73e8";a.q("#l0").style.outline="";a.line("#sr","main landmark, heading level 1, "+d.site,"y")}]})());
+
+LV("tool-lighthouse",[["url","Page address","text","learner.github.io/my-site"],["scores","Area | score","rows",["Performance | 96","Accessibility | 100","Best Practices | 92","SEO | 100"]]],
+"Open DevTools, choose Lighthouse, and press Analyze page load.\nChrome loads the page and measures it.\nAim for green, ninety or above, in every area.",
+d=>U.chrome([30,14,1220,644],"My Portfolio",d.url,
+ '<div style="display:flex;height:100%"><div style="width:360px;padding:30px;border-right:1px solid #ddd"><h1>My Portfolio</h1><p style="color:#555;margin:8px 0 16px">I build web pages.</p><div style="height:180px;border-radius:8px;background:linear-gradient(135deg,#9fd0ff,#c7a8ff)"></div></div><div style="flex:1;display:flex;flex-direction:column;background:#202124;color:#e8eaed"><div style="display:flex;gap:20px;padding:9px 16px;background:#292a2d;font-size:13px;color:#9aa0a6"><span>Elements</span><span>Console</span><span>Sources</span><span>Network</span><b style="color:#8ab4f8;border-bottom:2px solid #8ab4f8">Lighthouse</b></div><div id="lhb" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px"><div style="font-size:21px">Generate a Lighthouse report</div><div style="color:#9aa0a6">Mode: Navigation &nbsp;·&nbsp; Device: Mobile</div><span class="btn" id="go" style="background:#8ab4f8;color:#202124">Analyze page load</span></div></div></div>'),
+[async a=>{await a.click("#go")},
+ async(a,d)=>{a.html("#lhb",'<div class="spin"></div><div id="lhs">Loading page…</div>');await a.load();await a.wait(500);a.text("#lhs","Gathering metrics…");await a.wait(900);a.text("#lhs","Auditing accessibility and SEO…");await a.wait(700)},
+ async(a,d)=>{var s=rows(d.scores).slice(0,4),C=264;a.html("#lhb",'<div style="display:flex;gap:34px">'+s.map((r,i)=>{var v=num(r[1],0,0,100),c=v>=90?"#0cce6b":v>=50?"#ffa400":"#ff4e42";return'<div style="text-align:center;width:130px"><svg width="104" height="104" viewBox="0 0 104 104"><circle cx="52" cy="52" r="46" fill="'+c+'22"/><circle class="arc" cx="52" cy="52" r="42" fill="none" stroke="'+c+'" stroke-width="8" stroke-linecap="round" transform="rotate(-90 52 52)" stroke-dasharray="'+C+'" stroke-dashoffset="'+C+'" data-v="'+v+'" style="transition:stroke-dashoffset 1.4s ease-out"/><text class="nv" x="52" y="62" text-anchor="middle" font-size="30" font-weight="700" fill="'+c+'">0</text></svg><div>'+X(r[0])+"</div></div>"}).join("")+'</div><div style="color:#9aa0a6;font-size:13px">▲ 0–49 &nbsp; ■ 50–89 &nbsp; ● 90–100</div>');a.q("#lhb").offsetWidth;await a.wait(60);var arcs=a.all(".arc");arcs.forEach(c=>c.style.strokeDashoffset=C*(1-c.dataset.v/100));for(var k=1;k<=20;k++){a.all(".nv").forEach((t,i)=>t.textContent=Math.round(arcs[i].dataset.v*k/20));await a.wait(70)}}]);
+
+LV("tool-dns",[["domain","Domain","text","mysite.com"],["records","Type | name | value","rows",["A | @ | 185.199.108.153","CNAME | www | learner.github.io"]]],
+"At your domain registrar, add the DNS records that point to your host.\nChanges can take minutes or hours to spread.\nThen visit the domain. The padlock shows HTTPS is working.",
+d=>U.chrome([90,14,1100,644],"DNS management","registrar.example/domains/"+d.domain,
+ '<div id="reg" style="padding:24px 34px"><h2>'+X(d.domain)+'</h2><p style="color:#5f6368;margin-bottom:16px">DNS records</p><div style="display:flex;gap:10px;margin-bottom:16px;align-items:end"><div style="width:130px"><span class="lbl">Type</span><div class="inp" id="ty"></div></div><div style="width:130px"><span class="lbl">Name</span><div class="inp" id="nm"></div></div><div style="flex:1"><span class="lbl">Value</span><div class="inp mono" id="vl"></div></div><span class="btn" id="add">Add record</span></div><table><thead><tr><th>Type</th><th>Name</th><th>Value</th><th>TTL</th><th>Status</th></tr></thead><tbody id="tb"></tbody></table></div><div id="site" class="gone" style="height:100%;background:linear-gradient(#0b1f3a,#1b6ca8);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><h1 style="font-size:46px">My Portfolio</h1><p style="font-size:19px">Hello from '+X(d.domain)+'</p></div><div id="cert" class="card hide" style="position:absolute;left:150px;top:12px;width:330px;padding:16px 18px"><b>🔒 Connection is secure</b><p style="color:#5f6368;font-size:13px;margin-top:6px">Your information is private when it is sent to this site.</p><p style="margin-top:10px;font-size:13px">✓ Certificate is valid</p></div>'),
+[async(a,d)=>{for(const r of rows(d.records).slice(0,4)){await a.type("#ty",r[0],45);await a.type("#nm",r[1]||"",45);await a.type("#vl",r[2]||"",28);await a.click("#add");a.add("#tb","<tr><td><b>"+X(r[0])+"</b></td><td>"+X(r[1]||"")+'</td><td class="mono">'+X(r[2]||"")+'</td><td>600</td><td class="sts" style="color:#b06000">◌ Pending</td></tr>');a.text("#ty","");a.text("#nm","");a.text("#vl","")}},
+ async a=>{for(const c of a.all(".sts")){await a.wait(800);c.style.color="#188038";c.textContent="✓ Active"}},
+ async(a,d)=>{await a.to(".url");a.text(".u","https://"+d.domain);a.text(".tt","My Portfolio");a.hide("#reg");await a.load();a.show("#site");await a.wait(500);await a.click(".url");a.show("#cert")}]);
+
+/* ---- DevTools docked beside the real page, like Chrome ---- */
+function dev(d,tab,body){return U.chrome([20,12,1240,648],d.page,"127.0.0.1:5500/index.html",
+ '<div style="display:flex;height:100%"><div id="pg" style="width:520px;padding:26px 30px;position:relative;font-family:Georgia,serif"><div id="hd" style="position:relative"><h1 id="h1" style="font-size:34px">'+X(d.page)+'</h1></div><p style="margin:12px 0;font-size:17px">I build web pages.</p><div id="pic" style="width:220px;height:140px;border:1px solid #ccc;display:grid;place-items:center;color:#888">…</div><div id="ov" class="hide" style="position:absolute;background:#6fa8dc66;border:1px dashed #1a73e8;pointer-events:none;transition:all .35s"><span id="tip" style="position:absolute;left:0;top:calc(100% + 4px);background:#333740;color:#fff;font:12px monospace;padding:4px 8px;border-radius:4px;white-space:nowrap"></span></div></div>'
+ +'<div style="flex:1;background:#202124;color:#e8eaed;border-left:1px solid #555;display:flex;flex-direction:column;min-width:0"><div style="display:flex;gap:22px;padding:9px 14px;background:#292a2d;font-size:13px;color:#9aa0a6;border-bottom:1px solid #494c50"><span>⌖</span>'+["Elements","Console","Sources","Network"].map(t=>t==tab?'<b style="color:#8ab4f8;border-bottom:2px solid #8ab4f8">'+t+"</b>":"<span>"+t+"</span>").join("")+'<span style="margin-left:auto">⚙ ⋮ ✕</span></div>'+body+"</div></div>",{lock:0})}
+var LOG=v=>["log",v[0],"code",v[1]];
+LV("dt-elements",[["page","Page title","text","My Portfolio"]],
+"Right-click the page and choose Inspect to open the Elements panel.\nHover a line of HTML and Chrome highlights that element on the page.\nDouble-click the text to edit it. The page changes, but your file does not.",
+d=>{var L_=[[0,'<span class="d">&lt;!DOCTYPE html&gt;</span>'],[0,'<span class="t">&lt;html</span> <span class="a">lang</span>=<span class="s">"en"</span><span class="t">&gt;</span>'],[1,'▸ <span class="t">&lt;head&gt;</span>…<span class="t">&lt;/head&gt;</span>'],[1,'▾ <span class="t">&lt;body&gt;</span>'],[2,'▾ <span class="t">&lt;header&gt;</span>'],[3,'<span class="t">&lt;h1&gt;</span><span id="tx">'+X(d.page)+'</span><span class="t">&lt;/h1&gt;</span>'],[2,'<span class="t">&lt;/header&gt;</span>'],[2,'<span class="t">&lt;p&gt;</span>I build web pages.<span class="t">&lt;/p&gt;</span>'],[2,'<span class="t">&lt;img</span> <span class="a">src</span>=<span class="s">"images/me.jpg"</span><span class="t">&gt;</span>'],[1,'<span class="t">&lt;/body&gt;</span>']];
+ return dev(d,"Elements",'<div class="mono" style="font-size:14px;line-height:25px;padding:8px 0;flex:1">'+L_.map((l,i)=>'<div id="e'+i+'" style="padding-left:'+(14+l[0]*20)+'px;white-space:nowrap">'+l[1]+"</div>").join("")+'</div><div style="border-top:1px solid #494c50;padding:10px 14px;font:13px/21px monospace;height:190px"><div style="color:#9aa0a6">Styles &nbsp; Computed &nbsp; Layout</div><div id="sty" style="margin-top:8px">element.style {<br>}</div></div>')},
+[async a=>{await a.click("#h1");a.cls("#e5","pop");a.css("#e5","background:#004a77")},
+ async(a,d)=>{var pick=async(row,el,label,sty)=>{await a.to("#e"+row);a.all('[id^="e"]').forEach(x=>x.style.background="");a.css("#e"+row,"background:#004a77");var P=rect(a.q("#pg")),R=rect(a.q(el)),o=a.q("#ov");o.classList.remove("hide");o.style.left=R.x-P.x+"px";o.style.top=R.y-P.y+"px";o.style.width=R.w+"px";o.style.height=R.h+"px";a.text("#tip",label+"  "+Math.round(R.w)+" × "+Math.round(R.h));a.html("#sty",sty);await a.wait(900)};
+   await pick(4,"#hd","header",'header {<br>&nbsp; <span style="color:#7cacf8">display</span>: block;<br>}');await pick(8,"#pic","img",'img {<br>&nbsp; <span style="color:#7cacf8">width</span>: 220px;<br>&nbsp; <span style="color:#7cacf8">height</span>: 140px;<br>}');await pick(5,"#h1","h1",'h1 {<br>&nbsp; <span style="color:#7cacf8">font-size</span>: 34px;<br>&nbsp; <span style="color:#7cacf8">font-weight</span>: bold;<br>}')},
+ async a=>{a.cls("#ov","hide");await a.click("#tx");var t=a.q("#tx");t.style.cssText="background:#fff;color:#000;outline:2px solid #1a73e8";var v="Ama's Portfolio";for(var i=0;i<=v.length;i++){t.textContent=v.slice(0,i);await a.wait(70)}t.style.cssText="";a.text("#h1",v)}]);
+
+LV("dt-console",[["page","Page title","text","My Portfolio"],["ok","First message","text","Hello from script.js"],["error","Error","text","Uncaught ReferenceError: nme is not defined"],["where","File and line","text","script.js:3"]],
+"The Console shows messages from your script.\nRed is an error, and the link on the right gives the file and line.\nYou can type JavaScript here and run it on the live page.",
+d=>dev(d,"Console",'<div style="padding:6px 14px;border-bottom:1px solid #494c50;color:#9aa0a6;font-size:12.5px">⊘ &nbsp;top ▾ &nbsp; Filter &nbsp; Default levels ▾</div><div class="mono" id="con" style="font-size:14px;line-height:23px;flex:1"></div>'),
+[async(a,d)=>{await a.load();a.add("#con",'<div style="padding:5px 14px;border-bottom:1px solid #3c4043;display:flex">'+X(d.ok)+'<u style="margin-left:auto;color:#9aa0a6">script.js:1</u></div>')},
+ async(a,d)=>{a.add("#con",'<div id="er" style="padding:7px 14px;background:#290000;color:#ff8080;border-bottom:1px solid #5c0000;display:flex;gap:10px">⊗ <span>'+X(d.error)+'<br>&nbsp;&nbsp;&nbsp;at '+X(d.where)+':13</span><u id="lnk" style="margin-left:auto;color:#ff8080">'+X(d.where)+"</u></div>");await a.wait(600);await a.to("#lnk")},
+ async(a,d)=>{a.add("#con",'<div style="padding:5px 14px;border-bottom:1px solid #3c4043;color:#8ab4f8">› <span id="in" style="color:#e8eaed"></span></div>');var cmd='document.querySelector("h1").style.color = "crimson"';await a.type("#in",cmd,28);await a.wait(250);a.q("#h1").style.color="crimson";a.add("#con",'<div style="padding:5px 14px;color:#9aa0a6">‹· <span style="color:#5db0d7">"crimson"</span></div>')}]);
+
+LV("dt-network",[["page","Page title","text","My Portfolio"],["log","Status | method | file | size","code","200|GET|index.html|1.2 kB\n200|GET|style.css|0.8 kB\n404|GET|images/me.jpg|0 B"]],
+"Open the Network tab and reload the page.\nEvery file the page asks for appears here, one row each.\nA 404 in red means that file was not found at that path.",
+d=>dev(d,"Network",'<div style="padding:6px 14px;border-bottom:1px solid #494c50;color:#9aa0a6;font-size:12.5px"><b style="color:#f28b82">●</b> ⊘ &nbsp; ☐ Preserve log &nbsp; ☐ Disable cache</div><div style="display:grid;grid-template-columns:1.6fr .6fr .6fr .6fr 1.6fr;font-size:12.5px;padding:6px 14px;background:#292a2d;color:#bdc1c6"><span>Name</span><span>Status</span><span>Method</span><span>Size</span><span>Waterfall</span></div><div id="rows" style="flex:1;font-size:13px"></div><div id="sum" style="padding:6px 14px;border-top:1px solid #494c50;color:#9aa0a6;font-size:12px">0 requests</div>'),
+[async a=>{await a.to(".bar span:nth-child(3)");await a.h.click()},
+ async(a,d)=>{await a.load();var r=lines(d.log).map(l=>l.split("|"));for(var i=0;i<r.length;i++){var bad=+r[i][0]>=400,e=a.add("#rows",'<div style="display:grid;grid-template-columns:1.6fr .6fr .6fr .6fr 1.6fr;padding:7px 14px;border-bottom:1px solid #333;'+(bad?"color:#f28b82":"")+'"><span>'+X(r[i][2]||"")+"</span><span>"+X(r[i][0])+"</span><span>"+X(r[i][1]||"")+"</span><span>"+X(r[i][3]||"")+'</span><span style="position:relative"><i style="position:absolute;top:4px;height:9px;left:'+i*18+'%;width:0;background:'+(bad?"#f28b82":"#8ab4f8")+';transition:width .7s"></i></span></div>');e.offsetWidth;e.querySelector("i").style.width=Math.max(14,34-i*6)+"%";a.text("#sum",(i+1)+" requests");if(/css/.test(r[i][2]))a.css("#h1","font-family:Arial;color:#0b3a6f");await a.wait(750)}
+   if(r.some(x=>+x[0]>=400))a.html("#pic",'<span style="font:13px Arial">🖼✕ me</span>')},
+ async a=>{var bad=a.all("#rows>div").find(e=>e.style.color);if(bad){await a.click(bad);bad.style.background="#3b1f1f";a.css("#pic","outline:3px solid #d93025")}}]);
+})();
+/* ---- programming lessons: real editor, real output ---- */
+(function(){var U=LVU,L4=(n,v)=>["s_code_"+n,"Code block "+n,"lines",v],
+body=v=>lines(v).map(s=>s.replace(/»/g,"    "));
+var BLANK='<div class="ln"><u></u><span> </span></div>';
+/* editor on the left, a titled panel on the right */
+function ide(file,blocks,right,o){o=o||{};var n=0,html=blocks.map((b,i)=>'<div class="blk gone" id="b'+i+'">'+body(b).map(l=>{n++;return'<div class="ln" data-l="'+n+'"><u>'+n+'</u><span data-src="'+X(l)+'"></span></div>'}).join("")+BLANK+"</div>").join("");
+ return U.vscode({g:[20,16,o.w||640,640],title:file+" - Visual Studio Code",tabs:[file],code:html,lang:o.lang||"JavaScript",panel:o.panel,ph:o.ph})+right}
+async function typeBlock(a,i){var b=a.q("#b"+i);if(!b)return;b.classList.remove("gone");a.hi();for(const s of b.querySelectorAll("[data-src]")){var t=s.dataset.src;s.parentNode.classList.add("hi");for(var k=1;k<=t.length;k++){s.innerHTML=U.hl(t.slice(0,k))+'<i class="caret_"></i>';await a.wait(20)}s.innerHTML=U.hl(t)}}
+var panel=(g,title,html,dark)=>U.win(g,title,'<div style="height:100%;position:relative;'+(dark?"color:#e8eaed;":"")+'">'+html+"</div>",{view:dark?"background:#1e1e1e":""});
+
+/* VARIABLE SCOPE: nested coloured rooms, with a lookup that travels outwards */
+LV("d-26",[L4(1,['const site = "CodeLaunch";']),L4(2,["function greet() {",'»const msg = "Hi";',"}"]),L4(3,["function show() {","»console.log(site);","}"]),L4(4,["console.log(msg);","ReferenceError: msg is not defined"])],
+"A variable declared outside every block is visible everywhere here.\nThis variable lives only inside the function.\nInner code can read variables from outside it.\nOutside code cannot read the function's variable.",
+d=>{var b4=body(d.s_code_4);return ide("script.js",[d.s_code_1,d.s_code_2,d.s_code_3,[b4[0]||""]],
+ panel([680,16,580,420],"Scope",'<div style="margin:16px;height:352px;border:3px solid #1a73e8;border-radius:12px;background:#e8f0fe;position:relative"><b style="position:absolute;left:14px;top:8px;color:#1a73e8">Global scope</b><div id="v1" class="chip hide mono" style="position:absolute;left:20px;top:44px;background:#1a73e8;color:#fff;padding:8px 14px;border-radius:8px">'+X(body(d.s_code_1)[0].replace(/^(const|let) |;$/g,""))+'</div><div id="r1" class="hide" style="position:absolute;left:20px;right:20px;top:100px;height:108px;border:3px solid #188038;border-radius:10px;background:#e6f4ea"><b style="position:absolute;left:12px;top:6px;color:#188038">greet() scope</b><div id="v2" class="mono" style="position:absolute;left:16px;top:46px;background:#188038;color:#fff;padding:8px 14px;border-radius:8px">'+X((body(d.s_code_2)[1]||"").trim().replace(/^(const|let) |;$/g,""))+'</div></div><div id="r2" class="hide" style="position:absolute;left:20px;right:20px;top:228px;height:108px;border:3px solid #b06000;border-radius:10px;background:#fef7e0"><b style="position:absolute;left:12px;top:6px;color:#b06000">show() scope</b><div id="v3" class="mono" style="position:absolute;left:16px;top:46px;padding:8px 14px;border:2px dashed #b06000;border-radius:8px">needs site …</div></div></div>')
+ +panel([680,452,580,204],"Console",'<div class="tm" id="out" style="height:100%"></div>',1))},
+[async a=>{await typeBlock(a,0);a.show("#v1")},
+ async a=>{await typeBlock(a,1);a.show("#r1")},
+ async(a,d)=>{await typeBlock(a,2);a.show("#r2");await a.wait(500);await a.fly("#v3","#v1","where is site?","#b06000");await a.fly("#v1","#v3","CodeLaunch","#1a73e8");a.text("#v3","site → \"CodeLaunch\" ✓");a.line("#out","> show()","d");a.line("#out","CodeLaunch","g")},
+ async(a,d)=>{await typeBlock(a,3);await a.wait(300);a.css("#r1","box-shadow:0 0 0 4px #d9302566");a.line("#out",body(d.s_code_4)[1]||"ReferenceError","r");a.q("#b3").querySelector(".ln").classList.add("bad");a.cls("#r1","shake")}]);
+
+/* ARRAYS: real slots in memory that grow and transform */
+LV("d-53",[L4(1,['const tools = ["HTML", "CSS"];']),L4(2,['tools[0]   // "HTML"']),L4(3,['tools.push("JS");',"tools.length   // 3"]),L4(4,["tools.map(t => t.toLowerCase());",'// ["html", "css", "js"]']),["items","Starting items","lines",["HTML","CSS"]],["extra","Item pushed","text","JS"]],
+"An array keeps values in order.\nCounting starts at zero.\npush adds an item to the end.\nmap builds a new array from the old one.",
+d=>ide("script.js",[d.s_code_1,d.s_code_2,d.s_code_3,d.s_code_4],panel([680,16,580,640],"Memory",'<div style="padding:26px 24px"><b class="mono" style="font-size:18px">tools</b><div id="ar" style="display:flex;gap:6px;margin-top:12px;min-height:106px"></div><div class="mono" style="margin-top:12px;font-size:17px">length: <b id="len">0</b></div><div id="rd" class="mono" style="margin-top:20px;font-size:20px;min-height:30px;color:#188038"></div><div id="m" class="hide" style="margin-top:40px"><b class="mono" style="font-size:18px">new array from map()</b><div id="ar2" style="display:flex;gap:6px;margin-top:12px;min-height:106px"></div></div></div>')),
+(function(){var slot=(v,i,id)=>'<div id="'+id+i+'" style="width:124px;text-align:center"><div class="mono v" style="height:78px;border:3px solid #1a73e8;border-radius:10px;display:grid;place-items:center;font-size:20px;font-weight:700;background:#e8f0fe;transition:background .3s">"'+X(v)+'"</div><div class="mono" style="color:#5f6368;margin-top:4px">'+i+"</div></div>";
+ return[async(a,d)=>{await typeBlock(a,0);var l=lines(d.items).slice(0,3);for(var i=0;i<l.length;i++){a.add("#ar",slot(l[i],i,"s"));a.text("#len",i+1);await a.wait(350)}},
+  async(a,d)=>{await typeBlock(a,1);await a.to("#s0 .v");a.css("#s0 .v","background:#ffe082");a.text("#rd",'tools[0]  →  "'+lines(d.items)[0]+'"')},
+  async(a,d)=>{await typeBlock(a,2);var n=lines(d.items).slice(0,3).length;a.css("#s0 .v","background:#e8f0fe");a.text("#rd","");a.add("#ar",slot(d.extra,n,"s"));a.css("#s"+n+" .v","background:#ceead6;border-color:#188038");a.text("#len",n+1)},
+  async(a,d)=>{await typeBlock(a,3);a.show("#m");var l=lines(d.items).slice(0,3).concat(d.extra);for(var i=0;i<l.length;i++){await a.fly("#s"+i+" .v","#ar2",l[i]);a.add("#ar2",slot(l[i].toLowerCase(),i,"t"))}}]})());
+
+/* OBJECTS: the console object inspector */
+LV("d-57",[L4(1,["const user = {",'»name: "Alex",',"»age: 25","};"]),L4(2,['user.name   // "Alex"']),L4(3,["user.age = 26;"]),L4(4,["const { name, age } = user;"]),["name","name value","text","Alex"],["age","age value","num",25]],
+"An object groups named values together.\nUse a dot and the key to read.\nconst allows changing properties, but not reassigning the object.\nDestructuring pulls properties into variables.",
+d=>ide("script.js",[d.s_code_1,d.s_code_2,d.s_code_3,d.s_code_4],panel([680,16,580,640],"Object inspector",'<div class="mono" style="padding:24px;font-size:18px;line-height:40px"><div id="obj" class="hide">▾ <b>user</b>: Object<div id="kn" style="padding-left:34px;border-radius:6px;transition:background .3s"><span style="color:#7cacf8">name</span>: <span style="color:#ce9178">"'+X(d.name)+'"</span></div><div id="ka" style="padding-left:34px;border-radius:6px;transition:background .3s"><span style="color:#7cacf8">age</span>: <span id="age" style="color:#b5cea8">'+X(d.age)+'</span></div></div><div id="out" style="margin-top:22px;border-top:1px solid #444;padding-top:14px"></div><div id="vars" style="display:flex;gap:14px;margin-top:18px"></div></div>',1)),
+[async a=>{await typeBlock(a,0);a.show("#obj")},
+ async(a,d)=>{await typeBlock(a,1);await a.to("#kn");a.css("#kn","background:#264f78");a.line("#out",'‹ "'+d.name+'"',"g")},
+ async(a,d)=>{await typeBlock(a,2);a.css("#kn","background:transparent");await a.to("#ka");a.css("#ka","background:#264f78");await a.wait(400);a.text("#age",+d.age+1);a.cls("#age","pop")},
+ async(a,d)=>{await typeBlock(a,3);for(const[k,v]of[["name",'"'+d.name+'"'],["age",+d.age+1]]){await a.fly(k=="name"?"#kn":"#ka","#vars",k);a.add("#vars",'<div style="border:2px solid #7cacf8;border-radius:10px;padding:4px 22px;text-align:center"><div style="color:#9aa0a6;font-size:14px">'+k+"</div><b>"+X(v)+"</b></div>")}}]);
+
+/* FETCH: code, app and request travelling to a server */
+LV("d-58",[L4(1,['const res = await fetch("/api/users");']),L4(2,["if (!res.ok) {","»throw new Error(res.status);","}"]),L4(3,["const users = await res.json();"]),L4(4,["try {","»await loadUsers();","} catch (err) {","»showError(err);","}"]),["users","Names returned","lines",["Ama","Kofi","Esi"]]],
+"fetch sends a request and waits for the response.\nAn error status does not reject, so check it.\nReading the JSON body also takes time.\nCatch network problems and the errors you throw.",
+d=>ide("users.js",[d.s_code_1,d.s_code_2,d.s_code_3,d.s_code_4],U.chrome([680,16,580,372],"Users","localhost:5173/users",'<div id="app" style="padding:22px 28px"><h2>Users</h2><div id="list" style="margin-top:14px"></div></div>',{lock:0})+panel([680,404,580,252],"API server",'<div style="display:flex;height:100%;gap:18px;padding:16px;align-items:center"><div id="srv" style="width:90px;flex:none;text-align:center;font-size:54px">🗄️<div style="font-size:12px;color:#9aa0a6">/api/users</div></div><div class="tm" id="log" style="height:100%;font-size:13.5px"></div></div>',1)),
+[async a=>{await typeBlock(a,0);a.html("#list",'<div class="spin"></div>');await a.fly("#list","#srv","GET /api/users");a.line("#log",'"GET /api/users" 200 OK',"g");await a.wait(400);await a.fly("#srv","#list","200 OK","#188038")},
+ async a=>{await typeBlock(a,1);a.line("#log","res.ok → true   res.status → 200","d")},
+ async(a,d)=>{await typeBlock(a,2);a.line("#log",JSON.stringify(lines(d.users).map((n,i)=>({id:i+1,name:n}))),"y");await a.wait(500);a.html("#list","");for(const n of lines(d.users).slice(0,5)){a.add("#list",'<div style="border:1px solid #ddd;border-radius:8px;padding:9px 14px;margin-bottom:8px;display:flex;gap:10px"><b style="width:24px;height:24px;border-radius:50%;background:#e8f0fe;color:#1a73e8;display:grid;place-items:center;font-size:12px">'+X(n[0])+"</b>"+X(n)+"</div>");await a.wait(300)}},
+ async a=>{await typeBlock(a,3);a.line("#log","… server stops …","d");a.html("#list",'<div class="spin"></div>');await a.fly("#list","#srv","GET /api/users");a.line("#log",'"GET /api/users" 500 Internal Server Error',"r");await a.fly("#srv","#list","500","#d93025");a.html("#list",'<div class="pop" style="border:1px solid #f5c2c0;background:#fce8e6;color:#a50e0e;border-radius:8px;padding:16px">⚠ Could not load users (500)<br><span class="btn red" style="margin-top:10px">Try again</span></div>')}]);
+
+/* PYTHON INDENTATION: real editor with indent guides, real run */
+LV("d-31",[["score","score value","num",72]],
+"A colon says that a block follows.\nIndented lines belong to the if statement.\nThis last line runs either way.\nMissing indentation stops the program before it runs.",
+d=>U.vscode({g:[140,16,1000,640],title:"grade.py - Visual Studio Code",files:[["grade.py",U.ico("a.py"),0,"sel"]],tabs:["grade.py"],lang:"Python",panel:U.term(),ph:250,
+ code:'<div class="ln" data-l="1"><u>1</u><span id="c1"></span></div><div class="ln" data-l="2"><u>2</u><span id="c2"></span></div><div class="ln" data-l="3"><u>3</u><span id="c3"></span></div><div class="ln" data-l="4"><u>4</u><span id="c4"></span></div><div id="guide" class="hide" style="position:absolute;left:46px;top:89px;width:38px;height:27px;border-left:2px solid #e2c08d;background:#e2c08d22"></div>'}),
+(function(){var ty=async(a,id,t)=>{var s=a.q(id);for(var k=1;k<=t.length;k++){s.innerHTML=U.hl(t.slice(0,k))+'<i class="caret_"></i>';await a.wait(40)}s.innerHTML=U.hl(t)},run=out=>(a)=>a.cmd(".tm","$","python grade.py",out);
+ return[async(a,d)=>{await ty(a,"#c1","score = "+d.score);await ty(a,"#c2","if score >= 50:");a.hi(2)},
+  async(a,d)=>{await ty(a,"#c3",'    print("Pass")');a.hi(3);a.show("#guide");await run([["",+d.score>=50?"Pass":""]])(a)},
+  async(a,d)=>{await ty(a,"#c4",'print("Done")');a.hi(4);await run((+d.score>=50?[["","Pass"]]:[]).concat([["","Done"]]))(a)},
+  async a=>{await a.click("#c3");a.q("#c3").innerHTML=U.hl('print("Pass")');a.cls("#guide","hide");a.hi(3,"bad");a.html(".stm","ⓧ 1 ⚠ 0");await run([["",'  File "grade.py", line 3'],["",'    print("Pass")'],["","    ^"],["r","IndentationError: expected an indented block after 'if' statement on line 2"]])(a)}]})());
+
+/* VIRTUAL ENVIRONMENT */
+LV("d-42",[["s_venv","Environment folder","text",".venv"],["s_pkg","Package","text","requests"]],
+"Create a private environment inside the project folder.\nActivate it. The prompt now starts with the environment name.\nInstall packages. They go into this environment, not the system Python.\nFreeze the versions into requirements.txt so anyone can recreate it.",
+d=>U.vscode({g:[90,16,1100,640],title:"project - Visual Studio Code",files:[["▾ project","📂",0],["main.py",U.ico("a.py"),1]],tabs:["main.py"],lang:"Python",code:U.code(["import "+d.s_pkg,"","print("+d.s_pkg+".__version__)"]),panel:U.term(),ph:370}),
+(function(){var P="~/project$",V=d=>"("+d.s_venv+") ~/project$",fi=(a,n,ic,ind)=>a.add(".side",'<div class="fi sel" style="padding-left:'+(14+ind*14)+'px">'+ic+" <span>"+X(n)+"</span></div>");
+ return[async(a,d)=>{await a.cmd(".tm",P,"python -m venv "+d.s_venv);fi(a,"▾ "+d.s_venv,"📁",1);for(const n of["bin","lib"]){await a.wait(250);fi(a,n,"📁",2)}},
+  async(a,d)=>{a.all(".fi").forEach(e=>e.classList.remove("sel"));await a.cmd(".tm",P,"source "+d.s_venv+"/bin/activate");a.html(".st span:last-child","Python ('"+X(d.s_venv)+"': venv)");await a.cmd(".tm",V(d),"which python",[["g","/home/learner/project/"+d.s_venv+"/bin/python"]])},
+  async(a,d)=>{await a.cmd(".tm",V(d),"pip install "+d.s_pkg,[["","Collecting "+d.s_pkg],["d","  Downloading "+d.s_pkg+"-2.32.3-py3-none-any.whl (64 kB)"]]);var l=a.line(".tm","   ","g");for(var i=1;i<=24;i++){l.textContent="   "+"━".repeat(i)+" "+Math.round(i/24*100)+"%";await a.wait(60)}a.line(".tm","Successfully installed "+d.s_pkg+"-2.32.3","g");fi(a,d.s_pkg+"/","📦",3)},
+  async(a,d)=>{await a.cmd(".tm",V(d),"pip freeze > requirements.txt");a.all(".fi").forEach(e=>e.classList.remove("sel"));fi(a,"requirements.txt",U.ico("a.txt"),1);await a.cmd(".tm",V(d),"cat requirements.txt",[["y",d.s_pkg+"==2.32.3"]])}]})());
+
+/* LIST OR TUPLE: a real Python REPL beside the memory boxes */
+var cells=(id,v,locked)=>'<div id="'+id+'" style="display:flex;gap:6px">'+v.map(x=>'<div class="mono" style="width:70px;height:64px;border:3px solid '+(locked?"#b06000":"#1a73e8")+";background:"+(locked?"#fef7e0":"#e8f0fe")+';border-radius:8px;display:grid;place-items:center;font-size:22px;font-weight:700">'+X(x)+"</div>").join("")+"</div>",
+inner=s=>(String(s).match(/[\[(](.*)[\])]/)||[0,""])[1].split(",").map(x=>x.trim()).filter(Boolean),
+repl=(g)=>U.win(g,"🐍 &nbsp;Python 3.12 — Interactive",'<div class="tm" style="height:100%;font-size:17px;line-height:28px"></div>',{view:"background:#1b1b1d"});
+LV("d-51",[["s_lst","List line","text","scores = [7, 3, 9]"],["s_tup","Tuple line","text","point = (7, 3)"]],
+"A list uses square brackets and holds items in order.\nYou can change a list after creating it, for example by appending.\nA tuple uses parentheses and also holds items in order.\nBut a tuple cannot change. Trying to append raises an error.",
+d=>repl([20,16,650,640])+panel([690,16,570,312],"list — changeable",'<div style="padding:30px 26px"><b class="mono" style="font-size:18px">'+X(d.s_lst.split("=")[0])+'</b><div style="margin-top:14px" id="lb"></div></div>')+panel([690,344,570,312],"tuple — fixed 🔒",'<div style="padding:30px 26px"><b class="mono" style="font-size:18px">'+X(d.s_tup.split("=")[0])+'</b><div style="margin-top:14px" id="tb"></div></div>'),
+[async(a,d)=>{await a.cmd(".tm",">>>",d.s_lst);a.add("#lb",cells("lc",inner(d.s_lst)))},
+ async(a,d)=>{var n=d.s_lst.split("=")[0].trim();await a.cmd(".tm",">>>",n+".append(4)");a.add("#lc",'<div class="mono" style="width:70px;height:64px;border:3px solid #188038;background:#ceead6;border-radius:8px;display:grid;place-items:center;font-size:22px;font-weight:700">4</div>');await a.cmd(".tm",">>>",n,[["g","["+inner(d.s_lst).concat(4).join(", ")+"]"]])},
+ async(a,d)=>{await a.cmd(".tm",">>>",d.s_tup);a.add("#tb",cells("tc",inner(d.s_tup),1))},
+ async(a,d)=>{var n=d.s_tup.split("=")[0].trim();await a.cmd(".tm",">>>",n+".append(4)",[["","Traceback (most recent call last):"],["",'  File "<stdin>", line 1, in <module>'],["r","AttributeError: 'tuple' object has no attribute 'append'"]]);a.cls("#tc","shake")}]);
+
+/* DICTIONARIES */
+LV("d-55",[["s_name","Name value","text","Ama"]],
+"A dictionary stores pairs: a key and its value.\nLook up a value by its key. The pointer lands on the matching key and returns the value beside it.\nIf the key may be missing, get returns a fallback instead of raising an error.\nitems lets you loop over every key and value.",
+d=>repl([20,16,700,640])+panel([740,16,520,640],"user — dict",'<div style="padding:28px"><table class="mono" style="font-size:20px"><tr><th>key</th><th>value</th></tr>'+[["name",'"'+d.s_name+'"'],["age","19"],["city",'"Accra"']].map(r=>'<tr id="r_'+r[0]+'"><td style="padding:16px">"'+r[0]+'"</td><td style="padding:16px">'+X(r[1])+"</td></tr>").join("")+'</table><div id="miss" class="mono hide" style="margin-top:22px;padding:14px;border:2px dashed #d93025;border-radius:8px;color:#a50e0e">"phone" → not found → fallback "n/a"</div></div>'),
+(function(){var mark=(a,k)=>a.all("tr[id]").forEach(r=>r.style.background=r.id=="r_"+k?"#ffe082":"");
+ return[async(a,d)=>{await a.cmd(".tm",">>>",'user = {"name": "'+d.s_name+'", "age": 19, "city": "Accra"}')},
+  async a=>{await a.cmd(".tm",">>>",'user["age"]');for(const k of["name","age"]){await a.to("#r_"+k+" td");mark(a,k);await a.wait(300)}a.line(".tm","19","g")},
+  async a=>{await a.cmd(".tm",">>>",'user.get("phone", "n/a")');for(const k of["name","age","city"]){mark(a,k);await a.wait(350)}mark(a,"");a.show("#miss");a.line(".tm","'n/a'","g")},
+  async(a,d)=>{a.cls("#miss","hide");await a.cmd(".tm",">>>","for k, v in user.items():");await a.cmd(".tm","...","    print(k, v)");await a.cmd(".tm","...","");for(const[k,v]of[["name",d.s_name],["age",19],["city","Accra"]]){mark(a,k);a.line(".tm",k+" "+v,"g");await a.wait(600)}mark(a,"")}]})());
+
+/* FILES: the file really appears and its contents change */
+LV("d-56",[["s_fname","File name","text","notes.txt"]],
+"Use with open so Python closes the file for you.\nThe mode matters: read is the default, write replaces everything, append adds to the end.\nReading returns the file's text.\nOpening a file that does not exist raises FileNotFoundError.",
+d=>U.vscode({g:[20,16,740,640],title:"files.py - Visual Studio Code",files:[["files.py",U.ico("a.py"),0,"sel"]],tabs:["files.py"],lang:"Python",code:"",panel:U.term(),ph:250})+panel([776,16,484,400],"🗎 "+X(d.s_fname)+" — Notepad",'<div id="np" class="mono" style="padding:18px;font-size:20px;line-height:32px;white-space:pre-wrap;color:#888">(file does not exist yet)</div>'),
+(function(){var put=async(a,list,from)=>{var ed=a.q(".ed");for(const l of list){var n=ed.querySelectorAll(".ln").length+1;ed.insertAdjacentHTML("beforeend",'<div class="ln hi" data-l="'+n+'"><u>'+n+"</u><span></span></div>");var s=ed.lastChild.lastChild;for(var k=1;k<=l.length;k++){s.innerHTML=U.hl(l.slice(0,k));await a.wait(18)}ed.lastChild.classList.remove("hi")}},run=(a,o)=>a.cmd(".tm","$","python files.py",o),np=(a,t,add)=>{var n=a.q("#np");n.style.color="#202124";if(add)n.textContent+=t;else n.textContent=t;n.classList.remove("pop");n.offsetWidth;n.classList.add("pop")};
+ return[async(a,d)=>{await put(a,['with open("'+d.s_fname+'", "w") as f:','    f.write("hello")']);await run(a);a.add(".side",'<div class="fi" style="padding-left:14px">'+U.ico(d.s_fname)+" <span>"+X(d.s_fname)+"</span></div>");np(a,"hello")},
+  async(a,d)=>{await put(a,['with open("'+d.s_fname+'", "a") as f:','    f.write("\\nbye")']);await run(a);np(a,"\nbye",1)},
+  async(a,d)=>{await put(a,['text = open("'+d.s_fname+'").read()',"print(text)"]);await run(a,[["g","hello"],["g","bye"]])},
+  async a=>{await put(a,['open("nope.txt")']);await run(a,[["","Traceback (most recent call last):"],["r","FileNotFoundError: [Errno 2] No such file or directory: 'nope.txt'"]])}]})());
+})();
+/* ---- web, security and database lessons as real apps ---- */
+(function(){var U=LVU,
+panel=(g,title,html,dark)=>U.win(g,title,'<div style="height:100%;position:relative;'+(dark?"color:#e8eaed;":"")+'">'+html+"</div>",{view:dark?"background:#1e1e1e":""}),
+field=(l,id,mono)=>'<span class="lbl">'+l+'</span><div class="inp'+(mono?" mono":"")+'" id="'+id+'"></div>',
+server=(g)=>panel(g,"Server log",'<div class="tm" id="log" style="height:100%;font-size:13.5px"></div>',1);
+
+LV("d-28",[["s_user","Email","text","ama@codelaunch.dev"],["s_url","Login path","text","/login"],["s_status","Success status","text","200 OK"]],
+"You fill in the login form: email and password.\nThe browser POSTs them to the server, which checks the password against its stored bcrypt hash.\nOn success the server signs a JSON Web Token: header, payload and signature.\nThe browser stores the token so it can reuse it.\nEach later request carries the token in an Authorization header.\nThe server verifies it. Valid means 200. Missing or invalid means 401 and a redirect to login.",
+d=>U.chrome([20,16,600,640],"CodeLaunch - Sign in","codelaunch.dev"+d.s_url,'<div id="pg" style="height:100%;background:#f6f8fa;display:flex;justify-content:center;padding-top:44px"><div id="form" class="card" style="width:340px;height:330px;padding:26px"><h2>Sign in</h2>'+field("Email","em")+field("Password","pw")+'<span class="btn" id="si" style="width:100%;margin-top:20px">Sign in</span></div></div><div id="store" class="hide" style="position:absolute;left:0;right:0;bottom:0;height:150px;background:#202124;color:#e8eaed;font-size:12.5px"><div style="padding:7px 14px;background:#292a2d">Application ▸ Cookies ▸ codelaunch.dev</div><table style="color:#e8eaed"><tr><th style="background:#333;color:#bbb">Name</th><th style="background:#333;color:#bbb">Value</th><th style="background:#333;color:#bbb">HttpOnly</th></tr><tr><td>token</td><td class="mono">eyJhbGciOiJIUzI1NiJ9.eyJzdWIi…</td><td>✓</td></tr></table></div>')
+ +server([640,16,620,360])+panel([640,392,620,264],"JSON Web Token",'<div id="jwt" class="mono" style="padding:20px;font-size:15px;line-height:30px;word-break:break-all;color:#777">No token yet</div>',1),
+[async(a,d)=>{await a.click("#em");await a.type("#em",d.s_user,35);await a.click("#pw");await a.type("#pw","••••••••••",60);await a.to("#si")},
+ async(a,d)=>{await a.click("#si");a.html("#si",'<span class="spin" style="width:18px;height:18px;border-width:3px;border-color:#fff6;border-top-color:#fff"></span>');await a.fly("#si","#log","POST "+d.s_url);a.line("#log","POST "+d.s_url+'  {"email":"'+d.s_user+'", "password":"••••"}');await a.wait(500);a.line("#log","SELECT password_hash FROM users WHERE email = $1","d");await a.wait(600);a.line("#log","bcrypt.verify(password, hash) → True","g")},
+ async(a,d)=>{a.line("#log","jwt.encode(payload, SECRET_KEY)","y");a.html("#jwt",'<span class="pop" style="color:#f28b82">eyJhbGciOiJIUzI1NiJ9</span>.<span class="pop" style="color:#d7aefb;animation-delay:.4s">eyJzdWIiOiI0MiIsImV4cCI6MTc2NTQwMH0</span>.<span class="pop" style="color:#8ab4f8;animation-delay:.8s">q8Yc1nVt0b3KpX2f</span><div style="margin-top:12px;color:#e8eaed;font-size:14px"><span style="color:#f28b82">header</span> · <span style="color:#d7aefb">payload {"sub":"42"}</span> · <span style="color:#8ab4f8">signature</span></div>')},
+ async(a,d)=>{await a.fly("#jwt","#pg",d.s_status+" + token","#188038");a.html("#form",'<h2>Welcome, Ama 👋</h2><p style="margin-top:8px;color:#57606a">You are signed in.</p><span class="btn" id="lp" style="width:100%;margin-top:22px">Load my projects</span>');a.css("#form","height:170px");a.text(".u","codelaunch.dev/dashboard");a.show("#store")},
+ async a=>{await a.click("#lp");await a.fly("#lp","#log","GET /projects + Bearer eyJ…");a.line("#log","GET /projects");a.line("#log","Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJ…","y")},
+ async(a,d)=>{a.line("#log","signature valid → "+d.s_status,"g");await a.wait(500);a.add("#form",'<div style="margin-top:12px">📁 Portfolio site</div>');a.css("#form","height:240px");await a.wait(900);a.q("#store").querySelector("td.mono").textContent="expired-or-tampered";await a.click("#lp");await a.fly("#lp","#log","GET /projects");a.line("#log","signature invalid → 401 Unauthorized","r");a.text(".u","codelaunch.dev"+d.s_url);a.html("#form",'<h2>Sign in</h2><p class="pop" style="color:#a50e0e;margin:12px 0">Your session expired. Please sign in again.</p>')}]);
+
+LV("d-34",[["s_password_example","Password","text","MyPassword123"],["s_hash_preview","Stored hash","text","$2b$12$Kix9Qm7T1eB4uZp0sYw2Ue8vQe"]],
+"The user types a password. It arrives over HTTPS.\nA slow hash function with a random salt scrambles it.\nOnly the resulting hash is stored. Nobody can run it backwards to get the password.\nAt login, hash the attempt the same way and compare the two hashes. A match means the password was right.",
+d=>U.chrome([20,16,400,420],"Create account","codelaunch.dev/signup",'<div style="padding:24px 30px"><h2 id="h">Create account</h2>'+field("Email","em")+field("Password","pw","m")+'<span class="btn" id="go" style="width:100%;margin-top:20px">Sign up</span></div>')
+ +panel([436,16,420,420],"Server — bcrypt",'<div style="padding:22px;text-align:center"><div class="mono" id="in" style="height:42px;font-size:17px;color:#8ab4f8"></div><div id="gear" style="font-size:100px;line-height:120px;display:inline-block">⚙️</div><div style="color:#9aa0a6">cost 12 · random salt</div><div class="mono" id="out" style="height:96px;margin-top:16px;font-size:16px;word-break:break-all;color:#81c995"></div></div>',1)
+ +panel([872,16,388,420],"users table",'<div style="padding:14px"><table class="mono" style="font-size:12px;table-layout:fixed"><tr><th style="width:36px">id</th><th>password_hash</th></tr><tbody id="tb"></tbody></table></div>')
+ +'<div id="rev" class="card hide" style="position:absolute;left:300px;top:470px;width:680px;padding:20px;text-align:center;font-size:20px"></div>',
+(function(){var spin=async a=>{var g=a.q("#gear"),o=a.q("#out"),c="abcdefghijklmnopqrstuvwxyz0123456789$./ABCDEFGHJK";g.animate&&g.animate([{transform:"rotate(0)"},{transform:"rotate(720deg)"}],{duration:900});for(var i=0;i<12;i++){o.textContent=Array.from({length:30},()=>c[Math.random()*c.length|0]).join("");await a.wait(80)}};
+ return[async(a,d)=>{await a.type("#em","ama@codelaunch.dev",30);await a.click("#pw");await a.type("#pw",d.s_password_example,60);await a.click("#go");await a.fly("#go","#in","🔒 HTTPS");a.text("#in",d.s_password_example)},
+  async(a,d)=>{await spin(a);a.text("#out",d.s_hash_preview)},
+  async(a,d)=>{await a.fly("#out","#tb","hash");a.add("#tb",'<tr><td>1</td><td style="white-space:normal;word-break:break-all">'+X(d.s_hash_preview)+"</td></tr>");a.text("#in","");await a.wait(500);a.html("#rev",'<span class="mono">hash → password</span> &nbsp; <b style="color:#d93025">✗ impossible, the function is one-way</b>');a.show("#rev")},
+  async(a,d)=>{a.cls("#rev","hide");a.text(".u","codelaunch.dev/login");a.text("#h","Sign in");a.text("#go","Sign in");a.text("#pw","");await a.click("#pw");await a.type("#pw",d.s_password_example,50);await a.click("#go");a.text("#out","");a.text("#in",d.s_password_example);await spin(a);a.text("#out",d.s_hash_preview);a.html("#rev",'<span class="mono">'+X(d.s_hash_preview.slice(0,14))+"… == "+X(d.s_hash_preview.slice(0,14))+'…</span> &nbsp; <b style="color:#188038">✓ match — signed in</b>');a.show("#rev");a.css("#tb td:last-child","background:#ceead6")}]})());
+
+LV("d-35",[["app","App name","text","TeamHub"],["project","Project name","text","Website redesign"]],
+"Each role has a fixed set of permissions: admin, editor, viewer across read, write, delete and admin.\nAn editor asks to read a project. Read is allowed, so the server answers 200.\nThe same editor asks to delete. Delete is not in their row, so the server answers 403.\nThe check happens on the server for every request.",
+d=>U.chrome([20,16,640,640],d.app,d.app.toLowerCase()+".app/projects/7",'<div style="padding:22px 28px;position:relative;height:100%"><div style="display:flex;align-items:center;border-bottom:1px solid #ddd;padding-bottom:12px"><b style="font-size:19px">'+X(d.app)+'</b><span style="margin-left:auto">Ama &nbsp;<b style="background:#fef7e0;color:#b06000;border-radius:12px;padding:3px 10px;font-size:12px">EDITOR</b></span></div><h2 style="margin:20px 0 12px">Projects</h2><div id="pj" style="border:1px solid #ddd;border-radius:10px;padding:16px;display:flex;align-items:center;gap:10px"><b style="margin-right:auto">📁 '+X(d.project)+'</b><span class="btn w" id="open">Open</span><span class="btn red" id="del">Delete</span></div><div id="det" class="gone" style="margin-top:16px;border:1px solid #ddd;border-radius:10px;padding:18px"><h3>'+X(d.project)+'</h3><p style="color:#57606a;margin-top:6px">12 tasks · due Friday</p></div><div id="t" class="toast hide" style="right:20px;bottom:20px;background:#a50e0e">403 Forbidden — you do not have permission to delete.</div></div>')
+ +panel([680,16,580,300],"Role permissions",'<div style="padding:16px"><table style="text-align:center;font-size:16px"><tr><th>Role</th><th>Read</th><th>Write</th><th>Delete</th><th>Admin</th></tr>'+[["Admin","✓✓✓✓"],["Editor","✓✓✗✗"],["Viewer","✓✗✗✗"]].map(r=>'<tr id="r'+r[0]+'"><td><b>'+r[0]+"</b></td>"+[...r[1]].map((c,i)=>'<td id="'+r[0]+i+'" style="text-align:center;font-size:20px;color:'+(c=="✓"?"#188038":"#d93025")+'">'+c+"</td>").join("")+"</tr>").join("")+"</table></div>")
+ +server([680,332,580,324]),
+[async a=>{for(const r of["Admin","Editor","Viewer"]){a.css("#r"+r,"background:#e8f0fe");await a.wait(700);a.css("#r"+r,"background:transparent")}a.css("#rEditor","background:#fef7e0")},
+ async a=>{await a.click("#open");await a.fly("#open","#log","GET /projects/7");a.line("#log","GET /projects/7   user=ama role=editor");a.css("#Editor0","background:#ceead6");await a.wait(500);a.line("#log","can(editor, read) → True    200 OK","g");a.show("#det")},
+ async a=>{await a.click("#del");await a.fly("#del","#log","DELETE /projects/7");a.line("#log","DELETE /projects/7   user=ama role=editor");a.css("#Editor2","background:#fad2cf");await a.wait(500);a.line("#log","can(editor, delete) → False    403 Forbidden","r");a.show("#t");a.cls("#pj","shake")},
+ async a=>{a.line("#log","","d");a.line("#log","# even without the button, the server still checks:","d");await a.cmd("#log","$","curl -X DELETE /projects/7",[["r",'{"detail":"Forbidden"}  403']])}]);
+
+LV("d-36",[["s_table_name","Table","text","orders"],["s_index_col","Indexed column","text","customer_id"]],
+"The table has about a thousand rows, and you want the one with customer_id equal to 7.\nWithout an index the database reads rows one after another until it finds it. That is up to a thousand reads.\nWith an index, a sorted tree lets it jump straight to the row in about ten reads.\nIndexes speed up reads, but they cost space and slow down writes.",
+d=>{var grid=id=>'<div id="'+id+'" style="display:grid;grid-template-columns:repeat(25,1fr);gap:2px;margin:8px 0">'+Array.from({length:250},(_,i)=>'<i style="height:11px;border-radius:2px;background:'+(i==212?"#188038":"#dadce0")+'"></i>').join("")+"</div>",
+ side=(x,id,title)=>panel([x,100,610,556],title,'<div style="padding:18px 20px"><div class="mono" style="font-size:17px">reads: <b id="n'+id+'">0</b></div>'+grid(id)+'<div id="x'+id+'"></div></div>');
+ return panel([20,12,1240,74],"SQL",'<div class="mono" style="padding:8px 16px;font-size:18px">'+U.hl("SELECT * FROM "+d.s_table_name+" WHERE "+d.s_index_col+" = 7;")+"</div>",1)+side(20,"a","Full table scan — no index")+side(650,"b","Index lookup — B-tree on "+X(d.s_index_col))},
+[async a=>{a.cls("#a","pop");a.cls("#b","pop")},
+ async a=>{var c=a.all("#a i");for(var i=0;i<=212;i+=4){for(var k=i;k<i+4&&k<=212;k++)if(k!=212)c[k].style.background="#f28b82";a.text("#na",Math.min(1000,Math.round((i+4)*4.1)));await a.wait(60)}c[212].style.cssText+=";background:#188038;box-shadow:0 0 0 4px #81c995";a.text("#na","870");a.html("#xa",'<b class="pop" style="color:#a50e0e;font-size:20px">≈ 870 rows read · 94 ms</b>')},
+ async a=>{var lv=[["500"],["250","750"],["125","375","625","875"]];a.html("#xb",'<div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:4px">'+lv.map((r,j)=>'<div style="display:flex;gap:18px">'+r.map((v,i)=>'<span class="mono nd" id="n'+j+i+'" style="border:2px solid #bbb;border-radius:8px;padding:8px 16px;transition:all .3s">'+v+"</span>").join("")+"</div>").join("")+"</div>");var n=0;for(const id of["#n00","#n11","#n23"]){await a.to(id);a.css(id,"background:#ffe082;border-color:#b06000");a.text("#nb",++n*3);await a.wait(500)}var c=a.all("#b i");c[212].style.boxShadow="0 0 0 4px #81c995";a.text("#nb","10");a.add("#xb",'<b style="display:block;color:#188038;font-size:20px;margin-top:8px">≈ 10 reads · 0.3 ms</b>')},
+ async(a,d)=>{a.add("#xb",'<div class="mono" style="margin-top:10px;padding:10px;background:#fef7e0;border-radius:8px">CREATE INDEX ON '+X(d.s_table_name)+" ("+X(d.s_index_col)+");<br>cost: + disk space, slower INSERT and UPDATE</div>")}]);
+
+LV("d-61",[["s_a_bal","Account A balance","text","500"],["s_b_bal","Account B balance","text","200"]],
+"A transaction groups several changes into one unit. Here we move 100 from A to B.\nFirst, debit account A. Nothing is saved yet.\nThen credit account B. Still not saved.\nCommit saves both changes. If anything failed, rollback undoes both, so money is never lost or created.",
+d=>{var acct=(x,id,n,v)=>'<div class="card" style="position:absolute;left:'+x+'px;top:16px;width:290px;height:170px;padding:18px 22px;transition:box-shadow .3s" id="c'+id+'"><div style="color:#57606a">'+n+'</div><div style="font-size:42px;font-weight:700" id="'+id+'">€'+X(v)+'</div><div id="p'+id+'" class="mono hide" style="font-size:13px;color:#b06000;margin-top:8px">pending (not committed)</div></div>';
+ return acct(20,"a","Account A · Ama",d.s_a_bal)+acct(326,"b","Account B · Kofi",d.s_b_bal)+panel([20,202,596,454],"psql — bank",'<div class="tm" id="sql" style="height:100%;font-size:15.5px;line-height:27px"></div>',1)
+ +panel([632,16,628,640],"What other users see (committed data)",'<div style="padding:22px"><table style="font-size:18px"><tr><th>id</th><th>owner</th><th>balance</th></tr><tr><td>A</td><td>Ama</td><td id="da">€'+X(d.s_a_bal)+'</td></tr><tr><td>B</td><td>Kofi</td><td id="db">€'+X(d.s_b_bal)+'</td></tr></table><div style="margin-top:20px;font-size:18px">Total money: <b id="tot">€'+(+d.s_a_bal+ +d.s_b_bal)+'</b></div><div id="msg" style="margin-top:22px"></div></div>')},
+(function(){var P="bank=#",money=(a,id,v)=>{a.text("#"+id,"€"+v);a.cls("#"+id,"pop")};
+ return[async a=>{await a.cmd("#sql",P,"BEGIN;",[["d","BEGIN"]])},
+  async(a,d)=>{await a.cmd("#sql",P,"UPDATE accounts SET balance = balance - 100 WHERE id = 'A';",[["d","UPDATE 1"]]);money(a,"a",d.s_a_bal-100);a.show("#pa");a.css("#ca","box-shadow:0 0 0 4px #fbbc04")},
+  async(a,d)=>{await a.cmd("#sql",P,"UPDATE accounts SET balance = balance + 100 WHERE id = 'B';",[["d","UPDATE 1"]]);money(a,"b",+d.s_b_bal+100);a.show("#pb");a.css("#cb","box-shadow:0 0 0 4px #fbbc04")},
+  async(a,d)=>{await a.cmd("#sql",P,"COMMIT;",[["g","COMMIT"]]);a.cls("#pa","hide");a.cls("#pb","hide");a.css("#ca","box-shadow:0 0 0 4px #34a853");a.css("#cb","box-shadow:0 0 0 4px #34a853");money(a,"da",d.s_a_bal-100);money(a,"db",+d.s_b_bal+100);a.html("#msg",'<div class="pop" style="padding:14px;background:#e6f4ea;border-radius:8px">✓ Both changes saved together. The total is unchanged.</div>');await a.wait(1200);
+    a.add("#msg",'<div style="margin-top:14px;padding:14px;background:#fce8e6;border-radius:8px">If the second UPDATE had failed:<div class="mono" style="margin-top:6px">ROLLBACK;  → A stays €'+X(d.s_a_bal)+", B stays €"+X(d.s_b_bal)+"</div></div>")}]})());
+
+LV("d-62",[["s_evil","Hostile input","text","' OR '1'='1"]],
+"Joining user input into a SQL string is dangerous.\nCrafted input can change what the query means and return every row.\nA parameterised query sends the value separately from the SQL.\nThe database never runs the input as SQL, so the attack finds nothing.",
+d=>U.chrome([20,16,540,640],"Find a user","example.test/users",'<div style="padding:24px 28px"><h2>Find a user</h2><div style="display:flex;gap:10px;margin:16px 0"><div class="inp mono" id="q" style="flex:1"></div><span class="btn" id="go">Search</span></div><div id="res"></div></div>')
+ +panel([576,16,684,330],"app.py",'<div class="ed mono" id="code" style="height:100%;font-size:14.5px"></div>',1)+panel([576,362,684,294],"SQL the database runs",'<div class="mono" id="sql" style="padding:18px;font-size:16px;line-height:30px;word-break:break-all"></div>',1),
+(function(){var tab=n=>'<table class="pop" style="font-size:14px"><tr><th>id</th><th>name</th><th>email</th></tr>'+n.map((x,i)=>'<tr><td>'+(i+1)+"</td><td>"+x+"</td><td>"+x.toLowerCase()+"@mail.com</td></tr>").join("")+"</table>";
+ return[async a=>{a.html("#code",U.code(["name = request.args['name']",'q = "SELECT * FROM users WHERE name = \'"','    + name + "\'"',"cur.execute(q)"]));await a.click("#q");await a.type("#q","Ama",90);await a.click("#go");a.html("#sql",U.hl("SELECT * FROM users WHERE name = 'Ama'"));a.html("#res",tab(["Ama"]))},
+  async(a,d)=>{a.text("#q","");a.html("#res","");await a.click("#q");await a.type("#q",d.s_evil,110);await a.click("#go");a.html("#sql",U.hl("SELECT * FROM users WHERE name = '")+'<b class="pop" style="background:#a50e0e;color:#fff">'+X(d.s_evil)+"</b>'");a.hi(2,"bad");await a.wait(900);a.html("#res",tab(["Ama","Kofi","Esi","Yaw","Admin"])+'<p class="pop" style="color:#a50e0e;font-weight:700;margin-top:12px">⚠ Every user was leaked.</p>')},
+  async a=>{a.html("#res","");a.html("#code",U.code(["name = request.args['name']","cur.execute(",'    "SELECT * FROM users WHERE name = %s",',"    (name,))"],""));a.hi([3,4]);a.html("#sql",U.hl("SELECT * FROM users WHERE name = $1")+'<div class="pop" style="color:#81c995">$1 = (a value, never code)</div>')},
+  async(a,d)=>{await a.click("#go");a.add("#sql",'<div style="color:#fdd663">$1 = "'+X(d.s_evil)+'"</div>');a.html("#res",'<div class="pop" style="border:1px solid #ddd;border-radius:8px;padding:20px;text-align:center">No users found named <b class="mono">'+X(d.s_evil)+'</b></div><p class="pop" style="color:#188038;font-weight:700;margin-top:12px">✓ Attack failed.</p>')}]})());
+
+LV("d-38",[["s_err","Error message","text","Could not load projects"],["items","Projects","lines",["Portfolio site","Task tracker","Weather app"]]],
+"While data is on its way, show a loading state.\nIf the request fails, explain what went wrong and offer another try.\nIf it works but there is nothing to show, say so and suggest the next step.\nOnly then show the data.",
+d=>U.chrome([240,12,800,648],"Projects","myapp.dev/projects",'<div style="padding:24px 34px;height:100%"><div style="display:flex;align-items:center"><h2>Projects</h2><span class="btn" style="margin-left:auto" id="new">+ New project</span></div><div id="body" style="margin-top:18px"></div></div>')+'<div id="tag" class="toast" style="left:40px;top:40px;font-weight:700;font-size:18px">Loading</div>',
+(function(){var sk=()=>Array.from({length:3},(_,i)=>'<div style="display:flex;gap:16px;border:1px solid #eee;border-radius:12px;padding:16px;margin-bottom:14px"><div class="sk" style="width:64px;height:64px"></div><div style="flex:1"><div class="sk" style="height:16px;width:'+(55-i*8)+'%;margin:8px 0 14px"></div><div class="sk" style="height:12px;width:85%"></div></div></div>').join(""),
+ center=(i,h,p,b)=>'<div class="pop" style="text-align:center;padding:60px 20px"><div style="font-size:76px">'+i+'</div><h2 style="margin:10px 0">'+h+'</h2><p style="color:#57606a;margin-bottom:20px">'+p+"</p>"+b+"</div>";
+ return[async a=>{a.text("#tag","1 · Loading");a.html("#body",sk());await a.load();await a.wait(900)},
+  async(a,d)=>{a.text("#tag","2 · Error");a.html("#body",center("⚠️",X(d.s_err),"Check your connection and try again.",'<span class="btn red" id="re">Try again</span>'));await a.wait(1300);await a.click("#re");a.html("#body",sk());await a.load()},
+  async a=>{a.text("#tag","3 · Empty");a.html("#body",center("📭","No projects yet","Create your first project to see it here.",'<span class="btn" id="cr">Create project</span>'));await a.wait(1100);await a.click("#cr")},
+  async(a,d)=>{a.text("#tag","4 · Success");a.html("#body",sk());await a.load();a.html("#body","");for(const[n,i]of lines(d.items).slice(0,4).map((x,i)=>[x,i])){a.add("#body",'<div style="display:flex;gap:16px;border:1px solid #ddd;border-radius:12px;padding:16px;margin-bottom:14px"><div style="width:64px;height:64px;border-radius:10px;background:'+["#1a73e8","#188038","#a142f4","#e37400"][i]+';color:#fff;display:grid;place-items:center;font-size:26px">'+X(n[0])+'</div><div><b style="font-size:18px">'+X(n)+'</b><div style="color:#57606a">Updated today</div></div></div>');await a.wait(300)}}]})());
+
+LV("d-43",[],
+"Client rendering starts with an almost empty page.\nContent appears only after the JavaScript downloads and runs.\nServer rendering sends ready-made HTML, so content is visible straight away.\nJavaScript then loads and makes the page interactive.\nStatic generation builds the page once at deploy time and serves it from a CDN. It is the fastest, but the content stays the same until the next build.",
+d=>["Client side (CSR)","Server side (SSR)","Static (SSG)"].map((t,i)=>U.chrome([16+i*420,56,408,444],t,"shop.dev/projects",'<div id="v'+i+'" style="height:100%;padding:18px"></div>',{lock:1})+'<div class="toast" style="left:'+(16+i*420)+'px;top:10px;width:408px;text-align:center;font-weight:700">'+t+'</div><div class="card mono" style="position:absolute;left:'+(16+i*420)+'px;top:516px;width:408px;height:140px;padding:12px 16px;font-size:13px;line-height:22px;background:#1e1e1e;color:#e8eaed" id="l'+i+'"></div>').join(""),
+(function(){var page=(on)=>'<h2 class="pop">Projects</h2>'+["Shop","Blog","Portfolio"].map(n=>'<div class="pop" style="border:1px solid #ddd;border-radius:10px;padding:12px;margin-top:10px;display:flex;align-items:center"><b>'+n+'</b><span class="btn like" style="margin-left:auto;height:30px;'+(on?"":"background:#bbb")+'">♡ Like</span></div>').join("");
+ return[async a=>{a.line("#l0","GET /projects");await a.fly("#l0","#v0","<div id=root>");a.html("#v0",'<div style="height:300px;display:grid;place-items:center;color:#aaa">(blank page)</div>');a.line("#l0",'<div id="root"></div>');a.line("#l0",'<script src="app.js"><\/script>')},
+  async a=>{a.html("#v0",'<div style="height:300px;display:grid;place-items:center"><div class="spin"></div></div>');a.line("#l0","downloading app.js 240 kB …","y");await a.wait(900);a.line("#l0","running… fetching data…","y");await a.wait(900);a.html("#v0",page(1));a.line("#l0","visible: 2.4 s","g")},
+  async a=>{a.line("#l1","GET /projects");a.line("#l1","server renders the HTML","y");await a.wait(500);await a.fly("#l1","#v1","<h1>Projects</h1>…");a.html("#v1",page(0));a.line("#l1","visible: 0.6 s (buttons not ready)","g")},
+  async a=>{a.line("#l1","downloading app.js … hydrating","y");await a.wait(1100);a.html("#v1",page(1));a.line("#l1","interactive: 2.1 s","g");await a.click("#v1 .like");var b=a.q("#v1 .like");b.textContent="♥ 1";b.style.background="#d93025"},
+  async a=>{a.line("#l2","$ npm run build","d");await a.wait(500);a.line("#l2","✓ /projects.html saved to CDN","y");await a.wait(700);await a.fly("#l2","#v2","cached HTML");a.html("#v2",page(1));a.line("#l2","visible: 0.05 s","g");a.line("#l2","same content until next build","r")}]})());
+})();
+/* ---- diagrams that now behave like the thing they are named after ---- */
+(function(){var U=LVU,
+panel=(g,title,html,dark)=>U.win(g,title,'<div style="height:100%;position:relative;'+(dark?"color:#e8eaed;":"")+'">'+html+"</div>",{view:dark?"background:#1e1e1e":""}),
+svg=(w,h,body)=>'<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+" "+h+'" font-family="Segoe UI,Inter,Arial,sans-serif" style="display:block">'+body+"</svg>",
+tx=(x,y,s,size,fill,extra)=>'<text x="'+x+'" y="'+y+'" font-size="'+(size||16)+'" fill="'+(fill||"#202124")+'" text-anchor="middle" '+(extra||"")+">"+X(s)+"</text>";
+
+LV("circuit",[["volts","Battery voltage (V)","num",12],["ohms","Resistance (Ω)","num",4]],
+"This is a battery, wires, a switch, a resistor, a lamp and an ammeter.\nClose the switch to complete the loop.\nCurrent flows all the way round and the lamp lights.\nCurrent equals voltage divided by resistance.",
+d=>{var P="M250 330 V140 H430 L540 140 H700 H900 V470 H250 V390";
+ return panel([60,16,1160,640],"Circuit bench",svg(1160,600,
+ '<path d="M250 328 V140 H420 M520 140 H640 M800 140 H930 V260 M930 360 V470 H250 V392" fill="none" stroke="#c4662d" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>'
+ /* battery */+'<rect x="205" y="300" width="90" height="120" rx="10" fill="#2f3437"/><rect x="205" y="300" width="90" height="38" rx="10" fill="#e8a33d"/><rect x="236" y="286" width="28" height="16" fill="#9aa0a6"/>'+tx(250,326,"+",26,"#202124",'font-weight="700"')+tx(250,375,d.volts+" V",24,"#fff",'font-weight="700"')+tx(250,410,"−",24,"#fff")
+ /* switch */+'<circle cx="420" cy="140" r="9" fill="#555"/><circle cx="520" cy="140" r="9" fill="#555"/><line id="sw" x1="420" y1="140" x2="505" y2="92" stroke="#555" stroke-width="8" stroke-linecap="round" style="transition:all .35s"/>'+tx(470,185,"switch",15,"#555")
+ /* resistor with colour bands */+'<rect x="640" y="116" width="160" height="48" rx="22" fill="#e8d3a8" stroke="#a98b55" stroke-width="2"/>'+["#fbbc04","#a142f4","#d4af37"].map((c,i)=>'<rect x="'+(668+i*30)+'" y="117" width="11" height="46" fill="'+c+'"/>').join("")+tx(720,100,"resistor "+d.ohms+" Ω",17,"#7a4a12",'font-weight="700"')
+ /* lamp */+'<circle id="glow" cx="930" cy="300" r="95" fill="#ffd54f" opacity="0" style="filter:blur(26px);transition:opacity .6s"/><circle id="bulb" cx="930" cy="296" r="46" fill="#f1f3f4" stroke="#9aa0a6" stroke-width="3" style="transition:fill .5s"/><path d="M915 312 L920 285 L930 300 L940 285 L945 312" fill="none" stroke="#b06000" stroke-width="3"/><rect x="908" y="338" width="44" height="26" rx="4" fill="#9aa0a6"/>'+tx(1005,302,"lamp",15,"#555")
+ /* ammeter */+'<circle cx="590" cy="470" r="62" fill="#fff" stroke="#333" stroke-width="5"/><path d="M550 462 A45 45 0 0 1 630 462" fill="none" stroke="#999" stroke-width="3"/><line id="nd" x1="590" y1="486" x2="590" y2="428" stroke="#d93025" stroke-width="4" style="transform-origin:590px 486px;transform:rotate(-55deg);transition:transform 1s cubic-bezier(.3,1.6,.5,1)"/><circle cx="590" cy="486" r="6" fill="#333"/>'+tx(590,517,"A",18,"#333",'font-weight="700"')+'<g id="am" opacity="0">'+tx(720,520,num(d.volts,12,0,999)/num(d.ohms,4,.1,9999)<100?(+(d.volts/d.ohms).toFixed(2))+" A":">99 A",26,"#188038",'font-weight="700"')+"</g>"
+ +'<g id="el" opacity="0">'+Array.from({length:26},(_,i)=>'<circle r="6" fill="#1a73e8"><animateMotion dur="5s" repeatCount="indefinite" begin="-'+(i*5/26).toFixed(2)+'s" path="M250 330 V140 H930 V470 H250 Z"/></circle>').join("")+"</g>"
+ +'<g id="eq" opacity="0">'+tx(580,320,"I = V ÷ R = "+d.volts+" ÷ "+d.ohms+" = "+(+(d.volts/d.ohms).toFixed(2))+" A",34,"#188038",'font-weight="700"')+"</g>"))},
+[async a=>{a.cls("svg","pop")},
+ async a=>{await a.to("#sw");await a.h.click();var s=a.q("#sw");s.setAttribute("x2",520);s.setAttribute("y2",140)},
+ async a=>{a.q("#el").setAttribute("opacity",1);await a.wait(300);a.q("#glow").setAttribute("opacity",.9);a.q("#bulb").style.fill="#fff3b0";a.q("#nd").style.transform="rotate(25deg)";a.q("#am").setAttribute("opacity",1)},
+ async a=>{a.q("#eq").setAttribute("opacity",1);a.cls("#eq","pop")}]);
+
+LV("form",[["name","Name typed","text","Ama Mensah"],["email","Email typed","text","ama@mail.com"]],
+"A real form on the left, and its HTML on the right.\nClicking the label puts the cursor in the input with the matching id.\nOn submit, each input's name becomes a key in the data sent to the server.",
+d=>U.chrome([20,16,540,640],"Sign up","example.test/signup",'<div style="padding:28px 40px"><h2>Create your account</h2><span class="lbl" id="ln">Full name</span><div class="inp" id="in"></div><span class="lbl" id="le">Email</span><div class="inp" id="ie"></div><span class="btn" id="sb" style="width:100%;margin-top:24px">Sign up</span><div id="ok" class="hide" style="margin-top:20px;background:#e6f4ea;border-radius:8px;padding:14px">✓ Account created</div></div>')
+ +panel([576,16,684,380],"signup.html",'<div class="ed mono" style="height:100%;font-size:15px">'+U.code(['<form action="/signup" method="post">','  <label for="name">Full name</label>','  <input id="name" name="name">','  <label for="email">Email</label>','  <input id="email" name="email" type="email">','  <button type="submit">Sign up</button>','</form>'])+"</div>",1)
+ +panel([576,412,684,244],"What the server receives",'<div class="mono" id="req" style="padding:20px;font-size:17px;line-height:30px;color:#777">Nothing sent yet</div>',1),
+[async a=>{for(const[l,el]of[[1,"#ln"],[3,"#in"],[6,"#sb"]]){a.hi(l+1);await a.to(el);await a.wait(500)}},
+ async(a,d)=>{a.hi([4,5]);await a.click("#le");a.cls("#ie","focus");await a.wait(900);a.uncls("#ie","focus");a.hi([2,3]);await a.click("#ln");await a.type("#in",d.name,60);a.hi([4,5]);await a.click("#ie");await a.type("#ie",d.email,60)},
+ async(a,d)=>{a.hi([1,6]);await a.click("#sb");await a.fly("#sb","#req","POST /signup");a.html("#req",'<div class="pop" style="color:#e8eaed">POST /signup</div><div class="pop" style="animation-delay:.2s"><span style="color:#8ab4f8">name</span>=<span style="color:#ce9178">'+X(d.name)+'</span></div><div class="pop" style="animation-delay:.5s"><span style="color:#8ab4f8">email</span>=<span style="color:#ce9178">'+X(d.email)+"</span></div>");a.show("#ok")}]);
+
+/* FLOWCHART with the standard shapes and a token that follows the arrows */
+LV("flowchart",[["items","Start, input, ?question?, process, end","lines",["Start","Read input","?Valid?","Process","Done"]],["retry","Label on the No branch","text","Show error"]],
+"Follow the arrows from the start.\nA parallelogram is input, and a diamond asks a yes or no question.\nIf the answer is no, show an error and read the input again.\nIf the answer is yes, process it and finish.",
+d=>{var n=lines(d.items).map(s=>s.replace(/^\?|\?$/g,"")),q=(lines(d.items)[2]||"").replace(/^\?/,""),A='marker-end="url(#ah)" stroke="#5f6368" stroke-width="3" fill="none"',box=(id,shape,x,y,label)=>'<g id="'+id+'" class="fn">'+shape+tx(x,y+7,label,19,"#202124",'font-weight="700"')+"</g>";
+ return panel([60,16,1160,640],"Flowchart",svg(1160,600,'<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5f6368"/></marker></defs>'
+ +'<path d="M430 82 V122" '+A+'/><path d="M430 188 V228" '+A+'/><path d="M430 372 V418" '+A+'/><path d="M430 490 V522" '+A+'/><path d="M540 300 H736" '+A+'/><path d="M840 264 V155 H572" '+A+'/>'+tx(630,290,"No",17,"#d93025",'font-weight="700"')+tx(462,402,"Yes",17,"#188038",'font-weight="700"')
+ +box("f0",'<rect x="340" y="22" width="180" height="60" rx="30" fill="#e6f4ea" stroke="#188038" stroke-width="3"/>',430,52,n[0]||"Start")
+ +box("f1",'<path d="M330 124 H560 L530 188 H300 Z" fill="#e8f0fe" stroke="#1a73e8" stroke-width="3"/>',430,156,n[1]||"")
+ +box("f2",'<path d="M430 228 L540 300 L430 372 L320 300 Z" fill="#fef7e0" stroke="#e37400" stroke-width="3"/>',430,300,q)
+ +box("f3",'<rect x="320" y="420" width="220" height="68" fill="#f3e8fd" stroke="#a142f4" stroke-width="3"/>',430,454,n[3]||"")
+ +box("f4",'<rect x="340" y="524" width="180" height="58" rx="29" fill="#fce8e6" stroke="#d93025" stroke-width="3"/>',430,553,n[4]||"End")
+ +box("f5",'<rect x="740" y="266" width="200" height="68" fill="#fce8e6" stroke="#d93025" stroke-width="3"/>',840,300,d.retry)
+ +'<circle id="tok" r="14" fill="#fbbc04" stroke="#202124" stroke-width="3" cx="430" cy="52" opacity="0"/>'))},
+(function(){var go=async(a,pts,id)=>{var t=a.q("#tok"),from=[+t.getAttribute("cx"),+t.getAttribute("cy")];for(const p of pts){for(var i=1;i<=10;i++){t.setAttribute("cx",from[0]+(p[0]-from[0])*i/10);t.setAttribute("cy",from[1]+(p[1]-from[1])*i/10);await a.wait(40)}from=p}a.all(".fn").forEach(g=>g.style.filter="");if(id)a.q("#"+id).style.filter="drop-shadow(0 0 10px #fbbc04)";await a.wait(550)};
+ return[async a=>{a.q("#tok").setAttribute("opacity",1);await go(a,[[330,52]],"f0")},
+  async a=>{await go(a,[[330,52],[318,156]],"f1");await go(a,[[318,300]],"f2")},
+  async a=>{await go(a,[[540,300],[740,300]],"f5");await go(a,[[840,264],[840,155],[560,155]],"f1");await go(a,[[430,220],[320,300]],"f2")},
+  async a=>{await go(a,[[430,372],[320,454]],"f3");await go(a,[[340,553]],"f4")}]})());
+
+/* STORYBOARD: drawn frames, one scene each */
+LV("storyboard",[["frames","Frame: title | caption","rows",["Hook | The finished app","Problem | Who it helps","Demo | One working flow","Tech | How it is built","Next | What comes next"]],["note","Note","text","Keep the demo under three minutes."]],
+"A storyboard plans the demo frame by frame.\nSketch what the viewer sees in each shot, with its timing.\nPlay it through once before you record.",
+d=>{var K='stroke="#333" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"',
+ art=['<rect x="45" y="20" width="130" height="86" rx="6" '+K+'/><path d="M45 38H175M60 55h70M60 70h100M60 85h50M25 118h170" '+K+'/><path d="M188 22l8-14M196 34l18-6M30 24l-14-12" '+K+'/>',
+  '<circle cx="80" cy="45" r="20" '+K+'/><path d="M48 118c0-50 64-50 64 0M72 42h2M88 42h2M70 56q10-8 20 0" '+K+'/><path d="M125 20h70v40h-40l-18 16v-16h-12z" '+K+'/>'+tx(160,49,"?!",24,"#d93025"),
+  '<rect x="30" y="18" width="160" height="94" rx="8" '+K+'/><rect x="46" y="34" width="90" height="16" rx="4" '+K+'/><rect x="144" y="34" width="32" height="16" rx="4" fill="#1a73e8"/><path d="M46 68h100M46 86h80M150 40l22 34-12-3-4 13z" '+K+'/>',
+  '<rect x="20" y="45" width="50" height="40" '+K+'/><ellipse cx="180" cy="48" rx="22" ry="8" '+K+'/><path d="M158 48v36c0 11 44 11 44 0V48" '+K+'/><rect x="92" y="40" width="40" height="52" '+K+'/><path d="M70 65h22M132 65h26M99 52h26M99 64h26M99 76h26" '+K+'/>',
+  '<path d="M30 115h160M45 115V92h35v23M92 115V68h35v47M139 115V44h35v71M40 62q50-8 105-44m-18-2l20 1-6 18" '+K+'/>'],f=rows(d.frames).slice(0,6);
+ return panel([30,16,1220,640],"Storyboard — demo plan",'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:18px">'+f.map((r,i)=>'<div id="s'+i+'" class="hide" style="border:2px solid #333;border-radius:6px;background:#fffdf7;transition:box-shadow .3s,transform .3s"><div style="display:flex;justify-content:space-between;padding:5px 10px;border-bottom:2px solid #333;font-weight:700"><span>'+(i+1)+". "+X(r[0])+'</span><span style="color:#777">'+Math.floor(i/2)+':'+String(i*30%60).padStart(2,"0")+"</span></div>"+'<div style="display:grid;place-items:center;height:138px">'+svg(220,130,art[i%5])+'</div><div style="padding:6px 10px;border-top:1px dashed #999;font-size:14px">'+X(r[1]||"")+"</div></div>").join("")+'<div id="nt" class="hide" style="background:#fff59d;box-shadow:0 6px 14px #0003;padding:22px;font-size:20px;transform:rotate(-2deg);align-self:center">📌 '+X(d.note)+"</div></div>"+'<div style="position:absolute;left:18px;right:18px;bottom:12px;height:8px;background:#eee;border-radius:4px"><i id="bar" style="display:block;height:8px;width:0;background:#d93025;border-radius:4px;transition:width .8s"></i></div>')},
+[async a=>{await a.wait(200)},
+ async a=>{for(var i=0;a.q("#s"+i);i++){a.show("#s"+i);await a.wait(550)}},
+ async a=>{a.show("#nt");var n=a.all('[id^="s"]').length;for(var i=0;i<n;i++){a.all('[id^="s"]').forEach((e,j)=>{e.style.boxShadow=j==i?"0 0 0 5px #d93025":"";e.style.transform=j==i?"scale(1.03)":""});a.css("#bar","width:"+(i+1)/n*100+"%");await a.wait(900)}}]);
+
+/* GRID AUTO-FIT: a real grid in a window that is really resized */
+LV("auto-fit",[["count","Number of cards","num",4]],
+"Auto-fit adds or removes columns as space changes.\nDrag the window narrower and a card drops to the next row.\nNarrower again, and there are two columns.\nOn a phone width there is a single column.",
+d=>U.chrome([40,16,1200,540],"Gallery","example.test/gallery",'<div style="padding:20px"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">'+Array.from({length:num(d.count,4,1,8)},(_,i)=>'<div style="border-radius:10px;overflow:hidden;box-shadow:0 2px 10px #0003"><div style="height:110px;background:'+["#8ab4f8","#81c995","#fdd663","#f28b82","#c58af9","#78d9ec","#fcad70","#ff8bcb"][i]+'"></div><div style="padding:10px"><b>Card '+(i+1)+'</b><div style="height:8px;background:#eee;margin-top:8px"></div></div></div>').join("")+"</div></div>")
+ +'<div class="card mono" style="position:absolute;left:230px;top:580px;width:820px;padding:12px;text-align:center;font-size:18px">grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); &nbsp;<b id="wd" style="color:#1a73e8">1200px</b></div>',
+(function(){var size=async(a,w)=>{await a.to(".w_ .bar");var e=a.q(".w_");e.style.left=(640-w/2)+"px";e.style.width=w+"px";for(var i=0;i<10;i++){await a.wait(90);a.text("#wd",Math.round(e.getBoundingClientRect().width/rect(a.q(".w_")).w*rect(a.q(".w_")).w/(zm||1))+"px")}a.text("#wd",w+"px")};
+ return[async a=>{await a.wait(400)},async a=>size(a,760),async a=>size(a,500),async a=>size(a,300)]})());
+
+/* STEP THROUGH CODE: a debugger that really steps */
+LV("js-stepper",[["code","Lines of code","code","let n = 2;\nn = n + 3;\nconsole.log(n);"]],
+"The debugger pauses on the first line before it runs.\nStep over runs one line. The watch panel shows n.\nThe next line changes the value of n.\nconsole.log prints the value.",
+d=>U.vscode({g:[30,16,820,640],title:"script.js - Debugging",tabs:["script.js"],code:U.code(String(d.code).split("\n")),lang:"JavaScript",panel:'<div class="ph"><span>Problems</span><b>Debug console</b></div><div class="tm"></div>',ph:220})
+ +panel([866,16,384,640],"Run and debug",'<div style="padding:16px"><div style="display:flex;gap:8px;margin-bottom:18px"><span class="btn" style="padding:0 12px">▶</span><span class="btn" id="step" style="padding:0 14px">↷ Step over</span><span class="btn red" style="padding:0 12px">■</span></div><div style="font-size:12px;color:#aaa">VARIABLES</div><div class="mono" id="vars" style="font-size:18px;line-height:34px;min-height:80px">n: &lt;not yet set&gt;</div></div>',1),
+(function(){var run=async(a,d,i)=>{var src=String(d.code).split("\n"),env=0,out=[];for(var k=0;k<=i&&k<src.length;k++){var l=src[k].replace(/;\s*$/,"").trim(),m;if((m=l.match(/^(?:(?:let|const|var)\s+)?(\w+)\s*=\s*(.+)$/))){var ex=m[2].replace(new RegExp("\\b"+m[1]+"\\b","g"),env);if(/^[\d\s+\-*/().]+$/.test(ex))env=Function("return "+ex)();else env=ex;out[k]={v:m[1]+": "+env}}else if(/console\.log/.test(l))out[k]={p:String(env)}}
+   await a.click("#step");var r=out[i];if(r&&r.v){a.text("#vars",r.v);a.cls("#vars","pop")}if(r&&r.p!=null)a.line(".tm",r.p,"g");a.hi(i+2<=src.length?i+2:[])};
+ return[async a=>{a.hi(1)},(a,d)=>run(a,d,0),(a,d)=>run(a,d,1),(a,d)=>run(a,d,2)]})());
+
+LV("loop-trace",[["nums","Numbers (comma separated)","text","2, 4, 6, 8"]],
+"The loop starts with total at zero.\nEach pass takes the next number and adds it to total.\nAfter the last number the loop ends.",
+d=>{var n=String(d.nums).split(",").map(Number).filter(isFinite).slice(0,8);
+ return U.vscode({g:[30,16,600,640],title:"sum.py - Debugging",tabs:["sum.py"],lang:"Python",code:U.code(["nums = ["+n.join(", ")+"]","total = 0","for n in nums:","    total += n","print(total)"]),panel:U.term(),ph:200})
+ +panel([646,16,604,640],"Trace",'<div style="padding:20px"><div style="display:flex;gap:6px">'+n.map((v,i)=>'<div id="c'+i+'" class="mono" style="width:62px;height:58px;border:3px solid #1a73e8;border-radius:8px;display:grid;place-items:center;font-size:22px;font-weight:700;transition:all .3s">'+v+"</div>").join("")+'</div><div class="mono" style="font-size:22px;margin:20px 0">n = <b id="n">–</b> &nbsp;&nbsp; total = <b id="tt" style="color:#188038">0</b></div><table class="mono" style="font-size:16px"><tr><th>pass</th><th>n</th><th>total</th></tr><tbody id="tb"></tbody></table></div>')},
+[async a=>{a.hi(1);await a.wait(600);a.hi(2)},
+ async(a,d)=>{var n=String(d.nums).split(",").map(Number).filter(isFinite).slice(0,8),t=0;for(var i=0;i<n.length;i++){a.hi(3);a.all('[id^="c"]').forEach((c,j)=>{c.style.background=j==i?"#ffe082":j<i?"#eee":"";c.style.transform=j==i?"translateY(-8px)":""});a.text("#n",n[i]);await a.wait(500);a.hi(4);t+=n[i];await a.fly("#c"+i,"#tt","+"+n[i]);a.text("#tt",t);a.add("#tb","<tr><td>"+(i+1)+"</td><td>"+n[i]+"</td><td>"+t+"</td></tr>")}},
+ async(a,d)=>{a.all('[id^="c"]').forEach(c=>{c.style.transform="";c.style.background="#eee"});a.hi(5);var t=String(d.nums).split(",").map(Number).filter(isFinite).slice(0,8).reduce((x,y)=>x+y,0);await a.cmd(".tm","$","python sum.py",[["g",String(t)]])}]);
+
+/* ASYNC TIMELINE: bars grow against a moving clock while the page stays clickable */
+LV("async-timeline",[["a","Task 1 | start | seconds","text","fetch users | 0 | 3"],["b","Task 2 | start | seconds","text","fetch posts | 1 | 3"]],
+"Both requests start without waiting for each other.\nWhile they are pending, the page stays responsive. You can still click.\nAs each one resolves, its data appears on the page.",
+d=>{var t=[d.a,d.b].map(s=>String(s).split("|").map(x=>x.trim()));
+ return U.chrome([30,16,500,640],"Dashboard","example.test",'<div style="padding:22px"><h2>Dashboard</h2><span class="btn" id="like" style="margin:14px 0">👍 Like <b id="lk">0</b></span>'+t.map((r,i)=>'<div style="border:1px solid #ddd;border-radius:10px;padding:14px;margin-top:12px;height:170px"><b>'+X(r[0])+'</b><div id="d'+i+'" style="margin-top:12px"><div class="spin"></div></div></div>').join("")+"</div>",{lock:1})
+ +panel([546,16,704,640],"Timeline",'<div style="padding:30px 24px;position:relative">'+t.map((r,i)=>'<div style="display:flex;align-items:center;height:60px"><span class="mono" style="width:130px;font-size:14px">'+X(r[0])+'</span><div style="flex:1;position:relative;height:34px;background:#f1f3f4;border-radius:6px"><i id="b'+i+'" style="position:absolute;left:'+(+r[1]||0)*20+'%;top:0;height:34px;width:0;background:#fbbc04;border-radius:6px;font:700 13px/34px sans-serif;font-style:normal;text-align:center;overflow:hidden;white-space:nowrap">pending</i></div></div>').join("")+'<div style="display:flex;margin-left:130px;justify-content:space-between;color:#777;font-size:13px"><span>0s</span><span>1s</span><span>2s</span><span>3s</span><span>4s</span><span>5s</span></div><div class="mono" style="font-size:30px;margin:26px 0;text-align:center">clock <b id="ck">0.0s</b></div></div>')},
+(function(){var run=async(a,d,from,to)=>{var t=[d.a,d.b].map(s=>String(s).split("|").map(x=>x.trim()));for(var s=from;s<=to+.001;s+=.1){a.text("#ck",s.toFixed(1)+"s");t.forEach((r,i)=>{var st=+r[1]||0,du=+r[2]||1,w=Math.max(0,Math.min(s-st,du)),b=a.q("#b"+i);b.style.width=w*20+"%";if(s>=st+du-.001&&!b.dataset.ok){b.dataset.ok=1;b.style.background="#34a853";b.textContent="resolved ✓";a.html("#d"+i,["Ama","Kofi","Esi"].map(x=>'<div class="pop">• '+(i?"Post by "+x:x)+"</div>").join(""))}});await a.wait(90)}};
+ return[(a,d)=>run(a,d,0,1.4),async(a,d)=>{var p=run(a,d,1.4,2.6);for(var i=1;i<=3;i++){await a.click("#like");a.text("#lk",i)}await p},(a,d)=>run(a,d,2.6,5)]})());
+
+/* KANBAN: the cursor drags a card across the board */
+LV("kanban",[["card","Card being worked on","text","Search"],["todo","Other To do cards","lines",["Login page","Profile page"]],["done","Done cards","lines",["Setup","Home page"]]],
+"This is the sprint board. Pick one small card from To do.\nDrag it to Doing and work on only that.\nWhen it is ready, it moves to Review.\nAfter review it is Done. Then pick the next one.",
+d=>{var card=(t,id,tag)=>'<div'+(id?' id="'+id+'"':"")+' style="background:#fff;border:1px solid #d0d7de;border-radius:8px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0002;transition:transform .8s,box-shadow .2s;position:relative;z-index:2"><div>'+X(t)+'</div><div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px"><b style="background:#ddf4ff;color:#0969da;border-radius:10px;padding:1px 8px">'+(tag||"feature")+'</b><span style="width:20px;height:20px;border-radius:50%;background:#a142f4;color:#fff;text-align:center;line-height:20px">A</span></div></div>';
+ return U.chrome([30,14,1220,644],"Sprint board","github.com/orgs/team/projects/1",'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:18px;height:100%">'+["To do","Doing","Review","Done"].map((n,i)=>'<div id="col'+i+'" style="background:#f6f8fa;border:1px solid #d0d7de;border-radius:10px;padding:12px"><b>'+["⚪","🟡","🟣","🟢"][i]+" "+n+'</b><div style="margin-top:12px">'+(i==0?card(d.card,"mv")+lines(d.todo).map(x=>card(x)).join(""):i==3?lines(d.done).map(x=>card(x)).join(""):"")+"</div></div>").join("")+"</div>")},
+(function(){var drag=async(a,col)=>{await a.to("#mv");await a.h.click();var c=a.q("#mv"),A=rect(a.q("#col0")),B=rect(a.q("#col"+col));c.style.boxShadow="0 14px 30px #0005";c.style.zIndex=9;var dy=0;if(col==3){var last=a.q("#col3").lastElementChild.lastElementChild;if(last){var L=rect(last),F=rect(a.q("#col0").lastElementChild);dy=L.y+L.h+10-F.y}}c.style.transform="translate("+(B.x-A.x)+"px,"+dy+"px) rotate(3deg)";var C=rect(c);await a.h.mv(a.q("#col"+col),B.w/2,C.y-B.y+30);await a.wait(200);c.style.transform="translate("+(B.x-A.x)+"px,"+dy+"px)";c.style.boxShadow=""};
+ return[async a=>{await a.to("#mv");a.css("#mv","box-shadow:0 0 0 3px #1a73e8")},a=>drag(a,1),a=>drag(a,2),a=>drag(a,3)]})());
+
+/* EVENT FLOW: a real click opens a real menu */
+LV("event-flow",[["site","Site name","text","My Portfolio"]],
+"The user clicks the menu button.\nThe browser creates a click event and runs your handler.\nThe handler toggles a class on the menu.\nThe CSS for that class slides the menu open.",
+d=>U.chrome([30,16,520,640],d.site,"example.test",'<div style="height:100%;position:relative;overflow:hidden"><div style="background:#0b3a6f;color:#fff;padding:14px 18px;display:flex;align-items:center"><b>'+X(d.site)+'</b><span id="mb" class="btn" style="margin-left:auto;background:#ffffff22">☰ Menu</span></div><div style="padding:22px"><div style="height:14px;background:#eee;margin-bottom:12px;width:80%"></div><div style="height:14px;background:#eee;width:60%"></div></div><nav id="menu" style="position:absolute;right:0;top:64px;bottom:0;width:220px;background:#102a4c;color:#fff;padding:22px;line-height:46px;font-size:18px;transform:translateX(100%);transition:transform .7s">Home<br>About<br>Projects<br>Contact</nav></div>')
+ +panel([566,16,684,300],"script.js",'<div class="ed mono" style="height:100%;font-size:15px">'+U.code(['const btn = document.querySelector("#menu-btn");','const menu = document.querySelector("nav");','','btn.addEventListener("click", () => {','  menu.classList.toggle("open");','});'])+"</div>",1)
+ +panel([566,332,684,324],"Elements & event",'<div class="mono" style="padding:20px;font-size:17px;line-height:32px"><div id="ev" class="hide" style="color:#fdd663">Event { type: "click", target: button#menu-btn }</div><div style="margin-top:16px">&lt;nav class="<span id="cl" style="color:#ce9178"></span>"&gt;</div><div id="rule" class="hide" style="margin-top:16px;color:#81c995">nav.open { transform: translateX(0); }</div></div>',1),
+[async a=>{await a.click("#mb")},
+ async a=>{await a.fly("#mb","#ev","click");a.show("#ev");a.hi(4);await a.wait(500)},
+ async a=>{a.hi(5);await a.wait(500);a.text("#cl","open");a.cls("#cl","pop")},
+ async a=>{a.show("#rule");a.css("#menu","transform:translateX(0)");await a.wait(900)}]);
+})();
+/* ===== REDESIGN v22: every board and card as a realistic animated app ===== */
+(function(){
+var U=LVU,CL=["#1a73e8","#188038","#e37400","#a142f4","#d93025","#12b5cb"],
+P=(g,t,h,dark)=>U.win(g,t,'<div style="height:100%;position:relative;'+(dark?"color:#e8eaed;":"")+'">'+h+"</div>",{view:dark?"background:#1e1e1e":""}),
+SV=(w,h,b)=>'<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+" "+h+'" font-family="Segoe UI,Inter,Arial,sans-serif" style="display:block">'+b+"</svg>",
+TX=(x,y,s,z,f,e)=>'<text x="'+x+'" y="'+y+'" font-size="'+(z||16)+'" fill="'+(f||"#202124")+'" text-anchor="middle" '+(e||"")+">"+X(s)+"</text>",
+IC=(k,s)=>SYM[k]?'<svg viewBox="0 0 100 100" style="width:'+s+"px;height:"+s+'px;flex:none">'+SYM[k][1]+"</svg>":"",
+chip=(t,c)=>'<span style="display:inline-block;border-radius:12px;padding:2px 10px;background:'+c+';color:#fff;font-size:12px;font-weight:700">'+X(t)+"</span>",
+RD=window.RD={U:U,P:P,SV:SV,TX:TX,IC:IC,CL:CL,chip:chip};
+
+/* BAR CHARTS: spreadsheet on the left, chart grows on the right */
+function barLV(id,def,unit,title,say){var BR=d=>rows(d.data).slice(0,8).map(r=>[r[0],num(r[1],0,0,1e9)]);
+ LV(id,[["data","Label | value","rows",def]],say,
+ d=>{var R=BR(d);return P([30,16,1220,640],title+" — Chart app",'<div style="display:flex;height:100%"><div style="width:360px;border-right:1px solid #ddd"><table style="font-size:16px"><tr><th style="width:36px"></th><th>Label</th><th>'+X(unit)+"</th></tr>"+R.map((r,i)=>'<tr id="r'+i+'" class="hide"><td style="background:#f6f8fa;text-align:center;color:#777">'+(i+1)+"</td><td>"+X(r[0])+'</td><td style="text-align:right">'+r[1]+"</td></tr>").join("")+'</table></div><div style="flex:1;padding:24px 34px;display:flex;flex-direction:column"><b style="font-size:21px">'+X(title)+'</b><div style="flex:1;display:flex;align-items:flex-end;gap:16px;border-left:3px solid #333;border-bottom:3px solid #333;margin-top:14px;padding:0 14px;position:relative">'+[1,2,3].map(n=>'<i style="position:absolute;left:0;right:0;bottom:'+n*25+'%;border-top:1px dashed #ddd"></i>').join("")+R.map((r,i)=>'<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;align-items:center;z-index:1"><b id="l'+i+'" class="hide">'+r[1]+'</b><div id="b'+i+'" style="width:100%;max-width:90px;height:0;border-radius:6px 6px 0 0;background:'+CL[i%6]+';transition:height 1s cubic-bezier(.3,1.2,.5,1),box-shadow .4s"></div></div>').join("")+'</div><div style="display:flex;gap:16px;padding:6px 14px">'+R.map(r=>'<span style="flex:1;text-align:center;font-size:14px;color:#555">'+X(r[0])+"</span>").join("")+'</div><div id="top" class="toast hide" style="position:static;margin-top:10px;background:#e6f4ea;color:#137333;font-weight:700"></div></div></div>')},
+ [async(a,d)=>{for(var i=0;i<BR(d).length;i++){a.show("#r"+i);await a.wait(280)}},
+  async(a,d)=>{var R=BR(d),mx=Math.max(1,...R.map(r=>r[1]));for(var i=0;i<R.length;i++){a.q("#b"+i).style.height=(R[i][1]/mx*90)+"%";await a.wait(240)}await a.wait(700);for(i=0;i<R.length;i++)a.show("#l"+i)},
+  async(a,d)=>{var R=BR(d),im=0;R.forEach((r,i)=>{if(r[1]>R[im][1])im=i});a.css("#b"+im,"box-shadow:0 0 0 4px #fbbc04");a.text("#top","Largest: "+R[im][0]+" ("+R[im][1]+" "+unit+")");a.show("#top")}])}
+barLV("bar-chart",["Mon | 4","Tue | 7","Wed | 5","Thu | 9"],"count","Visitors per day","A spreadsheet holds the numbers.\nEach row becomes one bar, as tall as its value.\nThe tallest bar is easy to spot at a glance.");
+barLV("image-sizes",["PNG | 900","JPG | 300","WebP | 180","AVIF | 120"],"kB","Same photo, different formats","The same photo saved in four formats.\nEach bar is the file size in kilobytes.\nThe modern formats are far smaller, so the page loads faster.");
+barLV("rubric",["HTML | 20","CSS | 20","JS | 15","Git | 15","Deploy | 15","Code | 15"],"%","Final project marks","The rubric lists six parts of the final project.\nEach bar is how many percent of the mark it is worth.\nHTML and CSS count the most, so check them first.");
+
+/* NETWORK HOPS: devices in a row, a packet travels, the terminal logs it */
+function hopLV(id,def,go,back,cmd,title,color,say){
+ LV(id,[["items","Stops in order","lines",def],["go","Outgoing label","text",go],["back","Return label","text",back]],say,
+ d=>{var L=lines(d.items).slice(0,6),n=L.length||1;return P([30,16,1220,370],title,'<div style="display:flex;align-items:center;justify-content:center;height:100%;background:linear-gradient(#f8fbff,#e8f1fb)">'+L.map((s,i)=>(i?'<div id="w'+i+'" class="hide" style="width:'+(n>4?64:110)+'px;height:6px;background:'+color+';border-radius:3px;position:relative"><i style="position:absolute;right:-4px;top:-7px;border-left:14px solid '+color+';border-top:10px solid transparent;border-bottom:10px solid transparent"></i></div>':"")+'<div id="n'+i+'" class="card hide" style="width:'+(n>4?150:178)+"px;padding:16px 8px;text-align:center;border:2px solid "+color+'">'+IC(symFor(s)||"gear",64)+'<div style="font-weight:700;margin-top:6px;font-size:'+(n>4?14:17)+'px">'+X(s)+'</div><div id="s'+i+'" style="font-size:12.5px;color:#188038;height:16px"></div></div>').join("")+"</div>")+P([30,402,1220,254],"Terminal",'<div class="tm" id="lg" style="height:100%;font-size:15px"></div>',1)},
+ [async(a,d)=>{for(var i=0;i<lines(d.items).slice(0,6).length;i++){if(i)a.show("#w"+i);a.show("#n"+i);await a.wait(450)}},
+  async(a,d)=>{var L=lines(d.items).slice(0,6);await a.cmd("#lg","$",cmd);for(var i=0;i<L.length-1;i++){await a.fly("#n"+i,"#n"+(i+1),d.go,"#e37400");a.text("#s"+(i+1),"✓ reached");a.line("#lg",L[i]+" → "+L[i+1]+"   ("+d.go+")","y")}},
+  async(a,d)=>{var L=lines(d.items).slice(0,6);for(var i=L.length-1;i>0;i--){await a.fly("#n"+i,"#n"+(i-1),d.back,"#188038");a.line("#lg",L[i]+" → "+L[i-1]+"   ("+d.back+")","g")}a.line("#lg","done ✓","g")}])}
+hopLV("request",["Browser","DNS","Server"],"request →","← response","curl -v https://codelaunch.dev","How a page request travels","#1a73e8","The browser needs a page.\nThe request travels to the server, asking the DNS for the address first.\nThe server sends the page back along the same path.");
+hopLV("dns-chain",["Browser","Resolver","Root","TLD","Host"],"who knows?","address","dig +trace codelaunch.dev","DNS lookup chain","#a142f4","A name lookup starts at the browser.\nEach server points to the next one who knows more.\nThe host finally returns the address, and it travels back.");
+hopLV("push",["Your computer","GitHub","Live site"],"git push →","← deploy status","git push origin main","Push, then publish","#188038","Your commits are on your computer.\nPush sends them to GitHub, and Pages picks them up.\nThe live site updates and reports back.");
+
+/* LINE GRAPH: lab table fills, points plot, line draws */
+LV("graph",[["x","X axis","text","time (s)"],["y","Y axis","text","velocity (m/s)"],["points","Points x | y, each 0 to 1","rows",["0 | 0.1","0.35 | 0.4","0.65 | 0.62","1 | 0.92"]],["eq","Equation","text","v = u + at"]],
+"Measurements go into the table.\nEach row becomes a point on the graph.\nThe line shows the rule behind the numbers, here "+"the equation.",
+d=>{var p=rows(d.points).slice(0,8).map(r=>[num(r[0],0,0,1),num(r[1],0,0,1)]),px=q=>90+q[0]*690,py=q=>460-q[1]*400;
+ return P([30,16,1220,640],"Lab notebook — graph",'<div style="display:flex;height:100%"><div style="width:280px;border-right:1px solid #ddd"><table style="font-size:15px"><tr><th>'+X(d.x)+"</th><th>"+X(d.y)+"</th></tr>"+p.map((q,i)=>'<tr id="t'+i+'" class="hide"><td>'+q[0]+"</td><td>"+q[1]+"</td></tr>").join("")+"</table></div><div style=\"flex:1\">"+SV(900,580,'<path d="M90 40V460H800" fill="none" stroke="#333" stroke-width="3"/>'+[1,2,3,4].map(n=>'<path d="M90 '+(460-n*100)+'H800" stroke="#eee"/>').join("")+TX(445,515,d.x,20,"#333")+TX(60,28,d.y,18,"#333")+'<path id="ln" d="'+p.map((q,i)=>(i?"L":"M")+px(q)+" "+py(q)).join("")+'" fill="none" stroke="#1a73e8" stroke-width="5" stroke-linecap="round" pathLength="1000" stroke-dasharray="1000" stroke-dashoffset="1000" style="transition:stroke-dashoffset 1.6s ease"/>'+p.map((q,i)=>'<circle id="pt'+i+'" class="hide" cx="'+px(q)+'" cy="'+py(q)+'" r="9" fill="#d93025"/>').join("")+'<g id="eq" class="hide">'+TX(520,160,d.eq,34,"#188038",'font-weight="700"')+"</g>")+"</div></div>")},
+[async(a,d)=>{for(var i=0;i<rows(d.points).slice(0,8).length;i++){a.show("#t"+i);a.show("#pt"+i);await a.wait(420)}},
+ async a=>{a.q("#ln").style.strokeDashoffset=0;await a.wait(1700)},
+ async a=>{a.show("#eq")}]);
+
+/* TREE: an explorer that opens level by level */
+LV("tree",[["tree","Indent with spaces to nest","code","html\n  head\n    title\n  body\n    h1\n    p"]],
+"The tree has one root at the top.\nThe root has branches.\nBranches can have branches of their own.\nThe ends with nothing below are leaves.",
+d=>{var rt=parseTree(d.tree),fl=[];(function f(t,k){fl.push([t.n,k,t.c.length]);t.c.forEach(c=>f(c,k+1))})(rt,0);
+ return P([160,16,960,640],"Explorer",'<div style="display:flex;height:100%"><div style="flex:1;padding:18px 28px;font-size:20px">'+fl.map((r,i)=>'<div class="hide tr" data-k="'+Math.min(r[1],3)+'" style="padding-left:'+r[1]*34+'px;line-height:44px;white-space:nowrap">'+(r[2]?"▾ 📂 ":"&nbsp;&nbsp;&nbsp;&nbsp;📄 ")+'<b class="mono">'+X(r[0])+"</b> "+chip(r[1]==0?"root":r[2]?"branch":"leaf",r[1]==0?"#d93025":r[2]?"#1a73e8":"#188038")+"</div>").join("")+'</div><div style="width:260px;border-left:1px solid #ddd;padding:24px;font-size:17px;line-height:36px"><b>Summary</b><div id="sm" class="hide">'+fl.length+" nodes<br>depth "+(Math.max(...fl.map(r=>r[1]))+1)+"<br>"+fl.filter(r=>!r[2]).length+" leaves</div></div></div>")},
+[0,1,2,3].map(k=>async a=>{for(const e of a.all('.tr[data-k="'+k+'"]')){e.classList.remove("hide");e.classList.add("pop");await a.wait(380)}if(k==3)a.show("#sm")}));
+
+/* ARRAY: console on the left, memory slots on the right */
+LV("array",[["values","Values","lines",["7","3","9","4","8"]],["mark","Index to read","num",2],["note","Note","text","Counting starts at zero"]],
+"This array is a row of numbered boxes in memory.\nThe number under each box is its index.\nReading by index jumps straight to one box.\nThe length is how many boxes there are.",
+d=>{var V=lines(d.values).slice(0,9);return P([30,16,520,640],"Console",'<div class="tm" id="co" style="height:100%;font-size:17px"></div>',1)+P([566,16,684,640],"Memory",'<div style="padding:40px 30px"><b class="mono" style="font-size:20px">scores</b><div style="display:flex;gap:8px;margin-top:20px">'+V.map((v,i)=>'<div id="m'+i+'" class="hide" style="text-align:center;width:'+Math.min(90,600/V.length)+'px"><div class="mono" style="height:84px;border:3px solid #1a73e8;border-radius:10px;background:#e8f0fe;display:grid;place-items:center;font-size:26px;font-weight:700;transition:background .3s">'+X(v)+'</div><div class="mono" style="margin-top:6px;color:#5f6368">'+i+'</div></div>').join("")+'</div><div id="rd" class="mono" style="margin-top:34px;font-size:24px;color:#188038;min-height:36px"></div><div id="nt" class="toast hide" style="position:static;margin-top:20px;background:#fef7e0;color:#7a4a00"></div></div>')},
+[async(a,d)=>{var V=lines(d.values).slice(0,9);await a.cmd("#co",">","const scores = ["+V.join(", ")+"]");for(var i=0;i<V.length;i++){a.show("#m"+i);await a.wait(260)}},
+ async(a,d)=>{var V=lines(d.values).slice(0,9),k=num(d.mark,0,0,V.length-1);await a.cmd("#co",">","scores["+k+"]",[["g",V[k]]]);a.css("#m"+k+" div","background:#ffe082");a.text("#rd","scores["+k+"]  →  "+V[k]);a.text("#nt","");},
+ async(a,d)=>{var V=lines(d.values).slice(0,9);await a.cmd("#co",">","scores.length",[["g",String(V.length)]]);a.text("#nt",d.note);a.show("#nt")}]);
+
+/* CYCLE: a loop that a token travels round */
+LV("cycle",[["items","Stages (2 to 8)","lines",["Evaporation","Condensation","Precipitation","Collection"]]],
+"The process has stages that repeat.\nWatch the token move from one stage to the next.\nWhen it reaches the end, it starts again.",
+d=>{var L=lines(d.items).slice(0,8),n=L.length||1;return P([140,16,1000,640],"Process monitor",'<div id="ring" style="position:relative;height:100%;background:radial-gradient(#fff,#eaf2fb)">'+L.map((s,i)=>{var an=-Math.PI/2+i*2*Math.PI/n,x=500+330*Math.cos(an)-95,y=290+205*Math.sin(an)-52;return'<div id="c'+i+'" class="card hide" style="position:absolute;left:'+x+"px;top:"+y+'px;width:190px;height:104px;text-align:center;padding:8px;transition:box-shadow .3s,transform .3s;border:3px solid '+CL[i%6]+'">'+IC(symFor(s)||"refresh",44)+'<div style="font-weight:700;font-size:16px">'+X(s)+"</div></div>"}).join("")+'<div style="position:absolute;left:380px;top:250px;width:240px;text-align:center"><div style="font-size:15px;color:#5f6368">laps completed</div><b id="lap" style="font-size:60px">0</b></div><div id="tok" style="position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:#fbbc04;border:3px solid #202124;transition:left .9s ease-in-out,top .9s ease-in-out;opacity:0"></div></div>')},
+[async(a,d)=>{for(var i=0;i<lines(d.items).slice(0,8).length;i++){a.show("#c"+i);await a.wait(400)}},
+ async(a,d)=>{var n=lines(d.items).slice(0,8).length,t=a.q("#tok");t.style.opacity=1;for(var lap=0;lap<2;lap++){for(var i=0;i<n;i++){var an=-Math.PI/2+i*2*Math.PI/n;t.style.left=500+330*Math.cos(an)-12+"px";t.style.top=290+205*Math.sin(an)-12+"px";a.all('[id^="c"]').forEach((e,j)=>{e.style.boxShadow=j==i?"0 0 0 5px #fbbc04":"";e.style.transform=j==i?"scale(1.06)":""});await a.wait(1000)}a.text("#lap",lap+1)}},
+ async a=>{a.all('[id^="c"]').forEach(e=>{e.style.boxShadow="";e.style.transform=""})}]);
+})();
+
+if($("boot")){try{var B0=JSON.parse($("boot").textContent);$("ltitle").value=B0.title;mine=B0.scenes;lesson();setL(B0);play(0)}catch(e){note("Saved lesson could not be loaded")}}
 </script>
 </body>
 </html>

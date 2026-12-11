@@ -1,6 +1,14 @@
 ﻿"""Exercise the actual browser renderer, responsive breakpoint and final hold."""
 from aivideo.desktop_stage import pack_capture
 from aivideo.models import Scene
+from aivideo.browser_recorder import _capture_template
+
+
+def test_capture_cannot_select_a_legacy_renderer():
+    active = _capture_template()
+    assert active.name == "design_stage_v18.html"
+    assert _capture_template("lesson_studio.html") == active
+    assert _capture_template("lesson_template_studio_old.html") == active
 
 
 def test_preview_reflow_and_narration_stop():

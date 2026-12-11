@@ -13,26 +13,11 @@ from aivideo.scene_validator import validate_lesson
     ("box model","bm"), ("border-box","bs"), ("flex-wrap","fw"), ("script loading","sl"),
     ("color contrast","ct"), ("semantic landmarks","lm"), ("design tokens","tk"),
     ("HTTP requests","net")])
-def test_native_concept(concept, kind):
-    """Concepts should produce a non-empty lesson scene.
-
-    Most concepts now route to a DZ animated design (richer than the old
-    whiteboard diagram).  Concepts without a DZ design still produce a
-    whiteboard beat.  Either route is correct — the test checks that the
-    lesson is non-empty and the first beat has *some* content.
-    """
-    scene = Scene("teaching", concept, narration="Look at the example.", teaching_role="explain")
-    raw_steps = desktop_steps(scene)
-    lesson = pack_lesson(scene, raw_steps)
-    assert lesson["scenes"], f"No scenes for concept '{concept}'"
-    step = lesson["scenes"][0]["s"][0]
-    # DZ route: beat has a 'dz' key with a frag id
-    if raw_steps and raw_steps[0].get("dz"):
-        assert "dz" in step or "say" in step, f"DZ beat missing dz/say for '{concept}'"
-    else:
-        # Legacy whiteboard route: win == wb and board diagram code matches
-        assert step.get("win") == "wb", f"Expected whiteboard for '{concept}', got {step}"
-        assert step["bd"][0][0] == kind, f"Wrong board code for '{concept}'"
+def test_native_concept(concept,kind):
+    scene = Scene("teaching",concept,narration="Look at the example.",teaching_role="explain")
+    step = pack_lesson(scene,desktop_steps(scene))["scenes"][0]["s"][0]
+    assert step["win"] == "wb"
+    assert step["bd"][0][0] == kind
 
 
 def test_breakpoint_from_uploaded_css():

@@ -24,22 +24,6 @@ from .intro_stage import (
 )
 
 _TEMPLATE = Path(__file__).parent.parent / "lesson_studio.html"
-_TEMPLATE_V18 = Path(__file__).parent / "design_stage_v18.html"
-
-
-def _has_dz_steps(steps) -> bool:
-    """Return whether a step list targets the v18 design-stage runtime."""
-    return any(isinstance(step, dict) and step.get("dz") for step in (steps or []))
-
-
-def _template_for_steps(steps) -> Path:
-    """Select the one capture template that understands *steps*.
-
-    The two runtimes intentionally have different state machines.  Keeping
-    this decision in one helper prevents the batch and single-scene capture
-    paths from drifting back to the legacy renderer when a DZ scene is added.
-    """
-    return _TEMPLATE_V18 if _has_dz_steps(steps) else _TEMPLATE
 
 # Terminal type mappings
 TERMINAL_TYPES = {
@@ -57,46 +41,10 @@ TERMINAL_TYPES = {
 }
 
 
-def _extract_narration_template(say: str) -> dict | None:
-    """Parse a narration sentence and return a template dict if it matches a known pattern.
-
-    Supported patterns:
-      "Read the list [a, b, c]."           → {"tpl":"array",  "data":{"values":[...], "say":...}}
-      "Draw a N-column grid."              → {"tpl":"grid",   "data":{"cols":N,       "say":...}}
-      "Trace the cycle: a → b → c."       → {"tpl":"cycle",  "data":{"items":[...],  "say":...}}
-    """
-    # Array:  "... list [3, 6, 9] ..."
-    m = re.search(r"\[([^\]]+)\]", say)
-    if m and re.search(r"\blist\b|\barray\b|\bsequence\b", say, re.I):
-        raw = m.group(1)
-        values = [v.strip().strip("'\"") for v in raw.split(",") if v.strip()]
-        return {"tpl": "array", "data": {"values": values, "say": say}}
-
-    # Grid:  "Draw a 4-column grid."  or "… 4 column grid …"
-    m = re.search(r"\b(\d+)[- ]col(?:umn)?s?\b", say, re.I)
-    if m and re.search(r"\bgrid\b", say, re.I):
-        return {"tpl": "grid", "data": {"cols": int(m.group(1)), "say": say}}
-
-    # Cycle:  "… cycle: a → b → c …"  (arrow or ->)
-    m = re.search(r"cycle\s*[:：]\s*(.+?)\.?\s*$", say, re.I)
-    if m:
-        raw = m.group(1)
-        items = [p.strip() for p in re.split(r"\s*[→\->]+\s*", raw) if p.strip()]
-        if len(items) >= 2:
-            return {"tpl": "cycle", "data": {"items": items, "say": say}}
-
-    return None
-
-
 def pack_lesson(scene, steps, with_intro=True):
     lesson = _pack_lesson(scene, steps, with_intro)
     lesson["narration"] = scene.narration
-    # Annotate each beat with template data extracted from the narration
-    say_text = scene.narration or ""
-    tpl_info = _extract_narration_template(say_text)
-    if tpl_info and lesson.get("scenes"):
-        lesson["scenes"][0]["tpl"] = tpl_info["tpl"]
-        lesson["scenes"][0]["data"] = tpl_info["data"]
+    # Display examples only on the action that introduces them.
     return lesson
 
 
@@ -118,13 +66,10 @@ def _pack_lesson(scene, steps, with_intro=True):  # Enable intro by default
     # Steps from desktop_lesson.py use win:/card:/run: keys — they are already
     # valid lesson_studio.html step objects.  Wrap each one directly into a beat
     # and skip the old op: translation logic entirely.
-    # S6 scene cards (gp/dbg/kc/recap/how/mis) are also new-format steps.
-    _S6_KEYS = {"gp", "dbg", "kc", "recap", "how", "mis"}
     is_new_format = steps and not steps[0].get("op") and (
         steps[0].get("win") or steps[0].get("hero") or
         steps[0].get("card") or steps[0].get("run") or
-        steps[0].get("xw") or steps[0].get("dz") or
-        bool(_S6_KEYS & set(steps[0].keys()))
+        steps[0].get("xw")
     )
 
     if is_new_format:
@@ -495,10 +440,8 @@ def pack_capture(scene, steps, words):
         capture = PackCapture(process)
         try:
             lesson_data = pack_lesson(scene, steps)
-            # Route DZ design-stage scenes to the v18 template.
-            template_url = _template_for_steps(steps).as_uri()
             print(f"Capturing {len(lesson_data.get('scenes', []))} scenes...")
-            capture.send({"browser": str(_browser()), "url": template_url,
+            capture.send({"browser": str(_browser()), "url": _TEMPLATE.as_uri(),
                           "lesson": lesson_data, "words": words})
             yield capture
             capture.send("finish")
@@ -534,13 +477,9 @@ def shared_capture_process(first_scene, first_steps, first_words):
     try:
         capture.send({
             "browser": str(_browser()),
-            "url":     _template_for_steps(first_steps).as_uri(),
+            "url":     _TEMPLATE.as_uri(),
             "lesson":  lesson_data,
-            # This path captures the first scene directly.  The previous
-            # code referenced batch-only variables (word_tracks and
-            # beat_tracks), so sharing a process crashed before a frame was
-            # rendered.  pack_capture.cjs accepts the ordinary words list.
-            "words": [w["word"] if isinstance(w, dict) else w for w in (first_words or [])],
+            "words": [], "wordTracks": word_tracks, "beatTracks": beat_tracks,
         })
         yield process, capture
     finally:
@@ -598,18 +537,11 @@ def batch_pack_capture(scenes_steps_words: list):
     """
     script = Path(__file__).with_name("pack_capture.cjs")
 
-    # Build a single lesson JSON with one beat per scene.  A batch can only
-    # load one HTML runtime.  Mixing legacy Studio steps and DZ v18 steps in
-    # the same Chromium page would silently render the DZ beats with the
-    # wrong state machine, producing blank or generic frames.  Callers can
-    # fall back to per-scene capture for a mixed batch (see
-    # portfolio_demo.render_portfolio_batch).
+    # Build a single lesson JSON with one beat per scene
     all_beats = []
     word_tracks = []
     beat_tracks = []
-    dz_flags = []
     for scene, steps, caption_words in scenes_steps_words:
-        dz_flags.append(_has_dz_steps(steps))
         lesson = pack_lesson(scene, steps, with_intro=True)
         # pack_lesson returns {k, title, scenes:[{n, s:[...]}]}
         # Flatten: each scene's beats become top-level beats
@@ -625,13 +557,6 @@ def batch_pack_capture(scenes_steps_words: list):
         "scenes": all_beats,
     }
 
-    if any(dz_flags) and not all(dz_flags):
-        raise ValueError(
-            "batch_pack_capture cannot mix design-stage (DZ) and Studio steps; "
-            "render those scenes in separate capture sessions"
-        )
-    template_url = (_TEMPLATE_V18 if any(dz_flags) else _TEMPLATE).as_uri()
-
     with subprocess.Popen(
         ["node", str(script)],
         stdin=subprocess.PIPE,
@@ -642,7 +567,7 @@ def batch_pack_capture(scenes_steps_words: list):
         try:
             capture.send({
                 "browser": str(_browser()),
-                "url":     template_url,
+                "url":     _TEMPLATE.as_uri(),
                 "lesson":  batch_lesson,
                 "words": [], "wordTracks": word_tracks, "beatTracks": beat_tracks,
             })

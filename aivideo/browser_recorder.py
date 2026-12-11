@@ -10,6 +10,29 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 
+# One renderer is used for every generated video.  The former root
+# ``lesson_studio.html`` has a parse error in its runtime and therefore never
+# defines ``setL``; allowing a fallback to open it produces a late Playwright
+# failure instead of a useful frame.  Keep this guard here too because this
+# module is still used by the optional studio-renderer fallback.
+_ACTIVE_TEMPLATE = Path(__file__).parent / 'design_stage_v18.html'
+
+
+def _capture_template(template_path: str | None = None) -> Path:
+    """Return the one supported capture runtime.
+
+    ``template_path`` is retained for API compatibility, but it cannot select
+    an alternate HTML file.  This prevents an old preview or legacy Studio
+    page from silently re-entering production through a caller that still
+    passes the historical argument.
+    """
+    active = _ACTIVE_TEMPLATE.resolve()
+    if template_path and Path(template_path).resolve() != active:
+        # Deliberately ignore the requested legacy/preview path.
+        return active
+    return active
+
+
 def record_scene_video(lesson_data: dict, scene_index: int, audio_path: str, 
                       output_path: str, duration: float, template_path: str) -> float:
     """
@@ -21,7 +44,9 @@ def record_scene_video(lesson_data: dict, scene_index: int, audio_path: str,
         audio_path: Path to audio WAV file
         output_path: Where to save MP4
         duration: Expected duration in seconds
-        template_path: Path to lesson_studio.html
+        template_path: Optional template path.  The legacy
+            ``lesson_studio.html`` value is redirected to the active v18
+            renderer.
         
     Returns:
         Actual duration
@@ -43,12 +68,13 @@ def record_scene_video(lesson_data: dict, scene_index: int, audio_path: str,
         page = context.new_page()
         
         # Load template
-        template = Path(template_path).resolve()
+        template = _capture_template(template_path)
         page.goto(f'file:///{template}')
         page.wait_for_load_state('networkidle')
+        page.wait_for_function("typeof window.setL === 'function'")
         
         # Inject lesson data
-        page.evaluate('(lesson) => { window.L = lesson; setL(lesson); }', lesson_data)
+        page.evaluate('(lesson) => { window.L = lesson; window.setL(lesson); }', lesson_data)
         
         # Start playing the scene
         page.evaluate(f'play({scene_index})')
@@ -116,12 +142,13 @@ def capture_screenshot_sequence(lesson_data: dict, scene_index: int,
         browser = p.chromium.launch(headless=True)
         page = browser.new_page(viewport={'width': 1280, 'height': 720})
         
-        template = Path(__file__).parent.parent / 'lesson_studio.html'
+        template = _capture_template()
         page.goto(f'file:///{template}')
         page.wait_for_load_state('networkidle')
+        page.wait_for_function("typeof window.setL === 'function'")
         
         # Load lesson
-        page.evaluate('(lesson) => { setL(lesson); }', lesson_data)
+        page.evaluate('(lesson) => { window.setL(lesson); }', lesson_data)
         
         # Start scene
         page.evaluate(f'play({scene_index})')

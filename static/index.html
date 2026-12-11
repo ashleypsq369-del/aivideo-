@@ -193,86 +193,7 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
           </div>
         </div>
       </details>
-      <details id="adaptiveDetails">
-        <summary>Personalise for learner type &amp; teaching style <small id="adaptiveBadge" style="color:var(--accent,#2196f3);font-weight:600;margin-left:.4em"></small></summary>
-        <div class="field-stack" style="margin-top:.6em">
-
-          <!-- Quick preset -->
-          <div class="field-pair">
-            <div class="field">
-              <label for="lessonIdInput">Lesson ID <small>(for curriculum bands)</small></label>
-              <input id="lessonIdInput" type="text" maxlength="6" placeholder="L001" style="width:7em">
-            </div>
-            <div class="field">
-              <label for="profilePreset">Quick profile <small>(sets style, level and pace at once)</small></label>
-            <select id="profilePreset">
-              <option value="">— None (use selectors below) —</option>
-              <optgroup label="Visual learners">
-                <option value="visual_beginner">Visual · Beginner</option>
-                <option value="visual_intermediate">Visual · Intermediate</option>
-                <option value="visual_advanced">Visual · Advanced</option>
-              </optgroup>
-              <optgroup label="Auditory learners">
-                <option value="auditory_beginner">Auditory · Beginner</option>
-                <option value="auditory_intermediate">Auditory · Intermediate</option>
-                <option value="auditory_advanced">Auditory · Advanced</option>
-              </optgroup>
-              <optgroup label="Kinesthetic learners">
-                <option value="kinesthetic_beginner">Kinesthetic · Beginner</option>
-                <option value="kinesthetic_intermediate">Kinesthetic · Intermediate</option>
-                <option value="kinesthetic_advanced">Kinesthetic · Advanced</option>
-              </optgroup>
-              <optgroup label="Reading / Writing learners">
-                <option value="reading_beginner">Reading &amp; Writing · Beginner</option>
-                <option value="reading_intermediate">Reading &amp; Writing · Intermediate</option>
-                <option value="reading_advanced">Reading &amp; Writing · Advanced</option>
-              </optgroup>
-              <optgroup label="Blended">
-                <option value="visual_kinesthetic_beginner">Visual + Kinesthetic · Beginner</option>
-              </optgroup>
-            </select>
-          </div>
-          </div><!-- end field-pair: lesson id + preset -->
-
-          <!-- Manual selectors — updated when preset changes, or set independently -->
-          <div class="field-pair">
-            <div class="field">
-              <label for="learningStyle">Learning style</label>
-              <select id="learningStyle">
-                <option value="">— None —</option>
-                <option value="visual">Visual (diagrams, animations)</option>
-                <option value="auditory">Auditory (narration, analogies)</option>
-                <option value="kinesthetic">Kinesthetic (hands-on, terminal)</option>
-                <option value="reading_writing">Reading / Writing (annotations)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="skillLevel">Skill level</label>
-              <select id="skillLevel">
-                <option value="">— None —</option>
-                <option value="beginner">Beginner</option>
-                <option value="intermediate">Intermediate</option>
-                <option value="advanced">Advanced</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="field">
-            <label for="pacePreference">Pace preference</label>
-            <select id="pacePreference">
-              <option value="">— Default —</option>
-              <option value="slow">Slow (0.85× TTS, extra pauses)</option>
-              <option value="moderate">Moderate (1.0×)</option>
-              <option value="fast">Fast (1.15× TTS, no repeats)</option>
-            </select>
-          </div>
-
-          <!-- Live summary of what will be combined -->
-          <p id="adaptiveSummary" class="meta" style="margin:.4em 0 0;font-size:.82em;color:#666;min-height:1.4em"></p>
-        </div>
-      </details>
       <button class="btn primary" id="go">Generate video</button>
-      <button class="btn" id="goBatch" style="margin-left:.5em" title="Generate one video per learner profile for this lesson">Generate all profiles</button>
       <div id="statusMsg" role="status"></div>
       <div class="utility">
         <button type="button" class="text-btn" id="loadSample">Load sample</button>
@@ -359,10 +280,6 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
       <a class="dlbtn" id="dlQA" href="#" download="07_qa_report.json"><span class="dlbl">Quality report</span><span class="dsz">JSON</span></a>
       <a class="dlbtn" id="dlSpec" href="#" download="lesson_spec.json"><span class="dlbl">Lesson specification</span><span class="dsz">JSON</span></a>
       <a class="dlbtn" id="dlTeaching" href="#" download="07_teaching_report.json"><span class="dlbl">Teaching report</span><span class="dsz">JSON</span></a>
-      <a class="dlbtn" id="dlCertificate" href="#" download="certificate.png"><span class="dlbl">Certificate of completion</span><span class="dsz">PNG</span></a>
-      <a class="dlbtn" id="dlNextLesson" href="#" download="next_lesson.png"><span class="dlbl">Next lesson preview</span><span class="dsz">PNG</span></a>
-      <a class="dlbtn" id="dlAdaptedPlan" href="#" download="scene_plan_adapted.json" style="display:none"><span class="dlbl">Adapted scene plan</span><span class="dsz">JSON</span></a>
-      <a class="dlbtn" id="dlAdaptReport" href="#" download="adaptation_report.json" style="display:none"><span class="dlbl">Adaptation report</span><span class="dsz">JSON</span></a>
 
     </section>
   </aside>
@@ -518,27 +435,6 @@ $("teacherHandoff").onchange=async()=>{
   }catch{$("handoffStatus").textContent="Choose a Studio handoff file.";}
 };
 $("lessonForm").onsubmit=event=>{event.preventDefault();generate();};
-$("goBatch").onclick=async()=>{await generateBatch();};
-
-async function generateBatch(){
-  const text=$("text").value.trim();
-  if(text.length<20){setStatus("Enter at least 20 characters of lesson text.");return;}
-  const profiles=[];
-  if($("profilePreset").value)profiles.push($("profilePreset").value);
-  else if($("learningStyle").value){
-    profiles.push($("learningStyle").value+"_beginner",
-                  $("learningStyle").value+"_intermediate",
-                  $("learningStyle").value+"_advanced");
-  }else{
-    profiles.push("visual_beginner","auditory_beginner","kinesthetic_beginner");
-  }
-  const body=JSON.stringify({
-    text,topic:$("topic").value.trim()||null,engine:"kokoro",
-    profiles,quality:$("quality").value,teacher_id:$("teacher").value||null,
-    lesson_id:$("lessonIdInput")?$("lessonIdInput").value.trim()||"L001":"L001"
-  });
-  await runGeneration("/api/jobs/batch",{method:"POST",headers:{"Content-Type":"application/json"},body});
-}
 $("cl01Responsive").onclick=()=>runGeneration("/api/lessons/cl01-responsive",{method:"POST"});
 
 function switchTab(name){
@@ -581,16 +477,8 @@ async function generate(){
       handoff:$("teacher").value?teacherHandoff:null,
       language_level:$("languageLevel").value.trim()||"Plain language"},
     format:$("format").value,length:$("length").value,style:$("style").value,
-    focus:$("focusInput").value.trim(),research_topic:plannerMode==="cloud"?$("researchTopic").value.trim():"",
-    // Adaptive learner profile fields — wired directly into the main endpoint
-    profile_preset:$("profilePreset").value||"",
-    learning_style:$("learningStyle").value||"",
-    skill_level:$("skillLevel").value||"",
-    pace_preference:$("pacePreference").value||""
+    focus:$("focusInput").value.trim(),research_topic:plannerMode==="cloud"?$("researchTopic").value.trim():""
   });
-  // ── Adaptive routing ───────────────────────────────────────────────────────
-  // Both the main endpoint and the adaptive endpoint now carry learner profile
-  // fields. We always use /api/jobs — the server resolves get_learner_profile().
   await runGeneration("/api/jobs",{method:"POST",headers:{"Content-Type":"application/json"},body});
 }
 
@@ -1140,12 +1028,8 @@ function renderDownloads(j){
     ["dlTranscript",j.transcript_url&&download+"?asset=transcript"],["dlCover",j.cover_url],["dlQA",j.qa_url],["dlPoster",j.poster_url],
     ["dlVisualPlan",j.visual_plan_url],
     ["dlSpec",j.lesson_spec_url],["dlTeaching",j.teaching_report_url],
-    ["dlTeacherPlan",j.teacher_plan_url],["dlSelfReview",j.self_review_url],
-    ["dlCertificate",j.video_url&&download+"?asset=certificate"],
-    ["dlNextLesson",j.video_url&&download+"?asset=next_lesson"],
-    ["dlAdaptedPlan",j.adapted_plan_url],
-    ["dlAdaptReport",j.adaptation_report_url]]){
-    const link=$(id);if(!link)continue;link.style.display=url?"flex":"none";
+    ["dlTeacherPlan",j.teacher_plan_url],["dlSelfReview",j.self_review_url]]){
+    const link=$(id);link.style.display=url?"flex":"none";
     if(url)link.href=workerPath(url);
   }
   $("dlSec").hidden=false;
@@ -1275,104 +1159,6 @@ document.addEventListener("visibilitychange",refreshQueue);
 setInterval(refreshQueue,5000);
 if(hosted){$("historyBox").textContent="Connect a worker to load your videos.";connectWorker();}else{refreshHealth();loadHistory();resumeGeneration();}
 refreshQueue();
-
-// ── Adaptive learner profile UI ─────────────────────────────────────────────
-(function(){
-  const STYLE_DESC={
-    visual:"Whiteboard diagrams, concept maps, colour-coded bullets. Narration condensed — the visuals carry the content.",
-    auditory:"Rich narration with pauses and analogy bridges. Minimal animations. TTS slowed for clarity.",
-    kinesthetic:"Terminal and VS Code windows for code content. Pause prompts let you try before continuing.",
-    reading_writing:"How cards with annotation rows. No animations. TTS slowed. Annotation strip on slides."
-  };
-  const LEVEL_DESC={
-    beginner:"Maximum scaffolding, short bullets, knowledge checks after every concept.",
-    intermediate:"Moderate scaffolding, standard bullets.",
-    advanced:"Minimal scaffolding, condensed narration, faster TTS."
-  };
-  const PACE_DESC={
-    slow:"TTS at 0.85×, extra pause holds after kinesthetic scenes.",
-    moderate:"TTS at 1.0× — default.",
-    fast:"TTS at 1.15×, no extra holds."
-  };
-  const PRESET_MAP={
-    visual_beginner:{ls:"visual",sk:"beginner",pc:"moderate"},
-    visual_intermediate:{ls:"visual",sk:"intermediate",pc:"moderate"},
-    visual_advanced:{ls:"visual",sk:"advanced",pc:"fast"},
-    auditory_beginner:{ls:"auditory",sk:"beginner",pc:"slow"},
-    auditory_intermediate:{ls:"auditory",sk:"intermediate",pc:"moderate"},
-    auditory_advanced:{ls:"auditory",sk:"advanced",pc:"moderate"},
-    kinesthetic_beginner:{ls:"kinesthetic",sk:"beginner",pc:"moderate"},
-    kinesthetic_intermediate:{ls:"kinesthetic",sk:"intermediate",pc:"moderate"},
-    kinesthetic_advanced:{ls:"kinesthetic",sk:"advanced",pc:"fast"},
-    reading_beginner:{ls:"reading_writing",sk:"beginner",pc:"slow"},
-    reading_intermediate:{ls:"reading_writing",sk:"intermediate",pc:"moderate"},
-    reading_advanced:{ls:"reading_writing",sk:"advanced",pc:"fast"},
-    visual_kinesthetic_beginner:{ls:"visual",sk:"beginner",pc:"moderate"}
-  };
-
-  const preset=$("profilePreset");
-  const lsEl=$("learningStyle");
-  const skEl=$("skillLevel");
-  const pcEl=$("pacePreference");
-  const summary=$("adaptiveSummary");
-  const badge=$("adaptiveBadge");
-
-  function updateSummary(){
-    const ls=lsEl.value, sk=skEl.value, pc=pcEl.value;
-    const teacher=$("teacher")&&$("teacher").value;
-    if(!ls){
-      if(summary)summary.textContent="";
-      if(badge)badge.textContent="";
-      return;
-    }
-    const parts=[];
-    if(STYLE_DESC[ls])parts.push(STYLE_DESC[ls]);
-    if(sk&&LEVEL_DESC[sk])parts.push(LEVEL_DESC[sk]);
-    if(pc&&PACE_DESC[pc])parts.push(PACE_DESC[pc]);
-    if(teacher){
-      const tnames={guide:"Guide (slow, plain, we)",mapper:"Mapper (map first, connections)",
-        challenger:"Challenger (problem first, hard recall)",coach:"Coach (high-frequency recall)",
-        storyteller:"Storyteller (narrative, context)"};
-      parts.push("Teacher: "+(tnames[teacher]||teacher)+" — style combined with learner delivery.");
-    }
-    if(summary)summary.textContent=parts.join(" ");
-    if(badge)badge.textContent=ls+(sk?" · "+sk:"")+(pc&&pc!=="moderate"?" · "+pc:"");
-  }
-
-  if(preset){
-    preset.addEventListener("change",function(){
-      const m=PRESET_MAP[this.value];
-      if(m&&lsEl&&skEl&&pcEl){
-        lsEl.value=m.ls; skEl.value=m.sk; pcEl.value=m.pc;
-      }
-      updateSummary();
-    });
-  }
-  if(lsEl)lsEl.addEventListener("change",function(){if(preset)preset.value="";updateSummary();});
-  if(skEl)skEl.addEventListener("change",function(){if(preset)preset.value="";updateSummary();});
-  if(pcEl)pcEl.addEventListener("change",function(){if(preset)preset.value="";updateSummary();});
-  // Re-run summary when teacher changes
-  if($("teacher"))$("teacher").addEventListener("change",updateSummary);
-
-  // ── Difficulty band live-lookup ───────────────────────────────────────────
-  const lidEl=$("lessonIdInput");
-  if(lidEl){
-    lidEl.addEventListener("input",function(){
-      const lid=this.value.trim().toUpperCase();
-      if(!lid){return;}
-      fetch("/api/adaptive/difficulty-bands/"+encodeURIComponent(lid))
-        .then(r=>r.ok?r.json():null)
-        .then(data=>{
-          if(!data)return;
-          const bandInfo=`Band: ${data.band} (${data.lessons}) · assumes ${data.assume}`;
-          if(summary){
-            const existing=summary.textContent.replace(/Band:.*?\)/,"").trim();
-            summary.textContent=(existing?existing+" — ":"")+bandInfo;
-          }
-        }).catch(()=>{});
-    });
-  }
-}());
 </script>
 </body>
 </html>

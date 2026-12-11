@@ -16,7 +16,8 @@ async function capture() {
   const page = await browser.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1.5});
   await page.route(/^https?:/, r => r.abort());
 
-  const htmlPath = 'file:///' + path.resolve('lesson_studio.html').replace(/\\/g,'/');
+  // Keep this standalone preview on the active production renderer too.
+  const htmlPath = 'file:///' + path.resolve('aivideo','design_stage_v18.html').replace(/\\/g,'/');
   await page.goto(htmlPath);
   await page.clock.install({time: new Date('2025-01-01T00:00:00Z')});
   await page.clock.pauseAt(new Date('2025-01-01T00:01:00Z'));

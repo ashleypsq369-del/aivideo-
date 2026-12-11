@@ -450,13 +450,37 @@ def concat_with_transitions(clip_paths, out_path, transition_duration=0.4):
         clips = []
         for index, path in enumerate(clip_paths):
             clip = files.enter_context(VideoFileClip(path))
-            duration = min(transition_duration / 2, clip.duration / 3)
+            # MoviePy can leave ``clip.duration`` unset until the reader has
+            # decoded the first packet.  Never compare/divide a None value:
+            # composition should still complete, using a cut when timing is
+            # genuinely unavailable and fades when it is measurable.
+            raw_duration = getattr(clip, "duration", None)
+            if raw_duration is None:
+                reader = getattr(clip, "reader", None)
+                frames = getattr(reader, "nframes", None) if reader else None
+                fps = getattr(reader, "fps", None) if reader else None
+                if frames and fps:
+                    try:
+                        raw_duration = float(frames) / float(fps)
+                    except (TypeError, ValueError, ZeroDivisionError):
+                        raw_duration = None
+            try:
+                clip_duration = float(raw_duration) if raw_duration is not None else 0.0
+            except (TypeError, ValueError):
+                clip_duration = 0.0
+            duration = (min(transition_duration / 2, clip_duration / 3)
+                        if clip_duration > 0 else 0.0)
             effects = []
-            if index:
+            if duration and index:
                 effects.append(vfx.FadeIn(duration))
-            if index < len(clip_paths) - 1:
+            if duration and index < len(clip_paths) - 1:
                 effects.append(vfx.FadeOut(duration))
-            clips.append(clip.with_effects(effects))
+            # MoviePy accepts an empty effect list in most versions, but some
+            # releases try to inspect a missing duration while applying it.
+            # Keep an unknown-duration clip untouched; this is the safe path
+            # that lets concatenation finish instead of reintroducing the
+            # ``int <= None`` failure in the transition layer.
+            clips.append(clip.with_effects(effects) if effects else clip)
         with concatenate_videoclips(clips, method="chain") as final:
             final.write_videofile(
                 out_path, fps=FPS, codec="libx264", audio_codec="aac",

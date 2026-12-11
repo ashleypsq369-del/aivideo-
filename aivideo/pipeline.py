@@ -30,28 +30,22 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
                 use_claude=False, fmt="deep_dive", length="default", focus="",
                 style="auto", quality="standard", progress=None, research_topic="", independent=False,
                 scene_ready=None, stage_ready=None, planner_mode=None, audience=None, teacher_id=None,
-                reduced_motion=False, low_bandwidth=False, curriculum=None,
-                learner_profile=None):
+                reduced_motion=False, low_bandwidth=False, curriculum=None):
     """Full intelligent pipeline.
 
-    text:            lesson/source text
-    outdir:          job output directory
-    topic:           optional topic hint
-    engine:          TTS engine (auto | edge_tts | kokoro | espeak | mock)
-    voice:           TTS voice string
-    use_claude:      use Claude for planning (requires ANTHROPIC_API_KEY)
-    fmt:             deep_dive | brief | critique | debate
-    length:          short | default | long
-    focus:           optional focus prompt
-    style:           visual style (auto | classic | whiteboard | kawaii)
-    quality:         draft | standard | cinematic
-    progress:        callback(msg) for status updates
-    scene_ready:     callback(index, total, title) after a scene clip finishes
-    learner_profile: optional LearnerProfile from aivideo.adaptive.profiles
-                     — adapts narration length, TTS speed, visual hints, and
-                       lesson_studio.html window selection for the learner type.
-                       Combined with teacher_id: teacher sets tone and structure,
-                       adaptive layer sets delivery pacing and visual mode.
+    text:       lesson/source text
+    outdir:     job output directory
+    topic:      optional topic hint
+    engine:     TTS engine (auto | edge_tts | kokoro | espeak | mock)
+    voice:      TTS voice string
+    use_claude: use Claude for planning (requires ANTHROPIC_API_KEY)
+    fmt:        deep_dive | brief | critique | debate
+    length:     short | default | long
+    focus:      optional focus prompt
+    style:      visual style (auto | classic | whiteboard | kawaii)
+    quality:    draft | standard | cinematic
+    progress:   callback(msg) for status updates
+    scene_ready: callback(index, total, title) after a scene clip finishes
     """
     say = progress or (lambda m: None)
     teacher = None
@@ -190,12 +184,6 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
             ledger = build_ledger(manuscript_pack)
             save_ledger(manuscript_pack, outdir)
 
-            # Stamp teacher_id into the pack BEFORE building the scene plan so
-            # S6 card "say" text and per-teacher hints are built with the real
-            # teacher, not always the "guide" default.
-            if teacher_id:
-                manuscript_pack.setdefault("_teacher_id", teacher_id)
-
             # Build full scene plan from manuscript content
             plan = build_full_scene_plan(manuscript_pack)
             say(f"Scene plan: {len(plan.scenes)} scenes from manuscript.")
@@ -251,66 +239,6 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
         from .teacher.profiles import apply_teacher
 
         apply_teacher(plan, teacher, rewrite_opening=True, handoff=(audience or {}).get("handoff"))
-        # Carry the selected teacher into the visual dispatch layer.  DZ
-        # scenes use this value to choose the matching beat script (guide,
-        # mapper, challenger, coach, or storyteller); without the stamp the
-        # audio opening changed but the on-screen phases still used the
-        # neutral registry narration.
-        for _scene in plan.scenes:
-            _scene.visual["teacher_id"] = teacher.id
-
-    # ── Adaptive learner profile ───────────────────────────────────────────────
-    # Runs AFTER apply_teacher so teacher sets the narrative tone and opening,
-    # then the adaptive layer adjusts delivery: pacing, visual mode, TTS speed,
-    # and lesson_studio.html window selection per learner style.
-    # Saves base and adapted plans to outdir for auditing.
-    # Falls back silently — original plan used if anything fails.
-    if learner_profile is not None:
-        try:
-            from .adaptive.scene_adapter import SceneAdapter
-            import json as _json
-            _base_plan_path = os.path.join(outdir, "scene_plan_base.json")
-            with open(_base_plan_path, "w", encoding="utf-8") as _f:
-                _json.dump(plan.to_dict(), _f, indent=2, ensure_ascii=False)
-            _adapter = SceneAdapter(learner_profile)
-            plan = _adapter.adapt(plan)
-            say(f"Adapting for {learner_profile.learning_style} "
-                f"{learner_profile.skill_level} learner…")
-            _adapted_path = os.path.join(outdir, "scene_plan_adapted.json")
-            with open(_adapted_path, "w", encoding="utf-8") as _f:
-                _json.dump(plan.to_dict(), _f, indent=2, ensure_ascii=False)
-            _rpt_path = os.path.join(outdir, "adaptation_report.json")
-            from .adaptive.pipeline_wrapper import _report_dict
-            with open(_rpt_path, "w", encoding="utf-8") as _f:
-                _json.dump(_report_dict(_adapter.last_report), _f, indent=2, ensure_ascii=False)
-            _prof_path = os.path.join(outdir, "learner_profile.json")
-            with open(_prof_path, "w", encoding="utf-8") as _f:
-                _json.dump(learner_profile.to_dict(), _f, indent=2, ensure_ascii=False)
-        except Exception as _ae:
-            print(f"[pipeline] adaptive layer skipped ({_ae})")
-
-    # ── Curriculum difficulty band (runs for any lesson id available) ──────────
-    # Stamps curriculum_band / band_assume hints on every scene so the
-    # renderer and QA know the expected scaffolding level.  Foundation
-    # lessons stay beginner even for confident learners.
-    try:
-        from .adaptive.difficulty import apply_difficulty, band_for_lesson
-        _lesson_id = (curriculum or {}).get("lesson_id") or "L001"
-        apply_difficulty(plan, _lesson_id)
-    except Exception:
-        pass
-
-    # ── Real-world connection scene (before final recap) ───────────────────────
-    # Shows how the lesson's concepts map to real sites and careers.
-    try:
-        from .realworld import inject_realworld_scenes
-        if not is_manuscript_build and len(plan.scenes) >= 4:
-            inject_realworld_scenes(
-                plan,
-                lesson_id=(curriculum or {}).get("lesson_id", "L001"),
-            )
-    except Exception as _rwe:
-        print(f"[pipeline] real-world scene skipped ({_rwe})")
     generated_art = {}
     from .local_visuals import save_illustration
 
@@ -343,14 +271,6 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
 
         glossary = curriculum["manuscript"]["sections"].get("Glossary", [])
         attach_terms(plan, glossary_definitions(glossary))
-
-    # Make the authoritative lesson ID available to the v18 visual
-    # dispatcher before it chooses a design by keyword.
-    _visual_lesson_id = ((curriculum or {}).get("lesson_id")
-                         or (manuscript_pack or {}).get("lesson_id"))
-    if _visual_lesson_id:
-        for _scene in plan.scenes:
-            _scene.visual.setdefault("lesson_id", _visual_lesson_id)
 
     # ── Lesson-specific capture steps (data-driven registry, not if/elif) ────
     # Maps lesson_id -> (capture_fn, stage_name, degraded_on_draft)
@@ -573,51 +493,7 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
                 options["speed"] = teacher.speed
             elif curriculum and engine == "kokoro":
                 options["speed"] = .84
-            # ── Adaptive TTS speed override ───────────────────────────────────
-            # If an adaptive_tts_speed hint was stamped onto scene.visual by
-            # SceneAdapter, use it.  It overrides curriculum/teacher defaults
-            # but only when explicitly set — never silently changes behaviour.
-            if engine == "kokoro":
-                try:
-                    from aivideo.adaptive.renderer_hints import tts_speed_for_scene
-                    _asp = tts_speed_for_scene(scene, options.get("speed"))
-                    if _asp is not None:
-                        # When a teacher speed is set AND adaptive speed differs,
-                        # combine: teacher sets the base, adaptive multiplies it.
-                        # e.g. guide (0.9) + auditory_beginner (0.85) = 0.77x
-                        # e.g. coach (1.12) + kinesthetic_advanced (1.15) = 1.15x (cap at 1.15)
-                        teacher_speed = options.get("speed")
-                        if teacher_speed is not None and scene.visual.get("adaptive_tts_speed"):
-                            combined = round(teacher_speed * scene.visual["adaptive_tts_speed"], 3)
-                            options["speed"] = max(0.70, min(1.20, combined))
-                        else:
-                            options["speed"] = _asp
-                except Exception:
-                    pass
             tts.synthesize(narr, wav, engine, voice, **options)
-            # ── Adaptive pause hold ───────────────────────────────────────────
-            try:
-                from aivideo.adaptive.renderer_hints import pause_hold_seconds
-                _hold = pause_hold_seconds(scene)
-                if _hold > 0:
-                    tts.add_visual_hold(wav, _hold)
-            except Exception:
-                pass
-            # ── SFX: typing clicks on terminal / VS Code scenes ───────────────
-            # Overlay subtle keyboard clicks onto the WAV while code types.
-            # Runs after pause-hold so the click track sits under the narration
-            # and not under the silence tail.
-            try:
-                _steps = (scene.visual or {}).get("desktop_steps") or []
-                _has_typing = any(
-                    s.get("win") in ("tm", "vs") and (s.get("run") or s.get("code"))
-                    for s in _steps
-                )
-                if _has_typing:
-                    from . import sfx as _sfx
-                    _sfx.add_typing_to_audio(wav, typing_seconds=2.5)
-            except Exception:
-                pass
             if curriculum and scene.teaching_role in ("worked_example", "guided_practice", "misconception"):
                 tts.add_visual_hold(wav, 6 if scene.teaching_role == "guided_practice" else 2)
         phrases = scene.visual.get("beat_phrases") or (
@@ -700,58 +576,8 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     else:
         video.concat(clips, final_video)
 
-    # ── Adaptive background music bed ────────────────────────────────────────
-    # Mixed in BEFORE normalize_mix so loudnorm measures narration + music
-    # together and sets the final balanced level.  The narration dominates
-    # because it has far higher RMS; the music bed just raises the floor.
-    # Skipped on draft quality to keep test cycles fast.
-    if quality != "draft":
-        try:
-            from .music import add_adaptive_music
-            _teacher_id = teacher.id if teacher else (teacher_id or "guide")
-            _learner_style = (
-                learner_profile.learning_style
-                if learner_profile and hasattr(learner_profile, "learning_style")
-                else "auditory"
-            )
-            add_adaptive_music(
-                final_video, final_video, timeline,
-                teacher_id=_teacher_id,
-                learner_style=_learner_style,
-                enabled=True,
-            )
-            record("adaptive_music")
-        except Exception as _me:
-            record("adaptive_music", "degraded", str(_me))
-
     video.normalize_mix(final_video, title=plan.topic)
     video.add_lesson_music(final_video, final_video, timeline)
-
-    # ── Next-lesson preview thumbnail ────────────────────────────────────────
-    # Saved to outdir/next_lesson.png and referenced in timeline.json.
-    try:
-        from .next_lesson import generate_next_preview
-        _lid = (curriculum or {}).get("lesson_id", "L001")
-        _next_num = generate_next_preview.__globals__.get("_lesson_num", None)
-        # derive next lesson number from current id
-        import re as _re
-        _m = _re.search(r"(\d+)", _lid)
-        _n = (int(_m.group(1)) if _m else 1) + 1
-        _next_title = (curriculum or {}).get("next_lesson_title") or \
-                      f"Lesson {_n:03d}"
-        _preview = generate_next_preview(
-            outdir       = outdir,
-            lesson_id    = _lid,
-            next_title   = _next_title,
-            next_bullets = (curriculum or {}).get("next_lesson_bullets") or
-                           [s.get("title", "") for s in plan.scenes[1:4]][:3],
-            style        = style,
-        )
-        if _preview:
-            record("next_lesson_preview")
-    except Exception as _nle:
-        record("next_lesson_preview", "degraded", str(_nle))
-
     if full_course_export:
         from .curriculum import check_runtime, production_contract
 
@@ -817,17 +643,14 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
             os.path.isfile(os.path.join(outdir,name)) and os.path.getsize(os.path.join(outdir,name)) > 0
             for name in ("captions.vtt","transcript.txt")), "value":"Captions and transcript",
             "threshold":"Both files present"})
-        gaps = curriculum_report.get("concepts_to_review", [])
-        if gaps is not None:
-            qa["checks"].append({"check":"curriculum_concept_coverage","pass":not gaps,
-                                 "value":gaps, "threshold":"Locate evidence for each required concept"})
-        beginner_gaps = curriculum_report.get("beginner_concepts_to_review", [])
-        if beginner_gaps is not None:
-            qa["checks"].append({"check":"curriculum_beginner_examples","pass":not beginner_gaps,
-                                 "value":beginner_gaps,
-                                 "threshold":"A designated explanation with a worked visual for each required term"})
-        if curriculum_report.get("visual_variety"):
-            qa["checks"].append(curriculum_report["visual_variety"])
+        gaps = curriculum_report["concepts_to_review"]
+        qa["checks"].append({"check":"curriculum_concept_coverage","pass":not gaps,
+                             "value":gaps, "threshold":"Locate evidence for each required concept"})
+        beginner_gaps = curriculum_report["beginner_concepts_to_review"]
+        qa["checks"].append({"check":"curriculum_beginner_examples","pass":not beginner_gaps,
+                             "value":beginner_gaps,
+                             "threshold":"A designated explanation with a worked visual for each required term"})
+        qa["checks"].append(curriculum_report["visual_variety"])
         if curriculum.get("manuscript"):
             from .manuscripts import media_checks
 
@@ -915,29 +738,6 @@ def build_video(text, outdir="output", topic=None, engine="auto", voice=None,
     qa["stages"] = stages
     with open(os.path.join(outdir, "07_qa_report.json"), "w") as f:
         json.dump(qa, f, indent=2)
-
-    # ── Certificate of completion ─────────────────────────────────────────────
-    # Generated for every lesson that passes QA. Saved to outdir/certificate.png.
-    try:
-        from .certificates import generate_certificate
-        from .adaptive.difficulty import band_for_lesson
-        _lid  = (curriculum or {}).get("lesson_id", "L001")
-        _band = band_for_lesson(_lid).name
-        _prof = ""
-        if learner_profile:
-            _prof = f"{learner_profile.learning_style} learner"
-        _teacher_name = teacher.id if teacher else ""
-        generate_certificate(
-            outdir        = outdir,
-            lesson_id     = _lid,
-            lesson_title  = plan.topic,
-            band          = _band,
-            profile       = _prof,
-            teacher       = _teacher_name,
-        )
-        record("certificate")
-    except Exception as _ce:
-        record("certificate", "degraded", str(_ce))
 
     # Index video in DB for history/learning
     try:

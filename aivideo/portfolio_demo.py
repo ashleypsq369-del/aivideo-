@@ -173,6 +173,9 @@ def render_portfolio_batch(scene_data: list, outdir: str, reduced_motion: bool =
                                          item.get("words"), reduced_motion))
                 for index, item in enumerate(scene_data)]
 
+    # The active v18 runtime supports both ordinary Studio actions and DZ
+    # scenes, so mixed batches can remain in the fast shared capture process.
+
     # Prepare per-scene data
     prepared = []
     for item in scene_data:

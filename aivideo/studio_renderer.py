@@ -1,6 +1,7 @@
-"""
-Render lesson scenes using lesson_studio.html template
-Integrates with the existing pipeline at render_portfolio() call
+"""Render lesson scenes using the active v18 capture runtime.
+
+This compatibility entry point remains for callers that still use the old
+studio-renderer API, but it must share the same runtime as desktop capture.
 """
 
 import json
@@ -41,8 +42,9 @@ def render_studio_scene(scene, audio_path: str, output_path: str,
         'scenes': [studio_scene]
     }
     
-    # Get template path
-    template = Path(__file__).parent.parent / 'lesson_studio.html'
+    # Use the same runtime as pack_capture.  The old root template has a
+    # JavaScript parse failure and does not export setL.
+    template = Path(__file__).parent / 'design_stage_v18.html'
     
     # Get audio duration
     from . import video

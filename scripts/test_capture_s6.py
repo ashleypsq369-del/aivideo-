@@ -43,9 +43,9 @@ if lesson_data.get("scenes"):
                 print(f"  key '{k}': {str(step0[k])[:80]}")
 
 # Confirm which template would be used
-from aivideo.desktop_stage import _has_dz_steps, _TEMPLATE, _TEMPLATE_V18
+from aivideo.desktop_stage import _has_dz_steps, _TEMPLATE, _TEMPLATE_V18, _template_for_steps
 print(f"\n_has_dz_steps: {_has_dz_steps(steps)}")
-print(f"Template: {'v18' if _has_dz_steps(steps) else 'lesson_studio'}")
+print(f"Template: {_template_for_steps(steps).name}")
 
 # Verify JSON serialisability (pack_capture will JSON.stringify this)
 try:

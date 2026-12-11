@@ -309,19 +309,8 @@ def render_bullets(draw, img, scene, index, total, T):
     # Embed visual in right panel
     _embed_visual(img, scene, T)
 
-    # ── Adaptive overlays ─────────────────────────────────────────────────────
-    _apply_adaptive_overlays(draw, img, scene, T)
-
 
 def render_quiz(draw, scene, index, total, T):
-    """Render a quiz slide.  Supports three quiz types via scene.visual:
-
-      quiz_type = "multiple_choice"  (default) — 4 options A/B/C/D
-      quiz_type = "true_false"       — two large YES/NO tiles
-      quiz_type = "fill_in_blank"    — question with blanked word + answer reveal
-    """
-    qt = (scene.visual or {}).get("quiz_type", "multiple_choice")
-
     draw.rectangle([0, 0, 14, H], fill=T["accent2"])
     _badge(draw, "check", 128, 118, 54, T)
     draw.text((218, 88), "KNOWLEDGE CHECK", font=_font(44, bold=True), fill=T["accent2"])
@@ -333,49 +322,6 @@ def render_quiz(draw, scene, index, total, T):
         draw.text((108, y), ln, font=f_q, fill=T["text"])
         y += 68
 
-    # ── true / false ──────────────────────────────────────────────────────────
-    if qt == "true_false":
-        correct_true  = scene.answer_index == 0
-        for i, (label, is_correct) in enumerate([("TRUE ✓", correct_true),
-                                                  ("FALSE ✗", not correct_true)]):
-            col = T["green"] if is_correct else T["red"]
-            bg  = tuple(int(c * 0.15) for c in col) if T["dark"] \
-                  else tuple(min(255, int(c * 0.1) + 230) for c in col)
-            x0 = 108 + i * (W // 2 - 40)
-            draw.rounded_rectangle([x0, y + 24, x0 + W // 2 - 80, y + 180],
-                                   24, fill=bg,
-                                   outline=col, width=4 if is_correct else 1)
-            draw.text((x0 + (W // 2 - 80) // 2, y + 102), label,
-                      font=_font(52, bold=True), fill=col, anchor="mm")
-        if scene.takeaway:
-            draw.text((W // 2, y + 220), scene.takeaway[:90],
-                      font=_font(32), fill=T["muted"], anchor="mm")
-        return
-
-    # ── fill in the blank ─────────────────────────────────────────────────────
-    if qt == "fill_in_blank":
-        answer  = scene.options[scene.answer_index] if scene.options else \
-                  scene.takeaway or "?"
-        hint    = (scene.visual or {}).get("quiz_hint", "")
-        blank   = (scene.visual or {}).get("blank_word", answer)
-        # Show blanked sentence
-        blanked = scene.question.replace(blank, " ______ ")
-        f_b = _font(44, bold=True)
-        for ln in _wrap(draw, blanked, f_b, W - 220)[:2]:
-            draw.text((108, y + 10), ln, font=f_b, fill=T["text"])
-            y += 56
-        # Answer box revealed
-        draw.rounded_rectangle([108, y + 36, W - 108, y + 110],
-                               16, fill=T["card"],
-                               outline=T["green"], width=3)
-        draw.text((W // 2, y + 73), f"Answer: {answer}",
-                  font=_font(44, bold=True), fill=T["green"], anchor="mm")
-        if hint:
-            draw.text((W // 2, y + 130), f"Hint: {hint}",
-                      font=_font(32), fill=T["muted"], anchor="mm")
-        return
-
-    # ── multiple choice (default) ─────────────────────────────────────────────
     opt_colors = [T["accent"], T["green"], T["red"], T["purple"]]
     y += 28
     for i, opt in enumerate(scene.options[:4]):
@@ -454,118 +400,6 @@ def render_summary(draw, scene, index, total, T):
            else "✨  Amazing work! You finished the lesson! 🌟")
     draw.text((W // 2, H - 89), msg, font=_font(36, bold=True),
               fill=color, anchor="mm")
-
-
-# ── adaptive overlay helpers ─────────────────────────────────────────────────
-
-def _apply_adaptive_overlays(draw, img, scene, T):
-    """Apply adaptive visual overlays to a rendered slide.
-
-    Reads adaptive_* keys from scene.visual and decorates the slide:
-    - Kinesthetic: ⏸ pause prompt banner at the bottom
-    - Reading/Writing: annotation strip on the right margin
-    - Visual: colour-coded bullet number circles
-    - All: learner-profile badge in top-right corner
-    All additions are non-destructive overlays that don't affect existing content.
-    """
-    try:
-        from aivideo.adaptive.renderer_hints import slide_overrides, font_size_scale
-    except Exception:
-        return
-
-    overrides = slide_overrides(scene)
-    if not overrides:
-        return
-
-    fscale = font_size_scale(scene)
-
-    # ── ⏸ Pause prompt banner (kinesthetic) ──────────────────────────────────
-    if overrides.get("adaptive_pause_prompt"):
-        banner_h = 52
-        banner_y = H - 90 - banner_h
-        pause_col = T.get("accent2", (251, 191, 36))
-        pause_bg  = tuple(int(c * 0.18) for c in pause_col)
-        draw.rounded_rectangle(
-            [120, banner_y, W - 120, banner_y + banner_h],
-            12, fill=(*pause_bg, 220) if hasattr(pause_bg, '__len__') else pause_bg,
-            outline=pause_col, width=2,
-        )
-        draw.text(
-            (W // 2, banner_y + banner_h // 2),
-            "⏸  Pause here and try it yourself before continuing",
-            font=_font(int(26 * fscale), bold=True),
-            fill=pause_col, anchor="mm",
-        )
-
-    # ── Annotation strip (reading/writing) ───────────────────────────────────
-    if overrides.get("adaptive_annotation_panel"):
-        ann_x = VIS_X + VIS_W + 12
-        if ann_x + 80 <= W:
-            ann_color = T.get("muted", (148, 163, 184))
-            draw.rectangle([ann_x, VIS_Y, ann_x + 4, VIS_Y + VIS_H], fill=ann_color)
-            bullets = getattr(scene, "bullets", [])
-            ay = VIS_Y + 10
-            for b in bullets[:4]:
-                note = b[:22] + ("…" if len(b) > 22 else "")
-                draw.text((ann_x + 10, ay), f"→ {note}",
-                          font=_font(int(20 * fscale)), fill=ann_color)
-                ay += 34
-
-    # ── Colour-coded bullet numbers (visual) ─────────────────────────────────
-    if overrides.get("adaptive_color_coding"):
-        bullet_colors = [
-            T.get("accent",  (56, 189, 248)),
-            T.get("accent2", (251, 191, 36)),
-            T.get("green",   (74, 222, 128)),
-            T.get("purple",  (167, 139, 250)),
-        ]
-        f_bnum = _font(int(26 * fscale), bold=True)
-        # Re-draw the number circles with per-bullet colour
-        # We know bullet cards start around y=200 and are ~90-130px tall
-        y_est = 220
-        for i in range(min(4, len(getattr(scene, "bullets", [])))):
-            col = bullet_colors[i % len(bullet_colors)]
-            cx_num, cy_num = 98, y_est + 34
-            draw.ellipse([cx_num - 25, cy_num - 25, cx_num + 25, cy_num + 25], fill=col)
-            draw.text((cx_num, cy_num), str(i + 1), font=f_bnum,
-                      fill=(10, 18, 35), anchor="mm")
-            y_est += 110   # approximate card height
-
-    # ── Learner profile badge (top-right, all adaptive scenes) ───────────────
-    _draw_adaptive_badge(draw, scene, T, fscale)
-
-
-def _draw_adaptive_badge(draw, scene, T, fscale=1.0):
-    """Draw a small learner-profile indicator in the top-right corner."""
-    v = getattr(scene, "visual", {}) or {}
-    style = v.get("adaptive_skill_level", "")
-    anim  = v.get("adaptive_animation_level", "")
-    if not style and not anim:
-        return
-    label_parts = []
-    if style:
-        label_parts.append(style.capitalize())
-    if anim and anim != "moderate":
-        label_parts.append(anim)
-    if not label_parts:
-        return
-    label = " · ".join(label_parts)
-    badge_w = int(draw.textlength(label, font=_font(int(20 * fscale))) + 24)
-    badge_x = W - badge_w - 16
-    badge_y = 16
-    badge_h = int(30 * fscale)
-    muted   = T.get("muted", (148, 163, 184))
-    card    = T.get("card",  (20, 32, 55))
-    draw.rounded_rectangle(
-        [badge_x, badge_y, badge_x + badge_w, badge_y + badge_h],
-        6, fill=card, outline=muted, width=1,
-    )
-    draw.text(
-        (badge_x + badge_w // 2, badge_y + badge_h // 2),
-        label,
-        font=_font(int(20 * fscale)),
-        fill=muted, anchor="mm",
-    )
 
 
 # ── public entry points ───────────────────────────────────────────────────────

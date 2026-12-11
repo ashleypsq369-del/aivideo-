@@ -1,0 +1,29 @@
+{
+  "license": {
+    "name": "Mixkit Stock Music Free License",
+    "url": "https://mixkit.co/license/",
+    "catalogue_url": "https://mixkit.co/free-stock-music/ambient/",
+    "attribution_note": "Keep this manifest with the downloaded files. Verify the current Mixkit license before distributing a generated course outside this project."
+  },
+  "tracks": {
+    "valley_sunset": {"file": "stock/valley-sunset.mp3", "title": "Valley Sunset", "artist": "Alejandro Magaña (A. M.)", "source": "https://mixkit.co/free-stock-music/ambient/"},
+    "forest_mist_whispers": {"file": "stock/forest-mist-whispers.mp3", "title": "Forest Mist Whispers", "artist": "Alejandro Magaña (A. M.)", "source": "https://mixkit.co/free-stock-music/ambient/"},
+    "meditation": {"file": "stock/meditation.mp3", "title": "Meditation", "artist": "Arulo", "source": "https://mixkit.co/free-stock-music/ambient/"},
+    "smooth_meditation": {"file": "stock/smooth-meditation.mp3", "title": "Smooth Meditation", "artist": "Arulo", "source": "https://mixkit.co/free-stock-music/ambient/"},
+    "sonor_2": {"file": "stock/sonor-2.mp3", "title": "Sonor #2", "artist": "Eugenio Mininni", "source": "https://mixkit.co/free-stock-music/ambient/"},
+    "nature_meditation": {"file": "stock/nature-meditation.mp3", "title": "Nature Meditation", "artist": "Arulo", "source": "https://mixkit.co/free-stock-music/ambient/"},
+    "feedback_dreams": {"file": "stock/feedback-dreams.mp3", "title": "Feedback Dreams", "artist": "Eugenio Mininni", "source": "https://mixkit.co/free-stock-music/ambient/"},
+    "relaxation_07": {"file": "stock/relaxation-07.mp3", "title": "Relaxation 07", "artist": "Lily J", "source": "https://mixkit.co/free-stock-music/ambient/"}
+  },
+  "roles": {
+    "hook": ["forest_mist_whispers", "valley_sunset"],
+    "orientation": ["forest_mist_whispers", "meditation"],
+    "explain": ["meditation", "smooth_meditation", "nature_meditation"],
+    "worked_example": ["sonor_2", "smooth_meditation", "nature_meditation"],
+    "guided_practice": ["nature_meditation", "smooth_meditation", "forest_mist_whispers"],
+    "misconception": ["feedback_dreams", "sonor_2", "relaxation_07"],
+    "recap": ["relaxation_07", "forest_mist_whispers", "valley_sunset"],
+    "default": ["smooth_meditation", "nature_meditation"]
+  },
+  "silent_roles": ["knowledge_check", "recall"]
+}

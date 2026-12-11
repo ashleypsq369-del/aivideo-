@@ -400,7 +400,7 @@ def direct_visuals(plan, source):
         picture = find_picture(catalog, plan.topic)
         if picture:
             first.visual["picture"] = picture["id"]
-            first.citations.append({"url": picture.get("source", ""), "title": picture["credit"]})
+            first.citations.append({"url": picture["source"], "title": picture["credit"]})
             used.add(picture["id"])
 
     has_image_model = bool(os.environ.get("AIVIDEO_LOCAL_IMAGE_MODEL"))

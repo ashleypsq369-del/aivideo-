@@ -25,6 +25,17 @@ from __future__ import annotations
 import re
 from typing import Any
 
+
+def _clean_template_text(value: Any) -> Any:
+    """Repair common mojibake before a value reaches the rendered card."""
+    if not isinstance(value, str):
+        return value
+    return (value.replace("\ufffd", " - ")
+                 .replace("â€”", "—")
+                 .replace("â€“", "–")
+                 .replace("â€¦", "…")
+                 .replace("Â·", "·"))
+
 # ---------------------------------------------------------------------------
 # Registry — extracted from DZ.register() calls in v18
 # Each entry: id, lessons, slots (k→default), beats (i, el, say, pause)
@@ -98,8 +109,9 @@ DZ_REGISTRY: dict[str, dict] = {
 
     "d-05": {
         "name": "Folder tree and terminal",
-        "lessons": ["L001","L003","L008","L041","L056"],
-        "subjects": ["folder","file","terminal","pwd","ls","directory","tree","project"],
+        "lessons": ["L001","L003","L008","L029","L041","L056"],
+        "subjects": ["folder","file","terminal","pwd","ls","directory","tree","project",
+                      "module","import","export","file organisation"],
         "slots": {"root_folder":"codelaunch-site","files":"index.html\nstyle.css\nscript.js","pwd_path":"/Users/alex/codelaunch-site"},
         "beats": [
             {"i":0,"say":"This project folder holds your HTML, CSS and JavaScript."},
@@ -146,7 +158,7 @@ DZ_REGISTRY: dict[str, dict] = {
     "d-08": {
         "name": "Flexbox axes",
         "lessons": ["L013"],
-        "subjects": ["flexbox","flex","justify-content","align-items","main axis","cross axis","css"],
+        "subjects": ["flexbox","flex","justify-content","align-items","main axis","cross axis","gap","alignment","wrapping","css"],
         "slots": {"direction":"row","jc_values":"flex-start\ncenter\nspace-between"},
         "beats": [
             {"i":0,"say":"A flex container holds items, arranged in a row by default."},
@@ -160,7 +172,7 @@ DZ_REGISTRY: dict[str, dict] = {
     "d-09": {
         "name": "Grid lines and spans",
         "lessons": ["L014"],
-        "subjects": ["grid","css grid","column","row","track","span","line","1fr"],
+        "subjects": ["grid","css grid","column","row","track","tracks","span","line","1fr","fr units","gap","minmax","auto-fit","auto fit"],
         "slots": {"cols":"1fr 2fr 1fr","item_a_code":"grid-column: 1 / span 2","item_b_code":"grid-row: 1 / 3"},
         "beats": [
             {"i":0,"say":"A grid divides space into columns and rows, called tracks."},
@@ -307,8 +319,9 @@ DZ_REGISTRY: dict[str, dict] = {
 
     "d-19": {
         "name": "Live code to live render",
-        "lessons": ["L002","L003","L004","L005","L006","L007","L008","L009","L011","L012","L013","L014","L015","L016","L017"],
-        "subjects": ["html","css","javascript","editor","browser","live","render","vscode","vs code","code editor","interface","sidebar","terminal","integrated","pane","tab"],
+        "lessons": ["L001","L002","L003","L004","L005","L006","L007","L008","L009","L011","L012","L013","L014","L015","L016","L017"],
+        "subjects": ["html","css","javascript","editor","browser","live","render","vscode","vs code","code editor","interface","sidebar","terminal","integrated","pane","tab",
+                      "form","label","input","accessible","validation","required"],
         "slots": {"filename":"index.html","code_lines":"<!DOCTYPE html>\n<html>","render_title":"My Page","render_h1":"Hello World!"},
         "beats": [
             {"i":0,"say":"Open VS Code and create a new file. The editor is blank, ready for your first HTML."},
@@ -324,7 +337,7 @@ DZ_REGISTRY: dict[str, dict] = {
 
     "d-21": {
         "name": "Browser console",
-        "lessons": ["L021","L031"],
+        "lessons": ["L005","L021","L031"],
         "subjects": ["console","javascript","expression","referenceerror","devtools","repl"],
         "slots": {
             "expr_1":"2 + 3","out_1":"5",
@@ -358,8 +371,9 @@ DZ_REGISTRY: dict[str, dict] = {
 
     "d-23": {
         "name": "Promise traffic light and async/await",
-        "lessons": ["L035","L036"],
-        "subjects": ["promise","async","await","pending","fulfilled","rejected","fetch"],
+        "lessons": ["L035","L036","L077"],
+        "subjects": ["promise","async","await","pending","fulfilled","rejected","fetch",
+                      "upload","background task","job boundary","operational"],
         "slots": {"url":"https://api.example.com/data"},
         "beats": [
             {"i":0,"say":"A Promise starts in the pending state. The request is in-flight."},
@@ -418,8 +432,9 @@ DZ_REGISTRY: dict[str, dict] = {
 
     "d-27": {
         "name": "React partial re-render",
-        "lessons": ["L082","L083","L084","L086","L097","L098"],
-        "subjects": ["react","re-render","state","setstate","virtual dom","diff","component"],
+        "lessons": ["L082","L083","L084","L085","L086","L097","L098"],
+        "subjects": ["react","re-render","state","setstate","virtual dom","diff","component",
+                      "controlled input","form state","validation","submission"],
         "slots": {"counter_label":"Completed","initial_count":"0","updated_count":"1"},
         "beats": [
             {"i":0,"say":"The App component renders a Header, a Counter card, and two ProjectCard components."},
@@ -564,8 +579,10 @@ DZ_REGISTRY: dict[str, dict] = {
 
     "d-38": {
         "name": "Loading, error and empty states",
-        "lessons": ["L088"],
-        "subjects": ["loading","error","empty","state","ui","fetch","spinner"],
+        "lessons": ["L088", "L116"],
+        "subjects": ["loading", "error", "empty", "state", "ui", "fetch", "spinner",
+                      "timeout", "retry", "retries", "idempotence", "reliability",
+                      "graceful degradation"],
         "slots": {"err":"Could not load projects"},
         "beats": [
             {"i":0,"say":"While data is on its way, show a loading state."},
@@ -673,8 +690,12 @@ DZ_REGISTRY: dict[str, dict] = {
 
     "d-46": {
         "name": "CI/CD pipeline with failure halt",
-        "lessons": ["L117","L118"],
-        "subjects": ["cicd","pipeline","tests","lint","build","staging","deploy","halt","stage"],
+        "lessons": ["L109", "L110", "L117", "L118", "L123"],
+        "subjects": ["cicd", "pipeline", "tests", "testing", "unit", "integration", "e2e",
+                      "test pyramid", "risk-based testing", "lint", "build", "staging",
+                      "deploy", "halt", "stage", "coverage", "fixtures", "mocks",
+                      "test suite", "automated test", "code review", "hallucinated api",
+                      "verification"],
         "slots": {"stage_1":"Tests","stage_2":"Lint","stage_3":"Build","stage_4":"Staging","stage_5":"Prod 🚀"},
         "beats": [
             {"i":0,"say":"A CI/CD pipeline runs every time code is pushed. Each stage must pass before the next begins."},
@@ -725,8 +746,11 @@ DZ_REGISTRY: dict[str, dict] = {
 
     "d-50": {
         "name": "Full-stack architecture template",
-        "lessons": ["L101","L126","L127","L128","L129","L130"],
-        "subjects": ["fullstack","architecture","react","fastapi","postgresql","jwt","api","capstone"],
+        "lessons": ["L101","L105","L121","L125","L126","L127","L128","L129","L130"],
+        "subjects": ["fullstack","architecture","react","fastapi","postgresql","jwt","api","capstone",
+                      "readme","documentation","demo","deployment evidence","assessment",
+                      "ai assistant","specification","context","technical defence","handover",
+                      "reflection","professional"],
         "slots": {"frontend":"React / Next.js","api":"FastAPI (Python)","db":"PostgreSQL","auth":"JWT Auth","ext_api":"External API"},
         "beats": [
             {"i":0,"say":"Every full-stack application has the same basic structure. Your capstone follows this pattern."},
@@ -766,8 +790,9 @@ DZ_REGISTRY: dict[str, dict] = {
 
     "d-53": {
         "name": "Arrays",
-        "lessons": ["L026"],
-        "subjects": ["array","index","push","map","javascript","list"],
+        "lessons": ["L026", "L037"],
+        "subjects": ["array","index","push","map","javascript","list","search",
+                      "filter","sort","derived state","comparator","empty states"],
         "slots": {"code_1":"const arr = ['A','B','C']","code_2":"arr[0]","code_3":"arr.push('D')","code_4":"arr.map(x => x.toLowerCase())"},
         "beats": [
             {"i":0,"say":"An array keeps values in order."},
@@ -793,7 +818,8 @@ DZ_REGISTRY: dict[str, dict] = {
     "d-56": {
         "name": "Reading and writing files",
         "lessons": ["L056"],
-        "subjects": ["file","open","read","write","python","with","path","csv","json"],
+        "subjects": ["file","open","read","write","python","with","path","csv","json",
+                      "pathlib","glob","rename","move","copy","idempotence"],
         "slots": {"fname":"notes.txt"},
         "beats": [
             {"i":0,"say":"Use with open so Python closes the file for you, even if an error occurs."},
@@ -984,6 +1010,31 @@ def designs_for_lesson(lesson_id: str) -> list[str]:
     return _LESSON_INDEX.get(lesson_id, [])
 
 
+def _subject_count(text: str, subject: str) -> int:
+    """Count real subject occurrences without matching inside other words.
+
+    The previous substring scan treated ``map`` in ``mapped`` as a strong
+    signal for the Arrays design, and similarly matched short terms such as
+    ``state`` inside unrelated words.  Phrase boundaries keep the catalogue
+    content-driven while still allowing code tokens such as ``../``.
+    """
+    value = (subject or "").strip().lower()
+    if not value:
+        return 0
+    if re.search(r"[^\w\s]", value):
+        return text.lower().count(value)
+    # Accept ordinary plural labels (folder/folders, test/tests) while still
+    # rejecting longer words such as mapped/map or stateful/state.
+    words = value.split()
+    if len(words) > 1:
+        value_pattern = r"\s+".join(re.escape(w) for w in words[:-1])
+        value_pattern += r"\s+" + re.escape(words[-1]) + r"s?"
+    else:
+        value_pattern = re.escape(value) + r"s?"
+    pattern = r"(?<!\w)" + value_pattern + r"(?!\w)"
+    return len(re.findall(pattern, text.lower()))
+
+
 def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
     """Return the best design ID for a scene, or None.
 
@@ -1000,34 +1051,71 @@ def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
     scene_title = (getattr(scene, "title", "") or "").lower()
     scene_narr  = (getattr(scene, "narration", "") or "")[:300].lower()
     combined    = scene_title + " " + scene_narr
-    # Normalised version: collapse spaces so "VS Code" matches "vscode"
-    combined_nospace = combined.replace(" ", "").replace("-", "")
-
-    # Lesson-level match — score each candidate against scene title
+    # Lesson-level match — score each candidate against scene title.  A
+    # catalogue can contain short connector words such as ``from`` or
+    # ``in``; those are not evidence that a scene teaches that design.  They
+    # previously routed a CRUD resource example to the SQL result-grid
+    # template merely because its narration said "from the route".
+    _GENERIC_SUBJECTS = {
+        "a", "an", "and", "as", "at", "by", "for", "from", "in", "into",
+        "is", "of", "on", "or", "the", "to", "with", "via", "using",
+    }
     if lesson_id:
         lesson_designs = designs_for_lesson(lesson_id)
         if lesson_designs:
             if len(lesson_designs) == 1:
-                return lesson_designs[0]
+                candidate = lesson_designs[0]
+                if not combined.strip():
+                    return candidate
+                info = DZ_REGISTRY.get(candidate, {})
+                if any(subject.lower() not in _GENERIC_SUBJECTS
+                       and _subject_count(combined, subject)
+                       for subject in info.get("subjects", [])) \
+                        or any(_subject_count(scene_title, word) for word in info.get("name", "").split()
+                               if len(word) > 3):
+                    return candidate
+                # A single catalogue association is not permission to show
+                # its demo for every scene in the lesson.  If the concept is
+                # unrelated, let the role renderer build a neutral visual.
+                return None
             # Multiple designs for this lesson — pick the one whose
             # subjects best match the scene title + narration
             def _lesson_score(did: str) -> int:
                 info = DZ_REGISTRY.get(did, {})
                 score = 0
                 for subj in info.get("subjects", []):
-                    subj_ns = subj.replace(" ", "").replace("-", "")
-                    if subj in scene_title or subj_ns in combined_nospace:
-                        score += 4   # title match is worth more
-                    elif subj in scene_narr:
-                        score += 1
+                    # Narration often mentions neighbouring tools.  A title
+                    # match must dominate those incidental words, otherwise a
+                    # browser/server scene can be routed to the folder-tree
+                    # design merely because it also mentions a terminal.
+                    score += (_subject_count(scene_title, subj) * 8
+                              + _subject_count(scene_narr, subj))
                 # Exact design name word match is a strong signal
                 name_words = info.get("name", "").lower().split()
                 for w in name_words:
-                    if len(w) > 3 and w in scene_title:
+                    if len(w) > 3 and _subject_count(scene_title, w):
                         score += 3
                 return score
             best = max(lesson_designs, key=_lesson_score)
-            return best
+            # A lesson can register several designs.  If neither the title
+            # nor the narration names a subject for any candidate, choosing
+            # the first entry is arbitrary and was the source of wrong
+            # diagrams on otherwise valid scenes.  Let the global subject
+            # matcher try instead; if it also finds nothing, the dispatcher
+            # will use its role-specific Studio design.
+            # With no scene text at all, the lesson ID is the only available
+            # authority, so retain the first registered design as a stable
+            # fallback.  Once title or narration exists, require a real
+            # subject match to avoid choosing the wrong diagram.
+            if _lesson_score(best) > 0 or not combined.strip():
+                return best
+            # The lesson has an explicit candidate set, but this scene did
+            # not describe any of those designs.  Do not fall through to a
+            # globally matching design from another lesson (for example,
+            # turning “fr units” into a CI/CD pipeline because “unit” occurs
+            # in “unit tests”).  The role dispatcher will provide a neutral,
+            # scene-specific visual instead.
+            return None
 
     # Subject keyword scan — weight title hits 4×, narration hits 1×
     # Require a minimum score of 4 (at least one title hit or 4 narration hits)
@@ -1036,15 +1124,226 @@ def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
     for subj, design_ids in _SUBJECT_INDEX.items():
         if len(subj) < 3:
             continue
-        subj_ns = subj.replace(" ", "").replace("-", "")
-        title_hits  = (scene_title.count(subj) + combined_nospace.count(subj_ns)) * 4
-        narr_hits   = scene_narr.count(subj)
+        title_hits  = _subject_count(scene_title, subj) * 4
+        narr_hits   = _subject_count(scene_narr, subj)
         score = title_hits + narr_hits
         if score >= 4 and score > best_score:   # minimum threshold
             best_score = score
             best_id = design_ids[0]
 
     return best_id
+
+
+def _short_scene_text(value: Any, limit: int = 72) -> str:
+    """Return a compact learner-facing label from manuscript text."""
+    text = re.sub(r"\s+", " ", str(value or "")).strip()
+    if len(text) <= limit:
+        return text
+    words = text.split()
+    out = ""
+    for word in words:
+        candidate = (out + " " + word).strip()
+        if len(candidate) > limit - 1:
+            break
+        out = candidate
+    return (out or text[:limit - 1]).rstrip(" ,;:") + "…"
+
+
+def _scene_content(scene: Any) -> dict[str, Any]:
+    """Collect authoritative lesson content used to edit a DZ template.
+
+    Registry defaults are useful for the template picker, but they are not
+    valid teaching content for every lesson.  This normalises the manuscript
+    payload once so each design can receive the current concept, definition,
+    example, files, code and project context instead of stale demo values.
+    """
+    visual = getattr(scene, "visual", {}) or {}
+    title = visual.get("concept_name") or visual.get("lesson_concept") \
+        or getattr(scene, "title", "") or "Lesson concept"
+    definition = visual.get("concept_definition") or visual.get("definition") \
+        or getattr(scene, "narration", "") or ""
+    labels = visual.get("labels") or []
+    if not definition and len(labels) > 1:
+        definition = labels[1]
+    parts: list[str] = []
+    for value in (
+        title, definition, visual.get("concept_prompt", ""),
+        visual.get("concept_example", ""), visual.get("lesson_deliverable", ""),
+        visual.get("lesson_title", ""), getattr(scene, "narration", ""),
+        getattr(scene, "source_excerpt", ""),
+    ):
+        if isinstance(value, (list, tuple)):
+            parts.extend(str(x) for x in value if x)
+        elif value:
+            parts.append(str(value))
+    text = " ".join(parts)
+
+    # Prefer authored visual/source fields for code and examples, then use
+    # fenced or inline code from the narration as a safe fallback.
+    code_values: list[str] = []
+    for key, value in visual.items():
+        # ``source_refs`` and ``source_excerpt`` identify the manuscript; they
+        # are not executable lesson code.  Treating their document paths as
+        # code was the reason DZ diagrams displayed long .docx paths as file
+        # lists and status text.
+        key_lower = key.lower()
+        if key_lower in {"source_refs", "authored_source_refs", "source_excerpt",
+                         "authored_narration"}:
+            continue
+        if value and any(token in key_lower for token in
+                         ("code", "snippet", "query", "html", "source")):
+            if isinstance(value, (list, tuple)):
+                code_values.extend(str(x) for x in value)
+            elif isinstance(value, str):
+                code_values.append(value)
+    code_values.extend(re.findall(r"```(?:[a-z0-9_+-]+)?\s*([\s\S]*?)```", text, re.I))
+    code_values.extend(re.findall(r"`([^`]+)`", text))
+    code_lines: list[str] = []
+    for value in code_values:
+        for line in str(value).splitlines():
+            line = line.strip()
+            if line and line not in code_lines:
+                code_lines.append(line)
+
+    files: list[str] = []
+    file_pattern = r"\b[\w./-]+\.(?:html?|css|js|ts|py|json|md|txt|csv|jsx|tsx)\b"
+    for value in re.findall(file_pattern, text, re.I):
+        if value not in files:
+            files.append(value)
+    urls = re.findall(
+        r"(?:https?://)?[a-z0-9][a-z0-9.-]*\.(?:dev|com|org|net|io|test)"
+        r"(?:/[a-z0-9_./-]+)?", text, re.I)
+    paths = re.findall(r"(?<!\w)/(?:[\w.-]+/)*[\w.-]+", text)
+    numbers = re.findall(r"\b\d+(?:\.\d+)?(?:px|ms|%)?\b", text, re.I)
+    return {
+        "visual": visual,
+        "title": _short_scene_text(title, 54),
+        "raw_title": str(title),
+        "definition": _short_scene_text(definition, 150),
+        "raw_text": text,
+        "code": code_lines,
+        "files": files,
+        "urls": urls,
+        "paths": paths,
+        "numbers": numbers,
+        "example": _short_scene_text(
+            visual.get("concept_example") or (code_lines[0] if code_lines else definition), 72
+        ),
+    }
+
+
+def _content_fills(design_id: str, scene: Any, resolved: dict[str, Any]) -> dict[str, Any]:
+    """Derive template slot values from the current scene/manuscript.
+
+    Explicit ``scene.visual['dz_fills']`` values always win.  The remaining
+    values are conservative, slot-aware substitutions: code slots get code,
+    file slots get files, labels get the current concept, and explanatory
+    slots get the current definition.  This prevents a matching design from
+    displaying an unrelated registry example.
+    """
+    if scene is None:
+        return resolved
+    info = DZ_REGISTRY.get(design_id, {})
+    visual = getattr(scene, "visual", {}) or {}
+    content = _scene_content(scene)
+    slots = info.get("slots", {})
+    explicit = {}
+    for key in ("dz_fills", "design_fills", "fills"):
+        value = visual.get(key)
+        if isinstance(value, dict):
+            explicit.update(value)
+    explicit.update({k: visual[k] for k in slots if k in visual})
+    resolved.update({k: v for k, v in explicit.items() if k in slots})
+
+    title = content["title"]
+    definition = content["definition"]
+    example = content["example"]
+    code = content["code"]
+    files = content["files"]
+    paths = content["paths"]
+    urls = content["urls"]
+    text = content["raw_text"]
+
+    def put(key: str, value: Any, *, force: bool = False) -> None:
+        if key not in slots or key in explicit or value in (None, "", []):
+            return
+        if force or resolved.get(key) in (None, ""):
+            resolved[key] = value
+
+    # Common slot semantics shared by many of the registered designs.
+    for key in slots:
+        low = key.lower()
+        if low in {"title_text", "render_title", "render_h1", "app_name",
+                   "class_name", "fn_name", "name", "button", "component"}:
+            put(key, title, force=True)
+        elif low in {"content", "body", "text", "render_content", "message",
+                     "note", "description", "mutation_value"}:
+            put(key, example or definition, force=True)
+        elif "file" in low and files:
+            index = re.search(r"(?:file|_)(\d+)", low)
+            pos = int(index.group(1)) - 1 if index else 0
+            put(key, files[pos] if pos < len(files) else files[0], force=True)
+        elif ("code" in low or low.endswith("_lines") or low in {"query", "query_full"}) and code:
+            index = re.search(r"(?:code|line|layer|_)(\d+)", low)
+            if index and len(code) > 1:
+                pos = int(index.group(1)) - 1
+                put(key, code[pos] if pos < len(code) else code[-1], force=True)
+            else:
+                put(key, "\n".join(code[:8]), force=True)
+        elif low in {"url", "domain"} and (urls or title):
+            put(key, urls[0] if urls else re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") + ".test", force=True)
+        elif low.endswith("_path") or low in {"path", "final_path", "current_file", "target_file"}:
+            if paths:
+                put(key, paths[0], force=True)
+        elif low.startswith("port_"):
+            port = re.search(r"\b(?:port\s*)?(\d{2,5})\b", text, re.I)
+            if port:
+                put(key, port.group(1), force=True)
+
+    # High-value diagrams get more precise substitutions than the generic
+    # slot rules above.
+    if design_id == "d-01":
+        put("method", (re.search(r"\b(GET|POST|PUT|PATCH|DELETE)\b", text, re.I) or ["GET"])[0].upper(), force=True)
+        put("path", paths[0] if paths else "/index.html", force=True)
+        put("status", (re.search(r"\b[1-5]\d{2}\b[^,.;]*", text) or ["200 OK · HTML"])[0], force=True)
+    elif design_id == "d-02":
+        ip = re.search(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", text)
+        put("ip", ip.group(0) if ip else "192.0.2.10", force=True)
+    elif design_id == "d-05":
+        folder = re.search(r"\bmkdir\s+([\w./-]+)", text, re.I)
+        if not folder:
+            folder = re.search(
+                r"\b(?:project\s+)?folder\s+(?:named|called)\s+([\w./-]+)",
+                text, re.I)
+        root = folder.group(1) if folder else "project"
+        put("root_folder", root, force=True)
+        if files:
+            put("files", "\n".join(files[:6]), force=True)
+        elif code:
+            put("files", "\n".join(code[:6]), force=True)
+        put("pwd_path", paths[0] if paths else "/" + root.strip("/"), force=True)
+    elif design_id == "d-06":
+        put("current_file", files[0] if files else title, force=True)
+        put("target_file", files[1] if len(files) > 1 else (files[0] if files else "index.html"), force=True)
+    elif design_id == "d-19":
+        put("filename", files[0] if files else "index.html", force=True)
+        code_preview = "\n".join(code[:8]) if code else (
+            "// " + title + "\n" + "\n".join(files[:3])
+            if files else "// " + title
+        )
+        put("code_lines", code_preview, force=True)
+        put("render_title", title, force=True)
+        put("render_h1", title, force=True)
+    elif design_id in {"d-53", "d-57", "d-58"} and code:
+        for i, line in enumerate(code[:4], 1):
+            put(f"code_{i}", line, force=True)
+    elif design_id in {"d-25", "d-33", "d-59", "d-65"}:
+        tables = re.findall(r"\b(?:from|join|table)\s+([a-z_][\w-]*)", text, re.I)
+        if tables:
+            put("table_a", tables[0], force=True)
+            put("table_b", tables[1] if len(tables) > 1 else tables[0], force=True)
+
+    return resolved
 
 
 def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = None,
@@ -1078,8 +1377,20 @@ def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = Non
             teacher_id = visual.get("teacher_id", "") or visual.get("adaptive_teacher", "")
         if not learner_style:
             learner_style = visual.get("adaptive_learning_style", "") or visual.get("learning_style", "")
+    # A teacher can be selected without an explicit learner profile.  Use the
+    # visual script as the neutral default in that case; otherwise the
+    # teacher's persona would change only the opening card while every DZ
+    # phase kept the generic registry narration.
+    if teacher_id and not learner_style:
+        learner_style = "visual"
+    # Replace registry demo values with content derived from this scene.  An
+    # explicit `fills=` argument is applied immediately afterwards so callers
+    # still have the final override.
+    resolved = _content_fills(design_id, scene, resolved)
     if fills:
         resolved.update(fills)
+    resolved = {key: _clean_template_text(value)
+                for key, value in resolved.items()}
 
     # Apply tailored narration (teacher × learner style)
     base_beats = info.get("beats", [{"i": 0, "say": ""}])
@@ -1093,29 +1404,64 @@ def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = Non
     if scene is not None:
         scene_narration = getattr(scene, "narration", "") or ""
     if scene_narration.strip():
-        # Split scene narration into sentences and distribute across beats
+        # Split scene narration into sentences and distribute *all* of it
+        # across the visual beats.  The old implementation used floor
+        # division and then forced one sentence into every beat.  That had
+        # two bad consequences: long scripts were silently truncated, while
+        # short scripts produced trailing silent beats (a blank frame while
+        # the next scene was already being narrated).  Both are especially
+        # noticeable in the capture renderer because each beat has its own
+        # post-speech hold.
         import re as _re
-        raw_sentences = [s.strip() for s in _re.split(r"(?<=[.!?])\s+", scene_narration.strip()) if s.strip()]
+        raw_sentences = [
+            s.strip() for s in _re.split(r"(?<=[.!?])\s+", scene_narration.strip())
+            if s.strip()
+        ]
         if raw_sentences:
-            # Distribute sentences across beat slots
-            # e.g. 4 beats, 6 sentences → beats get [2,2,1,1] sentences
+            # Keep the authored design beat count when possible.  If the
+            # scene has fewer sentences than visual beats, use the registry's
+            # own concise phase line for the remaining beats; this keeps the
+            # animation and the spoken explanation in lock-step instead of
+            # leaving a silent tail.  If it has more sentences, distribute
+            # every sentence as evenly as possible so nothing is dropped.
             n_b = n_registry_beats
-            per_beat = max(1, len(raw_sentences) // n_b)
-            scene_beat_says = []
-            idx = 0
-            for bi in range(n_b):
-                remaining_beats = n_b - bi
-                remaining_sentences = len(raw_sentences) - idx
-                take = max(1, min(per_beat, remaining_sentences - (remaining_beats - 1)))
-                scene_beat_says.append(" ".join(raw_sentences[idx:idx + take]))
-                idx += take
-            # Rebuild base_beats with scene narration
-            base_beats = [{"i": bi, "say": scene_beat_says[bi] if bi < len(scene_beat_says) else ""}
-                          for bi in range(n_b)]
+            registry_says = {
+                int(b.get("i", 0)): (b.get("say") or "").strip()
+                for b in info.get("beats", [])
+            }
+            scene_beat_says: list[str] = []
+            total = len(raw_sentences)
+            if total < n_b:
+                scene_beat_says.extend(raw_sentences)
+                scene_beat_says.extend(
+                    registry_says.get(i, "") for i in range(total, n_b)
+                )
+            else:
+                # Round-robin balanced partition: the first `remainder`
+                # beats receive one additional sentence.
+                base, remainder = divmod(total, n_b)
+                idx = 0
+                for bi in range(n_b):
+                    take = base + (1 if bi < remainder else 0)
+                    scene_beat_says.append(" ".join(raw_sentences[idx:idx + take]))
+                    idx += take
+            base_beats = [
+                {"i": bi, "say": scene_beat_says[bi] if bi < len(scene_beat_says) else ""}
+                for bi in range(n_b)
+            ]
 
     try:
         from aivideo.dz_narration import apply_narration, has_pause, strip_pause
-        beats = apply_narration(base_beats, design_id, teacher_id, learner_style)
+        # An authored scene already has a lesson-specific explanation.  The
+        # catalogue persona scripts are reusable examples, not a replacement
+        # for that explanation; applying them here caused wrong subjects,
+        # “Beat 1” mechanical language, and narration/visual mismatches.  Keep
+        # teacher and learner metadata for the renderer's pacing and layout,
+        # while preserving the authored voice.
+        if scene_narration.strip() and getattr(scene, "visual", {}).get("_authored_scene"):
+            beats = base_beats
+        else:
+            beats = apply_narration(base_beats, design_id, teacher_id, learner_style)
     except Exception:
         beats = base_beats
 

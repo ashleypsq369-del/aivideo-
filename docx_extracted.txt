@@ -1,0 +1,821 @@
+﻿
+================================================================================
+FILE: L001
+================================================================================
+MAYOBA CODELAUNCH
+L001: How the Web Works, VS Code, Files & Terminal
+Web Development Foundations: HTML, CSS, JavaScript & Git
+Week 1 | Day 1 | Suggested learning time: 90û120 minutes
+Learner lesson + instructor script + media production notes + assessment key
+1. Lesson purpose
+Today the learner moves from recognising the idea behind how the web works, vs code, files & terminal to using it inside the learner's evolving professional website. The lesson is successful when the learner can produce this evidence: Create a local project folder with index.html, style.css and script.js; confirm the working directory and files from the terminal. The instructor should repeatedly ask the learner to predict what will happen before running code or changing configuration, because prediction reveals understanding more reliably than copy-and-paste success.
+This manuscript is designed to stand alone for a learner taking Web Development Foundations: HTML, CSS, JavaScript & Git independently and to fit the cumulative CodeLaunch Plan. The running project context is the learner's evolving professional website. The lesson deliberately combines explanation, prediction, construction, debugging and independent practice.
+2. Learning outcomes
+Explain the purpose of browser/server mental model in plain technical language.
+Use VS Code interface correctly in a working example.
+Connect browser/server mental model to pwd and ls within the lesson project.
+Diagnose one deliberately introduced defect using evidence instead of random trial and error.
+Complete and explain the lesson deliverable: Create a local project folder with index.html, style.css and script.js; confirm the working directory and files from the terminal.
+3. Prerequisites and preparation
+Completion of the preceding lesson where applicable. No prior programming experience is assumed.
+Use the course repository or starter asset listed at the end of this manuscript. Work in a separate branch or copy so the learner can compare before/after states.
+Have the relevant runtime and tools from earlier lessons available. Confirm the project runs before teaching a new concept.
+The instructor should not reveal the complete solution before the learner has attempted the guided task.
+4. Suggested lesson flow
+5. Detailed teaching script
+Part A - Opening and retrieval
+Suggested instructor narration:
+"Today we are working on How the Web Works, VS Code, Files & Terminal. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Create a local project folder with index.html, style.css and script.js; confirm the working directory and files from the terminal."
+Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson.
+Part B - Core concepts
+browser/server mental model
+A data model defines the entities, fields, constraints and relationships the application must preserve. Modelling decisions should follow the real domain and the operations the system must support.
+Instructor prompt: "Where can you see browser/server mental model in the current project, and what observable change would prove that it is working?"
+VS Code interface
+VS Code is a code editor with a file sidebar, tabbed editing panes, and an integrated terminal so you can edit files and run commands without switching applications. In this lesson you use it to create project files and run terminal commands side by side.
+Instructor prompt: "Where can you see VS Code interface in the current project, and what observable change would prove that it is working?"
+folders and files
+A folder (directory) is a named container that groups related files. Every file has a path ù the sequence of folder names from the drive root to the file ù and the terminal uses that path to find, create, or open it.
+Instructor prompt: "Where can you see folders and files in the current project, and what observable change would prove that it is working?"
+pwd and ls
+pwd (print working directory) prints the full path of the folder the terminal is currently inside. ls lists every file and sub-folder at that location, so you can confirm you are in the right place and that the files you created actually exist.
+Instructor prompt: "Where can you see pwd and ls in the current project, and what observable change would prove that it is working?"
+Part C - Instructor demonstration
+Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use the learner's evolving professional website and should stop after each meaningful step so the learner can predict the next result.
+Reference demonstration (bash):
+mkdir codelaunch-site
+cd codelaunch-site
+touch index.html style.css script.js
+pwd
+ls
+Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result.
+Part D - Guided practice
+Open the starter project and locate the part most closely related to browser/server mental model. Explain why that is the correct file/module before editing.
+Implement a smaller parallel version of the demonstrated behaviour using VS Code interface.
+Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.
+Extend the change so that it contributes directly to the required deliverable: Create a local project folder with index.html, style.css and script.js; confirm the working directory and files from the terminal.
+Explain the completed change in your own words without reading the code line by line.
+Part E - Debugging lab
+The page appears to work, but the feature connected to browser/server mental model does not behave as expected. Require the learner to inspect the relevant tag, path, selector or browser tool, reproduce the failure, change only one thing, and verify the fix. Do not allow random edits.
+Required debugging record:
+Observed symptom
+Expected behaviour
+Evidence inspected
+Hypothesis
+Single change made
+Result after re-test
+Regression check
+Part F - Check for understanding
+Ask the learner to explain the relationship between browser/server mental model and pwd and ls. Then ask what would break if the relevant input, path, state, permission, type or configuration were wrong. The learner should answer from the project, not from memorised wording.
+6. Independent learner task
+Create a local project folder with index.html, style.css and script.js; confirm the working directory and files from the terminal.
+Conditions:
+Work from the starter asset or the learner's current project state.
+Do not copy the full instructor solution. Documentation and earlier notes may be consulted.
+Create at least one deliberate test or check that proves the feature works.
+Commit or save a clearly identifiable final state.
+Write a short reflection: what changed, what failed once, and how the failure was diagnosed.
+7. Code/design review checklist
+The implementation demonstrates browser/server mental model correctly.
+The learner can explain pwd and ls without relying on vague language.
+Names, file/module boundaries and formatting make the change readable.
+The success path and at least one relevant failure/edge case have been checked.
+No secrets, personal data or unnecessary dependencies are introduced.
+The final behaviour matches the stated deliverable and can be reproduced from a clean start.
+8. Assessment and answer standard
+Suggested lesson checkpoint: 10 points. A learner should normally score at least 7/10 and complete the practical deliverable before moving on.
+9. Common errors and instructor responses
+Common error: Copying code without checking file names or nesting.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Assuming a page that renders is automatically valid or accessible.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Changing several CSS/HTML variables at once, making the cause of a result unclear.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Treating browser defaults as deliberate design choices.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+10. Knowledge check with answers
+1. What does browser/server mental model mean in the context of this lesson?
+Answer: A data model defines the entities, fields, constraints and relationships the application must preserve. Modelling decisions should follow the real domain and the operations the system must support.
+2. What does VS Code interface mean in the context of this lesson?
+Answer: In this lesson, VS Code interface is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "How the Web Works, VS Code, Files & Terminal". The emphasis is on observable behaviour, correct terminology and evidence from the working project rather than memorising a definition in isolation.
+3. What does folders and files mean in the context of this lesson?
+Answer: This concept concerns how the operating system and project structure identify resources. Reliable code uses deliberate paths and avoids assumptions that only happen to work on one machine.
+4. What concrete evidence demonstrates that the lesson deliverable works?
+Answer: The learner should run or inspect the relevant project behaviour and show the expected result described here: Create a local project folder with index.html, style.css and script.js; confirm the working directory and files from the terminal.
+5. Why is the debugging record part of the assessment?
+Answer: Because successful output alone does not demonstrate that the learner can diagnose failures. The record shows whether they can distinguish symptoms from causes, use evidence, test a hypothesis and verify the fix.
+11. Glossary
+browser/server mental model: A data model defines the entities, fields, constraints and relationships the application must preserve.
+VS Code interface: In this lesson, VS Code interface is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "How the Web Works, VS Code, Files & Terminal".
+folders and files: This concept concerns how the operating system and project structure identify resources.
+pwd and ls: In this lesson, pwd and ls is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "How the Web Works, VS Code, Files & Terminal".
+12. Audiovisual production script and cues
+Opening visual: Show the current project and the final behaviour for this lesson before showing any code. Keep this under 30 seconds.
+Concept graphic: Use a simple labelled diagram for browser/server mental model and its relationship to pwd and ls; avoid decorative animation that adds no explanatory value.
+Screen demonstration: Record the actual editor/terminal/browser or relevant tool. Zoom so the active lines are readable. Narrate intent before typing.
+Prediction pause: Before running the change, place a 3-5 second on-screen prompt asking the learner to predict the result.
+Debugging segment: Show the failure first. Capture the evidence used to localise the cause. Avoid jump cuts that make the diagnosis look magical.
+Practice handoff: End the video before the full solution. Display the task, success criteria and location of the starter asset.
+Solution/review clip: Provide a separate post-attempt solution explanation focused on design choices, alternatives and checks, not merely a code read-through.
+13. Required production assets
+Starter repository/folder: L001_starter/
+Solution repository/folder: L001_solution/
+Instructor demonstration snippet shown in this manuscript (bash).
+One deliberately broken variant for the debugging lab.
+Learner task brief and 10-point checkpoint rubric.
+Short solution/review clip or annotated solution notes unlocked after attempt.
+14. End-of-lesson record
+Learner should record:
+What I built: ________________________________
+One concept I can now explain: ________________________________
+One bug/failure I diagnosed: ________________________________
+One question I still have: ________________________________
+Repository/commit or submission reference: ________________________________
+Instructor/QA sign-off: The practical output works, the learner can explain the core idea, and no unresolved prerequisite gap would make the next lesson unsafe or confusing.
+
+================================================================================
+FILE: L011
+================================================================================
+MAYOBA CODELAUNCH
+L011: The CSS Box Model
+Web Development Foundations: HTML, CSS, JavaScript & Git
+Week 3 | Day 1 | Suggested learning time: 90û120 minutes
+Learner lesson + instructor script + media production notes + assessment key
+1. Lesson purpose
+Today the learner moves from recognising the idea behind the css box model to using it inside the learner's evolving professional website. The lesson is successful when the learner can produce this evidence: Use the box model deliberately to create consistent cards and sections without accidental spacing. The instructor should repeatedly ask the learner to predict what will happen before running code or changing configuration, because prediction reveals understanding more reliably than copy-and-paste success.
+This manuscript is designed to stand alone for a learner taking Web Development Foundations: HTML, CSS, JavaScript & Git independently and to fit the cumulative CodeLaunch Plan. The running project context is the learner's evolving professional website. The lesson deliberately combines explanation, prediction, construction, debugging and independent practice.
+2. Learning outcomes
+Explain the purpose of content in plain technical language.
+Use padding correctly in a working example.
+Connect content to box-sizing within the lesson project.
+Diagnose one deliberately introduced defect using evidence instead of random trial and error.
+Complete and explain the lesson deliverable: Use the box model deliberately to create consistent cards and sections without accidental spacing.
+3. Prerequisites and preparation
+Completion of the preceding lesson where applicable. No prior programming experience is assumed.
+Use the course repository or starter asset listed at the end of this manuscript. Work in a separate branch or copy so the learner can compare before/after states.
+Have the relevant runtime and tools from earlier lessons available. Confirm the project runs before teaching a new concept.
+The instructor should not reveal the complete solution before the learner has attempted the guided task.
+4. Suggested lesson flow
+5. Detailed teaching script
+Part A - Opening and retrieval
+Suggested instructor narration:
+"Today we are working on The CSS Box Model. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Use the box model deliberately to create consistent cards and sections without accidental spacing."
+Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson.
+Part B - Core concepts
+content
+In the CSS box model, the content area is the innermost rectangle that holds the element's text or child elements. Its size is set by width and height, and all other box layers ù padding, border, margin ù are added outside it.
+Instructor prompt: "Where can you see content in the current project, and what observable change would prove that it is working?"
+padding
+Padding is the transparent space between an element's content and its border. It is part of the element's visible background, so increasing padding makes the element appear larger without moving surrounding content.
+Instructor prompt: "Where can you see padding in the current project, and what observable change would prove that it is working?"
+border
+The border is the line drawn around an element's padding and content. It is set with border-width, border-style, and border-color (or the shorthand border property) and adds to the element's total rendered size unless box-sizing: border-box is used.
+Instructor prompt: "Where can you see border in the current project, and what observable change would prove that it is working?"
+margin
+Margin is the transparent space outside an element's border that separates it from neighbouring elements. Unlike padding, margin is not part of the element's background, and adjacent vertical margins collapse into the larger of the two values.
+Instructor prompt: "Where can you see margin in the current project, and what observable change would prove that it is working?"
+box-sizing
+box-sizing controls what the width and height properties include. The default value content-box measures only the content area, so padding and border add to the total size. border-box includes padding and border inside the stated dimensions, making layouts easier to reason about.
+Instructor prompt: "Where can you see box-sizing in the current project, and what observable change would prove that it is working?"
+Part C - Instructor demonstration
+Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use the learner's evolving professional website and should stop after each meaningful step so the learner can predict the next result.
+Reference demonstration (css):
+*, *::before, *::after { box-sizing: border-box; }
+.card {
+  width: 20rem;
+  padding: 1.5rem;
+  border: 1px solid #ccc;
+  margin: 1rem 0;
+}
+Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result.
+Part D - Guided practice
+Open the starter project and locate the part most closely related to content. Explain why that is the correct file/module before editing.
+Implement a smaller parallel version of the demonstrated behaviour using padding.
+Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.
+Extend the change so that it contributes directly to the required deliverable: Use the box model deliberately to create consistent cards and sections without accidental spacing.
+Explain the completed change in your own words without reading the code line by line.
+Part E - Debugging lab
+The page appears to work, but the feature connected to content does not behave as expected. Require the learner to inspect the relevant tag, path, selector or browser tool, reproduce the failure, change only one thing, and verify the fix. Do not allow random edits.
+Required debugging record:
+Observed symptom
+Expected behaviour
+Evidence inspected
+Hypothesis
+Single change made
+Result after re-test
+Regression check
+Part F - Check for understanding
+Ask the learner to explain the relationship between content and box-sizing. Then ask what would break if the relevant input, path, state, permission, type or configuration were wrong. The learner should answer from the project, not from memorised wording.
+6. Independent learner task
+Use the box model deliberately to create consistent cards and sections without accidental spacing.
+Conditions:
+Work from the starter asset or the learner's current project state.
+Do not copy the full instructor solution. Documentation and earlier notes may be consulted.
+Create at least one deliberate test or check that proves the feature works.
+Commit or save a clearly identifiable final state.
+Write a short reflection: what changed, what failed once, and how the failure was diagnosed.
+7. Code/design review checklist
+The implementation demonstrates content correctly.
+The learner can explain box-sizing without relying on vague language.
+Names, file/module boundaries and formatting make the change readable.
+The success path and at least one relevant failure/edge case have been checked.
+No secrets, personal data or unnecessary dependencies are introduced.
+The final behaviour matches the stated deliverable and can be reproduced from a clean start.
+8. Assessment and answer standard
+Suggested lesson checkpoint: 10 points. A learner should normally score at least 7/10 and complete the practical deliverable before moving on.
+9. Common errors and instructor responses
+Common error: Copying code without checking file names or nesting.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Assuming a page that renders is automatically valid or accessible.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Changing several CSS/HTML variables at once, making the cause of a result unclear.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Treating browser defaults as deliberate design choices.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+10. Knowledge check with answers
+1. What does content mean in the context of this lesson?
+Answer: In this lesson, content is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "The CSS Box Model". The emphasis is on observable behaviour, correct terminology and evidence from the working project rather than memorising a definition in isolation.
+2. What does padding mean in the context of this lesson?
+Answer: In this lesson, padding is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "The CSS Box Model". The emphasis is on observable behaviour, correct terminology and evidence from the working project rather than memorising a definition in isolation.
+3. What does border mean in the context of this lesson?
+Answer: In this lesson, border is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "The CSS Box Model". The emphasis is on observable behaviour, correct terminology and evidence from the working project rather than memorising a definition in isolation.
+4. What concrete evidence demonstrates that the lesson deliverable works?
+Answer: The learner should run or inspect the relevant project behaviour and show the expected result described here: Use the box model deliberately to create consistent cards and sections without accidental spacing.
+5. Why is the debugging record part of the assessment?
+Answer: Because successful output alone does not demonstrate that the learner can diagnose failures. The record shows whether they can distinguish symptoms from causes, use evidence, test a hypothesis and verify the fix.
+11. Glossary
+content: In this lesson, content is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "The CSS Box Model".
+padding: In this lesson, padding is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "The CSS Box Model".
+border: In this lesson, border is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "The CSS Box Model".
+margin: In this lesson, margin is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "The CSS Box Model".
+box-sizing: In this lesson, box-sizing is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "The CSS Box Model".
+12. Audiovisual production script and cues
+Opening visual: Show the current project and the final behaviour for this lesson before showing any code. Keep this under 30 seconds.
+Concept graphic: Use a simple labelled diagram for content and its relationship to box-sizing; avoid decorative animation that adds no explanatory value.
+Screen demonstration: Record the actual editor/terminal/browser or relevant tool. Zoom so the active lines are readable. Narrate intent before typing.
+Prediction pause: Before running the change, place a 3-5 second on-screen prompt asking the learner to predict the result.
+Debugging segment: Show the failure first. Capture the evidence used to localise the cause. Avoid jump cuts that make the diagnosis look magical.
+Practice handoff: End the video before the full solution. Display the task, success criteria and location of the starter asset.
+Solution/review clip: Provide a separate post-attempt solution explanation focused on design choices, alternatives and checks, not merely a code read-through.
+13. Required production assets
+Starter repository/folder: L011_starter/
+Solution repository/folder: L011_solution/
+Instructor demonstration snippet shown in this manuscript (css).
+One deliberately broken variant for the debugging lab.
+Learner task brief and 10-point checkpoint rubric.
+Short solution/review clip or annotated solution notes unlocked after attempt.
+14. End-of-lesson record
+Learner should record:
+What I built: ________________________________
+One concept I can now explain: ________________________________
+One bug/failure I diagnosed: ________________________________
+One question I still have: ________________________________
+Repository/commit or submission reference: ________________________________
+Instructor/QA sign-off: The practical output works, the learner can explain the core idea, and no unresolved prerequisite gap would make the next lesson unsafe or confusing.
+
+================================================================================
+FILE: L023
+================================================================================
+MAYOBA CODELAUNCH
+L023: Loops & Repetition
+JavaScript Programming & Interactive Web Applications
+Week 5 | Day 3 | Suggested learning time: 90û120 minutes
+Learner lesson + instructor script + media production notes + assessment key
+1. Lesson purpose
+Today the learner moves from recognising the idea behind loops & repetition to using it inside an interactive browser application built with modern JavaScript. The lesson is successful when the learner can produce this evidence: Process collections and generate repeated output without duplicating code. The instructor should repeatedly ask the learner to predict what will happen before running code or changing configuration, because prediction reveals understanding more reliably than copy-and-paste success.
+This manuscript is designed to stand alone for a learner taking JavaScript Programming & Interactive Web Applications independently and to fit the cumulative CodeLaunch Plan. The running project context is an interactive browser application built with modern JavaScript. The lesson deliberately combines explanation, prediction, construction, debugging and independent practice.
+2. Learning outcomes
+Explain the purpose of for in plain technical language.
+Use while correctly in a working example.
+Connect for to loop control within the lesson project.
+Diagnose one deliberately introduced defect using evidence instead of random trial and error.
+Complete and explain the lesson deliverable: Process collections and generate repeated output without duplicating code.
+3. Prerequisites and preparation
+Working knowledge of HTML/CSS and the JavaScript material completed earlier in CodeLaunch, or equivalent prior experience.
+Use the course repository or starter asset listed at the end of this manuscript. Work in a separate branch or copy so the learner can compare before/after states.
+Have the relevant runtime and tools from earlier lessons available. Confirm the project runs before teaching a new concept.
+The instructor should not reveal the complete solution before the learner has attempted the guided task.
+4. Suggested lesson flow
+5. Detailed teaching script
+Part A - Opening and retrieval
+Suggested instructor narration:
+"Today we are working on Loops & Repetition. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Process collections and generate repeated output without duplicating code."
+Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson.
+Part B - Core concepts
+for
+A for loop runs a block of code a fixed number of times using a counter variable. The header has three parts: initialise the counter, test it before each pass, and update it after. When the test is false the loop stops and execution continues after the closing brace.
+Instructor prompt: "Where can you see for in the current project, and what observable change would prove that it is working?"
+while
+A while loop runs a block of code repeatedly as long as its condition is true. Because it checks the condition before every pass, the body may never run if the condition is already false. Without a statement that eventually makes the condition false, the loop runs forever.
+Instructor prompt: "Where can you see while in the current project, and what observable change would prove that it is working?"
+for...of
+for...of iterates over the values of any iterable, such as an array or string, one at a time. It is simpler than a counted for loop when the index is not needed, because the loop variable is set to each value automatically on every pass.
+Instructor prompt: "Where can you see for...of in the current project, and what observable change would prove that it is working?"
+iteration
+Iteration repeats work over a sequence or until a condition changes. The developer must define how the loop advances and how it terminates.
+Instructor prompt: "Where can you see iteration in the current project, and what observable change would prove that it is working?"
+loop control
+Iteration repeats work over a sequence or until a condition changes. The developer must define how the loop advances and how it terminates.
+Instructor prompt: "Where can you see loop control in the current project, and what observable change would prove that it is working?"
+Part C - Instructor demonstration
+Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use an interactive browser application built with modern JavaScript and should stop after each meaningful step so the learner can predict the next result.
+Reference demonstration (javascript):
+const topics = ["HTML", "CSS", "JavaScript"];
+for (const topic of topics) {
+  console.log(topic);
+}
+Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result.
+Part D - Guided practice
+Open the starter project and locate the part most closely related to for. Explain why that is the correct file/module before editing.
+Implement a smaller parallel version of the demonstrated behaviour using while.
+Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.
+Extend the change so that it contributes directly to the required deliverable: Process collections and generate repeated output without duplicating code.
+Explain the completed change in your own words without reading the code line by line.
+Part E - Debugging lab
+Provide a small JavaScript defect involving for: wrong value/type, stale state, missing event, incorrect condition or unhandled asynchronous failure. The learner must use DevTools evidence (console, breakpoint, network or DOM inspection) and state the hypothesis before editing.
+Required debugging record:
+Observed symptom
+Expected behaviour
+Evidence inspected
+Hypothesis
+Single change made
+Result after re-test
+Regression check
+Part F - Check for understanding
+Ask the learner to explain the relationship between for and loop control. Then ask what would break if the relevant input, path, state, permission, type or configuration were wrong. The learner should answer from the project, not from memorised wording.
+6. Independent learner task
+Process collections and generate repeated output without duplicating code.
+Conditions:
+Work from the starter asset or the learner's current project state.
+Do not copy the full instructor solution. Documentation and earlier notes may be consulted.
+Create at least one deliberate test or check that proves the feature works.
+Commit or save a clearly identifiable final state.
+Write a short reflection: what changed, what failed once, and how the failure was diagnosed.
+7. Code/design review checklist
+The implementation demonstrates for correctly.
+The learner can explain loop control without relying on vague language.
+Names, file/module boundaries and formatting make the change readable.
+The success path and at least one relevant failure/edge case have been checked.
+No secrets, personal data or unnecessary dependencies are introduced.
+The final behaviour matches the stated deliverable and can be reproduced from a clean start.
+8. Assessment and answer standard
+Suggested lesson checkpoint: 10 points. A learner should normally score at least 7/10 and complete the practical deliverable before moving on.
+9. Common errors and instructor responses
+Common error: Relying on implicit type coercion or shared mutable state without noticing it.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Editing code randomly instead of reproducing the defect and inspecting evidence.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Handling only the successful API path and ignoring loading, empty and error states.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Writing one large script instead of separating responsibilities into functions/modules.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+10. Knowledge check with answers
+1. What does for mean in the context of this lesson?
+Answer: In this lesson, for is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Loops & Repetition". The emphasis is on observable behaviour, correct terminology and evidence from the working project rather than memorising a definition in isolation.
+2. What does while mean in the context of this lesson?
+Answer: In this lesson, while is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Loops & Repetition". The emphasis is on observable behaviour, correct terminology and evidence from the working project rather than memorising a definition in isolation.
+3. What does for...of mean in the context of this lesson?
+Answer: In this lesson, for...of is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Loops & Repetition". The emphasis is on observable behaviour, correct terminology and evidence from the working project rather than memorising a definition in isolation.
+4. What concrete evidence demonstrates that the lesson deliverable works?
+Answer: The learner should run or inspect the relevant project behaviour and show the expected result described here: Process collections and generate repeated output without duplicating code.
+5. Why is the debugging record part of the assessment?
+Answer: Because successful output alone does not demonstrate that the learner can diagnose failures. The record shows whether they can distinguish symptoms from causes, use evidence, test a hypothesis and verify the fix.
+11. Glossary
+for: In this lesson, for is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Loops & Repetition".
+while: In this lesson, while is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Loops & Repetition".
+for...of: In this lesson, for...of is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Loops & Repetition".
+iteration: Iteration repeats work over a sequence or until a condition changes.
+loop control: Iteration repeats work over a sequence or until a condition changes.
+12. Audiovisual production script and cues
+Opening visual: Show the current project and the final behaviour for this lesson before showing any code. Keep this under 30 seconds.
+Concept graphic: Use a simple labelled diagram for for and its relationship to loop control; avoid decorative animation that adds no explanatory value.
+Screen demonstration: Record the actual editor/terminal/browser or relevant tool. Zoom so the active lines are readable. Narrate intent before typing.
+Prediction pause: Before running the change, place a 3-5 second on-screen prompt asking the learner to predict the result.
+Debugging segment: Show the failure first. Capture the evidence used to localise the cause. Avoid jump cuts that make the diagnosis look magical.
+Practice handoff: End the video before the full solution. Display the task, success criteria and location of the starter asset.
+Solution/review clip: Provide a separate post-attempt solution explanation focused on design choices, alternatives and checks, not merely a code read-through.
+13. Required production assets
+Starter repository/folder: L023_starter/
+Solution repository/folder: L023_solution/
+Instructor demonstration snippet shown in this manuscript (javascript).
+One deliberately broken variant for the debugging lab.
+Learner task brief and 10-point checkpoint rubric.
+Short solution/review clip or annotated solution notes unlocked after attempt.
+14. End-of-lesson record
+Learner should record:
+What I built: ________________________________
+One concept I can now explain: ________________________________
+One bug/failure I diagnosed: ________________________________
+One question I still have: ________________________________
+Repository/commit or submission reference: ________________________________
+Instructor/QA sign-off: The practical output works, the learner can explain the core idea, and no unresolved prerequisite gap would make the next lesson unsafe or confusing.
+
+================================================================================
+FILE: L052
+================================================================================
+MAYOBA CODELAUNCH
+L052: Object-oriented Programming
+Python Programming & Automation
+Week 11 | Day 2 | Suggested learning time: 90û120 minutes
+Learner lesson + instructor script + media production notes + assessment key
+1. Lesson purpose
+Today the learner moves from recognising the idea behind object-oriented programming to using it inside a practical Python automation or data-processing project. The lesson is successful when the learner can produce this evidence: Model a small domain with classes where objects genuinely improve the design. The instructor should repeatedly ask the learner to predict what will happen before running code or changing configuration, because prediction reveals understanding more reliably than copy-and-paste success.
+This manuscript is designed to stand alone for a learner taking Python Programming & Automation independently and to fit the cumulative CodeLaunch Plan. The running project context is a practical Python automation or data-processing project. The lesson deliberately combines explanation, prediction, construction, debugging and independent practice.
+2. Learning outcomes
+Explain the purpose of classes in plain technical language.
+Use instances correctly in a working example.
+Connect classes to composition within the lesson project.
+Diagnose one deliberately introduced defect using evidence instead of random trial and error.
+Complete and explain the lesson deliverable: Model a small domain with classes where objects genuinely improve the design.
+3. Prerequisites and preparation
+Basic computer literacy. Earlier coding experience helps, but the course re-establishes the required programming concepts in Python.
+Use the course repository or starter asset listed at the end of this manuscript. Work in a separate branch or copy so the learner can compare before/after states.
+Have the relevant runtime and tools from earlier lessons available. Confirm the project runs before teaching a new concept.
+The instructor should not reveal the complete solution before the learner has attempted the guided task.
+4. Suggested lesson flow
+5. Detailed teaching script
+Part A - Opening and retrieval
+Suggested instructor narration:
+"Today we are working on Object-oriented Programming. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Model a small domain with classes where objects genuinely improve the design."
+Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson.
+Part B - Core concepts
+classes
+A class defines the data and behaviour shared by a family of objects. Classes are useful when state and operations belong together, but simple functions and data structures are often sufficient.
+Instructor prompt: "Where can you see classes in the current project, and what observable change would prove that it is working?"
+instances
+An instance is a specific object created from a class using the class name as a function call. Each instance has its own attribute values set by __init__. Methods called on an instance receive it as the first argument, conventionally named self.
+Instructor prompt: "Where can you see instances in the current project, and what observable change would prove that it is working?"
+attributes
+Attributes add information to an element, usually in name="value" form. Examples include href on links, src and alt on images, and id for a unique page fragment.
+Instructor prompt: "Where can you see attributes in the current project, and what observable change would prove that it is working?"
+methods
+Methods are functions defined on a class that operate on the instance's data via the self parameter. Instance methods read and modify instance attributes; class methods operate on the class itself; static methods are ordinary functions grouped inside the class for organisation.
+Instructor prompt: "Where can you see methods in the current project, and what observable change would prove that it is working?"
+composition
+Composition builds complex behaviour by combining simpler objects or functions rather than inheriting from a base class. A service class that accepts a repository object as a parameter and delegates data access to it is composed; it can be tested by passing a mock repository.
+Instructor prompt: "Where can you see composition in the current project, and what observable change would prove that it is working?"
+Part C - Instructor demonstration
+Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a practical Python automation or data-processing project and should stop after each meaningful step so the learner can predict the next result.
+Reference demonstration (python):
+class Course:
+    def __init__(self, title: str):
+        self.title = title
+        self.completed = False
+
+    def complete(self):
+        self.completed = True
+Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result.
+Part D - Guided practice
+Open the starter project and locate the part most closely related to classes. Explain why that is the correct file/module before editing.
+Implement a smaller parallel version of the demonstrated behaviour using instances.
+Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.
+Extend the change so that it contributes directly to the required deliverable: Model a small domain with classes where objects genuinely improve the design.
+Explain the completed change in your own words without reading the code line by line.
+Part E - Debugging lab
+Provide a Python script that fails or produces a subtly wrong result around classes. The learner first reproduces it, reads the traceback/output, isolates the smallest failing input, then fixes the cause and adds a regression test or explicit check.
+Required debugging record:
+Observed symptom
+Expected behaviour
+Evidence inspected
+Hypothesis
+Single change made
+Result after re-test
+Regression check
+Part F - Check for understanding
+Ask the learner to explain the relationship between classes and composition. Then ask what would break if the relevant input, path, state, permission, type or configuration were wrong. The learner should answer from the project, not from memorised wording.
+6. Independent learner task
+Model a small domain with classes where objects genuinely improve the design.
+Conditions:
+Work from the starter asset or the learner's current project state.
+Do not copy the full instructor solution. Documentation and earlier notes may be consulted.
+Create at least one deliberate test or check that proves the feature works.
+Commit or save a clearly identifiable final state.
+Write a short reflection: what changed, what failed once, and how the failure was diagnosed.
+7. Code/design review checklist
+The implementation demonstrates classes correctly.
+The learner can explain composition without relying on vague language.
+Names, file/module boundaries and formatting make the change readable.
+The success path and at least one relevant failure/edge case have been checked.
+No secrets, personal data or unnecessary dependencies are introduced.
+The final behaviour matches the stated deliverable and can be reproduced from a clean start.
+8. Assessment and answer standard
+Suggested lesson checkpoint: 10 points. A learner should normally score at least 7/10 and complete the practical deliverable before moving on.
+9. Common errors and instructor responses
+Common error: Running code in the wrong Python environment or installing packages globally by accident.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Catching exceptions too broadly and hiding the actual programming error.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Mixing input/output, business logic and filesystem/network work in one function.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Testing only the happy path and ignoring malformed or empty input.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+10. Knowledge check with answers
+1. What does classes mean in the context of this lesson?
+Answer: A class defines the data and behaviour shared by a family of objects. Classes are useful when state and operations belong together, but simple functions and data structures are often sufficient.
+2. What does instances mean in the context of this lesson?
+Answer: In this lesson, instances is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Object-oriented Programming". The emphasis is on observable behaviour, correct terminology and evidence from the working project rather than memorising a definition in isolation.
+3. What does attributes mean in the context of this lesson?
+Answer: Attributes add information to an element, usually in name="value" form. Examples include href on links, src and alt on images, and id for a unique page fragment.
+4. What concrete evidence demonstrates that the lesson deliverable works?
+Answer: The learner should run or inspect the relevant project behaviour and show the expected result described here: Model a small domain with classes where objects genuinely improve the design.
+5. Why is the debugging record part of the assessment?
+Answer: Because successful output alone does not demonstrate that the learner can diagnose failures. The record shows whether they can distinguish symptoms from causes, use evidence, test a hypothesis and verify the fix.
+11. Glossary
+classes: A class defines the data and behaviour shared by a family of objects.
+instances: In this lesson, instances is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Object-oriented Programming".
+attributes: Attributes add information to an element, usually in name="value" form.
+methods: In this lesson, methods is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Object-oriented Programming".
+composition: In this lesson, composition is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Object-oriented Programming".
+12. Audiovisual production script and cues
+Opening visual: Show the current project and the final behaviour for this lesson before showing any code. Keep this under 30 seconds.
+Concept graphic: Use a simple labelled diagram for classes and its relationship to composition; avoid decorative animation that adds no explanatory value.
+Screen demonstration: Record the actual editor/terminal/browser or relevant tool. Zoom so the active lines are readable. Narrate intent before typing.
+Prediction pause: Before running the change, place a 3-5 second on-screen prompt asking the learner to predict the result.
+Debugging segment: Show the failure first. Capture the evidence used to localise the cause. Avoid jump cuts that make the diagnosis look magical.
+Practice handoff: End the video before the full solution. Display the task, success criteria and location of the starter asset.
+Solution/review clip: Provide a separate post-attempt solution explanation focused on design choices, alternatives and checks, not merely a code read-through.
+13. Required production assets
+Starter repository/folder: L052_starter/
+Solution repository/folder: L052_solution/
+Instructor demonstration snippet shown in this manuscript (python).
+One deliberately broken variant for the debugging lab.
+Learner task brief and 10-point checkpoint rubric.
+Short solution/review clip or annotated solution notes unlocked after attempt.
+14. End-of-lesson record
+Learner should record:
+What I built: ________________________________
+One concept I can now explain: ________________________________
+One bug/failure I diagnosed: ________________________________
+One question I still have: ________________________________
+Repository/commit or submission reference: ________________________________
+Instructor/QA sign-off: The practical output works, the learner can explain the core idea, and no unresolved prerequisite gap would make the next lesson unsafe or confusing.
+
+================================================================================
+FILE: L063
+================================================================================
+MAYOBA CODELAUNCH
+L063: Relational Data Modelling
+Databases, APIs & Backend Development with Python
+Week 13 | Day 3 | Suggested learning time: 90û120 minutes
+Learner lesson + instructor script + media production notes + assessment key
+1. Lesson purpose
+Today the learner moves from recognising the idea behind relational data modelling to using it inside a FastAPI and PostgreSQL backend service. The lesson is successful when the learner can produce this evidence: Design a relational schema for the course backend project before writing database code. The instructor should repeatedly ask the learner to predict what will happen before running code or changing configuration, because prediction reveals understanding more reliably than copy-and-paste success.
+This manuscript is designed to stand alone for a learner taking Databases, APIs & Backend Development with Python independently and to fit the cumulative CodeLaunch Plan. The running project context is a FastAPI and PostgreSQL backend service. The lesson deliberately combines explanation, prediction, construction, debugging and independent practice.
+2. Learning outcomes
+Explain the purpose of entities in plain technical language.
+Use primary/foreign keys correctly in a working example.
+Connect entities to normalisation within the lesson project.
+Diagnose one deliberately introduced defect using evidence instead of random trial and error.
+Complete and explain the lesson deliverable: Design a relational schema for the course backend project before writing database code.
+3. Prerequisites and preparation
+Comfort with Python functions, modules, errors and tests, or equivalent programming competence.
+Use the course repository or starter asset listed at the end of this manuscript. Work in a separate branch or copy so the learner can compare before/after states.
+Have the relevant runtime and tools from earlier lessons available. Confirm the project runs before teaching a new concept.
+The instructor should not reveal the complete solution before the learner has attempted the guided task.
+4. Suggested lesson flow
+5. Detailed teaching script
+Part A - Opening and retrieval
+Suggested instructor narration:
+"Today we are working on Relational Data Modelling. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Design a relational schema for the course backend project before writing database code."
+Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson.
+Part B - Core concepts
+entities
+An entity is a thing the application tracks ù such as a user, article, or order ù represented as a table in a relational database. Each row is one instance of the entity, and each column is an attribute. Naming entities after real domain concepts makes the schema self-documenting.
+Instructor prompt: "Where can you see entities in the current project, and what observable change would prove that it is working?"
+primary/foreign keys
+A primary key uniquely identifies a row. A foreign key references a key in another table and allows the database to enforce relationships between records.
+Instructor prompt: "Where can you see primary/foreign keys in the current project, and what observable change would prove that it is working?"
+relationships
+A relationship links two tables: a one-to-many relationship means one parent row can be referenced by many child rows through a foreign key. A many-to-many relationship requires a join table that holds foreign keys to both sides. Relationships enforce that referenced data actually exists.
+Instructor prompt: "Where can you see relationships in the current project, and what observable change would prove that it is working?"
+normalisation
+Database normalisation organises data to reduce redundant storage and update anomalies. The goal is a sound data model, not the maximum possible number of tables.
+Instructor prompt: "Where can you see normalisation in the current project, and what observable change would prove that it is working?"
+Part C - Instructor demonstration
+Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a FastAPI and PostgreSQL backend service and should stop after each meaningful step so the learner can predict the next result.
+Reference demonstration (sql):
+CREATE TABLE project (
+  id BIGSERIAL PRIMARY KEY,
+  title TEXT NOT NULL,
+  owner_id BIGINT NOT NULL REFERENCES app_user(id)
+);
+Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result.
+Part D - Guided practice
+Open the starter project and locate the part most closely related to entities. Explain why that is the correct file/module before editing.
+Implement a smaller parallel version of the demonstrated behaviour using primary/foreign keys.
+Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.
+Extend the change so that it contributes directly to the required deliverable: Design a relational schema for the course backend project before writing database code.
+Explain the completed change in your own words without reading the code line by line.
+Part E - Debugging lab
+Introduce a backend defect involving entities: invalid status code, missing validation, incorrect SQL relationship, permission leak or transaction error. The learner must show the failing request/test before applying the fix.
+Required debugging record:
+Observed symptom
+Expected behaviour
+Evidence inspected
+Hypothesis
+Single change made
+Result after re-test
+Regression check
+Part F - Check for understanding
+Ask the learner to explain the relationship between entities and normalisation. Then ask what would break if the relevant input, path, state, permission, type or configuration were wrong. The learner should answer from the project, not from memorised wording.
+6. Independent learner task
+Design a relational schema for the course backend project before writing database code.
+Conditions:
+Work from the starter asset or the learner's current project state.
+Do not copy the full instructor solution. Documentation and earlier notes may be consulted.
+Create at least one deliberate test or check that proves the feature works.
+Commit or save a clearly identifiable final state.
+Write a short reflection: what changed, what failed once, and how the failure was diagnosed.
+7. Code/design review checklist
+The implementation demonstrates entities correctly.
+The learner can explain normalisation without relying on vague language.
+Names, file/module boundaries and formatting make the change readable.
+The success path and at least one relevant failure/edge case have been checked.
+No secrets, personal data or unnecessary dependencies are introduced.
+The final behaviour matches the stated deliverable and can be reproduced from a clean start.
+8. Assessment and answer standard
+Suggested lesson checkpoint: 10 points. A learner should normally score at least 7/10 and complete the practical deliverable before moving on.
+9. Common errors and instructor responses
+Common error: Trusting client input or UI restrictions as a security control.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Confusing authentication with authorisation.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Using database operations without constraints/transactions appropriate to the domain.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Returning inconsistent status codes or leaking internal exception details to clients.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+10. Knowledge check with answers
+1. What does entities mean in the context of this lesson?
+Answer: In this lesson, entities is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Relational Data Modelling". The emphasis is on observable behaviour, correct terminology and evidence from the working project rather than memorising a definition in isolation.
+2. What does primary/foreign keys mean in the context of this lesson?
+Answer: A primary key uniquely identifies a row. A foreign key references a key in another table and allows the database to enforce relationships between records.
+3. What does relationships mean in the context of this lesson?
+Answer: In this lesson, relationships is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Relational Data Modelling". The emphasis is on observable behaviour, correct terminology and evidence from the working project rather than memorising a definition in isolation.
+4. What concrete evidence demonstrates that the lesson deliverable works?
+Answer: The learner should run or inspect the relevant project behaviour and show the expected result described here: Design a relational schema for the course backend project before writing database code.
+5. Why is the debugging record part of the assessment?
+Answer: Because successful output alone does not demonstrate that the learner can diagnose failures. The record shows whether they can distinguish symptoms from causes, use evidence, test a hypothesis and verify the fix.
+11. Glossary
+entities: In this lesson, entities is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Relational Data Modelling".
+primary/foreign keys: A primary key uniquely identifies a row.
+relationships: In this lesson, relationships is treated as a practical design or implementation concept that the learner must be able to recognise, use and explain in the context of "Relational Data Modelling".
+normalisation: Database normalisation organises data to reduce redundant storage and update anomalies.
+12. Audiovisual production script and cues
+Opening visual: Show the current project and the final behaviour for this lesson before showing any code. Keep this under 30 seconds.
+Concept graphic: Use a simple labelled diagram for entities and its relationship to normalisation; avoid decorative animation that adds no explanatory value.
+Screen demonstration: Record the actual editor/terminal/browser or relevant tool. Zoom so the active lines are readable. Narrate intent before typing.
+Prediction pause: Before running the change, place a 3-5 second on-screen prompt asking the learner to predict the result.
+Debugging segment: Show the failure first. Capture the evidence used to localise the cause. Avoid jump cuts that make the diagnosis look magical.
+Practice handoff: End the video before the full solution. Display the task, success criteria and location of the starter asset.
+Solution/review clip: Provide a separate post-attempt solution explanation focused on design choices, alternatives and checks, not merely a code read-through.
+13. Required production assets
+Starter repository/folder: L063_starter/
+Solution repository/folder: L063_solution/
+Instructor demonstration snippet shown in this manuscript (sql).
+One deliberately broken variant for the debugging lab.
+Learner task brief and 10-point checkpoint rubric.
+Short solution/review clip or annotated solution notes unlocked after attempt.
+14. End-of-lesson record
+Learner should record:
+What I built: ________________________________
+One concept I can now explain: ________________________________
+One bug/failure I diagnosed: ________________________________
+One question I still have: ________________________________
+Repository/commit or submission reference: ________________________________
+Instructor/QA sign-off: The practical output works, the learner can explain the core idea, and no unresolved prerequisite gap would make the next lesson unsafe or confusing.
+
+================================================================================
+FILE: L082
+================================================================================
+MAYOBA CODELAUNCH
+L082: React Fundamentals & JSX
+Modern Full-Stack Development with React & Next.js
+Week 17 | Day 2 | Suggested learning time: 90û120 minutes
+Learner lesson + instructor script + media production notes + assessment key
+1. Lesson purpose
+Today the learner moves from recognising the idea behind react fundamentals & jsx to using it inside a React/Next.js full-stack application. The lesson is successful when the learner can produce this evidence: Build a React interface from reusable components. The instructor should repeatedly ask the learner to predict what will happen before running code or changing configuration, because prediction reveals understanding more reliably than copy-and-paste success.
+This manuscript is designed to stand alone for a learner taking Modern Full-Stack Development with React & Next.js independently and to fit the cumulative CodeLaunch Plan. The running project context is a React/Next.js full-stack application. The lesson deliberately combines explanation, prediction, construction, debugging and independent practice.
+2. Learning outcomes
+Explain the purpose of components in plain technical language.
+Use JSX correctly in a working example.
+Connect components to component tree within the lesson project.
+Diagnose one deliberately introduced defect using evidence instead of random trial and error.
+Complete and explain the lesson deliverable: Build a React interface from reusable components.
+3. Prerequisites and preparation
+Strong JavaScript fundamentals, HTML/CSS, and an understanding of HTTP/API interaction.
+Use the course repository or starter asset listed at the end of this manuscript. Work in a separate branch or copy so the learner can compare before/after states.
+Have the relevant runtime and tools from earlier lessons available. Confirm the project runs before teaching a new concept.
+The instructor should not reveal the complete solution before the learner has attempted the guided task.
+4. Suggested lesson flow
+5. Detailed teaching script
+Part A - Opening and retrieval
+Suggested instructor narration:
+"Today we are working on React Fundamentals & JSX. Before changing any code, tell me what you expect this feature or concept to control. We will make one small change at a time, observe the evidence, and keep the project working throughout. Our end product today is: Build a React interface from reusable components."
+Ask two retrieval questions from the preceding lesson or prerequisite knowledge. If the learner cannot answer, repair the missing concept briefly; do not repeat the entire previous lesson.
+Part B - Core concepts
+components
+A React component is a reusable unit that returns UI from inputs and state. Component boundaries should reflect meaningful responsibilities rather than arbitrary visual fragments.
+Instructor prompt: "Where can you see components in the current project, and what observable change would prove that it is working?"
+JSX
+JSX is syntax that lets React code describe UI using an HTML-like notation embedded in JavaScript or TypeScript. It is transformed into JavaScript during the build process.
+Instructor prompt: "Where can you see JSX in the current project, and what observable change would prove that it is working?"
+rendering
+This React concept helps organise UI as reusable units driven by explicit data and state. The learner should reason about what causes a render and where each responsibility belongs.
+Instructor prompt: "Where can you see rendering in the current project, and what observable change would prove that it is working?"
+component tree
+This React concept helps organise UI as reusable units driven by explicit data and state. The learner should reason about what causes a render and where each responsibility belongs.
+Instructor prompt: "Where can you see component tree in the current project, and what observable change would prove that it is working?"
+Part C - Instructor demonstration
+Demonstrate the smallest working slice that leads toward the deliverable. Narrate intent before syntax: what you are changing, why this is the correct location, and what result you expect. The demonstration should use a React/Next.js full-stack application and should stop after each meaningful step so the learner can predict the next result.
+Reference demonstration (tsx):
+function ProjectCard({ title }: { title: string }) {
+  return <article><h2>{title}</h2></article>;
+}
+
+export default function App() {
+  return <ProjectCard title="AI and Infrastructure" />;
+}
+Do not ask the learner to memorise this block. Ask them to identify the inputs, the observable output, and the one line or configuration choice they would change to produce a different result.
+Part D - Guided practice
+Open the starter project and locate the part most closely related to components. Explain why that is the correct file/module before editing.
+Implement a smaller parallel version of the demonstrated behaviour using JSX.
+Run or render the project and record what changed. If the result differs from the prediction, inspect evidence before editing again.
+Extend the change so that it contributes directly to the required deliverable: Build a React interface from reusable components.
+Explain the completed change in your own words without reading the code line by line.
+Part E - Debugging lab
+Introduce a UI/full-stack defect around components: incorrect state ownership, unnecessary effect, stale data, inaccessible feedback or server/client misuse. The learner should reproduce the user-visible problem and trace it through the relevant boundary.
+Required debugging record:
+Observed symptom
+Expected behaviour
+Evidence inspected
+Hypothesis
+Single change made
+Result after re-test
+Regression check
+Part F - Check for understanding
+Ask the learner to explain the relationship between components and component tree. Then ask what would break if the relevant input, path, state, permission, type or configuration were wrong. The learner should answer from the project, not from memorised wording.
+6. Independent learner task
+Build a React interface from reusable components.
+Conditions:
+Work from the starter asset or the learner's current project state.
+Do not copy the full instructor solution. Documentation and earlier notes may be consulted.
+Create at least one deliberate test or check that proves the feature works.
+Commit or save a clearly identifiable final state.
+Write a short reflection: what changed, what failed once, and how the failure was diagnosed.
+7. Code/design review checklist
+The implementation demonstrates components correctly.
+The learner can explain component tree without relying on vague language.
+Names, file/module boundaries and formatting make the change readable.
+The success path and at least one relevant failure/edge case have been checked.
+No secrets, personal data or unnecessary dependencies are introduced.
+The final behaviour matches the stated deliverable and can be reproduced from a clean start.
+8. Assessment and answer standard
+Suggested lesson checkpoint: 10 points. A learner should normally score at least 7/10 and complete the practical deliverable before moving on.
+9. Common errors and instructor responses
+Common error: Duplicating state that could be derived, causing stale UI.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Using effects for ordinary calculations or data flow that belongs elsewhere.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Treating a hidden button or protected client route as server-side authorisation.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+Common error: Testing implementation details instead of user-observable behaviour.
+Instructor response: Ask the learner to reproduce the behaviour, point to the evidence, and explain the rule that has been violated. Give the smallest hint that restores reasoning; do not replace the learner's code with a complete solution.
+10. Knowledge check with answers
+1. What does components mean in the context of this lesson?
+Answer: A React component is a reusable unit that returns UI from inputs and state. Component boundaries should reflect meaningful responsibilities rather than arbitrary visual fragments.
+2. What does JSX mean in the context of this lesson?
+Answer: JSX is syntax that lets React code describe UI using an HTML-like notation embedded in JavaScript or TypeScript. It is transformed into JavaScript during the build process.
+3. What does rendering mean in the context of this lesson?
+Answer: This React concept helps organise UI as reusable units driven by explicit data and state. The learner should reason about what causes a render and where each responsibility belongs.
+4. What concrete evidence demonstrates that the lesson deliverable works?
+Answer: The learner should run or inspect the relevant project behaviour and show the expected result described here: Build a React interface from reusable components.
+5. Why is the debugging record part of the assessment?
+Answer: Because successful output alone does not demonstrate that the learner can diagnose failures. The record shows whether they can distinguish symptoms from causes, use evidence, test a hypothesis and verify the fix.
+11. Glossary
+components: A React component is a reusable unit that returns UI from inputs and state.
+JSX: JSX is syntax that lets React code describe UI using an HTML-like notation embedded in JavaScript or TypeScript.
+rendering: This React concept helps organise UI as reusable units driven by explicit data and state.
+component tree: This React concept helps organise UI as reusable units driven by explicit data and state.
+12. Audiovisual production script and cues
+Opening visual: Show the current project and the final behaviour for this lesson before showing any code. Keep this under 30 seconds.
+Concept graphic: Use a simple labelled diagram for components and its relationship to component tree; avoid decorative animation that adds no explanatory value.
+Screen demonstration: Record the actual editor/terminal/browser or relevant tool. Zoom so the active lines are readable. Narrate intent before typing.
+Prediction pause: Before running the change, place a 3-5 second on-screen prompt asking the learner to predict the result.
+Debugging segment: Show the failure first. Capture the evidence used to localise the cause. Avoid jump cuts that make the diagnosis look magical.
+Practice handoff: End the video before the full solution. Display the task, success criteria and location of the starter asset.
+Solution/review clip: Provide a separate post-attempt solution explanation focused on design choices, alternatives and checks, not merely a code read-through.
+13. Required production assets
+Starter repository/folder: L082_starter/
+Solution repository/folder: L082_solution/
+Instructor demonstration snippet shown in this manuscript (tsx).
+One deliberately broken variant for the debugging lab.
+Learner task brief and 10-point checkpoint rubric.
+Short solution/review clip or annotated solution notes unlocked after attempt.
+14. End-of-lesson record
+Learner should record:
+What I built: ________________________________
+One concept I can now explain: ________________________________
+One bug/failure I diagnosed: ________________________________
+One question I still have: ________________________________
+Repository/commit or submission reference: ________________________________
+Instructor/QA sign-off: The practical output works, the learner can explain the core idea, and no unresolved prerequisite gap would make the next lesson unsafe or confusing.
