@@ -192,18 +192,24 @@ Controls the visual colour scheme of all scenes.
 
 ### Output format (what gets generated)
 
-You can select one or more outputs per job:
+You can select one or more outputs per job. Selecting multiple outputs at once is supported — for example video + flashcards + quiz in a single run.
 
-| Output | What it is |
-|---|---|
-| **Video** | The main `.mp4` lesson file with narration, animation, and captions. |
-| **Audio explanation** | Narration audio only, no video. |
-| **Study guide** | Structured text summary of the lesson. |
-| **Flashcards** | Question/answer cards per concept. |
-| **Quiz** | Multiple-choice questions with scored answers. |
-| **Visual summary** | A single-image infographic of the lesson. |
-| **Slides** | Static PNG frames for each scene. |
-| **Infographic** | High-density single-frame overview. |
+**Important:** selecting any output *without* video still runs the full scene plan, adaptive pass, and narration director — it just skips TTS and Chromium rendering. The structured content in every output is properly adapted to teacher persona and learner style.
+
+| Output | What you get | Files produced |
+|---|---|---|
+| **Video** | Full narrated `.mp4` with animated scenes, captions, and quality report. | `lesson.mp4`, `lesson.srt`, `lesson.vtt`, `qa_report.json` |
+| **Audio explanation** | Complete narration audio stitched from all scenes, plus a plain text script. | `audio_overview.wav`, `audio_script.txt` |
+| **Study guide** | Structured lesson summary per concept — explanation, key points, takeaway. Editable directly in the browser. | `study_guide.html`, `study_guide.md` |
+| **Flashcards** | Flip-card Q&A per concept, generated from scene questions and takeaways. Editable in the browser. | `flashcards.html`, `flashcards.json` |
+| **Quiz** | Multiple-choice and short-answer questions, one per concept scene. Editable in the browser. | `quiz.html`, `quiz.json` |
+| **Visual summary** | Concept map of all lesson nodes and their connections, plus a rendered mindmap image. | `visual_summary.json`, `visual_summary.png` |
+| **Slides** | Editable HTML slide deck, one slide per scene. Editable in the browser. | `slides.html` |
+| **Infographic** | High-density single-frame overview image of the full lesson. | `infographic.png` |
+
+The HTML outputs (`study_guide.html`, `flashcards.html`, `quiz.html`, `slides.html`) are all editable in the browser — click any text to change it, then click **Save edited copy** to download the modified file.
+
+The JSON outputs (`flashcards.json`, `quiz.json`) follow a stable schema so they can be imported into other tools (Anki, LMS platforms, etc.).
 
 ---
 
