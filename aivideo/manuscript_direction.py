@@ -44,15 +44,15 @@ def _direction_L001(row, scenes, parts, source):
         index = next(i for i, scene in enumerate(scenes) if scene.teaching_role == "worked_example")
         steps = [
             ("Create the project directory", commands[0], "codelaunch-site/",
-             "Start in Bash in the folder where you keep your projects. A directory is a folder. We need one place for the website files. Type mkdir, a space, and codelaunch-site. Press Enter. This creates the folder. Your terminal is still in its parent."),
+             "We need one folder to keep these website files together. `mkdir` is short for make directory. Enter `mkdir codelaunch-site`, then press Enter. Bash returns quietly to the prompt; that means the folder was created."),
             ("Enter the project directory", commands[1], "Working folder: codelaunch-site",
-             "Now enter that folder. The command cd means change directory. Type cd and the folder name. Predict where the next file you create will go. It will go inside the project because relative names start in the working directory."),
+             "The folder exists. New files belong inside it, so let's move the terminal there. `cd` stands for change directory. Enter `cd codelaunch-site` and press Enter. In a moment, we'll check the path."),
             ("Create the three website files", commands[2], "index.html\nstyle.css\nscript.js",
-             "We need a page, a stylesheet, and a script. In this fresh project, touch creates three empty files with the names you supply. Spaces separate the names. This command can succeed without printing anything. We will check the result ourselves."),
+             "We need a page, a stylesheet, and a script. In Bash, `touch` creates a new, empty file when that name doesn't exist; it leaves existing file contents alone. Enter `touch index.html style.css script.js` and press Enter. The prompt returns without a message; that's normal. We'll check the filenames next."),
             ("Verify the location", commands[3], "Path ends with /codelaunch-site",
-             "Before listing files, check where you are. Type pwd to print the working directory. Read the last part of the path. It should be codelaunch-site. The earlier folders depend on where you started."),
+             "Before checking the file list, let's confirm where the terminal is. Run `pwd`, which stands for print working directory. As the path appears, check its final folder name. It should be codelaunch-site; the earlier folders depend on where you saved the project."),
             ("Verify the contents", commands[4], "index.html\nscript.js\nstyle.css",
-             "Now type ls to list the entries here. Look for each of the three names. The order can vary. If a name is missing, compare your working directory and the spelling before creating another file. Which earlier command would you change to give the stylesheet a different name?"),
+             "The files are in place; now let's confirm the terminal can see them."),
         ]
         scenes[index:index+1] = [
             Scene("teaching", title, narration=speech, teaching_role="worked_example",

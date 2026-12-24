@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson scene visual gallery · AI Video Studio</title>
+<style>
+:root{color-scheme:light;--ink:#172638;--muted:#5d6a77;--paper:#fffdf8;--cream:#f5eddb;--line:#d8dedf;--blue:#1f5bb5;--navy:#13263e;--gold:#e3a12b;--green:#27624d;font:15px/1.55 "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#f1f4f2;color:var(--ink)}header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem max(4vw,1rem);background:var(--navy);color:#fff}header a{color:#fff}main{max-width:1440px;margin:auto;padding:1.25rem}h1{font-size:clamp(1.7rem,3vw,2.6rem);margin:.3rem 0}.muted,.status{color:var(--muted)}.toolbar,.scene-head,.scene-meta{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}.toolbar{padding:1rem;background:var(--paper);border:1px solid var(--line);border-radius:10px}.toolbar label{display:grid;gap:.25rem;font-weight:650}.toolbar select{min-width:230px}select,button{font:inherit;padding:.55rem .75rem;border:1px solid #b9c5ce;border-radius:6px;background:white;color:var(--ink)}button{cursor:pointer;font-weight:650}button.primary{background:var(--blue);border-color:var(--blue);color:white}button:disabled{opacity:.6;cursor:wait}input[type=checkbox]{accent-color:var(--blue)}.summary{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;margin:1rem 0}.scene-list{display:grid;gap:12px}.scene{padding:1rem;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 8px #2035480a}.scene:nth-child(3n+2){background:var(--cream)}.scene h3{font-size:1.05rem;margin:0}.badge{display:inline-block;border:1px solid #c9d2d6;border-radius:999px;padding:.15rem .55rem;color:#34465a;font-size:.8rem;background:#fff}.badge.design{border-color:#9eb7df;color:#174d99;background:#edf4ff}.scene p{margin:.6rem 0;color:#293849;max-width:100ch}.narration{white-space:pre-wrap}.scene video{display:block;width:min(100%,980px);aspect-ratio:16/9;margin-top:12px;background:#081623;border-radius:8px}.preview-status{font-size:.9rem;color:var(--muted)}.warn{color:#8b4b11}.empty{padding:2rem;text-align:center;background:var(--paper);border:1px dashed #b9c5ce;border-radius:10px}a{color:#124d9b}@media(max-width:640px){header{align-items:flex-start;flex-direction:column}.toolbar label,.toolbar select{width:100%;min-width:0}.scene-head{align-items:flex-start}}
+.lesson-group{padding:.75rem 1rem;background:var(--paper);border:1px solid var(--line);border-radius:10px}.lesson-group>summary{cursor:pointer;font-weight:700}.lesson-scenes{display:grid;gap:12px;margin-top:1rem}.lesson-status{margin:.5rem 0;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><a href="/">AI Video Studio</a><strong id="availableCount">All available lessons · every planned scene</strong></header>
+<main>
+  <h1>Lesson scene visual gallery</h1>
+  <p class="muted">Browse every lesson in the curriculum. Open any lesson to see every planned scene, its narration and its selected visual design. Render a scene to inspect its animation; music can be included in that preview.</p>
+  <section class="toolbar" aria-label="Gallery controls">
+    <label>Course<select id="course"></select></label>
+    <label>Lesson<select id="lesson"></select></label>
+    <label>Narrator<select id="voice"><option value="af_heart">AF Heart · US English, female</option><option value="am_michael">AM Michael · US English, male</option><option value="bf_emma">BF Emma · UK English, female</option><option value="bm_george">BM George · UK English, male</option></select></label>
+    <label class="scene-meta"><input id="music" type="checkbox"> Add background music to previews</label>
+    <button id="load" class="primary" type="button">Show scenes</button>
+    <button id="loadAllScenes" type="button">Load every listed scene</button>
+  </section>
+  <div class="summary"><strong id="lessonTitle">Choose a lesson</strong><span id="count" class="muted"></span></div>
+  <p id="status" class="status" role="status"></p>
+  <section id="scenes" class="scene-list" aria-live="polite"></section>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const worker=(localStorage.getItem("aivideoWorker")||"").replace(/\/$/,"");
+const path=p=>worker+p;
+let catalog=null, activeLesson="", requestNo=0;
+async function api(url,options){const response=await fetch(path(url),options);const data=await response.json();if(!response.ok)throw Error(typeof data.detail==="string"?data.detail:"The scene preview request failed.");return data}
+function opt(value,label){return new Option(label,value)}
+function fillLessons(preferred=""){
+  const selectedCourse=$("course").value;
+  const rows=catalog.lessons.filter(item=>!selectedCourse||item.course_id===selectedCourse);
+  $("lesson").replaceChildren(opt("","All lessons in this course"),...rows.map(item=>opt(item.lesson_id,item.lesson_id+" · "+item.title)));
+  if(preferred&&rows.some(item=>item.lesson_id===preferred))$("lesson").value=preferred;
+}
+function designLabel(scene){
+  const v=scene.visual||{};const chosen=v.auto_design_id||v.preview_design_id||v.design_id||v.dz_design||v.template_id||v.v28_template||v.design_template;
+  if(chosen)return "Selected design · "+chosen;
+  const step=(v.desktop_steps||[]).find(item=>item&&typeof item==="object");
+  const fromStep=step&&(step.tpl||step.dz_design||(step.dz&&step.dz.id));
+  return fromStep?"Selected design · "+fromStep:"Scene renderer · "+(v.type||scene.teaching_role||"authored scene");
+}
+function appendScene(scene,index,lessonId,parent=$("scenes")){
+  const card=document.createElement("article");card.className="scene";
+  const head=document.createElement("div");head.className="scene-head";
+  const title=document.createElement("h3");title.textContent=String(index+1)+". "+(scene.title||"Untitled scene");head.append(title);
+  const role=document.createElement("span");role.className="badge";role.textContent=scene.teaching_role||scene.kind||"scene";head.append(role);
+  const design=document.createElement("span");design.className="badge design";design.textContent=designLabel(scene);head.append(design);card.append(head);
+  const narration=document.createElement("p");narration.className="narration";narration.textContent=scene.narration||"No narration supplied.";card.append(narration);
+  const actions=document.createElement("div");actions.className="scene-meta";
+  const button=document.createElement("button");button.type="button";button.className="primary";button.textContent="Render this scene";
+  const status=document.createElement("span");status.className="preview-status";status.setAttribute("role","status");actions.append(button,status);card.append(actions);
+  let player=null;
+  button.addEventListener("click",async()=>{
+    button.disabled=true;status.textContent="Rendering this scene with its narration…";
+    try{
+      const result=await api("/api/curriculum/"+encodeURIComponent(lessonId)+"/scene-preview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scene_index:index,voice:$("voice").value,include_music:$("music").checked})});
+      if(!player){player=document.createElement("video");player.controls=true;player.preload="metadata";player.setAttribute("aria-label","Preview: "+(scene.title||"lesson scene"));card.append(player)}
+      player.src=path(result.url)+"?v="+Date.now();player.load();
+      status.textContent="Preview ready · "+Number(result.duration||0).toFixed(1)+" seconds"+(result.music_added?" · music included":"");
+    }catch(error){status.textContent="Preview failed · "+error.message}
+    finally{button.disabled=false}
+  });
+  parent.append(card);
+}
+async function loadLesson(){
+  const key=$("lesson").value;if(!key)return loadAllLessons();
+  const ticket=++requestNo;activeLesson=key;$("scenes").replaceChildren();$("count").textContent="";$("status").textContent="Reading the lesson scene plan…";
+  try{
+    const data=await api("/api/curriculum/"+encodeURIComponent(key)+"/scene-preview-plan");if(ticket!==requestNo)return;
+    const plan=data.plan||{};const scenes=plan.scenes||[];
+    const row=catalog.lessons.find(item=>item.lesson_id===key);
+    $("lessonTitle").textContent=key+" · "+(row?.title||plan.topic||"Lesson");
+    $("count").textContent=scenes.length+" scenes · source: "+(data.source||"curriculum plan");
+    scenes.forEach((scene,index)=>appendScene(scene,index,key));
+    $("status").textContent=scenes.length?"Every scene in this lesson is listed below. Render any one to see the animated video and hear its narration.":"This lesson has no scene entries.";
+  }catch(error){if(ticket===requestNo)$("status").textContent="Could not load scene plan · "+error.message}
+}
+async function loadAllLessons(){
+  const ticket=++requestNo, courseId=$("course").value;
+  const rows=catalog.lessons.filter(item=>!courseId||item.course_id===courseId);
+  $("scenes").replaceChildren();
+  $("lessonTitle").textContent=courseId?(catalog.courses.find(item=>item.course_id===courseId)?.title||courseId):"All courses and lessons";
+  $("count").textContent=rows.length+" lessons · open any lesson to inspect every scene";
+  $("status").textContent="Every available lesson is listed below. Open a lesson to load all its scene cards.";
+  for(const row of rows){
+    const group=document.createElement("details");group.className="lesson-group";
+    const heading=document.createElement("summary");heading.textContent=row.lesson_id+" · "+row.title;group.append(heading);
+    const lessonStatus=document.createElement("p");lessonStatus.className="lesson-status";lessonStatus.textContent="Open to load scene plan";group.append(lessonStatus);
+    const sceneList=document.createElement("div");sceneList.className="lesson-scenes";group.append(sceneList);
+    let loaded=false, loading=false;
+    group.loadSceneList=async()=>{
+      if(loaded||loading||ticket!==requestNo)return;
+      loading=true;lessonStatus.textContent="Loading every scene in this lesson…";
+      try{
+        const data=await api("/api/curriculum/"+encodeURIComponent(row.lesson_id)+"/scene-preview-plan");
+        if(ticket!==requestNo)return;
+        const plan=data.plan||{}, items=plan.scenes||[];
+        lessonStatus.textContent=items.length+" scenes · source: "+(data.source||"curriculum plan");
+        items.forEach((scene,index)=>appendScene(scene,index,row.lesson_id,sceneList));
+        if(!items.length)lessonStatus.textContent="No scenes are available for this lesson.";
+        loaded=true;delete group.dataset.loadFailed;
+      }catch(error){group.dataset.loadFailed="true";lessonStatus.textContent="Could not load scenes · "+error.message}
+      finally{loading=false}
+    };
+    group.addEventListener("toggle",()=>{if(group.open)group.loadSceneList()});
+    $("scenes").append(group);
+  }
+  if(ticket!==requestNo)return;
+  if(!rows.length){const empty=document.createElement("div");empty.className="empty";empty.textContent="No lessons are available in this course.";$("scenes").append(empty)}
+}
+async function loadAllSceneCards(){
+  if($("lesson").value){$("lesson").value="";await loadAllLessons()}
+  const ticket=requestNo, groups=[...document.querySelectorAll(".lesson-group")];
+  let next=0, completed=0, failed=0;
+  $("status").textContent="Loading scene plans for all "+groups.length+" lessons. This does not render videos.";
+  const worker=async()=>{
+    while(ticket===requestNo){
+      const index=next++;if(index>=groups.length)return;
+      const group=groups[index];const pending=group.loadSceneList();group.open=true;await pending;
+      if(group.dataset.loadFailed==="true")failed++;
+      completed++;
+      if(ticket===requestNo)$("status").textContent="Loaded "+(completed-failed)+" of "+groups.length+" lesson scene plans"+(failed?"; "+failed+" failed to load":"")+". Use a scene button to render its animation.";
+    }
+  };
+  await Promise.all(Array.from({length:Math.min(4,groups.length)},worker));
+}
+async function start(){
+  try{
+    catalog=await api("/api/curriculum");
+    $("availableCount").textContent="All "+catalog.lessons.length+" available lessons · every planned scene";
+    $("course").replaceChildren(opt("","All courses"),...catalog.courses.map(item=>opt(item.course_id,item.title)));
+    const wanted=new URLSearchParams(location.search).get("lesson")||"";
+    const initial=catalog.lessons.find(item=>item.lesson_id===wanted);
+    if(initial)$("course").value=initial.course_id;
+    fillLessons(wanted);
+    $("course").addEventListener("change",()=>{fillLessons();loadAllLessons()});
+    $("lesson").addEventListener("change",loadLesson);
+    $("load").addEventListener("click",loadLesson);
+    $("loadAllScenes").addEventListener("click",loadAllSceneCards);
+    if(wanted){$("lesson").value=wanted;await loadLesson()}else await loadAllLessons();
+  }catch(error){$("status").textContent="Could not load curriculum · "+error.message}
+}
+start();
+</script>
+</body>
+</html>

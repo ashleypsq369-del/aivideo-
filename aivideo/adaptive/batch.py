@@ -10,7 +10,7 @@ Output hierarchy
     output/batch/<lesson_id>/<profile_name>/scene_plan_adapted.json
     output/batch/<lesson_id>/generation_report.json
 
-Usage — CLI
+Usage – CLI
 -----------
     python -m aivideo.adaptive.batch --lesson samples/lesson.txt \
         --id L001 --profiles visual_beginner auditory_beginner \
@@ -19,7 +19,7 @@ Usage — CLI
     python -m aivideo.adaptive.batch --courses curriculum/manuscripts/ \
         --range 1 10 --all-beginner-profiles --outdir output/batch
 
-Usage — Python
+Usage – Python
 --------------
     from aivideo.adaptive.batch import generate_lesson_all_profiles
     report = generate_lesson_all_profiles(
@@ -41,7 +41,7 @@ from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
-# Default profile set for batch generation — 3 primary learning styles
+# Default profile set for batch generation – 3 primary learning styles
 # × beginner.  Add more profiles via the --profiles flag.
 DEFAULT_PROFILES = [
     "visual_beginner",
@@ -84,7 +84,7 @@ def generate_lesson_all_profiles(
     Parameters
     ----------
     text        : lesson source text
-    lesson_id   : e.g. "L001" — used to apply difficulty-band scaffolding
+    lesson_id   : e.g. "L001" – used to apply difficulty-band scaffolding
     outdir      : base output directory; profile sub-dirs created inside
     profiles    : list of profile preset names; defaults to DEFAULT_PROFILES
     quality     : draft | standard | cinematic
@@ -98,7 +98,7 @@ def generate_lesson_all_profiles(
 
     Returns
     -------
-    dict  — generation report with per-profile status, paths, durations
+    dict  – generation report with per-profile status, paths, durations
     """
     from aivideo.adaptive.profiles import get_profile
     from aivideo.adaptive.difficulty import auto_profile_for_lesson, band_for_lesson
@@ -224,7 +224,7 @@ def generate_curriculum_all_profiles(
             text  = txt.read_text(encoding="utf-8")
             topic = None
         else:
-            logger.info("No manuscript for %s — using placeholder", lid)
+            logger.info("No manuscript for %s – using placeholder", lid)
             text  = f"Lesson {n} of the CodeLaunch curriculum."
             topic = lid
 

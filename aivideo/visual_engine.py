@@ -1,4 +1,4 @@
-"""visual_engine.py — maps narration text to subject-matched visual resources.
+"""visual_engine.py – maps narration text to subject-matched visual resources.
 
 For every sentence or phrase in a scene's narration this module returns:
   - The best icon from the 16,000-icon library
@@ -173,7 +173,7 @@ def hints_for_narration(narration: str, max_hints: int = 5) -> list[VisualHint]:
 
 
 def beat_cues_from_narration(narration: str, n: int = 3) -> list[str]:
-    """Extract n cue phrases from sentence starts — these trigger visual changes.
+    """Extract n cue phrases from sentence starts – these trigger visual changes.
 
     Returns the opening phrase (first 5 words) of evenly-spaced sentences.
     """
@@ -192,14 +192,14 @@ def build_visual_spec(role: str, title: str, narration: str,
     """Build a complete visual spec for a scene from its role, title, and narration.
 
     Uses actual words to pick icons, visual types, and labels.
-    Avoids overusing layered_explainer — picks the most specific type available.
+    Avoids overusing layered_explainer – picks the most specific type available.
     """
     extra = extra or {}
     hints = hints_for_narration(narration)
     primary = hints[0]
     beat_phrases = beat_cues_from_narration(narration)
 
-    # Role-specific overrides — these always win over the extra dict
+    # Role-specific overrides – these always win over the extra dict
     if role == "hook":
         return {
             "type": "local_cover",

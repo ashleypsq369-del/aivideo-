@@ -1,18 +1,18 @@
 """Render each Scene to a 1920×1080 PNG.
 
 Layout rules (no overlap, nothing clipped):
-  Title scene   — full-width centred layout
-  Bullets scene — left panel: icon + title + bullet cards (x 0..1000)
+  Title scene   – full-width centred layout
+  Bullets scene – left panel: icon + title + bullet cards (x 0..1000)
                   right panel: smart visual from assets.py  (x 1020..1900)
-  Quiz scene    — full-width
-  Flashcard     — full-width
-  Summary       — full-width
+  Quiz scene    – full-width
+  Flashcard     – full-width
+  Summary       – full-width
 
 Visual styles:
-  auto       — dark navy gradient (default)
-  classic    — light editorial
-  whiteboard — white, sketchy marker lines
-  kawaii     — pastel, rounded, playful
+  auto       – dark navy gradient (default)
+  classic    – light editorial
+  whiteboard – white, sketchy marker lines
+  kawaii     – pastel, rounded, playful
 """
 import math
 import os
@@ -39,7 +39,7 @@ FONT_DIRS = [
 ]
 
 # ── themes ────────────────────────────────────────────────────────────────────
-# Loaded from style_tokens.json via style_tokens.py — do not hard-code colours here.
+# Loaded from style_tokens.json via style_tokens.py – do not hard-code colours here.
 
 class _ThemesProxy:
     """Dict-like proxy so that existing code using THEMES[x] keeps working."""
@@ -151,8 +151,13 @@ def _badge(draw, icon, cx, cy, r, T):
     color = T.get(ICON_COLOR_KEY.get(icon, "accent"), T["accent"])
     sketchy = T.get("sketchy", False)
     kawaii  = T.get("kawaii",  False)
+    anime   = T.get("anime", False)
     if kawaii:
         draw.rounded_rectangle([cx - r, cy - r, cx + r, cy + r], r // 3, fill=color)
+        _kawaii_star(draw, cx + r - 10, cy - r + 10, 12, T["accent2"])
+    elif anime:
+        draw.rounded_rectangle([cx - r, cy - r, cx + r, cy + r], r // 5,
+                               fill=color, outline=(31, 29, 53), width=5)
         _kawaii_star(draw, cx + r - 10, cy - r + 10, 12, T["accent2"])
     elif sketchy:
         _sketchy_rect(draw, cx - r, cy - r, cx + r, cy + r, color, width=4)
@@ -183,6 +188,30 @@ def _progress_bar(draw, index, total, T):
 
 
 # ── visual panel embed ────────────────────────────────────────────────────────
+
+def _apply_adaptive_overlays(draw, img, scene, T):
+    """Draw lightweight learner cues on the native slide renderer."""
+    visual = getattr(scene, "visual", {}) or {}
+    if not any(str(key).startswith("adaptive_") for key in visual):
+        return
+    accent = T.get("accent2", T.get("accent", (56, 189, 248)))
+    if visual.get("adaptive_show_checklist"):
+        items = [str(item).strip() for item in (getattr(scene, "bullets", []) or []) if str(item).strip()][:3]
+        if items:
+            x, y = 1040, 810
+            draw.rounded_rectangle([x - 18, y - 14, 1870, y + 42 + 42 * len(items)],
+                                   14, fill=T.get("card", (20, 32, 55)), outline=accent, width=2)
+            draw.text((x, y), "TRY IT", font=_font(24, bold=True), fill=accent)
+            for index, item in enumerate(items):
+                yy = y + 42 + index * 42
+                draw.ellipse([x, yy + 5, x + 22, yy + 27], outline=accent, width=2)
+                draw.text((x + 36, yy), item[:66], font=_font(23), fill=T.get("text", (235, 241, 248)))
+    if visual.get("adaptive_pause_prompt"):
+        draw.rounded_rectangle([80, H - 104, 420, H - 54], 14,
+                               fill=T.get("card", (20, 32, 55)), outline=accent, width=2)
+        draw.text((250, H - 79), "Pause here", font=_font(25, bold=True),
+                  fill=accent, anchor="mm")
+
 
 def _embed_visual(img, scene, T):
     """Render the right-panel visual and paste it onto img."""
@@ -308,6 +337,7 @@ def render_bullets(draw, img, scene, index, total, T):
 
     # Embed visual in right panel
     _embed_visual(img, scene, T)
+    _apply_adaptive_overlays(draw, img, scene, T)
 
 
 def render_quiz(draw, scene, index, total, T):
@@ -440,7 +470,7 @@ def render_scene(scene, index, total, path, style="auto", art_path=None):
     elif scene.kind == "summary":
         render_summary(draw, scene, index, total, T)
     else:
-        # bullets / debate / critique — two-column layout
+        # bullets / debate / critique – two-column layout
         render_bullets(draw, img, scene, index, total, T)
 
     _progress_bar(draw, index, total, T)

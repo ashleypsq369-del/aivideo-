@@ -1,0 +1,20 @@
+<template id="design-git-three-zones" data-design="git-three-zones" data-legacy-id="d-13" data-family="git_workflow" data-courses="CL01 CL06" data-roles="explain worked_example guided_practice debug"><div class="design-frame" data-design="git-three-zones">
+<div id="git-three-zones-zones" class="git-three-zones-zones rv" style="--i:0">
+<div class="git-three-zones-zone git-three-zones-z-wt"><h3>Working Tree</h3><div class="git-three-zones-ic">📁</div><p>Your files on disk, edited, not yet saved to Git</p>
+<div class="git-three-zones-slot"><div class="git-three-zones-ghost"></div><div class="git-three-zones-fb git-three-zones-f1"><span>📄</span><span data-slot="file_1">index.html</span><b class="git-three-zones-mark">M</b></div></div>
+<div class="git-three-zones-slot"><div class="git-three-zones-fb git-three-zones-f2"><span>📄</span><span data-slot="file_2">style.css</span><b class="git-three-zones-mark">M</b></div></div></div>
+<div id="git-three-zones-add" class="git-three-zones-arrow-group"><div class="git-three-zones-cmd rv" style="--i:1"><code>git add</code><div class="git-three-zones-ar git-three-zones-go">→</div></div>
+<div class="git-three-zones-cmd git-three-zones-back rv" style="--i:4"><div class="git-three-zones-ar">←</div><code>git reset</code></div></div>
+<div class="git-three-zones-zone git-three-zones-z-st"><h3>Staging Area</h3><div class="git-three-zones-ic">📦</div><p>Changes selected for the next commit</p>
+<div class="git-three-zones-slot"><div class="git-three-zones-fb git-three-zones-staged rv" style="--i:1" id="git-three-zones-file-stage"><span>📄</span><span data-slot="file_1">index.html</span><span class="chip chip-amber" style="font-size:11px">staged</span></div></div></div>
+<div id="git-three-zones-commit" class="git-three-zones-arrow-group"><div class="git-three-zones-cmd rv" style="--i:2"><code>git commit</code><div class="git-three-zones-ar git-three-zones-go">→</div></div></div>
+<div class="git-three-zones-zone git-three-zones-z-rp"><h3>Repository (.git)</h3><div class="git-three-zones-ic">🗄️</div><p>Permanent snapshots, your history</p>
+<div class="git-three-zones-commit rv" style="--i:2" id="git-three-zones-commit-chip"><span class="git-three-zones-hash">a1b2c3</span><span data-slot="commit_msg">Build initial portfolio structure</span></div></div>
+</div>
+<div id="git-three-zones-status" class="git-three-zones-term rv" style="--i:3"><div class="git-three-zones-bar"><span class="git-three-zones-tl"><i></i><i></i><i></i></span><span class="git-three-zones-tt">codelaunch-site: zsh</span></div>
+<div class="git-three-zones-body"><div><span class="git-three-zones-pr">~/codelaunch-site <b>(main)</b></span> $ git status</div>
+<div class="git-three-zones-m">On branch main</div>
+<div class="git-three-zones-g">Changes to be committed:</div><div class="git-three-zones-g git-three-zones-in">modified:   <span data-slot="file_1">index.html</span></div>
+<div class="git-three-zones-r">Changes not staged for commit:</div><div class="git-three-zones-r git-three-zones-in">modified:   <span data-slot="file_2">style.css</span></div></div></div>
+<div id="git-three-zones-return" class="git-three-zones-hint rv" style="--i:4"><code>git reset</code> moves a staged file back to the working tree. The commit history is never changed.</div>
+</div></template>

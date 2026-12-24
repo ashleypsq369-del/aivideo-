@@ -1,13 +1,9 @@
-"""Assemble slide images + audio into an MP4 with FFmpeg.
-Each slide is shown for exactly the length of its narration (plus a small pad)."""
+"""Assemble slide images and narration into exact-boundary MP4 scenes."""
 import json
 import os
 import shutil
 import subprocess
 import tempfile
-
-PAD = 0.35
-
 
 def _find(name):
     """Locate ffmpeg/ffprobe. On Windows also searches the Machine and User PATH
@@ -21,7 +17,7 @@ def _find(name):
     if os.name == "nt":
         import winreg
 
-        # 2. Machine PATH (HKLM) — correct key for system-wide entries
+        # 2. Machine PATH (HKLM) – correct key for system-wide entries
         reg_paths = []
         try:
             key = winreg.OpenKey(
@@ -32,7 +28,7 @@ def _find(name):
         except OSError:
             pass
 
-        # 3. User PATH (HKCU) — correct key for per-user entries (winget installs here)
+        # 3. User PATH (HKCU) – correct key for per-user entries (winget installs here)
         try:
             key = winreg.OpenKey(
                 winreg.HKEY_CURRENT_USER,
@@ -83,12 +79,12 @@ def _run(cmd):
 
 
 def make_clip(image, audio, out, *, reveal=None, threads=4):
-    dur = audio_seconds(audio) + PAD
+    dur = audio_seconds(audio)
     source = ["-framerate", "24", "-threads", str(threads), "-i", image, "-i", audio]
     still = f"scale=1920:1080,tpad=stop_mode=clone:stop_duration={dur:.2f}"
     if reveal:
         image_after, fraction = reveal
-        at = (dur - PAD) * fraction
+        at = dur * fraction
         source.extend(["-framerate", "24", "-threads", str(threads), "-i", image_after,
                        "-filter_complex_threads", str(threads), "-filter_complex",
                        f"[0:v]{still}[before];[2:v]scale=1920:1080[after];"
@@ -97,7 +93,7 @@ def make_clip(image, audio, out, *, reveal=None, threads=4):
     else:
         source.extend(["-vf", still])
     _run([_ffmpeg(), "-y", "-loglevel", "error", "-filter_threads", str(threads), *source,
-          "-t", f"{dur:.2f}", "-af", f"apad=pad_dur={PAD}", "-c:v", "libx264",
+          "-t", f"{dur:.6f}", "-c:v", "libx264",
           "-threads", str(threads),
           "-preset", "ultrafast", "-tune", "zerolatency",
           "-pix_fmt", "yuv420p", "-c:a", "aac", "-ar", "24000", "-ac", "1",
@@ -122,6 +118,36 @@ def concat(clips, out):
     finally:
         os.remove(listfile)
     return out
+
+
+def align_video_to_audio(path, *, tolerance=0.30):
+    """Keep the full narration audible by padding short video to audio length."""
+    import tempfile
+    audio = audio_seconds(path)
+    video = subprocess.run(
+        [_ffprobe(), "-v", "error", "-select_streams", "v:0",
+         "-show_entries", "stream=duration", "-of", "csv=p=0", path],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip().splitlines()
+    video_duration = max((float(row) for row in video if row.strip() and row.strip() != "N/A"), default=0.0)
+    if not audio or not video_duration or audio <= video_duration + tolerance:
+        return {"audio_seconds": audio, "video_seconds": video_duration, "padded": False}
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(path))) as directory:
+        output = os.path.join(directory, "aligned.mp4")
+        _run([_ffmpeg(), "-y", "-loglevel", "error", "-i", path,
+              "-vf", f"tpad=stop_mode=clone:stop_duration={audio-video_duration:.3f}",
+              "-map", "0:v:0", "-map", "0:a:0", "-c:v", "libx264",
+              "-preset", "veryfast", "-crf", "18", "-c:a", "copy",
+              "-shortest", output])
+        os.replace(output, path)
+    final_audio = audio_seconds(path)
+    final_video = subprocess.run(
+        [_ffprobe(), "-v", "error", "-select_streams", "v:0",
+         "-show_entries", "stream=duration", "-of", "csv=p=0", path],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip().splitlines()
+    final_video = max((float(row) for row in final_video if row.strip() and row.strip() != "N/A"), default=0.0)
+    return {"audio_seconds": final_audio, "video_seconds": final_video, "padded": True}
 
 
 def low_bandwidth_copy(source, target):
@@ -156,45 +182,20 @@ def normalize_mix(path, *, title=None):
         os.replace(output, path)
 
 
-def add_lesson_music(source, output, timeline):
-    """Mix three short, original plucked motifs around the teaching sections."""
-    import math
-    import struct
-    import wave
+def add_lesson_music(source, output, timeline, *, enabled=True):
+    """Mix the selected scene-aware tutorial music library under narration.
 
-    duration = audio_seconds(source)
-    cues = [(0.0, (62, 66, 69, 73))]
-    practice = next((s["start"] for s in timeline
-                     if s.get("teaching_role") == "guided_practice"), None)
-    if practice is not None and 8 < practice < duration - 8:
-        cues.append((practice, (69, 73, 74)))
-    if duration >= 8:
-        cues.append((duration - 1.8, (69, 66, 62)))
+    The music module prefers the user-selected lesson stock manifest and
+    falls back to the original library if that manifest is unavailable.
+    Knowledge-check and recall roles remain silent by design.
+    """
+    from .music import add_adaptive_music
 
-    rate = 24000
-    with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(output))) as directory:
-        command = [_ffmpeg(), "-y", "-loglevel", "error", "-i", str(source)]
-        filters = []
-        for index, (start, notes) in enumerate(cues, 1):
-            samples = [0.0] * int(rate * 1.8)
-            for n, pitch in enumerate(notes):
-                offset = round(n * .24 * rate)
-                frequency = 440 * 2 ** ((pitch - 69) / 12)
-                for j in range(rate):
-                    t = j / rate
-                    angle = 2 * math.pi * frequency * t
-                    envelope = min(t / .018, 1) * math.exp(-4.6 * t) * min((1-t)/.08, 1)
-                    samples[offset+j] += .042 * envelope * (math.sin(angle) + .22 * math.sin(2*angle))
-            wav = os.path.join(directory, f"cue-{index}.wav")
-            with wave.open(wav, "wb") as stream:
-                stream.setparams((1, 2, rate, 0, "NONE", ""))
-                stream.writeframes(struct.pack(f"<{len(samples)}h", *(round(v*32767) for v in samples)))
-            command.extend(["-i", wav])
-            filters.append(f"[{index}:a]adelay={round(start*1000)}:all=1[m{index}]")
-        tracks = "".join(f"[m{i}]" for i in range(1, len(cues)+1))
-        filters.append(f"[0:a:0]{tracks}amix=inputs={1+len(cues)}:duration=first:normalize=0[a]")
-        mixed = os.path.join(directory, "mixed.mp4")
-        _run(command + ["-filter_complex", ";".join(filters), "-map", "0:v:0", "-map", "[a]",
-                        "-map_metadata", "0", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k",
-                        "-movflags", "+faststart", mixed])
-        os.replace(mixed, output)
+    return add_adaptive_music(
+        source,
+        output,
+        timeline,
+        teacher_id="guide",
+        learner_style="visual",
+        enabled=enabled,
+    )

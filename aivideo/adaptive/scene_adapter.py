@@ -1,4 +1,4 @@
-"""Scene adapter — Phase 2 of the adaptive teaching layer.
+"""Scene adapter – Phase 2 of the adaptive teaching layer.
 
 Transforms a ScenePlan produced by the existing planner into one
 tailored for a specific LearnerProfile.  Every transformation:
@@ -91,10 +91,10 @@ class AdaptationReport:
         ]
         for c in self.changes:
             if c.skipped:
-                lines.append(f"  [{c.scene_index}] {c.scene_title!r} — skipped ({c.skip_reason})")
+                lines.append(f"  [{c.scene_index}] {c.scene_title!r} – skipped ({c.skip_reason})")
             elif c.narration_before != c.narration_after or c.visual_hints_added:
                 delta = c.narration_after - c.narration_before
-                hints = ", ".join(c.visual_hints_added) or "—"
+                hints = ", ".join(c.visual_hints_added) or "–"
                 lines.append(
                     f"  [{c.scene_index}] {c.scene_title!r} "
                     f"narration {c.narration_before}→{c.narration_after} ({delta:+d})  "
@@ -164,7 +164,7 @@ class SceneAdapter:
             )
 
             if scene.kind in _PRESERVE_KINDS:
-                # Quiz, flashcard, dialogue — copy but do not touch content.
+                # Quiz, flashcard, dialogue – copy but do not touch content.
                 adapted_scenes.append(copy.deepcopy(scene))
                 change.skipped = True
                 change.skip_reason = f"kind={scene.kind!r} is preserved"
@@ -175,7 +175,7 @@ class SceneAdapter:
                 adapted = self._adapt_scene(scene)
                 if not _validate_scene(adapted, scene):
                     logger.warning(
-                        "Scene %d %r failed validation after adaptation — "
+                        "Scene %d %r failed validation after adaptation – "
                         "keeping original.", idx, scene.title
                     )
                     adapted = copy.deepcopy(scene)
@@ -183,7 +183,7 @@ class SceneAdapter:
                     change.skip_reason = "failed post-adaptation validation"
             except Exception as exc:
                 logger.error(
-                    "SceneAdapter error on scene %d %r: %s — keeping original.",
+                    "SceneAdapter error on scene %d %r: %s – keeping original.",
                     idx, scene.title, exc,
                 )
                 adapted = copy.deepcopy(scene)
@@ -236,7 +236,16 @@ class SceneAdapter:
         # generic question for auditory learners can delete key steps and make
         # the voice sound mechanical.  Learner style is expressed through the
         # visual/pacing hints below; keep the authored spoken content intact.
-        if adapted.visual.get("_authored_scene"):
+        # Manuscript scenes normally carry the explicit marker.  Older
+        # authored hooks can still arrive with only lesson/source metadata;
+        # treat those as authored too so adaptation never rewrites the
+        # teacher's source-grounded voice.
+        authored_scene = bool(
+            adapted.visual.get("_authored_scene")
+            or adapted.visual.get("lesson_id")
+            or getattr(adapted, "source_refs", None)
+        )
+        if authored_scene:
             adapted.narration = adapted.narration
         else:
             adapted.narration = self._adapt_narration(adapted.narration)
@@ -245,7 +254,7 @@ class SceneAdapter:
         adapted.bullets = self._adapt_bullets(adapted.bullets)
 
         # 3. Visual hints (kept in scene.visual so the renderer can read them)
-        adapted.visual = self._add_visual_hints(dict(adapted.visual))
+        adapted.visual = self._add_visual_hints(dict(adapted.visual), adapted)
 
         # Manuscript builds may already contain steps generated for the
         # default learner before this adapter runs.  Keeping those cached
@@ -283,7 +292,7 @@ class SceneAdapter:
             return self._narration_kinesthetic(text)
         if style == "reading_writing":
             return self._narration_reading(text)
-        return text   # unknown style — no change
+        return text   # unknown style – no change
 
     def _narration_visual(self, text: str) -> str:
         """Condense narration: visual learners read diagrams, not prose."""
@@ -312,7 +321,7 @@ class SceneAdapter:
             and self._profile.skill_level == "beginner"
             and len(sentences) >= 1
         ):
-            # Soft bridge — doesn't fabricate content, just signals one is coming
+            # Soft bridge – doesn't fabricate content, just signals one is coming
             result = result + (
                 " Think about how this connects to something you already know."
             )
@@ -344,7 +353,7 @@ class SceneAdapter:
 
     def _narration_reading(self, text: str) -> str:
         """Narration stays concise; richness goes into bullets & visual hints."""
-        # Reading/writing learners absorb text visually — keep narration tight
+        # Reading/writing learners absorb text visually – keep narration tight
         # but add a written summary cue at the end.
         result = text.rstrip()
         if not result.endswith("."):
@@ -369,16 +378,16 @@ class SceneAdapter:
             # Advanced learners can handle longer, denser bullets.
             return bullets   # no change
 
-        # intermediate — no change
+        # intermediate – no change
         return bullets
 
     # ── Visual hint injection ─────────────────────────────────────────────────
 
-    def _add_visual_hints(self, visual: dict) -> dict:
+    def _add_visual_hints(self, visual: dict, scene: Any | None = None) -> dict:
         """Add adaptive keys to scene.visual for the renderer to act on.
 
         These keys follow the same dict convention already used by
-        choose_lesson_visuals() — they are advisory, not mandatory.
+        choose_lesson_visuals() – they are advisory, not mandatory.
         The renderer uses them if it understands them; otherwise ignores.
         """
         p = self._profile
@@ -394,6 +403,10 @@ class SceneAdapter:
             visual["adaptive_prefer_diagram"]    = True
             visual["adaptive_animation_level"]   = "high" if p.prefer_animations else "moderate"
             visual["adaptive_color_coding"]      = True
+            # The desktop compiler consumes this explicit route when the
+            # planner only produced generic bullet cards.  Authored/native
+            # routes remain authoritative in the renderer.
+            visual.setdefault("adaptive_visual_route", "whiteboard")
 
         elif p.learning_style == "auditory":
             visual["adaptive_animation_level"]   = "minimal"
@@ -405,6 +418,27 @@ class SceneAdapter:
             if p.pause_frequency in ("moderate", "high"):
                 visual["adaptive_pause_prompt"]     = True
             visual["adaptive_show_checklist"]       = True
+            combined = " ".join([
+                str(getattr(scene, "title", "") or "") if scene is not None else "",
+                str(getattr(scene, "narration", "") or "") if scene is not None else "",
+                " ".join(str(item) for item in (getattr(scene, "bullets", []) or []))
+                if scene is not None else "",
+                str(visual.get("concept_name") or ""),
+                str(visual.get("type") or ""),
+            ])
+            if re.search(
+                r"\b(?:vs\s*code|visual studio code|terminal|command|mkdir|touch|"
+                r"cd|pwd|\bls\b|git\s+init|html|css|javascript|python|code|file)\b",
+                combined, re.I,
+            ):
+                visual.setdefault("adaptive_visual_route", "tool")
+                commands = re.findall(
+                    r"\b(?:mkdir\s+[A-Za-z0-9_.-]+|touch\s+[A-Za-z0-9_. -]+|"
+                    r"cd\s+[A-Za-z0-9_./-]+|pwd|\bls\b|git\s+init)\b",
+                    combined, re.I,
+                )
+                if commands:
+                    visual.setdefault("terminal_command", "\n".join(dict.fromkeys(commands)))
 
         elif p.learning_style == "reading_writing":
             visual["adaptive_text_density"]         = "high"

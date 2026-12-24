@@ -563,7 +563,7 @@ def statement(text_str, source, T):
     d.rectangle([W // 2 - 90, y + 10, W // 2 + 90, y + 14], fill=ac2)
 
     if source:
-        d.text((W // 2, y + 26), "— " + source[:55],
+        d.text((W // 2, y + 26), "– " + source[:55],
                font=_font(16), fill=mu, anchor="mt")
     return img
 
@@ -802,7 +802,7 @@ def atom_orbital(element, T):
         ep = pts[ep_idx]
         d.ellipse([ep[0] - 10, ep[1] - 10, ep[0] + 10, ep[1] + 10], fill=col)
 
-    d.text((cx, H - 28), f"{element} — Atomic Structure",
+    d.text((cx, H - 28), f"{element} – Atomic Structure",
            font=_font(19, bold=True), fill=mu, anchor="mm")
     return img
 
@@ -864,11 +864,22 @@ def make_visual(visual_type, spec, T):
 
 # ── heuristic visual chooser ──────────────────────────────────────────────────
 
-def choose_visual_spec(scene):
+def _choose_visual_spec_default(scene):
     """Return (visual_type, spec_dict) for a scene using content heuristics."""
     icon     = getattr(scene, "icon", "book")
     bullets  = getattr(scene, "bullets", [])
     title    = getattr(scene, "title", "")
+    visual   = getattr(scene, "visual", {}) or {}
+    subject_family = str(visual.get("subject_family") or "").casefold()
+    if icon == "book":
+        icon = {
+            "stem": "science",
+            "technology": "code",
+            "health": "health",
+            "social_science": "people",
+            "business": "people",
+            "practical": "check",
+        }.get(subject_family, icon)
     combined = (title + " " + " ".join(bullets)).lower()
 
     # Timeline / history
@@ -945,5 +956,58 @@ def choose_visual_spec(scene):
     if icon == "code":
         return "process_flow", {"steps": [b[:24] for b in bullets[:5]]}
 
+    # A subject profile is a design hint, not a replacement for authored
+    # visuals.  Use it only after the normal content heuristics above, so an
+    # explicit authored diagram or a clear phrase such as "compare" remains
+    # authoritative.
+    intent = visual.get("subject_visual_intent") or {}
+    grammar = str(intent.get("visual_grammar") or "").casefold()
+    if grammar in {"process_flow", "equation_steps", "proof_board", "reaction_sequence",
+                   "algorithm_trace", "request_response", "procedure_diagram", "data_flow"}:
+        return "process_flow", {"steps": [b[:28] for b in bullets[:5]] or [title[:28]]}
+    if grammar in {"comparison", "before_after"}:
+        half = len(bullets) // 2 or 1
+        return "comparison", {
+            "left_label": title[:18] + " A",
+            "right_label": title[:18] + " B",
+            "left_items": [b[:34] for b in bullets[:half]],
+            "right_items": [b[:34] for b in bullets[half:]],
+        }
+    if grammar in {"timeline", "chronology", "notation_timeline"}:
+        return "timeline", {
+            "events": [{"label": b[:28], "date": str(i + 1), "detail": ""}
+                       for i, b in enumerate(bullets[:5])] or
+                      [{"label": title[:28], "date": "1", "detail": ""}],
+        }
+    if grammar in {"tree_diagram", "decision_tree", "case_tree", "argument_map"}:
+        branches = [b[:18] for b in bullets[:4]] or ["Key idea"]
+        return "tree", {"root": title[:18], "branches": branches,
+                         "leaves": {branch: [] for branch in branches}}
+    if grammar in {"molecule_diagram", "atom_orbital"}:
+        element = next((word[:2].upper() for word in title.split() if len(word) >= 2), "X")
+        return "atom_orbital", {"element": element}
+    if grammar in {"graph_plotter", "distribution_plot", "scatter_plot", "graph"}:
+        numbers = []
+        labels = []
+        for bullet in bullets[:6]:
+            match = re.search(r"(-?\d+(?:\.\d+)?)", bullet)
+            if match:
+                numbers.append(float(match.group(1)))
+                labels.append(bullet[:12])
+        if len(numbers) >= 2:
+            return "chart_line", {"labels": labels, "values": numbers, "title": title[:38]}
+
     # Default: concept map
     return "concept_map", {"center": title[:18], "concepts": [b[:20] for b in bullets[:7]]}
+
+
+def choose_visual_spec(scene):
+    """Return the normal visual choice, then apply learner-specific hints."""
+    visual_type, spec = _choose_visual_spec_default(scene)
+    try:
+        from .adaptive.renderer_hints import visual_type_for_scene
+        return visual_type_for_scene(scene, visual_type, spec)
+    except Exception:
+        # Adaptive rendering is an enhancement; a malformed hint must never
+        # prevent the ordinary asset chooser from producing a visual.
+        return visual_type, spec

@@ -175,10 +175,16 @@ def handoff(plan, analysis, source_chunks, audience, path, teacher=None, curricu
 
 def teaching_report(spec, timeline):
     """Measure the teaching moves that can be checked from the specification and edit."""
-    by_id = {chunk.id: chunk for chunk in spec.chunks}
-    rendered = [(entry, by_id[entry["chunk_id"]]) for entry in timeline]
     def check(name, passed, value):
         return {"check": name, "pass": bool(passed), "value": value}
+
+    by_id = {chunk.id: chunk for chunk in spec.chunks}
+    unmatched = [
+        {"scene": entry.get("scene"), "chunk_id": entry.get("chunk_id", "")}
+        for entry in timeline if entry.get("chunk_id") not in by_id
+    ]
+    rendered = [(entry, by_id[entry["chunk_id"]]) for entry in timeline
+                if entry.get("chunk_id") in by_id]
 
     def trigrams(value):
         tokens = normalize(value).split()
@@ -220,7 +226,9 @@ def teaching_report(spec, timeline):
     checks = [
         check("objective_stated_early", early_objective, spec.objective),
         check("narration_differs_from_display", not repeated, repeated),
-        check("source_evidence_linked", not unsupported, unsupported),
+        check("source_evidence_linked", not unsupported and not unmatched,
+              {"unsupported_chunks": unsupported,
+               "unmatched_timeline_scenes": unmatched} if unmatched else unsupported),
         check("transfer_question", transfer and normalize(terminal).endswith(normalize(transfer).lstrip()), transfer),
         check("recall_frequency", not groups_missing_recall, groups_missing_recall),
         check("relatable_context", len(context) >= 2, context),

@@ -24,11 +24,11 @@ def ensure_video_intro(plan, *, title=None, question=None):
         first.visual["desktop_steps"] = _steps_title(first)
         return plan
     heading = title or plan.topic or first.title
-    narration = question or heading
-    slide = (dict(type="intro-predict", tag=heading, question=question,
-                  instruction="Make a prediction.", narration=narration)
-             if question else dict(type="intro-course", brand="", code="",
-                                   title=heading, course="", when="", narration=narration))
+    # Keep the opener orienting. Prediction prompts belong in the relevant
+    # teaching scene, after the learner has enough context to answer.
+    narration = heading
+    slide = dict(type="intro-course", brand="", code="",
+                 title=heading, course="", when="", narration=narration)
     opener = Scene("title", heading, narration=narration, teaching_role="hook",
                    visual={"intro_slide": slide})
     opener.visual["desktop_steps"] = _steps_title(opener)
@@ -42,9 +42,6 @@ def manuscript_opening(plan, pack):
     ensure_video_intro(plan, title=pack.get("title"))
     if not plan.scenes:
         return plan
-    first = plan.scenes[0]
-    steps = first.visual.get("desktop_steps") or []
-    kind = (steps[0].get("hero") or {}).get("c") if steps else None
     opening = []
     title = pack.get("title") or plan.topic
     import re
@@ -56,164 +53,152 @@ def manuscript_opening(plan, pack):
         from .curriculum import library
         courses, lessons, _ = library()
         match = lessons.get(lesson_id, {})
-        if match.get("title") == title:
-            course = courses[match["course_id"]]["title"].split(":")[0]
+        course_id = match.get("course_id")
+        if course_id in courses:
+            course = courses[course_id]["title"].split(":")[0]
     greeting = f"Welcome to lesson {int(number[1])}" if number else "Welcome"
     greeting += f" of {course}" if course and number else (f" to {course}" if course else "")
-    topic = title.replace(" & ", " and ")
-    greeting += f". In this lesson, we'll explore {topic}."
+    # Keep the title scene short, but give the general title design enough
+    # narration beats to cover its welcome and reassurance reveals. Objectives
+    # and the deliverable are authored as their own following scenes.
+    greeting += ". Let's get started. If this is new to you, that's fine. We'll name each part, see it clearly, and take one small step at a time."
     card = intro_course(course or "CodeLaunch", lesson_id, title, "", "", greeting)
     opening.append(Scene("title", title, narration=greeting, teaching_role="hook",
-                         visual={"desktop_steps": [card]}))
+                         visual={"desktop_steps": [card], "source_scene_number": 1,
+                                 "reusable_scene": True}))
 
     prefix = "Complete and explain the lesson deliverable:"
     outcomes = [item.strip().rstrip(".") for item in pack.get("learning_outcomes", []) if item.strip()]
     objectives = [item for item in outcomes if not item.startswith(prefix)]
     project = next((row[len(prefix):].strip() for row in outcomes if row.startswith(prefix)),
                    pack.get("deliverable", "").strip().rstrip("."))
-    if kind not in ("intro-course", "intro-today"):
-        opening.append(first)
-
     def as_phrase(text):
         # Lowercase the opening verb, preserving technical names and initialisms.
         return re.sub(r"^[A-Z](?=[a-z])", lambda match: match[0].lower(), text)
 
+    def objective_phrase(text):
+        """Make objective language speakable before introducing lesson terms."""
+        phrase = as_phrase(text)
+        phrase = re.sub(r"^explain the purpose of (.+) in plain technical language$",
+                        r"explain \1 in your own words", phrase, flags=re.I)
+        phrase = re.sub(r"^use (.+) correctly in a working example$",
+                        r"use \1 in a working example", phrase, flags=re.I)
+        phrase = re.sub(r"^connect (.+) to (.+) within the lesson project$",
+                        r"connect \1 with \2 in the project", phrase, flags=re.I)
+        # Do not introduce shell abbreviations before they are taught. Describe
+        # the learner-visible result in the opening, then name each command in
+        # its demonstration scene.
+        if re.search(r"\bpwd\b", phrase, re.I) and re.search(r"\bls\b", phrase, re.I):
+            phrase = ("use the terminal to confirm which project folder is open "
+                      "and list the files inside it")
+        phrase = re.sub(r"\buse\s+check\b", "check", phrase, flags=re.I)
+        phrase = re.sub(r"browser/server mental model", "how a browser and server work together",
+                        phrase, flags=re.I)
+        phrase = re.sub(r"\bVS Code\b", "Visual Studio Code", phrase, flags=re.I)
+        phrase = re.sub(r"\buse Visual Studio Code interface\b",
+                        "use the Visual Studio Code interface", phrase, flags=re.I)
+        if re.search(r"\bdiagnos\w*\b|\bdebug\w*\b", phrase, re.I) and "evidence" in phrase.casefold():
+            phrase = re.sub(r"\binstead of random trial and error\b", "", phrase, flags=re.I).strip()
+            phrase = re.sub(r"\s+", " ", phrase)
+        return phrase.rstrip(" .")
+
+    def objective_display(text):
+        phrase = objective_phrase(text)
+        # Keep the visible objective aligned with the spoken wording. The
+        # narration already expands VS Code and shell commands safely.
+        return phrase[:1].upper() + phrase[1:]
+
     count = len(objectives)
     for start in range(0, count, 4):
-        beats = []
         rows = objectives[start:start + 4]
-        for index, row in enumerate(rows):
-            position = start + index
-            phrase = as_phrase(row)
-            phrase = re.sub(r"^explain the purpose of (.+) in plain technical language$",
-                            r"explain \1 in your own words", phrase)
-            phrase = re.sub(r"^use (.+) correctly in a working example$", r"try \1 in a working example", phrase)
-            phrase = re.sub(r"^connect (.+) to (.+) within the lesson project$",
-                            r"see how \1 and \2 fit together in the project", phrase)
-            phrase = phrase.replace("explain browser/server mental model", "explain how a browser and server work together").replace("browser/server mental model", "the browser and server").replace("try VS Code interface", "use the Visual Studio Code interface")
-            phrase = phrase.replace("diagnose one deliberately introduced defect using evidence instead of random trial and error",
-                                    "track down a fault and use what you observe to check your fix")
-            if position == 0:
-                total = ("one", "two", "three", "four", "five")[count-1] if count <= 5 else str(count)
-                lead = f"We have {total} main learning objective{'s' if count != 1 else ''} for this lesson. "
-                speech = lead + ("Our first objective is to " if count > 1 else "Our objective is to ") + phrase + "."
-            elif position == count - 1:
-                speech = "Finally, you'll " + phrase + "."
-            elif position == 1:
-                speech = "Next, you'll " + phrase + "."
-            else:
-                speech = "Then we'll " + phrase + "."
-            beats.append(intro_today("Learning objectives", rows[:index+1], speech))
+        phrases = [objective_phrase(item) for item in rows]
+        phrases = [
+            "trace a fault in the example, use evidence to find its cause, and check the repair"
+            if phrase == "diagnose one deliberately introduced defect using evidence instead of random trial and error"
+            else phrase
+            for phrase in phrases
+        ]
+        groups = [phrases[index:index + 2] for index in range(0, len(phrases), 2)]
+        lead = "By the end, you'll be able to " if start == 0 else "You'll also be able to "
+        speech = lead + " and ".join(groups[0]).rstrip(" .") + "."
+        if len(groups) > 1:
+            speech += " You'll also be able to " + " and ".join(groups[1]).rstrip(" .") + "."
+        beat = intro_today(
+            "Learning objectives",
+            [objective_display(item) for item in rows],
+            speech,
+        )
+        beats = [beat]
         opening.append(Scene("title", "Learning objectives", teaching_role="orientation",
-                             narration=" ".join(step["say"] for step in beats),
-                             source_refs=["Learning outcomes"], visual={"desktop_steps": beats}))
+                             narration=speech,
+                             source_refs=["Learning outcomes"],
+                             visual={"desktop_steps": beats, "source_scene_number": 2,
+                                     "reusable_scene": True}))
     if project:
-        speech = "By the end, you'll have one project to show for your work. You'll " + as_phrase(project).replace("; ", ". Then you'll ") + "."
+        speech = "For the hands-on part, we'll " + as_phrase(project).replace("; ", ". Then we'll ") + "."
         step = intro_today("What you'll build", [project], speech)
         step["hero"]["c"] += " project-brief"
         opening.append(Scene("title", "What you'll build", narration=speech,
                              teaching_role="orientation", source_refs=["Lesson deliverable"],
-                             visual={"desktop_steps": [step]}))
-    # A single-scene preview must play the objectives as well as the title.
-    if objectives or project:
-        opener = opening[0]
-        opener.visual["desktop_steps"] = [
-            step for scene in opening for step in scene.visual["desktop_steps"]]
-        opener.narration = " ".join(scene.narration for scene in opening)
-        opener.source_refs = list(dict.fromkeys(ref for scene in opening for ref in scene.source_refs))
-        opening = [opener]
-    plan.scenes[:1] = opening
+                             visual={"desktop_steps": [step], "source_scene_number": 3,
+                                     "reusable_scene": True}))
+    # Keep the reusable opening jobs as separate scenes. The general libraries
+    # have distinct authored designs for the welcome/title, learning
+    # objectives, and practical deliverable. Combining them used to put every
+    # sentence and all three visual jobs into one long scene, which could not
+    # stay synchronized with a single design's reveal sequence.
+    if opening:
+        opening[0].visual["_authored_scene"] = True
+    objective_scenes = [scene for scene in opening
+                        if scene.title == "Learning objectives"]
+    if objective_scenes:
+        objective_visual = objective_scenes[0].visual
+        objective_visual["_authored_scene"] = True
+        objective_visual["objectives_slide"] = {
+            "objectives": [objective_display(item) for item in objectives],
+            "deliverable": project,
+        }
+    for scene in opening:
+        if scene.title == "What you'll build":
+            scene.visual["_authored_scene"] = True
+    # Some lesson builders already create the same reusable opening before
+    # this shared pass runs. Replace that entire leading block, otherwise the
+    # old title/objectives/deliverable remain after the new ones and duplicate
+    # narration plays over scenes whose cues have already finished.
+    existing_opening_count = 0
+    for existing in plan.scenes:
+        existing_title = str(getattr(existing, "title", "") or "").casefold()
+        if (getattr(existing, "teaching_role", "") == "hook"
+                or existing_title in {"learning objectives", "what you'll build"}):
+            existing_opening_count += 1
+            continue
+        break
+    plan.scenes[:existing_opening_count] = opening
     return plan
 
 
 def add_scene_transitions(plan):
-    """Introduce each teaching beat in speech without inserting a separate title clip."""
+    """Keep authored narration; do not prepend stock scene introductions.
+
+    Scene headings already orient the learner visually. The previous automatic
+    bridges repeated generic phrases between scenes and diluted the authored
+    teaching voice.
+    """
     import re
-    from .desktop_lesson import desktop_steps
 
-    previous = None
-    concept_index = 0
     for scene in plan.scenes:
-        if scene.kind in ("quiz", "flashcard"):
+        if scene.kind in ("quiz", "flashcard") or scene.teaching_role != "explain":
             continue
-        visual = scene.visual
-        if previous is None or visual.get("spoken_transition"):
-            previous = scene
-            continue
-        role = scene.teaching_role
-        title = scene.title.strip()
-        old = scene.narration or title
-        prior = previous.teaching_role
-        if role == "explain":
-            term = (visual.get("concept_name") or title).removeprefix("Concept: ").strip()
-            last = (previous.visual.get("concept_name") or previous.title).removeprefix("Concept: ").strip()
-            if prior == "explain" and concept_index % 3 == 1 and len(last.split()) <= 7:
-                hook = f"We've looked at {last}. Now let's turn to {term}."
-            elif prior == "explain":
-                hook = (f"Next, let's unpack {term}." if concept_index % 3 == 2
-                        else f"That brings us to {term}.")
-            else:
-                hook = f"Let's start with {term}." if previous.kind == "title" else f"Now let's look at {term}."
-            concept_index += 1
-        elif role == "knowledge_check":
-            hook = "Before we move on, try this from memory."
-        elif title.lower().startswith("independent"):
-            hook = "Now put the pieces together on your own."
-        elif title == "Recap":
-            hook = "Before you try it yourself, let's bring the main ideas together."
-        elif title.startswith("Debugging:"):
-            stage = title.partition(":")[2].strip()
-            hook = {"show the failure": "Now let's see what happens when something goes wrong.",
-                    "inspect evidence": "We've seen the symptom. Let's look for its cause.",
-                    "fix and verify": "Now let's make the correction and check the result."}.get(stage,
-                    "Let's investigate what went wrong.")
-        elif title.startswith("Command:"):
-            command = title.partition(":")[2].strip().split()[0]
-            hook = f"Let's try {command} in the terminal." if prior != role else f"The next command is {command}."
-        elif role == "guided_practice":
-            number = re.match(r"Step (\d+)", title)
-            hook = ("Now it's your turn to try it." if prior != role else
-                    f"Let's move to step {number[1]}." if number else "Let's take the next step together.")
-        elif role == "orientation":
-            hook = "Before we build, think back to what you already know."
-        elif role == "worked_example" and prior == "explain":
-            hook = "Let's see how that works in the example."
-        elif len(title.split()) <= 12 and ":" not in title and not title.endswith("?"):
-            # Read action titles as actions; preserve acronym and identifier casing.
-            action = re.match(r"^(Give|Start|Test|Separate|Read|Edit|Predict|Find|Repair|Record|Build|Open|Compare|Check|Create|Run|Inspect|Save|Add)\b", title)
-            hook = ("Next, let's " + title[0].lower() + title[1:] + "." if action
-                    else f"Let's turn to {title.rstrip('.')}.")
-        else:
-            hook = "Try this prediction before we go on." if title.endswith("?") else "Let's look at the next example."
-
-        # Leave demo selection based on the lesson content. Attach the bridge to
-        # the same first spoken action used by the clock and the caption track.
-        # If the hook already names the concept, skip its stand-alone label in speech.
-        def without_label(text):
-            if role != "explain":
-                return text
-            return re.sub(r"^" + re.escape(term) + r"\s*[:.]\s+", "", text, count=1, flags=re.I)
-        old = without_label(old)
-        workshop = visual.get("html_workshop") and visual.get("actions") and "desktop_steps" not in visual
-        if workshop:
-            first, *rest = visual["actions"]
-            visual["actions"] = [(hook + " " + first[0], *first[1:]), *rest]
-        else:
-            steps = list(desktop_steps(scene))
-            if steps:
-                index = next((i for i, step in enumerate(steps) if step.get("say")), 0)
-                steps[index] = dict(steps[index], say=(hook + " " + without_label(steps[index].get("say") or "")).strip())
-                visual["desktop_steps"] = steps
-        scene.narration = hook + " " + old
-        visual["spoken_transition"] = hook
-        previous = scene
-    # Use the same phase script for voice synthesis, subtitles and capture.
-    for scene in plan.scenes:
-        steps = scene.visual.get("desktop_steps") or []
-        if any(step.get("scriptNote") and (step.get("svg") or "menuPhase" in step) for step in steps):
-            scene.narration = " ".join(step["say"] for step in steps if step.get("say"))
+        visual = scene.visual or {}
+        title = str(visual.get("concept_name") or scene.title or "")
+        title = title.removeprefix("Concept: ").strip()
+        if title:
+            scene.narration = re.sub(
+                r"^(?:Let's take a look at|Let's look at|Now let's look at)\s+"
+                + re.escape(title) + r"[.!?]\s*",
+                "", scene.narration or "", count=1, flags=re.I,
+            ).strip()
     return plan
-
 
 def add_intro_to_lesson(lesson_data, intro_config):
     """Add intro slide(s) to the beginning of a lesson.

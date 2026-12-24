@@ -1,12 +1,12 @@
-"""DZ design stage — Python bridge between scene data and the v18 design templates.
+"""DZ design stage – Python bridge between scene data and the v18 design templates.
 
 This module provides two things:
 
-1. DZ_REGISTRY — the authoritative mapping of design ID → lesson subjects,
+1. DZ_REGISTRY – the authoritative mapping of design ID → lesson subjects,
    slots, and beat narrations.  Extracted directly from DZ.register() calls
    in ai_studio_designs_v18.html.
 
-2. steps_for_design(design_id, scene, overrides) — returns a list of step
+2. steps_for_design(design_id, scene, overrides) – returns a list of step
    dicts with {dz:{frag, fills, beat}, say, w} that desktop_stage.py can
    pass to pack_capture / the DZ runtime.
 
@@ -16,14 +16,16 @@ Usage from desktop_lesson.py dispatcher:
         return steps_for_design(design_id, scene)
 
 The DZ runtime in ai_studio_designs_v18.html handles:
-  - DZ.mount(id, fills)   — clones the <template id="dXX"> into #dz
-  - DZ.beat(n)            — reveals elements up to beat n
-  - step() override       — plays dz:{frag,fills,beat} steps in sequence
+  - DZ.mount(id, fills)   – clones the <template id="dXX"> into #dz
+  - DZ.beat(n)            – reveals elements up to beat n
+  - step() override       – plays dz:{frag,fills,beat} steps in sequence
 """
 
 from __future__ import annotations
 import re
 from typing import Any
+
+from .design_registry import canonical_design_id, legacy_design_id
 
 
 def _clean_template_text(value: Any) -> Any:
@@ -31,13 +33,13 @@ def _clean_template_text(value: Any) -> Any:
     if not isinstance(value, str):
         return value
     return (value.replace("\ufffd", " - ")
-                 .replace("â€”", "—")
+                 .replace("â€”", "–")
                  .replace("â€“", "–")
                  .replace("â€¦", "…")
                  .replace("Â·", "·"))
 
 # ---------------------------------------------------------------------------
-# Registry — extracted from DZ.register() calls in v18
+# Registry – extracted from DZ.register() calls in v18
 # Each entry: id, lessons, slots (k→default), beats (i, el, say, pause)
 # ---------------------------------------------------------------------------
 
@@ -60,7 +62,7 @@ DZ_REGISTRY: dict[str, dict] = {
             {"i":0,"say":"You type a web address, and your browser prepares a request."},
             {"i":1,"say":"The request travels across the internet to the web server."},
             {"i":2,"say":"The server receives the request and finds the file."},
-            {"i":3,"say":"It sends the response back — status 200, with the HTML attached."},
+            {"i":3,"say":"It sends the response back – status 200, with the HTML attached."},
             {"i":4,"say":"Your browser reads the HTML and renders the page you see."},
         ],
     },
@@ -82,13 +84,14 @@ DZ_REGISTRY: dict[str, dict] = {
         "name": "HTML skeleton",
         "lessons": ["L002","L006","L009"],
         "subjects": ["html","head","body","structure","skeleton","doctype","title"],
-        "slots": {"title_text":"My Page","body_elements":"<h1>, <p>, <img>"},
+        "slots": {"doctype_line":"", "html_open":"<html>", "title_line":"",
+                  "head_elements":[], "body_elements":[]},
         "beats": [
             {"i":0,"say":"One html element wraps the whole document."},
-            {"i":1,"say":"Inside html, the head section holds information about the page — the browser reads it, but users never see it."},
-            {"i":2,"say":"The title tag goes inside head — it sets the text in the browser tab."},
+            {"i":1,"say":"Inside html, the head section holds information about the page – the browser reads it, but users never see it."},
+            {"i":2,"say":"The title tag goes inside head – it sets the text in the browser tab."},
             {"i":3,"say":"The body section holds everything users actually see on screen."},
-            {"i":4,"say":"Headings, paragraphs, images — all visible content goes inside body."},
+            {"i":4,"say":"Headings, paragraphs, images – all visible content goes inside body."},
             {"i":5,"say":"Remember: head equals invisible metadata. Body equals everything visible."},
         ],
     },
@@ -101,7 +104,7 @@ DZ_REGISTRY: dict[str, dict] = {
         "beats": [
             {"i":0,"say":"A tag pair wraps content between opening and closing tags."},
             {"i":1,"say":"The opening tag starts the element, the closing tag ends it. The slash signals the closing tag."},
-            {"i":2,"say":"Some elements are self-closing — they have no content."},
+            {"i":2,"say":"Some elements are self-closing – they have no content."},
             {"i":3,"say":"Attributes live inside the opening tag and add extra information."},
             {"i":4,"say":"Forgetting the forward slash in the closing tag is the most common HTML mistake."},
         ],
@@ -110,12 +113,12 @@ DZ_REGISTRY: dict[str, dict] = {
     "d-05": {
         "name": "Folder tree and terminal",
         "lessons": ["L001","L003","L008","L029","L041","L056"],
-        "subjects": ["folder","file","terminal","pwd","ls","directory","tree","project",
+        "subjects": ["folder","file","folders and files","terminal","pwd","ls","directory","tree","project",
                       "module","import","export","file organisation"],
         "slots": {"root_folder":"codelaunch-site","files":"index.html\nstyle.css\nscript.js","pwd_path":"/Users/alex/codelaunch-site"},
         "beats": [
             {"i":0,"say":"This project folder holds your HTML, CSS and JavaScript."},
-            {"i":1,"say":"In the terminal, pwd prints working directory — it confirms you are inside the right folder."},
+            {"i":1,"say":"In the terminal, pwd prints working directory – it confirms you are inside the right folder."},
             {"i":2,"say":"ls lists every file at this location. It matches exactly what you see in the tree."},
             {"i":3,"say":"Each file in the terminal output corresponds to exactly one file in the folder. Same files, different view."},
         ],
@@ -132,11 +135,11 @@ DZ_REGISTRY: dict[str, dict] = {
         },
         "beats": [
             {"i":0,"say":"One file needs to link to a file elsewhere in the project."},
-            {"i":1,"say":"You are standing here — in the pages folder, inside about.html."},
+            {"i":1,"say":"You are standing here – in the pages folder, inside about.html."},
             {"i":2,"say":"Two dots slash means: go up one level to the parent folder."},
             {"i":3,"say":"Then go down into the images folder."},
             {"i":4,"say":"And land on the target file."},
-            {"i":5,"say":"The complete path is two-dots-slash-images-slash-photo.jpg — directions from where you are to where you need to go."},
+            {"i":5,"say":"The complete path is two-dots-slash-images-slash-photo.jpg – directions from where you are to where you need to go."},
         ],
     },
 
@@ -162,7 +165,7 @@ DZ_REGISTRY: dict[str, dict] = {
         "slots": {"direction":"row","jc_values":"flex-start\ncenter\nspace-between"},
         "beats": [
             {"i":0,"say":"A flex container holds items, arranged in a row by default."},
-            {"i":1,"say":"The main axis runs in the direction items flow — left to right for flex-direction row."},
+            {"i":1,"say":"The main axis runs in the direction items flow – left to right for flex-direction row."},
             {"i":2,"say":"The cross axis runs perpendicular to the main axis."},
             {"i":3,"say":"justify-content controls spacing along the main axis. align-items controls positioning on the cross axis."},
             {"i":4,"say":"Here are the most common justify-content values: flex-start, center, and space-between."},
@@ -178,8 +181,8 @@ DZ_REGISTRY: dict[str, dict] = {
             {"i":0,"say":"A grid divides space into columns and rows, called tracks."},
             {"i":1,"say":"Column lines are numbered from 1 on the left to one more than the number of columns."},
             {"i":2,"say":"Row lines run across, numbered from 1 at the top."},
-            {"i":3,"say":"Item A starts at column line 1 and spans two columns — it ends at line 3."},
-            {"i":4,"say":"Item B spans two rows — from row line 1 to row line 3."},
+            {"i":3,"say":"Item A starts at column line 1 and spans two columns – it ends at line 3."},
+            {"i":4,"say":"Item B spans two rows – from row line 1 to row line 3."},
             {"i":5,"say":"The code maps directly to the line numbers. Span 2 means cross 2 tracks."},
         ],
     },
@@ -191,9 +194,9 @@ DZ_REGISTRY: dict[str, dict] = {
         "slots": {"html_lines":"...","mutation_id":"status","mutation_value":"Loaded ✓"},
         "beats": [
             {"i":0,"say":"Here is a simple HTML file. The browser parses it line by line."},
-            {"i":1,"say":"The result is the DOM — a tree of nodes. Each HTML element becomes one node."},
+            {"i":1,"say":"The result is the DOM – a tree of nodes. Each HTML element becomes one node."},
             {"i":2,"say":"Every node in the tree corresponds to exactly one tag in the source."},
-            {"i":3,"say":"This paragraph node has an id attribute — status. That is how JavaScript will find it."},
+            {"i":3,"say":"This paragraph node has an id attribute – status. That is how JavaScript will find it."},
             {"i":4,"say":"JavaScript changes the tree at runtime. Here, the text content of the status node updates."},
         ],
     },
@@ -245,7 +248,7 @@ DZ_REGISTRY: dict[str, dict] = {
         "slots": {"msg_1":"Add page","msg_2":"Style header","msg_3":"Fix link","branch":"main","remote":"origin/main"},
         "beats": [
             {"i":0,"say":"Each commit is a snapshot with its own ID."},
-            {"i":1,"say":"Commits form a chain — each one points to the previous."},
+            {"i":1,"say":"Commits form a chain – each one points to the previous."},
             {"i":2,"say":"HEAD points to the current position on the branch."},
             {"i":3,"say":"git push sends your local commits to the remote repository."},
         ],
@@ -262,8 +265,8 @@ DZ_REGISTRY: dict[str, dict] = {
         },
         "beats": [
             {"i":0,"say":"A variable is a named container for a value. Here, age holds the number 25."},
-            {"i":1,"say":"This variable holds a string — text wrapped in quotes."},
-            {"i":2,"say":"A boolean holds only two values — true or false."},
+            {"i":1,"say":"This variable holds a string – text wrapped in quotes."},
+            {"i":2,"say":"A boolean holds only two values – true or false."},
             {"i":3,"say":"const means the variable cannot be reassigned. Use it by default."},
             {"i":4,"say":"let allows reassignment. Use it for counters and state."},
             {"i":5,"say":"Watch: the value inside the let variable updates. The label stays the same."},
@@ -279,7 +282,7 @@ DZ_REGISTRY: dict[str, dict] = {
             {"i":0,"say":"The if statement evaluates one condition, a question that is either true or false."},
             {"i":1,"say":"When the condition is true, the YES path runs. Only this block executes."},
             {"i":2,"say":"When the condition is false, the NO path runs instead."},
-            {"i":3,"say":"Both paths rejoin — code after the if-else block runs regardless."},
+            {"i":3,"say":"Both paths rejoin – code after the if-else block runs regardless."},
             {"i":4,"say":"JavaScript evaluates conditions using truthiness. Zero, empty string, null, undefined, and NaN are all falsy."},
         ],
     },
@@ -292,10 +295,10 @@ DZ_REGISTRY: dict[str, dict] = {
         "beats": [
             {"i":0,"say":"Initialise once: set the counter variable before the loop starts."},
             {"i":1,"say":"Test before every pass. If the condition is false, the loop exits immediately."},
-            {"i":2,"say":"The body runs — this is the work the loop repeats."},
+            {"i":2,"say":"The body runs – this is the work the loop repeats."},
             {"i":3,"say":"Update the counter. Without this, the condition never becomes false."},
             {"i":4,"say":"When the test returns false, execution leaves the loop."},
-            {"i":5,"say":"The counter animates through its values: zero, one, two — then exits at three."},
+            {"i":5,"say":"The counter animates through its values: zero, one, two – then exits at three."},
         ],
     },
 
@@ -310,7 +313,7 @@ DZ_REGISTRY: dict[str, dict] = {
         },
         "beats": [
             {"i":0,"say":"A function receives inputs called parameters."},
-            {"i":1,"say":"The function body defines the process — what happens to the inputs."},
+            {"i":1,"say":"The function body defines the process – what happens to the inputs."},
             {"i":2,"say":"The function returns the result. Every call with these inputs produces this same output."},
             {"i":3,"say":"Change the inputs and the same machine gives a different result."},
             {"i":4,"say":"Without a return statement, the function produces undefined. Always be explicit."},
@@ -326,9 +329,9 @@ DZ_REGISTRY: dict[str, dict] = {
         "beats": [
             {"i":0,"say":"Open VS Code and create a new file. The editor is blank, ready for your first HTML."},
             {"i":1,"say":"The DOCTYPE declaration tells the browser this is an HTML5 document."},
-            {"i":2,"say":"The html element wraps everything — it is the root of the document."},
-            {"i":3,"say":"The head section holds metadata — the title that appears in the browser tab."},
-            {"i":4,"say":"Watch the browser tab — it already shows the title text."},
+            {"i":2,"say":"The html element wraps everything – it is the root of the document."},
+            {"i":3,"say":"The head section holds metadata – the title that appears in the browser tab."},
+            {"i":4,"say":"Watch the browser tab – it already shows the title text."},
             {"i":5,"say":"The body section is where visible content goes."},
             {"i":6,"say":"The h1 heading appears in the browser immediately."},
             {"i":7,"say":"Save the file. The browser flashes and refreshes."},
@@ -348,7 +351,7 @@ DZ_REGISTRY: dict[str, dict] = {
         "beats": [
             {"i":0,"say":"Type an expression, press Enter, and read the result."},
             {"i":1,"say":"JavaScript evaluates the expression immediately."},
-            {"i":2,"say":"A variable declaration returns undefined — there is no value to display."},
+            {"i":2,"say":"A variable declaration returns undefined – there is no value to display."},
             {"i":3,"say":"Misspell the name and JavaScript cannot find it. A ReferenceError names the exact problem."},
         ],
     },
@@ -380,7 +383,7 @@ DZ_REGISTRY: dict[str, dict] = {
             {"i":1,"say":"When the server responds successfully, the Promise is fulfilled. The .then() handler runs."},
             {"i":2,"say":"If the request fails, the Promise is rejected. The .catch() handler runs."},
             {"i":3,"say":"async and await are syntax for the same three states."},
-            {"i":4,"say":"await pauses only the current function — not the whole application."},
+            {"i":4,"say":"await pauses only the current function – not the whole application."},
         ],
     },
 
@@ -394,10 +397,10 @@ DZ_REGISTRY: dict[str, dict] = {
             "inst_2_title":"CSS Layout","inst_2_done":"✓ True",
         },
         "beats": [
-            {"i":0,"say":"A class is a blueprint — it defines the structure and behaviour every object of this type will have."},
+            {"i":0,"say":"A class is a blueprint – it defines the structure and behaviour every object of this type will have."},
             {"i":1,"say":"The __init__ method sets the initial attributes. Every instance gets its own copy."},
             {"i":2,"say":"Methods are functions defined on the class. They operate on each instance through the self parameter."},
-            {"i":3,"say":"Calling Course creates the first instance — a specific object with its own data."},
+            {"i":3,"say":"Calling Course creates the first instance – a specific object with its own data."},
             {"i":4,"say":"Calling Course again creates a second, completely independent instance."},
             {"i":5,"say":"self is the instance the method is currently working on."},
         ],
@@ -412,7 +415,7 @@ DZ_REGISTRY: dict[str, dict] = {
             {"i":0,"say":"The query editor holds the SQL. Each clause has a specific job."},
             {"i":1,"say":"SELECT names the columns. FROM names the table. WHERE filters. ORDER BY sorts."},
             {"i":2,"say":"Press run. The database executes the query."},
-            {"i":3,"say":"The result grid shows the returned data — column headers, matching rows, and a timing footer."},
+            {"i":3,"say":"The result grid shows the returned data – column headers, matching rows, and a timing footer."},
             {"i":4,"say":"NULL appears when a column has no value for that row."},
         ],
     },
@@ -438,7 +441,7 @@ DZ_REGISTRY: dict[str, dict] = {
         "slots": {"counter_label":"Completed","initial_count":"0","updated_count":"1"},
         "beats": [
             {"i":0,"say":"The App component renders a Header, a Counter card, and two ProjectCard components."},
-            {"i":1,"say":"Click the plus button — this triggers setCount, which updates state."},
+            {"i":1,"say":"Click the plus button – this triggers setCount, which updates state."},
             {"i":2,"say":"React re-renders the Counter component. The whole component function runs again."},
             {"i":3,"say":"React diffs the new output against the previous. Only the number has changed."},
             {"i":4,"say":"React patches only the changed DOM node. The Header and ProjectCards are untouched."},
@@ -494,7 +497,7 @@ DZ_REGISTRY: dict[str, dict] = {
         "beats": [
             {"i":0,"say":"A colon says that a block follows."},
             {"i":1,"say":"Indented lines belong to the if statement."},
-            {"i":2,"say":"This last line runs either way — it is outside the if block."},
+            {"i":2,"say":"This last line runs either way – it is outside the if block."},
             {"i":3,"say":"Missing indentation stops the program before it runs."},
         ],
     },
@@ -507,7 +510,7 @@ DZ_REGISTRY: dict[str, dict] = {
         "beats": [
             {"i":0,"say":"Each table in a relational database maps to one real-world entity."},
             {"i":1,"say":"The project table holds one row per project. Every project belongs to exactly one user."},
-            {"i":2,"say":"The foreign key — owner_id — creates the relationship."},
+            {"i":2,"say":"The foreign key – owner_id – creates the relationship."},
             {"i":3,"say":"The crow's-foot at the project end means 'many'. One user can own many projects."},
             {"i":4,"say":"Primary key uniquely identifies a row. Foreign key references a primary key in another table."},
         ],
@@ -559,8 +562,8 @@ DZ_REGISTRY: dict[str, dict] = {
         "slots": {"table_name":"orders","index_col":"customer_id"},
         "beats": [
             {"i":0,"say":"The table has about a thousand rows, and you want the one with this customer ID."},
-            {"i":1,"say":"Without an index, the database reads every row in order — about a thousand comparisons."},
-            {"i":2,"say":"With an index, a sorted tree halves the search each step — about ten comparisons."},
+            {"i":1,"say":"Without an index, the database reads every row in order – about a thousand comparisons."},
+            {"i":2,"say":"With an index, a sorted tree halves the search each step – about ten comparisons."},
             {"i":3,"say":"An index makes reads faster but slows writes and uses space. Use it on columns you filter frequently."},
         ],
     },
@@ -613,7 +616,7 @@ DZ_REGISTRY: dict[str, dict] = {
         "beats": [
             {"i":0,"say":"Every character in a Python string has an index. Counting starts at zero from the left."},
             {"i":1,"say":"Negative indices count from the right."},
-            {"i":2,"say":"A slice selects a range. The end index is exclusive — the character at that position is not included."},
+            {"i":2,"say":"A slice selects a range. The end index is exclusive – the character at that position is not included."},
             {"i":3,"say":"The result is the five characters between those positions."},
         ],
     },
@@ -625,10 +628,10 @@ DZ_REGISTRY: dict[str, dict] = {
         "slots": {"risky_code":"result = 10 / number","except_type":"ZeroDivisionError","except_action":"print('Cannot divide by zero')","finally_action":"print('Done')"},
         "beats": [
             {"i":0,"say":"The try block runs the risky code. If no exception is raised, the success path continues."},
-            {"i":1,"say":"Success path — green. All try lines ran without error."},
+            {"i":1,"say":"Success path – green. All try lines ran without error."},
             {"i":2,"say":"If any line in try raises an exception, Python immediately jumps to except."},
-            {"i":3,"say":"The error path — the except block handles the failure."},
-            {"i":4,"say":"Finally always runs — after the success path and after the error path."},
+            {"i":3,"say":"The error path – the except block handles the failure."},
+            {"i":4,"say":"Finally always runs – after the success path and after the error path."},
         ],
     },
 
@@ -679,12 +682,12 @@ DZ_REGISTRY: dict[str, dict] = {
         "slots": {},
         "beats": [
             {"i":0,"say":"Every web application has a surface an attacker might target. This map shows the most common categories."},
-            {"i":1,"say":"Injection — untrusted input interpreted as commands or queries. Mitigated by parameterised queries."},
-            {"i":2,"say":"Broken authentication — weak or missing identity controls. Mitigated by hashing, rate-limiting, and secure sessions."},
+            {"i":1,"say":"Injection – untrusted input interpreted as commands or queries. Mitigated by parameterised queries."},
+            {"i":2,"say":"Broken authentication – weak or missing identity controls. Mitigated by hashing, rate-limiting, and secure sessions."},
             {"i":3,"say":"Cross-site scripting causes untrusted script to execute in a user's browser. Mitigated by output encoding and CSP."},
-            {"i":4,"say":"Broken access control — authenticated users accessing things they should not. Mitigated by server-side checks."},
-            {"i":5,"say":"Security misconfiguration — debug mode in production, default passwords. Mitigated by per-environment reviews."},
-            {"i":6,"say":"CSRF — a forged request sent in an authenticated session. Mitigated by CSRF tokens and SameSite cookies."},
+            {"i":4,"say":"Broken access control – authenticated users accessing things they should not. Mitigated by server-side checks."},
+            {"i":5,"say":"Security misconfiguration – debug mode in production, default passwords. Mitigated by per-environment reviews."},
+            {"i":6,"say":"CSRF – a forged request sent in an authenticated session. Mitigated by CSRF tokens and SameSite cookies."},
         ],
     },
 
@@ -738,8 +741,8 @@ DZ_REGISTRY: dict[str, dict] = {
         "slots": {"log_message":"Slow query: orders lookup took 1620ms","metric_name":"http_request_duration_p95","trace_name":"POST /api/orders"},
         "beats": [
             {"i":0,"say":"Metrics tell you that something is wrong. This line is steady, then climbs past the alert threshold."},
-            {"i":1,"say":"The alert fires. You pivot to logs — they confirm the error and give a trace ID."},
-            {"i":2,"say":"The trace shows each step of one request. The slow step — the database query — is immediately visible."},
+            {"i":1,"say":"The alert fires. You pivot to logs – they confirm the error and give a trace ID."},
+            {"i":2,"say":"The trace shows each step of one request. The slow step – the database query – is immediately visible."},
             {"i":3,"say":"Metrics detect. Logs explain. Traces locate. All three are needed."},
         ],
     },
@@ -757,8 +760,8 @@ DZ_REGISTRY: dict[str, dict] = {
             {"i":1,"say":"The frontend lives in the browser. It handles UI, routing, and user interaction."},
             {"i":2,"say":"The API layer receives requests, applies business logic, and communicates with the database."},
             {"i":3,"say":"The database persists your data between sessions."},
-            {"i":4,"say":"Authentication sits across both layers — the API validates tokens, the frontend stores and sends them."},
-            {"i":5,"say":"Many applications integrate external APIs — payment, email, maps, AI."},
+            {"i":4,"say":"Authentication sits across both layers – the API validates tokens, the frontend stores and sends them."},
+            {"i":5,"say":"Many applications integrate external APIs – payment, email, maps, AI."},
         ],
     },
 
@@ -783,7 +786,7 @@ DZ_REGISTRY: dict[str, dict] = {
         "beats": [
             {"i":0,"say":"Main holds stable, deployable code. Every feature starts as a branch off main."},
             {"i":1,"say":"The feature branch diverges from main. Commits here do not affect main."},
-            {"i":2,"say":"When the feature is ready, a pull request opens — teammates review the code."},
+            {"i":2,"say":"When the feature is ready, a pull request opens – teammates review the code."},
             {"i":3,"say":"After approval, the branch merges into main. Main now contains the feature."},
         ],
     },
@@ -796,7 +799,7 @@ DZ_REGISTRY: dict[str, dict] = {
         "slots": {"code_1":"const arr = ['A','B','C']","code_2":"arr[0]","code_3":"arr.push('D')","code_4":"arr.map(x => x.toLowerCase())"},
         "beats": [
             {"i":0,"say":"An array keeps values in order."},
-            {"i":1,"say":"Read by index — counting starts at zero."},
+            {"i":1,"say":"Read by index – counting starts at zero."},
             {"i":2,"say":"push adds an item to the end."},
             {"i":3,"say":"map builds a new array from the old one."},
         ],
@@ -863,7 +866,7 @@ DZ_REGISTRY: dict[str, dict] = {
         "beats": [
             {"i":0,"say":"SELECT declares the columns you want returned."},
             {"i":1,"say":"FROM names the table you are reading from."},
-            {"i":2,"say":"WHERE is the filter — only rows where this condition is true survive."},
+            {"i":2,"say":"WHERE is the filter – only rows where this condition is true survive."},
             {"i":3,"say":"ORDER BY sorts the survivors."},
             {"i":4,"say":"Watch: WHERE removes rows that do not match."},
             {"i":5,"say":"ORDER BY then reorders the remaining rows."},
@@ -906,7 +909,7 @@ DZ_REGISTRY: dict[str, dict] = {
             {"i":0,"say":"Joining user input into a SQL string is dangerous."},
             {"i":1,"say":"An attacker can craft input that breaks out of the string and rewrites the query."},
             {"i":2,"say":"A parameterised query sends the value separately. It is never interpreted as SQL."},
-            {"i":3,"say":"The database looks for a user literally named that string — and finds none."},
+            {"i":3,"say":"The database looks for a user literally named that string – and finds none."},
         ],
     },
 
@@ -917,7 +920,7 @@ DZ_REGISTRY: dict[str, dict] = {
         "slots": {"dep":"[userId]","effect_code":"loadProfile(userId)","cleanup_code":"controller.abort()"},
         "beats": [
             {"i":0,"say":"On mount, React runs the effect once after the first render."},
-            {"i":1,"say":"The effect runs — here, it loads the user profile."},
+            {"i":1,"say":"The effect runs – here, it loads the user profile."},
             {"i":2,"say":"When the dependency changes, React first runs the cleanup from the previous effect."},
             {"i":3,"say":"Cleanup cancels the previous operation."},
             {"i":4,"say":"Then React runs the effect again with the new dependency value."},
@@ -933,7 +936,7 @@ DZ_REGISTRY: dict[str, dict] = {
         "subjects": ["venv","virtualenv","python","environment","bubble","packages","isolate"],
         "slots": {"venv":".venv","venv_name":"project-a"},
         "beats": [
-            {"i":0,"say":"Python is installed once on your machine — the system Python."},
+            {"i":0,"say":"Python is installed once on your machine – the system Python."},
             {"i":1,"say":"python -m venv .venv creates an isolated bubble for your project."},
             {"i":2,"say":"This project now has its own Python environment with only the packages it needs."},
             {"i":3,"say":"A second project creates its own separate bubble. Same machine, completely different packages."},
@@ -965,9 +968,9 @@ DZ_REGISTRY: dict[str, dict] = {
         "slots": {},
         "beats": [
             {"i":0,"say":"Each row in the Network panel is one request. The bar on the right shows when it ran and how long each phase took."},
-            {"i":1,"say":"index.html has a long grey segment — that is waiting for the server's first byte. It is the most common bottleneck."},
-            {"i":2,"say":"style.css is fast. The connection was reused — no DNS lookup, no TCP handshake."},
-            {"i":3,"say":"photo.jpg returned 404. The bar stops after the wait segment — the server responded with an error, sending no file data."},
+            {"i":1,"say":"index.html has a long grey segment – that is waiting for the server's first byte. It is the most common bottleneck."},
+            {"i":2,"say":"style.css is fast. The connection was reused – no DNS lookup, no TCP handshake."},
+            {"i":3,"say":"photo.jpg returned 404. The bar stops after the wait segment – the server responded with an error, sending no file data."},
             {"i":4,"say":"Each colour is a phase: purple is DNS, blue is connecting, grey is waiting for the server, amber is downloading."},
         ],
     },
@@ -1040,18 +1043,23 @@ def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
 
     Priority:
     1. scene.visual["dz_design"] if explicitly set
-    2. lesson_id direct match — but pick the design whose name/subjects best
+    2. lesson_id direct match – but pick the design whose name/subjects best
        match the scene title, not always the first registered design
-    3. Title / narration subject keyword match — weighted by title proximity
+    3. Title / narration subject keyword match – weighted by title proximity
     """
-    # Explicit override
-    if hasattr(scene, "visual") and (scene.visual or {}).get("dz_design"):
-        return scene.visual["dz_design"]
+    # Explicit override.  New scenes use design_id; return the historical ID
+    # here for compatibility with the legacy subject index and callers.
+    if hasattr(scene, "visual"):
+        visual = scene.visual or {}
+        if visual.get("design_id"):
+            return legacy_design_id(visual["design_id"]) or visual["design_id"]
+        if visual.get("dz_design"):
+            return visual["dz_design"]
 
     scene_title = (getattr(scene, "title", "") or "").lower()
     scene_narr  = (getattr(scene, "narration", "") or "")[:300].lower()
     combined    = scene_title + " " + scene_narr
-    # Lesson-level match — score each candidate against scene title.  A
+    # Lesson-level match – score each candidate against scene title.  A
     # catalogue can contain short connector words such as ``from`` or
     # ``in``; those are not evidence that a scene teaches that design.  They
     # previously routed a CRUD resource example to the SQL result-grid
@@ -1078,7 +1086,7 @@ def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
                 # its demo for every scene in the lesson.  If the concept is
                 # unrelated, let the role renderer build a neutral visual.
                 return None
-            # Multiple designs for this lesson — pick the one whose
+            # Multiple designs for this lesson – pick the one whose
             # subjects best match the scene title + narration
             def _lesson_score(did: str) -> int:
                 info = DZ_REGISTRY.get(did, {})
@@ -1117,7 +1125,7 @@ def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
             # scene-specific visual instead.
             return None
 
-    # Subject keyword scan — weight title hits 4×, narration hits 1×
+    # Subject keyword scan – weight title hits 4×, narration hits 1×
     # Require a minimum score of 4 (at least one title hit or 4 narration hits)
     # to avoid spurious matches from incidental keyword mentions.
     best_id, best_score = None, 0
@@ -1132,6 +1140,11 @@ def design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
             best_id = design_ids[0]
 
     return best_id
+
+
+def canonical_design_for_scene(scene: Any, lesson_id: str = "") -> str | None:
+    """Resolve a scene to the canonical module ID used by v22 runtime."""
+    return canonical_design_id(design_for_scene(scene, lesson_id=lesson_id))
 
 
 def _short_scene_text(value: Any, limit: int = 72) -> str:
@@ -1169,8 +1182,10 @@ def _scene_content(scene: Any) -> dict[str, Any]:
     for value in (
         title, definition, visual.get("concept_prompt", ""),
         visual.get("concept_example", ""), visual.get("lesson_deliverable", ""),
-        visual.get("lesson_title", ""), getattr(scene, "narration", ""),
-        getattr(scene, "source_excerpt", ""),
+        visual.get("lesson_title", ""), visual.get("project", ""),
+        visual.get("files", ""), visual.get("terminal", ""),
+        visual.get("source_file", ""), visual.get("target_file", ""),
+        getattr(scene, "narration", ""),
     ):
         if isinstance(value, (list, tuple)):
             parts.extend(str(x) for x in value if x)
@@ -1243,12 +1258,17 @@ def _content_fills(design_id: str, scene: Any, resolved: dict[str, Any]) -> dict
     """
     if scene is None:
         return resolved
+    design_id = legacy_design_id(design_id) or design_id
     info = DZ_REGISTRY.get(design_id, {})
     visual = getattr(scene, "visual", {}) or {}
     content = _scene_content(scene)
     slots = info.get("slots", {})
     explicit = {}
     for key in ("dz_fills", "design_fills", "fills"):
+        value = visual.get(key)
+        if isinstance(value, dict):
+            explicit.update(value)
+    for key in ("template_data", "template_data_overrides"):
         value = visual.get(key)
         if isinstance(value, dict):
             explicit.update(value)
@@ -1265,7 +1285,7 @@ def _content_fills(design_id: str, scene: Any, resolved: dict[str, Any]) -> dict
     text = content["raw_text"]
 
     def put(key: str, value: Any, *, force: bool = False) -> None:
-        if key not in slots or key in explicit or value in (None, "", []):
+        if key not in slots or key in explicit or (not force and value in (None, "", [])):
             return
         if force or resolved.get(key) in (None, ""):
             resolved[key] = value
@@ -1273,6 +1293,9 @@ def _content_fills(design_id: str, scene: Any, resolved: dict[str, Any]) -> dict
     # Common slot semantics shared by many of the registered designs.
     for key in slots:
         low = key.lower()
+        if low == "title_text" and design_id == "d-03":
+            # An HTML document title is source content, never the scene heading.
+            continue
         if low in {"title_text", "render_title", "render_h1", "app_name",
                    "class_name", "fn_name", "name", "button", "component"}:
             put(key, title, force=True)
@@ -1290,8 +1313,8 @@ def _content_fills(design_id: str, scene: Any, resolved: dict[str, Any]) -> dict
                 put(key, code[pos] if pos < len(code) else code[-1], force=True)
             else:
                 put(key, "\n".join(code[:8]), force=True)
-        elif low in {"url", "domain"} and (urls or title):
-            put(key, urls[0] if urls else re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-") + ".test", force=True)
+        elif low in {"url", "domain"} and urls:
+            put(key, urls[0], force=True)
         elif low.endswith("_path") or low in {"path", "final_path", "current_file", "target_file"}:
             if paths:
                 put(key, paths[0], force=True)
@@ -1300,37 +1323,89 @@ def _content_fills(design_id: str, scene: Any, resolved: dict[str, Any]) -> dict
             if port:
                 put(key, port.group(1), force=True)
 
+    if design_id == "d-03":
+        # Render only HTML actually supplied by this scene. The old defaults
+        # invented a title, meta tags, external CSS, and body elements that
+        # were sometimes absent from the lesson being taught.
+        source_candidates: list[list[str]] = []
+        for key, value in visual.items():
+            if key.lower() not in {"code", "html", "html_source", "source_code", "source"}:
+                continue
+            if isinstance(value, (list, tuple)):
+                source_candidates.append([str(line) for line in value])
+            elif isinstance(value, str):
+                source_candidates.append(value.splitlines())
+        for step in visual.get("desktop_steps") or []:
+            if not isinstance(step, dict):
+                continue
+            if step.get("op") == "type" and step.get("text"):
+                source_candidates.append(str(step["text"]).splitlines())
+            code_action = step.get("code")
+            if isinstance(code_action, dict):
+                lines = code_action.get("l", [])
+                if isinstance(lines, (list, tuple)):
+                    source_candidates.append([str(line) for line in lines])
+        source_lines = max(source_candidates, key=len, default=[])
+        source_text = "\n".join(source_lines)
+        doctype = re.search(r"(?im)^\s*(<!DOCTYPE\s+[^>]+>)", source_text)
+        put("doctype_line", doctype.group(1) if doctype else "", force=True)
+        html_open = re.search(r"(?im)^\s*(<html\b[^>]*>)", source_text)
+        put("html_open", html_open.group(1) if html_open else "<html>", force=True)
+        title_match = re.search(r"<title\b[^>]*>(.*?)</title\s*>", source_text, re.I | re.S)
+        title_line = f"<title>{title_match.group(1).strip()}</title>" if title_match else ""
+        put("title_line", title_line, force=True)
+        head_match = re.search(r"<head\b[^>]*>([\s\S]*?)</head\s*>", source_text, re.I)
+        head_source = head_match.group(1) if head_match else ""
+        head_rows = [line.strip() for line in head_source.splitlines()
+                     if line.strip() and not re.search(r"</?title\b", line, re.I)]
+        if not head_rows and head_source:
+            head_rows = re.findall(r"<(?!(?:title)\b)[^>]+>", head_source, re.I)[:6]
+        put("head_elements", head_rows[:6], force=True)
+        body_match = re.search(r"<body\b[^>]*>([\s\S]*?)</body\s*>", source_text, re.I)
+        body_source = body_match.group(1) if body_match else ""
+        body_rows = []
+        for line in body_source.splitlines():
+            line = line.strip()
+            if line and re.search(r"</?(?:header|nav|main|section|article|footer|h[1-6]|p|a|img|div|button)\b", line, re.I):
+                body_rows.append(line)
+        if not body_rows and body_source:
+            body_rows = re.findall(
+                r"<(?:header|nav|main|section|article|footer|h[1-6]|p|a|img|div|button)\b[^>]*>(?:[^<]*|<[^/][^>]*>[^<]*</[^>]+>)*",
+                body_source, re.I,
+            )[:8]
+        put("body_elements", body_rows[:8], force=True)
+
     # High-value diagrams get more precise substitutions than the generic
     # slot rules above.
     if design_id == "d-01":
-        put("method", (re.search(r"\b(GET|POST|PUT|PATCH|DELETE)\b", text, re.I) or ["GET"])[0].upper(), force=True)
-        put("path", paths[0] if paths else "/index.html", force=True)
-        put("status", (re.search(r"\b[1-5]\d{2}\b[^,.;]*", text) or ["200 OK · HTML"])[0], force=True)
+        method = re.search(r"\b(GET|POST|PUT|PATCH|DELETE)\b", text, re.I)
+        put("method", method.group(0).upper() if method else "", force=True)
+        put("path", paths[0] if paths else "", force=True)
+        status = re.search(r"\b[1-5]\d{2}\b[^,.;]*", text)
+        put("status", status.group(0) if status else "", force=True)
     elif design_id == "d-02":
         ip = re.search(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", text)
-        put("ip", ip.group(0) if ip else "192.0.2.10", force=True)
+        put("ip", ip.group(0) if ip else "", force=True)
     elif design_id == "d-05":
         folder = re.search(r"\bmkdir\s+([\w./-]+)", text, re.I)
         if not folder:
             folder = re.search(
                 r"\b(?:project\s+)?folder\s+(?:named|called)\s+([\w./-]+)",
                 text, re.I)
-        root = folder.group(1) if folder else "project"
+        root = folder.group(1) if folder else ""
         put("root_folder", root, force=True)
         if files:
             put("files", "\n".join(files[:6]), force=True)
-        elif code:
-            put("files", "\n".join(code[:6]), force=True)
-        put("pwd_path", paths[0] if paths else "/" + root.strip("/"), force=True)
+        else:
+            put("files", "", force=True)
+        absolute_path = next((path for path in paths if path.startswith("/")), "")
+        put("pwd_path", absolute_path, force=True)
     elif design_id == "d-06":
-        put("current_file", files[0] if files else title, force=True)
-        put("target_file", files[1] if len(files) > 1 else (files[0] if files else "index.html"), force=True)
+        put("current_file", str(visual.get("source_file") or ""), force=True)
+        put("target_file", str(visual.get("target_file") or ""), force=True)
     elif design_id == "d-19":
-        put("filename", files[0] if files else "index.html", force=True)
-        code_preview = "\n".join(code[:8]) if code else (
-            "// " + title + "\n" + "\n".join(files[:3])
-            if files else "// " + title
-        )
+        put("filename", str(visual.get("file") or (files[0] if files else "")), force=True)
+        code_preview = "\n".join(code[:8]) if code else ""
         put("code_lines", code_preview, force=True)
         put("render_title", title, force=True)
         put("render_h1", title, force=True)
@@ -1343,6 +1418,19 @@ def _content_fills(design_id: str, scene: Any, resolved: dict[str, Any]) -> dict
             put("table_a", tables[0], force=True)
             put("table_b", tables[1] if len(tables) > 1 else tables[0], force=True)
 
+    if design_id == "d-01" and not re.search(r"\b[1-5]\d{2}\b", text):
+        resolved["status"] = ""
+    # The visual library's slot defaults are demonstration samples, not lesson
+    # evidence. Clear any unedited sample value that the scene never mentions.
+    evidence = content["raw_text"].casefold()
+    for key, default in slots.items():
+        value = resolved.get(key)
+        if key in explicit or value != default or value in (None, "", []):
+            continue
+        sample = "\n".join(str(part) for part in value) if isinstance(value, (list, tuple)) else str(value)
+        sample = sample.strip()
+        if sample and sample.casefold() not in evidence:
+            resolved[key] = "" if isinstance(value, str) else []
     return resolved
 
 
@@ -1355,13 +1443,15 @@ def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = Non
 
     Parameters
     ----------
-    design_id    : str  — one of the keys in DZ_REGISTRY (e.g. "d-01").
-    scene        : Scene, optional — used to extract slot values and profile hints.
-    fills        : dict, optional — explicit slot overrides.
-    teacher_id   : str  — teacher persona key ("guide"|"mapper"|"challenger"|"coach"|"storyteller").
-    learner_style: str  — learner style key ("visual"|"auditory"|"kinesthetic"|"reading").
+    design_id    : str  – one of the keys in DZ_REGISTRY (e.g. "d-01").
+    scene        : Scene, optional – used to extract slot values and profile hints.
+    fills        : dict, optional – explicit slot overrides.
+    teacher_id   : str  – teacher persona key ("guide"|"mapper"|"challenger"|"coach"|"storyteller").
+    learner_style: str  – learner style key ("visual"|"auditory"|"kinesthetic"|"reading").
     """
-    info = DZ_REGISTRY.get(design_id)
+    canonical_id = canonical_design_id(design_id) or design_id
+    legacy_id = legacy_design_id(design_id) or design_id
+    info = DZ_REGISTRY.get(legacy_id)
     if info is None:
         return []
 
@@ -1386,7 +1476,7 @@ def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = Non
     # Replace registry demo values with content derived from this scene.  An
     # explicit `fills=` argument is applied immediately afterwards so callers
     # still have the final override.
-    resolved = _content_fills(design_id, scene, resolved)
+    resolved = _content_fills(legacy_id, scene, resolved)
     if fills:
         resolved.update(fills)
     resolved = {key: _clean_template_text(value)
@@ -1418,33 +1508,20 @@ def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = Non
             if s.strip()
         ]
         if raw_sentences:
-            # Keep the authored design beat count when possible.  If the
-            # scene has fewer sentences than visual beats, use the registry's
-            # own concise phase line for the remaining beats; this keeps the
-            # animation and the spoken explanation in lock-step instead of
-            # leaving a silent tail.  If it has more sentences, distribute
-            # every sentence as evenly as possible so nothing is dropped.
-            n_b = n_registry_beats
-            registry_says = {
-                int(b.get("i", 0)): (b.get("say") or "").strip()
-                for b in info.get("beats", [])
-            }
+            # A scene's narration is authoritative. Never append registry
+            # sample lines: those can describe a different example than the
+            # learner sees. Use only as many visual beats as the script has.
+            n_b = min(n_registry_beats, len(raw_sentences))
             scene_beat_says: list[str] = []
             total = len(raw_sentences)
-            if total < n_b:
-                scene_beat_says.extend(raw_sentences)
-                scene_beat_says.extend(
-                    registry_says.get(i, "") for i in range(total, n_b)
-                )
-            else:
-                # Round-robin balanced partition: the first `remainder`
-                # beats receive one additional sentence.
-                base, remainder = divmod(total, n_b)
-                idx = 0
-                for bi in range(n_b):
-                    take = base + (1 if bi < remainder else 0)
-                    scene_beat_says.append(" ".join(raw_sentences[idx:idx + take]))
-                    idx += take
+            # Round-robin balanced partition: the first `remainder` beats
+            # receive one additional sentence and the authored order is kept.
+            base, remainder = divmod(total, n_b)
+            idx = 0
+            for bi in range(n_b):
+                take = base + (1 if bi < remainder else 0)
+                scene_beat_says.append(" ".join(raw_sentences[idx:idx + take]))
+                idx += take
             base_beats = [
                 {"i": bi, "say": scene_beat_says[bi] if bi < len(scene_beat_says) else ""}
                 for bi in range(n_b)
@@ -1458,10 +1535,10 @@ def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = Non
         # “Beat 1” mechanical language, and narration/visual mismatches.  Keep
         # teacher and learner metadata for the renderer's pacing and layout,
         # while preserving the authored voice.
-        if scene_narration.strip() and getattr(scene, "visual", {}).get("_authored_scene"):
+        if scene_narration.strip():
             beats = base_beats
         else:
-            beats = apply_narration(base_beats, design_id, teacher_id, learner_style)
+            beats = apply_narration(base_beats, legacy_id, teacher_id, learner_style)
     except Exception:
         beats = base_beats
 
@@ -1473,7 +1550,7 @@ def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = Non
         say_raw = " ".join(beat_says) if beat_says else ""
         paused = any(b.get("pause") for b in beats if b["i"] == beat_i)
 
-        # Challenger scripts embed [PAUSE] — convert to pause beat
+        # Challenger scripts embed [PAUSE] – convert to pause beat
         try:
             if has_pause(say_raw):
                 paused = True
@@ -1481,27 +1558,39 @@ def steps_for_design(design_id: str, scene: Any = None, fills: dict | None = Non
         except Exception:
             pass
 
+        # `design` is the canonical runtime payload.  `dz` remains a
+        # read-only compatibility alias for older callers and tests; it is
+        # never used by the new modular browser runtime.
+        design_payload = {"beat": beat_i}
+        legacy_payload = {"beat": beat_i}
         step: dict = {
-            "dz": {"beat": beat_i},
+            "design": design_payload,
+            "dz": legacy_payload,
             "say": say_raw,
             # w = post-speech hold so the learner can absorb the visual.
-            # h.say() in design_stage_v18.html already waits for speech to
+            # h.say() in design_stage_v28.html already waits for speech to
             # finish; h.sl(w) then adds this hold on top.
-            # Short beats (< 6 words): 800 ms hold — animation finishes first.
-            # Medium beats (6-14 words): 500 ms — animation well settled.
-            # Long beats (15+ words): 300 ms — narration is the hold itself.
+            # Short beats (< 6 words): 800 ms hold – animation finishes first.
+            # Medium beats (6-14 words): 500 ms – animation well settled.
+            # Long beats (15+ words): 300 ms – narration is the hold itself.
             "w": _post_hold_ms(say_raw),
         }
 
         if beat_i == 0:
-            step["dz"] = {
-                "frag": design_id,
+            design_payload.update({
+                "frag": canonical_id,
                 "fills": dict(resolved),
                 "beat": 0,
-            }
+            })
+            legacy_payload.update({
+                "frag": legacy_id,
+                "fills": dict(resolved),
+                "beat": 0,
+            })
 
         if paused:
-            step["dz"]["pause"] = True
+            design_payload["pause"] = True
+            legacy_payload["pause"] = True
 
         steps.append(step)
 
@@ -1515,14 +1604,14 @@ def _tts_ms(text: str) -> int:
 
 
 def _post_hold_ms(text: str) -> int:
-    """Post-speech hold in milliseconds — time for learner to absorb the visual.
+    """Post-speech hold in milliseconds – time for learner to absorb the visual.
 
     h.say() already waits for speech to finish; this is added on top via h.sl().
     - No text (silent beat): 1200 ms so the frame is captured fully rendered.
-    - Very short (1-5 words): 900 ms — animation is still transitioning.
-    - Short (6-10 words): 700 ms — transition finishes during speech; small top-up.
-    - Medium (11-18 words): 450 ms — narration itself is the natural pause.
-    - Long (19+ words): 250 ms — speech is long; minimal hold needed.
+    - Very short (1-5 words): 900 ms – animation is still transitioning.
+    - Short (6-10 words): 700 ms – transition finishes during speech; small top-up.
+    - Medium (11-18 words): 450 ms – narration itself is the natural pause.
+    - Long (19+ words): 250 ms – speech is long; minimal hold needed.
     """
     words = len(text.split())
     if words == 0:

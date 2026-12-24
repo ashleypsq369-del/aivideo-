@@ -1,0 +1,5554 @@
+{
+  "version": 1,
+  "source": "C:\\Users\\User\\Downloads\\ai_studio_designs_v22.html",
+  "runtime": "design_stage_modular.html",
+  "designs": [
+    {
+      "id": "queryselector",
+      "legacy_id": "d-11",
+      "name": "querySelector",
+      "courses": [
+        "CL01",
+        "CL02"
+      ],
+      "lessons": [
+        "L016",
+        "L031",
+        "L032"
+      ],
+      "subjects": [
+        "queryselector",
+        "selector",
+        "find",
+        "dom",
+        "element",
+        "css selector"
+      ],
+      "family": "javascript_dom",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-queryselector",
+      "template_file": "templates/queryselector.html",
+      "style_file": "styles/queryselector.css",
+      "slots": {
+        "selector": {
+          "type": "text",
+          "default": "#status"
+        },
+        "tag": {
+          "type": "text",
+          "default": "p"
+        },
+        "old": {
+          "type": "text",
+          "default": "Loading…"
+        },
+        "new": {
+          "type": "text",
+          "default": "Loaded ✓"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "queryselector-page",
+          "say": "Here is a page with a heading, a paragraph and a button.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "queryselector-code",
+          "say": "querySelector takes a CSS selector and searches the page.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "queryselector-hit",
+          "say": "It returns the first element that matches.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "queryselector-set",
+          "say": "Set textContent, and the page changes without reloading.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "querySelector",
+        "querySelectorAll",
+        "CSS selector in JavaScript"
+      ]
+    },
+    {
+      "id": "events-and-listeners",
+      "legacy_id": "d-12",
+      "name": "Events and listeners",
+      "courses": [
+        "CL01",
+        "CL02"
+      ],
+      "lessons": [
+        "L017",
+        "L033",
+        "L032"
+      ],
+      "subjects": [
+        "event",
+        "listener",
+        "addeventlistener",
+        "click",
+        "handler",
+        "dom"
+      ],
+      "family": "javascript_dom",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-events-and-listeners",
+      "template_file": "templates/events-and-listeners.html",
+      "style_file": "styles/events-and-listeners.css",
+      "slots": {
+        "button": {
+          "type": "text",
+          "default": "Like"
+        },
+        "event": {
+          "type": "text",
+          "default": "click"
+        },
+        "before": {
+          "type": "text",
+          "default": "0 likes"
+        },
+        "after": {
+          "type": "text",
+          "default": "1 like"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "events-and-listeners-page",
+          "say": "The page waits for the user to do something.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "events-and-listeners-code",
+          "say": "addEventListener tells the button which function to run.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "events-and-listeners-event",
+          "say": "Step one, the user clicks. Step two, the browser creates a click event.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "events-and-listeners-after",
+          "say": "Step three, your listener calls the function. Step four, the page updates.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "event listeners",
+        "event listener",
+        "click event handler",
+        "addEventListener",
+        "preventDefault"
+      ]
+    },
+    {
+      "id": "git-commit-chain-and-push",
+      "legacy_id": "d-14",
+      "name": "Git commit chain and push",
+      "courses": [
+        "CL01",
+        "CL06"
+      ],
+      "lessons": [
+        "L018",
+        "L019",
+        "L112"
+      ],
+      "subjects": [
+        "git",
+        "commit",
+        "chain",
+        "push",
+        "history",
+        "head",
+        "main",
+        "branch",
+        "remote"
+      ],
+      "family": "git_workflow",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-git-commit-chain-and-push",
+      "template_file": "templates/git-commit-chain-and-push.html",
+      "style_file": "styles/git-commit-chain-and-push.css",
+      "slots": {
+        "msg_1": {
+          "type": "text",
+          "default": "Add page"
+        },
+        "msg_2": {
+          "type": "text",
+          "default": "Style header"
+        },
+        "msg_3": {
+          "type": "text",
+          "default": "Fix link"
+        },
+        "branch": {
+          "type": "text",
+          "default": "main"
+        },
+        "remote": {
+          "type": "text",
+          "default": "origin"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "git-commit-chain-and-push-first",
+          "say": "Each commit is a snapshot with its own ID.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "git-commit-chain-and-push-next",
+          "say": "A new commit points back to the one before it.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "git-commit-chain-and-push-branch",
+          "say": "The branch name marks your latest commit, and HEAD points to that branch. HEAD is Git's way of saying you are here.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "git-commit-chain-and-push-remote",
+          "say": "git push copies your new commits to the remote, which then shows its own origin main label on the same commit.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "Git commit history",
+        "commit chain and push",
+        "remote repository push",
+        "git push"
+      ]
+    },
+    {
+      "id": "browser-console",
+      "legacy_id": "d-21",
+      "name": "Browser console",
+      "courses": [
+        "CL02"
+      ],
+      "lessons": [
+        "L021",
+        "L031",
+        "L005"
+      ],
+      "subjects": [
+        "console",
+        "javascript",
+        "expression",
+        "referenceerror",
+        "devtools",
+        "repl"
+      ],
+      "family": "javascript_dom",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-browser-console",
+      "template_file": "templates/browser-console.html",
+      "style_file": "styles/browser-console.css",
+      "slots": {
+        "expr_1": {
+          "type": "text",
+          "default": "2 + 3"
+        },
+        "out_1": {
+          "type": "text",
+          "default": "5"
+        },
+        "expr_2": {
+          "type": "text",
+          "default": "const user = \"Alex\""
+        },
+        "out_2": {
+          "type": "text",
+          "default": "undefined"
+        },
+        "expr_3": {
+          "type": "text",
+          "default": "user.length"
+        },
+        "out_3": {
+          "type": "text",
+          "default": "4"
+        },
+        "bad": {
+          "type": "text",
+          "default": "usr"
+        },
+        "error": {
+          "type": "text",
+          "default": "ReferenceError: usr is not defined"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "browser-console-a",
+          "say": "Type an expression, press Enter, and read the result.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "browser-console-b",
+          "say": "A declaration stores a value and shows undefined.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "browser-console-c",
+          "say": "Use the name later to read what it holds.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "browser-console-err",
+          "say": "A misspelled name gives an error. Read it carefully.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "browser console",
+        "JavaScript console output",
+        "console error",
+        "ReferenceError"
+      ]
+    },
+    {
+      "id": "network-tab",
+      "legacy_id": "d-22",
+      "name": "Network tab",
+      "courses": [
+        "CL01",
+        "CL02"
+      ],
+      "lessons": [
+        "L020",
+        "L034",
+        "L036"
+      ],
+      "subjects": [
+        "network",
+        "devtools",
+        "request",
+        "waterfall",
+        "timing",
+        "404",
+        "status"
+      ],
+      "family": "browser_network",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-network-tab",
+      "template_file": "templates/network-tab.html",
+      "style_file": "styles/network-tab.css",
+      "slots": {
+        "file_1": {
+          "type": "text",
+          "default": "index.html"
+        },
+        "file_2": {
+          "type": "text",
+          "default": "style.css"
+        },
+        "file_3": {
+          "type": "text",
+          "default": "photo.jpg"
+        },
+        "time_1": {
+          "type": "text",
+          "default": "84 ms"
+        },
+        "time_2": {
+          "type": "text",
+          "default": "41 ms"
+        },
+        "time_3": {
+          "type": "text",
+          "default": "37 ms"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "network-tab-a",
+          "say": "The browser first requests the HTML document.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "network-tab-b",
+          "say": "Then it requests the files that document mentions. The bar shows where each request spent its time.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "network-tab-c",
+          "say": "Status 404 means the server could not find that file. The bar stops early, because no file was sent.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "network-tab-fix",
+          "say": "Check the file name and path, then reload.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "network tab",
+        "HTTP status codes",
+        "request waterfall",
+        "network request timing"
+      ]
+    },
+    {
+      "id": "variable-scope",
+      "legacy_id": "d-26",
+      "name": "Variable scope",
+      "courses": [
+        "CL02"
+      ],
+      "lessons": [
+        "L025"
+      ],
+      "subjects": [
+        "scope",
+        "variable",
+        "function",
+        "global",
+        "local",
+        "closure"
+      ],
+      "family": "javascript_scope",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-variable-scope",
+      "template_file": "templates/variable-scope.html",
+      "style_file": "styles/variable-scope.css",
+      "slots": {
+        "code_1": {
+          "type": "lines",
+          "default": [
+            "const site = \"CodeLaunch\";"
+          ]
+        },
+        "code_2": {
+          "type": "lines",
+          "default": [
+            "function greet() {",
+            "»const msg = \"Hi\";",
+            "}"
+          ]
+        },
+        "code_3": {
+          "type": "lines",
+          "default": [
+            "function show() {",
+            "»console.log(site);",
+            "}"
+          ]
+        },
+        "code_4": {
+          "type": "lines",
+          "default": [
+            "console.log(msg);",
+            "ReferenceError: msg is not defined"
+          ]
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "variable-scope-s0",
+          "say": "A variable declared outside every block is visible everywhere here.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "variable-scope-s1",
+          "say": "This variable lives only inside the function.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "variable-scope-s2",
+          "say": "Inner code can read variables from outside it.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "variable-scope-s3",
+          "say": "Outside code cannot read the function's variable.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "variable scope",
+        "global and local scope",
+        "function scope",
+        "closure scope"
+      ]
+    },
+    {
+      "id": "arrays",
+      "legacy_id": "d-53",
+      "name": "Arrays",
+      "courses": [
+        "CL02"
+      ],
+      "lessons": [
+        "L026"
+      ],
+      "subjects": [
+        "array",
+        "index",
+        "push",
+        "map",
+        "javascript",
+        "list"
+      ],
+      "family": "javascript_collections",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-arrays",
+      "template_file": "templates/arrays.html",
+      "style_file": "styles/arrays.css",
+      "slots": {
+        "code_1": {
+          "type": "lines",
+          "default": [
+            "const tools = [\"HTML\", \"CSS\"];"
+          ]
+        },
+        "code_2": {
+          "type": "lines",
+          "default": [
+            "tools[0]   // \"HTML\""
+          ]
+        },
+        "code_3": {
+          "type": "lines",
+          "default": [
+            "tools.push(\"JS\");",
+            "tools.length   // 3"
+          ]
+        },
+        "code_4": {
+          "type": "lines",
+          "default": [
+            "tools.map(t => t.toLowerCase());",
+            "// [\"html\", \"css\", \"js\"]"
+          ]
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "arrays-s0",
+          "say": "An array keeps values in order.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "arrays-s1",
+          "say": "Counting starts at zero.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "arrays-s2",
+          "say": "push adds an item to the end.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "arrays-s3",
+          "say": "map builds a new array from the old one.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "JavaScript arrays",
+        "array elements and indexes",
+        "array push and pop",
+        "arrays",
+        "array index",
+        "array indexes"
+      ]
+    },
+    {
+      "id": "objects",
+      "legacy_id": "d-57",
+      "name": "Objects",
+      "courses": [
+        "CL02"
+      ],
+      "lessons": [
+        "L027"
+      ],
+      "subjects": [
+        "object",
+        "property",
+        "key",
+        "value",
+        "javascript",
+        "destructure",
+        "dot notation"
+      ],
+      "family": "javascript_collections",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-objects",
+      "template_file": "templates/objects.html",
+      "style_file": "styles/objects.css",
+      "slots": {
+        "code_1": {
+          "type": "lines",
+          "default": [
+            "const user = {",
+            "»name: \"Alex\",",
+            "»age: 25",
+            "};"
+          ]
+        },
+        "code_2": {
+          "type": "lines",
+          "default": [
+            "user.name   // \"Alex\""
+          ]
+        },
+        "code_3": {
+          "type": "lines",
+          "default": [
+            "user.age = 26;"
+          ]
+        },
+        "code_4": {
+          "type": "lines",
+          "default": [
+            "const { name, age } = user;"
+          ]
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "objects-s0",
+          "say": "An object groups named values together.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "objects-s1",
+          "say": "Use a dot and the key to read.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "objects-s2",
+          "say": "const allows changing properties, but not reassigning the object.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "objects-s3",
+          "say": "Destructuring pulls properties into variables.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "JavaScript objects",
+        "object properties and methods",
+        "object destructuring"
+      ]
+    },
+    {
+      "id": "fetch-and-json",
+      "legacy_id": "d-58",
+      "name": "Fetch and JSON",
+      "courses": [
+        "CL02"
+      ],
+      "lessons": [
+        "L036"
+      ],
+      "subjects": [
+        "fetch",
+        "json",
+        "promise",
+        "then",
+        "catch",
+        "async",
+        "http",
+        "api"
+      ],
+      "family": "browser_network",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-fetch-and-json",
+      "template_file": "templates/fetch-and-json.html",
+      "style_file": "styles/fetch-and-json.css",
+      "slots": {
+        "code_1": {
+          "type": "lines",
+          "default": [
+            "const res = await fetch(\"/api/users\");"
+          ]
+        },
+        "code_2": {
+          "type": "lines",
+          "default": [
+            "if (!res.ok) {",
+            "»throw new Error(res.status);",
+            "}"
+          ]
+        },
+        "code_3": {
+          "type": "lines",
+          "default": [
+            "const users = await res.json();"
+          ]
+        },
+        "code_4": {
+          "type": "lines",
+          "default": [
+            "try {",
+            "»await loadUsers();",
+            "} catch (err) {",
+            "»showError(err);",
+            "}"
+          ]
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "fetch-and-json-s0",
+          "say": "fetch sends a request and waits for the response.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "fetch-and-json-s1",
+          "say": "An error status does not reject, so check it.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "fetch-and-json-s2",
+          "say": "Reading the JSON body also takes time.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "fetch-and-json-s3",
+          "say": "Catch network problems and the errors you throw.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "fetch and JSON",
+        "fetch request and response",
+        "JSON response parsing"
+      ]
+    },
+    {
+      "id": "python-indentation",
+      "legacy_id": "d-31",
+      "name": "Python indentation",
+      "courses": [
+        "CL03"
+      ],
+      "lessons": [
+        "L043"
+      ],
+      "subjects": [
+        "indentation",
+        "python",
+        "block",
+        "colon",
+        "if",
+        "indent",
+        "error"
+      ],
+      "family": "python_runtime",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-python-indentation",
+      "template_file": "templates/python-indentation.html",
+      "style_file": "styles/python-indentation.css",
+      "slots": {
+        "code_1": {
+          "type": "lines",
+          "default": [
+            "if score >= 50:"
+          ]
+        },
+        "code_2": {
+          "type": "lines",
+          "default": [
+            "if score >= 50:",
+            "»print(\"Pass\")"
+          ]
+        },
+        "code_3": {
+          "type": "lines",
+          "default": [
+            "if score >= 50:",
+            "»print(\"Pass\")",
+            "print(\"Done\")"
+          ]
+        },
+        "code_4": {
+          "type": "lines",
+          "default": [
+            "if score >= 50:",
+            "print(\"Pass\")",
+            "IndentationError: expected an indented block"
+          ]
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "python-indentation-s0",
+          "say": "A colon says that a block follows.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "python-indentation-s1",
+          "say": "Indented lines belong to the if statement.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "python-indentation-s2",
+          "say": "This last line runs either way.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "python-indentation-s3",
+          "say": "Missing indentation stops the program before it runs.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "Python indentation",
+        "indentation error",
+        "Python code block"
+      ]
+    },
+    {
+      "id": "virtual-environments",
+      "legacy_id": "d-42",
+      "name": "Virtual environments (terminal)",
+      "courses": [
+        "CL03"
+      ],
+      "lessons": [
+        "L050"
+      ],
+      "subjects": [
+        "venv",
+        "virtualenv",
+        "pip",
+        "python",
+        "environment",
+        "activate",
+        "packages"
+      ],
+      "family": "python_runtime",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-virtual-environments",
+      "template_file": "templates/virtual-environments.html",
+      "style_file": "styles/virtual-environments.css",
+      "slots": {
+        "venv": {
+          "type": "text",
+          "default": ".venv"
+        },
+        "pkg": {
+          "type": "text",
+          "default": "requests"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Create a private environment inside the project folder.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "Activate it. The prompt now starts with the environment name.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "Install packages. They go into this environment, not the system Python.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "Freeze the versions into requirements.txt so anyone can recreate it.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "Python virtual environment",
+        "venv activation",
+        "pip in virtual environment"
+      ]
+    },
+    {
+      "id": "lists-and-tuples",
+      "legacy_id": "d-51",
+      "name": "Lists and tuples",
+      "courses": [
+        "CL03"
+      ],
+      "lessons": [
+        "L046"
+      ],
+      "subjects": [
+        "list",
+        "tuple",
+        "python",
+        "mutable",
+        "immutable",
+        "append",
+        "sequence"
+      ],
+      "family": "python_runtime",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-lists-and-tuples",
+      "template_file": "templates/lists-and-tuples.html",
+      "style_file": "styles/lists-and-tuples.css",
+      "slots": {
+        "lst": {
+          "type": "text",
+          "default": "scores = [7, 3, 9]"
+        },
+        "tup": {
+          "type": "text",
+          "default": "point = (7, 3)"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "A list uses square brackets and holds items in order.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "You can change a list after creating it, for example by appending.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "A tuple uses parentheses and also holds items in order.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "But a tuple cannot change. Trying to append raises an error.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "Python lists and tuples",
+        "list versus tuple",
+        "mutable and immutable sequences"
+      ]
+    },
+    {
+      "id": "dictionaries",
+      "legacy_id": "d-55",
+      "name": "Dictionaries",
+      "courses": [
+        "CL03"
+      ],
+      "lessons": [
+        "L055"
+      ],
+      "subjects": [
+        "dictionary",
+        "dict",
+        "key",
+        "value",
+        "python",
+        "lookup",
+        "hash"
+      ],
+      "family": "python_runtime",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-dictionaries",
+      "template_file": "templates/dictionaries.html",
+      "style_file": "styles/dictionaries.css",
+      "slots": {
+        "name": {
+          "type": "text",
+          "default": "Ama"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "A dictionary stores pairs: a key and its value.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "Look up a value by its key. The pointer lands on the matching key and returns the value beside it.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "If the key may be missing, get returns a fallback instead of raising an error.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "items lets you loop over every key and value.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "Python dictionaries",
+        "dictionary key lookup",
+        "dict key and value"
+      ]
+    },
+    {
+      "id": "reading-and-writing-files",
+      "legacy_id": "d-56",
+      "name": "Reading and writing files",
+      "courses": [
+        "CL03"
+      ],
+      "lessons": [
+        "L056"
+      ],
+      "subjects": [
+        "file",
+        "open",
+        "read",
+        "write",
+        "python",
+        "with",
+        "path",
+        "csv",
+        "json"
+      ],
+      "family": "python_runtime",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-reading-and-writing-files",
+      "template_file": "templates/reading-and-writing-files.html",
+      "style_file": "styles/reading-and-writing-files.css",
+      "slots": {
+        "fname": {
+          "type": "text",
+          "default": "notes.txt"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Use with open so Python closes the file for you.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "The mode matters: read is the default, write replaces everything, append adds to the end.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "Reading returns the file's text.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "Opening a file that does not exist raises FileNotFoundError.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "Python file reading and writing",
+        "open read and write",
+        "CSV file handling"
+      ]
+    },
+    {
+      "id": "auth-flow-sequence",
+      "legacy_id": "d-28",
+      "name": "Auth flow sequence",
+      "courses": [
+        "CL04",
+        "CL05"
+      ],
+      "lessons": [
+        "L071",
+        "L072",
+        "L073",
+        "L094"
+      ],
+      "subjects": [
+        "auth",
+        "login",
+        "jwt",
+        "token",
+        "password",
+        "hash",
+        "authorization",
+        "bearer"
+      ],
+      "family": "auth_security",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-auth-flow-sequence",
+      "template_file": "templates/auth-flow-sequence.html",
+      "style_file": "styles/auth-flow-sequence.css",
+      "slots": {
+        "user": {
+          "type": "text",
+          "default": "ama@codelaunch.dev"
+        },
+        "url": {
+          "type": "text",
+          "default": "/login"
+        },
+        "status": {
+          "type": "text",
+          "default": "200 OK"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "You fill in the login form: email and password.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "The browser POSTs them to the server, which checks the password against its stored bcrypt hash.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "On success the server signs a JSON Web Token: header, payload and signature.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "The browser stores the token so it can reuse it.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "",
+          "say": "Each later request carries the token in an Authorization header.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "",
+          "say": "The server verifies it. Valid means 200. Missing or invalid means 401 and a redirect to login.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "authentication flow",
+        "login flow",
+        "JWT token flow",
+        "protected route authentication"
+      ]
+    },
+    {
+      "id": "join-venn-and-table-merge",
+      "legacy_id": "d-33",
+      "name": "JOIN Venn and table merge",
+      "courses": [
+        "CL04"
+      ],
+      "lessons": [
+        "L065"
+      ],
+      "subjects": [
+        "join",
+        "inner join",
+        "left join",
+        "sql",
+        "venn",
+        "table",
+        "overlap"
+      ],
+      "family": "sql_data",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-join-venn-and-table-merge",
+      "template_file": "templates/join-venn-and-table-merge.html",
+      "style_file": "styles/join-venn-and-table-merge.css",
+      "slots": {
+        "table_a": {
+          "type": "text",
+          "default": "users"
+        },
+        "table_b": {
+          "type": "text",
+          "default": "orders"
+        },
+        "join_condition": {
+          "type": "text",
+          "default": "users.id = orders.user_id"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Two tables, users and orders, each drawn as a circle.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "Rows that match the ON condition form the overlap.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "INNER JOIN returns only the overlap, with user columns in blue and order columns in purple.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "A user with no orders has no match, so that row does not appear.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "JOIN Venn diagram",
+        "SQL join result",
+        "inner join result",
+        "left join result"
+      ]
+    },
+    {
+      "id": "hashing-one-way-machine",
+      "legacy_id": "d-34",
+      "name": "Hashing one-way machine",
+      "courses": [
+        "CL04"
+      ],
+      "lessons": [
+        "L071"
+      ],
+      "subjects": [
+        "hash",
+        "bcrypt",
+        "password",
+        "plaintext",
+        "salt",
+        "one-way",
+        "security"
+      ],
+      "family": "auth_security",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-hashing-one-way-machine",
+      "template_file": "templates/hashing-one-way-machine.html",
+      "style_file": "styles/hashing-one-way-machine.css",
+      "slots": {
+        "password_example": {
+          "type": "text",
+          "default": "MyPassword123"
+        },
+        "hash_preview": {
+          "type": "text",
+          "default": "$2b$12$Kix9…vQe"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "The user types a password. It arrives over HTTPS.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "A slow hash function with a random salt scrambles it.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "Only the resulting hash is stored. Nobody can run it backwards to get the password.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "At login, hash the attempt the same way and compare the two hashes. A match means the password was right.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "password hashing",
+        "one-way hash",
+        "bcrypt salt"
+      ]
+    },
+    {
+      "id": "rbac-permission-matrix",
+      "legacy_id": "d-35",
+      "name": "RBAC permission matrix",
+      "courses": [
+        "CL04"
+      ],
+      "lessons": [
+        "L074"
+      ],
+      "subjects": [
+        "rbac",
+        "role",
+        "permission",
+        "admin",
+        "editor",
+        "viewer",
+        "access control"
+      ],
+      "family": "auth_security",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-rbac-permission-matrix",
+      "template_file": "templates/rbac-permission-matrix.html",
+      "style_file": "styles/rbac-permission-matrix.css",
+      "slots": {},
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Each role has a fixed set of permissions: admin, editor, viewer across read, write, delete and admin.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "An editor asks to read a project. Read is allowed, so the server answers 200.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "The same editor asks to delete. Delete is not in their row, so the server answers 403.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "The check happens on the server for every request.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "RBAC permission matrix",
+        "role permissions",
+        "access control matrix"
+      ]
+    },
+    {
+      "id": "index-versus-table-scan",
+      "legacy_id": "d-36",
+      "name": "Index versus table scan",
+      "courses": [
+        "CL04"
+      ],
+      "lessons": [
+        "L076"
+      ],
+      "subjects": [
+        "index",
+        "scan",
+        "database",
+        "performance",
+        "query",
+        "btree",
+        "b-tree"
+      ],
+      "family": "sql_data",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-index-versus-table-scan",
+      "template_file": "templates/index-versus-table-scan.html",
+      "style_file": "styles/index-versus-table-scan.css",
+      "slots": {
+        "table_name": {
+          "type": "text",
+          "default": "orders"
+        },
+        "index_col": {
+          "type": "text",
+          "default": "customer_id"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "The table has about a thousand rows, and you want the one with customer_id equal to 7.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "Without an index the database reads rows one after another until it finds it. That is up to a thousand reads.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "With an index, a sorted tree lets it jump straight to the row in about ten reads.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "Indexes speed up reads, but they cost space and slow down writes.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "database index scan",
+        "index versus table scan",
+        "query plan index"
+      ]
+    },
+    {
+      "id": "transactions",
+      "legacy_id": "d-61",
+      "name": "Transactions",
+      "courses": [
+        "CL04"
+      ],
+      "lessons": [
+        "L078"
+      ],
+      "subjects": [
+        "transaction",
+        "begin",
+        "commit",
+        "rollback",
+        "sql",
+        "database",
+        "acid"
+      ],
+      "family": "sql_data",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-transactions",
+      "template_file": "templates/transactions.html",
+      "style_file": "styles/transactions.css",
+      "slots": {
+        "a_bal": {
+          "type": "text",
+          "default": "500"
+        },
+        "b_bal": {
+          "type": "text",
+          "default": "200"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "A transaction groups several changes into one unit. Here we move 100 from A to B.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "First, debit account A. Nothing is saved yet.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "Then credit account B. Still not saved.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "Commit saves both changes. If anything failed, rollback undoes both, so money is never lost or created.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "database transactions",
+        "SQL transaction rollback",
+        "ACID transaction"
+      ]
+    },
+    {
+      "id": "sql-injection-defence",
+      "legacy_id": "d-62",
+      "name": "SQL injection defence",
+      "courses": [
+        "CL04"
+      ],
+      "lessons": [
+        "L079"
+      ],
+      "subjects": [
+        "sql injection",
+        "security",
+        "parameterised query",
+        "user input",
+        "safe",
+        "unsafe"
+      ],
+      "family": "sql_security",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-sql-injection-defence",
+      "template_file": "templates/sql-injection-defence.html",
+      "style_file": "styles/sql-injection-defence.css",
+      "slots": {
+        "evil": {
+          "type": "text",
+          "default": "' OR '1'='1"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Joining user input into a SQL string is dangerous.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "Crafted input can change what the query means and return every row.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "A parameterised query sends the value separately from the SQL.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "The database never runs the input as SQL, so the attack finds nothing.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "SQL injection defense",
+        "parameterized SQL query",
+        "unsafe and safe SQL"
+      ]
+    },
+    {
+      "id": "loading-error-and-empty-states",
+      "legacy_id": "d-38",
+      "name": "Loading, error and empty states",
+      "courses": [
+        "CL05"
+      ],
+      "lessons": [
+        "L088"
+      ],
+      "subjects": [
+        "loading",
+        "error",
+        "empty",
+        "state",
+        "ui",
+        "fetch",
+        "spinner"
+      ],
+      "family": "ui_states",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-loading-error-and-empty-states",
+      "template_file": "templates/loading-error-and-empty-states.html",
+      "style_file": "styles/loading-error-and-empty-states.css",
+      "slots": {
+        "err": {
+          "type": "text",
+          "default": "Could not load projects"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "While data is on its way, show a loading state.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "If the request fails, explain what went wrong and offer another try.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "If it works but there is nothing to show, say so and suggest the next step.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "Only then show the data.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "loading and error states",
+        "UI empty state",
+        "loading state",
+        "error state"
+      ]
+    },
+    {
+      "id": "server-and-client-rendering",
+      "legacy_id": "d-43",
+      "name": "Server and client rendering",
+      "courses": [
+        "CL05"
+      ],
+      "lessons": [
+        "L091",
+        "L092"
+      ],
+      "subjects": [
+        "csr",
+        "ssr",
+        "ssg",
+        "rendering",
+        "nextjs",
+        "server",
+        "client",
+        "static"
+      ],
+      "family": "fullstack_rendering",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-server-and-client-rendering",
+      "template_file": "templates/server-and-client-rendering.html",
+      "style_file": "styles/server-and-client-rendering.css",
+      "slots": {},
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Client rendering starts with an almost empty page.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "Content appears only after the JavaScript downloads and runs.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "Server rendering sends ready-made HTML, so content is visible straight away.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "JavaScript then loads and makes the page interactive.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "server-and-client-rendering-ssg",
+          "say": "Static generation builds the page once at deploy time and serves it from a CDN. It is the fastest, but the content stays the same until the next build.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "server-side rendering",
+        "client-side rendering",
+        "static site generation",
+        "SSR and CSR"
+      ]
+    },
+    {
+      "id": "http-request-and-response",
+      "legacy_id": "d-01",
+      "name": "HTTP request and response",
+      "courses": [
+        "CL01",
+        "CL02",
+        "CL03",
+        "CL04"
+      ],
+      "lessons": [
+        "L001",
+        "L034",
+        "L036",
+        "L054",
+        "L061",
+        "L020"
+      ],
+      "subjects": [
+        "browser server mental model",
+        "browser/server mental model",
+        "http",
+        "request",
+        "response",
+        "server",
+        "browser",
+        "fetch",
+        "api"
+      ],
+      "family": "browser_network",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-http-request-and-response",
+      "template_file": "templates/http-request-and-response.html",
+      "style_file": "styles/http-request-and-response.css",
+      "slots": {
+        "url": {
+          "default": "codelaunch.dev"
+        },
+        "method": {
+          "default": "GET"
+        },
+        "path": {
+          "default": "/index.html"
+        },
+        "status": {
+          "default": "200 OK · HTML"
+        },
+        "render_content": {
+          "default": "Hello World"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "http-request-and-response-url",
+          "say": "You type a web address, and your browser prepares a request.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "http-request-and-response-req",
+          "say": "The browser sends a GET request, asking for a file.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "http-request-and-response-server",
+          "say": "The server receives the request and finds the file.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "http-request-and-response-res",
+          "say": "It sends back status 200, with the HTML.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "http-request-and-response-render",
+          "say": "Your browser reads the HTML and draws the page.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "browser/server mental model",
+        "browser server mental model",
+        "HTTP request and response",
+        "request and response",
+        "HTTP lifecycle",
+        "client/server request",
+        "browser request to server"
+      ]
+    },
+    {
+      "id": "dns-lookup",
+      "legacy_id": "d-02",
+      "name": "DNS lookup",
+      "courses": [
+        "CL01",
+        "CL04"
+      ],
+      "lessons": [
+        "L020",
+        "L080"
+      ],
+      "subjects": [
+        "dns",
+        "domain",
+        "ip",
+        "address",
+        "resolver",
+        "lookup"
+      ],
+      "family": "browser_network",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-dns-lookup",
+      "template_file": "templates/dns-lookup.html",
+      "style_file": "styles/dns-lookup.css",
+      "slots": {
+        "domain": {
+          "default": "codelaunch.dev"
+        },
+        "ip": {
+          "default": "104.21.0.1"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "dns-lookup-step1",
+          "say": "Your browser asks: what is this domain's IP address?",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "dns-lookup-step2",
+          "say": "A DNS resolver takes the question and checks its records.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "dns-lookup-step3",
+          "say": "The authoritative DNS server answers with the IP address.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "dns-lookup-step4",
+          "say": "Now the browser can connect to that address using HTTPS.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "DNS lookup",
+        "DNS records",
+        "domain name resolution"
+      ]
+    },
+    {
+      "id": "html-skeleton",
+      "legacy_id": "d-03",
+      "name": "HTML skeleton",
+      "courses": [
+        "CL01"
+      ],
+      "lessons": [
+        "L002",
+        "L006",
+        "L009"
+      ],
+      "subjects": [
+        "html skeleton",
+        "page document skeleton",
+        "document type declaration",
+        "doctype declaration",
+        "html",
+        "head",
+        "body",
+        "structure",
+        "skeleton",
+        "doctype",
+        "title"
+      ],
+      "family": "html_structure",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-html-skeleton",
+      "template_file": "templates/html-skeleton.html",
+      "style_file": "styles/html-skeleton.css",
+      "slots": {
+        "title_text": {
+          "default": "My Portfolio"
+        },
+        "body_elements": {
+          "type": "lines",
+          "default": [
+            "<h1> heading",
+            "<p> paragraph",
+            "<img> image"
+          ]
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "html-skeleton-html",
+          "say": "One html element wraps the whole document.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "html-skeleton-head",
+          "say": "The head holds information about the page, not its content.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "html-skeleton-title-chip",
+          "say": "The title in the head names the browser tab.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "html-skeleton-body",
+          "say": "The body holds what users see on screen.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "html-skeleton-body-chips",
+          "say": "Headings, paragraphs and images all go inside the body.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "html-skeleton-labels",
+          "say": "Remember: head describes the page; body shows it.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "HTML skeleton",
+        "HTML document structure",
+        "HTML head and body",
+        "page document skeleton",
+        "document type declaration",
+        "doctype declaration",
+        "doctype"
+      ]
+    },
+    {
+      "id": "tag-anatomy",
+      "legacy_id": "d-04",
+      "name": "Tag anatomy",
+      "courses": [
+        "CL01"
+      ],
+      "lessons": [
+        "L002",
+        "L007",
+        "L003"
+      ],
+      "subjects": [
+        "tag",
+        "opening",
+        "closing",
+        "attribute",
+        "anatomy",
+        "element"
+      ],
+      "family": "html_structure",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-tag-anatomy",
+      "template_file": "templates/tag-anatomy.html",
+      "style_file": "styles/tag-anatomy.css",
+      "slots": {
+        "tag_name": {
+          "default": "h1"
+        },
+        "content": {
+          "default": "Hello World"
+        },
+        "attr_name": {
+          "default": "src"
+        },
+        "attr_value": {
+          "default": "photo.jpg"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "tag-anatomy-row1",
+          "say": "A tag pair wraps content between opening and closing tags.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "tag-anatomy-labels-row1",
+          "say": "The closing tag adds a forward slash before the name.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "tag-anatomy-row2",
+          "say": "Void elements, like img, have no content or closing tag.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "tag-anatomy-labels-row2",
+          "say": "Attributes add information: a name and a quoted value.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "tag-anatomy-warning",
+          "say": "Always check the slash in your closing tags.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "tag anatomy",
+        "HTML attributes",
+        "attributes",
+        "opening and closing tags",
+        "HTML element parts"
+      ]
+    },
+    {
+      "id": "folder-tree-and-terminal",
+      "legacy_id": "d-05",
+      "name": "Folder tree and terminal",
+      "courses": [
+        "CL01",
+        "CL03"
+      ],
+      "lessons": [
+        "L001",
+        "L003",
+        "L008",
+        "L041",
+        "L056"
+      ],
+      "subjects": [
+        "folder tree",
+        "folder",
+        "file",
+        "folders and files",
+        "multiple html files",
+        "terminal",
+        "pwd",
+        "ls",
+        "directory",
+        "tree",
+        "project"
+      ],
+      "family": "file_system",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-folder-tree-and-terminal",
+      "template_file": "templates/folder-tree-and-terminal.html",
+      "style_file": "styles/folder-tree-and-terminal.css",
+      "slots": {
+        "root_folder": {
+          "default": "codelaunch-site"
+        },
+        "files": {
+          "type": "lines",
+          "default": [
+            "index.html",
+            "style.css",
+            "script.js"
+          ]
+        },
+        "pwd_path": {
+          "default": "/Users/alex/codelaunch-site"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "folder-tree-and-terminal-tree",
+          "say": "This project folder holds your HTML, CSS and JavaScript.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "folder-tree-and-terminal-pwd",
+          "say": "The pwd command prints the folder you are in.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "folder-tree-and-terminal-ls",
+          "say": "The ls command lists the files in that folder.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "folder-tree-and-terminal-links",
+          "say": "Same files, shown two ways: tree and terminal.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "folder tree",
+        "folders and files",
+        "pwd and ls",
+        "multiple HTML files",
+        "project folder structure",
+        "file organization"
+      ]
+    },
+    {
+      "id": "relative-file-path",
+      "legacy_id": "d-06",
+      "name": "Relative file path",
+      "courses": [
+        "CL01",
+        "CL03"
+      ],
+      "lessons": [
+        "L003",
+        "L008",
+        "L049"
+      ],
+      "subjects": [
+        "path",
+        "relative",
+        "href",
+        "src",
+        "file",
+        "folder",
+        "../",
+        "images"
+      ],
+      "family": "file_paths",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-relative-file-path",
+      "template_file": "templates/relative-file-path.html",
+      "style_file": "styles/relative-file-path.css",
+      "slots": {
+        "root": {
+          "default": "site"
+        },
+        "current_folder": {
+          "default": "pages"
+        },
+        "current_file": {
+          "default": "about.html"
+        },
+        "target_folder": {
+          "default": "images"
+        },
+        "target_file": {
+          "default": "photo.jpg"
+        },
+        "attribute": {
+          "default": "src"
+        },
+        "final_path": {
+          "default": "../images/photo.jpg"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "relative-file-path-tree",
+          "say": "One file needs to link to a file elsewhere.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "relative-file-path-current",
+          "say": "You are here: about.html, inside the pages folder.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "relative-file-path-up",
+          "say": "Two dots and a slash go up one folder.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "relative-file-path-down",
+          "say": "Then go down into the images folder.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "relative-file-path-target",
+          "say": "And land on the target file, photo.jpg.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "relative-file-path-path",
+          "say": "Together: dot dot slash images slash photo dot jpg.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "relative paths",
+        "relative file paths",
+        "href and src",
+        "anchor links",
+        "image file path",
+        "file reference path"
+      ]
+    },
+    {
+      "id": "css-box-model",
+      "legacy_id": "d-07",
+      "name": "CSS box model",
+      "courses": [
+        "CL01"
+      ],
+      "lessons": [
+        "L011"
+      ],
+      "subjects": [
+        "box model",
+        "margin",
+        "border",
+        "padding",
+        "content",
+        "box-sizing",
+        "css"
+      ],
+      "family": "css_layout",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-css-box-model",
+      "template_file": "templates/css-box-model.html",
+      "style_file": "styles/css-box-model.css",
+      "slots": {
+        "content_w": {
+          "type": "text",
+          "default": "width: 300px"
+        },
+        "padding": {
+          "type": "text",
+          "default": "padding: 20px"
+        },
+        "border": {
+          "type": "text",
+          "default": "border: 10px solid"
+        },
+        "margin": {
+          "type": "text",
+          "default": "margin: 20px"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "css-box-model-content",
+          "say": "Content is the innermost area. Width and height size it by default.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "css-box-model-padding",
+          "say": "Padding adds space inside the border, around the content.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "css-box-model-border",
+          "say": "The border wraps the padding and adds to the size.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "css-box-model-margin",
+          "say": "Margin is the space outside, separating this box from its neighbours.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "css-box-model-cb-formula",
+          "say": "With content-box, padding and border make this box 360 pixels wide.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "css-box-model-bb-panel",
+          "say": "With border-box, padding and border fit inside your 300 pixels.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "CSS box model",
+        "box model",
+        "box-sizing",
+        "content box",
+        "padding",
+        "border",
+        "margin"
+      ]
+    },
+    {
+      "id": "flexbox-axes",
+      "legacy_id": "d-08",
+      "name": "Flexbox axes",
+      "courses": [
+        "CL01"
+      ],
+      "lessons": [
+        "L013"
+      ],
+      "subjects": [
+        "flexbox",
+        "flex",
+        "justify-content",
+        "align-items",
+        "main axis",
+        "cross axis",
+        "css"
+      ],
+      "family": "css_layout",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-flexbox-axes",
+      "template_file": "templates/flexbox-axes.html",
+      "style_file": "styles/flexbox-axes.css",
+      "slots": {
+        "direction": {
+          "type": "text",
+          "default": "row"
+        },
+        "jc_values": {
+          "type": "lines",
+          "default": [
+            "flex-start",
+            "center",
+            "space-between"
+          ]
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "flexbox-axes-container",
+          "say": "A flex container holds items, arranged in a row by default.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "flexbox-axes-main-axis",
+          "say": "In a row, the main axis runs left to right.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "flexbox-axes-cross-axis",
+          "say": "The cross axis runs top to bottom, across the main axis.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "flexbox-axes-labels",
+          "say": "Justify-content works on the main axis; align-items on the cross axis.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "flexbox-axes-states",
+          "say": "Compare how each justify-content value spaces the same three items.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "flexbox",
+        "flex container",
+        "main axis and cross axis",
+        "flex alignment",
+        "flex wrapping",
+        "justify-content",
+        "align-items"
+      ]
+    },
+    {
+      "id": "grid-lines-and-spans",
+      "legacy_id": "d-09",
+      "name": "Grid lines and spans",
+      "courses": [
+        "CL01"
+      ],
+      "lessons": [
+        "L014"
+      ],
+      "subjects": [
+        "grid",
+        "css grid",
+        "column",
+        "row",
+        "track",
+        "span",
+        "line",
+        "1fr"
+      ],
+      "family": "css_layout",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-grid-lines-and-spans",
+      "template_file": "templates/grid-lines-and-spans.html",
+      "style_file": "styles/grid-lines-and-spans.css",
+      "slots": {
+        "cols": {
+          "type": "text",
+          "default": "1fr 2fr 1fr"
+        },
+        "item_a_code": {
+          "type": "text",
+          "default": "grid-column: 1 / span 2"
+        },
+        "item_b_code": {
+          "type": "text",
+          "default": "grid-row: 1 / 3"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "grid-lines-and-spans-grid",
+          "say": "A grid divides space into columns and rows, called tracks.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "grid-lines-and-spans-col-lines",
+          "say": "Three columns have four column lines, numbered from the left.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "grid-lines-and-spans-row-lines",
+          "say": "Row lines are numbered too, starting from the top.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "grid-lines-and-spans-item-a",
+          "say": "Item A starts at column line one and spans two columns.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "grid-lines-and-spans-item-b",
+          "say": "Item B runs from row line one to row line three.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "grid-lines-and-spans-code",
+          "say": "The code uses those line numbers to place each item.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "CSS grid",
+        "grid container",
+        "grid lines and spans",
+        "grid tracks",
+        "fr units",
+        "minmax",
+        "auto-fit"
+      ]
+    },
+    {
+      "id": "dom-tree-and-html-source",
+      "legacy_id": "d-10",
+      "name": "DOM tree and HTML source",
+      "courses": [
+        "CL01",
+        "CL02"
+      ],
+      "lessons": [
+        "L016",
+        "L031",
+        "L032"
+      ],
+      "subjects": [
+        "dom",
+        "tree",
+        "node",
+        "element",
+        "html",
+        "source",
+        "textcontent",
+        "mutation"
+      ],
+      "family": "html_structure",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-dom-tree-and-html-source",
+      "template_file": "templates/dom-tree-and-html-source.html",
+      "style_file": "styles/dom-tree-and-html-source.css",
+      "slots": {
+        "html_lines": {
+          "type": "lines",
+          "default": [
+            "<!DOCTYPE html>",
+            "<html>",
+            "  <body>",
+            "    <h1>Hello</h1>",
+            "    <p id=\"status\">Loading…</p>",
+            "    <button>Click me</button>",
+            "  </body>",
+            "</html>"
+          ]
+        },
+        "mutation_id": {
+          "type": "text",
+          "default": "status"
+        },
+        "mutation_value": {
+          "type": "text",
+          "default": "Loaded ✓"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "dom-tree-and-html-source-source",
+          "say": "Here is a simple HTML file. The browser parses it line by line.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "dom-tree-and-html-source-tree",
+          "say": "The result is the DOM, a tree of nodes. Each HTML element becomes one node connected to its parent.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "dom-tree-and-html-source-links",
+          "say": "Every node in the tree corresponds to exactly one tag in the source. The sync lines show those pairs.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "dom-tree-and-html-source-p-node",
+          "say": "This paragraph node has an id, status. querySelector scans the tree in document order until a node matches, then hands back a reference to it. That is how JavaScript finds it.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "dom-tree-and-html-source-mutation",
+          "say": "JavaScript changes the tree at runtime. Here, the text content of the status node updates without reloading the page.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "DOM tree",
+        "document object model",
+        "HTML source and DOM",
+        "textContent",
+        "classList"
+      ]
+    },
+    {
+      "id": "git-three-zones",
+      "legacy_id": "d-13",
+      "name": "Git three zones",
+      "courses": [
+        "CL01",
+        "CL06"
+      ],
+      "lessons": [
+        "L018",
+        "L112"
+      ],
+      "subjects": [
+        "git",
+        "working tree",
+        "staging",
+        "repository",
+        "add",
+        "commit",
+        "reset"
+      ],
+      "family": "git_workflow",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-git-three-zones",
+      "template_file": "templates/git-three-zones.html",
+      "style_file": "styles/git-three-zones.css",
+      "slots": {
+        "file_1": {
+          "type": "text",
+          "default": "index.html"
+        },
+        "file_2": {
+          "type": "text",
+          "default": "style.css"
+        },
+        "commit_msg": {
+          "type": "text",
+          "default": "Build initial portfolio structure"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "git-three-zones-zones",
+          "say": "Git tracks files through three zones. You start in the working tree, your files as they exist on disk.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "git-three-zones-add",
+          "say": "git add moves selected changes to the staging area. Only staged changes go into the next commit.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "git-three-zones-commit",
+          "say": "git commit takes a snapshot of the staging area and saves it permanently in the repository.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "git-three-zones-status",
+          "say": "git status shows you which zone each changed file is in. Always check it before committing.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "git-three-zones-return",
+          "say": "If you stage a file by mistake, git reset brings it back to the working tree. The commit is never changed.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "Git three zones",
+        "Git working tree",
+        "Git staging area",
+        "staging",
+        "git status",
+        "working tree",
+        "changes in the working tree"
+      ]
+    },
+    {
+      "id": "live-code-to-live-render",
+      "legacy_id": "d-19",
+      "name": "Live code to live render",
+      "courses": [
+        "CL01"
+      ],
+      "lessons": [
+        "L002",
+        "L003",
+        "L004",
+        "L005",
+        "L006",
+        "L007",
+        "L008",
+        "L009",
+        "L011",
+        "L012",
+        "L013",
+        "L014",
+        "L015",
+        "L016",
+        "L017"
+      ],
+      "subjects": [
+        "html",
+        "css",
+        "javascript",
+        "editor",
+        "browser",
+        "live",
+        "render",
+        "vscode"
+      ],
+      "family": "html_structure",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-live-code-to-live-render",
+      "template_file": "templates/live-code-to-live-render.html",
+      "style_file": "styles/live-code-to-live-render.css",
+      "slots": {
+        "filename": {
+          "type": "text",
+          "default": "index.html"
+        },
+        "code_lines": {
+          "type": "lines",
+          "default": [
+            "<!DOCTYPE html>",
+            "<html>",
+            "  <head>",
+            "    <title>My Page</title>",
+            "  </head>",
+            "  <body>",
+            "    <h1>Hello World!</h1>",
+            "  </body>",
+            "</html>"
+          ]
+        },
+        "render_title": {
+          "type": "text",
+          "default": "My Page"
+        },
+        "render_h1": {
+          "type": "text",
+          "default": "Hello World!"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "live-code-to-live-render-editor",
+          "say": "Open VS Code and create a new file. The editor is blank, ready for your first HTML.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "live-code-to-live-render-line-1",
+          "say": "The DOCTYPE declaration tells the browser this is an HTML5 document. Every HTML file starts with this exact line.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "live-code-to-live-render-line-2",
+          "say": "The html element wraps everything. It is the root of the document.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "live-code-to-live-render-head-block",
+          "say": "The head section holds metadata, such as the title that appears in the browser tab.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "live-code-to-live-render-title-effect",
+          "say": "Watch the browser tab. It already shows the title text, even though no visible content exists yet.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "live-code-to-live-render-body-block",
+          "say": "The body section is where visible content goes.",
+          "pause": false
+        },
+        {
+          "i": 6,
+          "el": "live-code-to-live-render-h1-line",
+          "say": "The h1 heading appears in the browser immediately.",
+          "pause": false
+        },
+        {
+          "i": 7,
+          "el": "live-code-to-live-render-save-flash",
+          "say": "Save the file. The browser flashes and refreshes. Everything visible comes from the body section.",
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "variable-box-farm",
+      "legacy_id": "d-15",
+      "name": "Variable box farm",
+      "courses": [
+        "CL02",
+        "CL03"
+      ],
+      "lessons": [
+        "L021",
+        "L042"
+      ],
+      "subjects": [
+        "variable",
+        "const",
+        "let",
+        "type",
+        "number",
+        "string",
+        "boolean",
+        "declare"
+      ],
+      "family": "javascript_values",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-variable-box-farm",
+      "template_file": "templates/variable-box-farm.html",
+      "style_file": "styles/variable-box-farm.css",
+      "slots": {
+        "var_1_name": {
+          "type": "text",
+          "default": "age"
+        },
+        "var_1_val": {
+          "type": "text",
+          "default": "25"
+        },
+        "var_1_type": {
+          "type": "text",
+          "default": "number"
+        },
+        "var_2_name": {
+          "type": "text",
+          "default": "name"
+        },
+        "var_2_val": {
+          "type": "text",
+          "default": "Alex"
+        },
+        "var_3_name": {
+          "type": "text",
+          "default": "isActive"
+        },
+        "var_3_val": {
+          "type": "text",
+          "default": "true"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "variable-box-farm-box-num",
+          "say": "A variable is a named container for a value. Here, age holds the number 25.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "variable-box-farm-box-str",
+          "say": "This variable holds a string: text wrapped in quotes.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "variable-box-farm-box-bool",
+          "say": "A boolean holds only two values: true or false.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "variable-box-farm-const",
+          "say": "const means the variable cannot be reassigned. The box is locked. Use it for values that should never change.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "variable-box-farm-let",
+          "say": "let allows reassignment. The age variable can flip from 25 to 26. The label stays, only the contents change.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "variable-box-farm-flip",
+          "say": "Watch: the value inside the let variable updates. The variable name stays the same.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "variables",
+        "let and const",
+        "primitive types",
+        "type coercion",
+        "variable assignment"
+      ]
+    },
+    {
+      "id": "decision-fork-if-else-flowchart",
+      "legacy_id": "d-16",
+      "name": "Decision fork",
+      "courses": [
+        "CL02",
+        "CL03"
+      ],
+      "lessons": [
+        "L022",
+        "L043",
+        "L051"
+      ],
+      "subjects": [
+        "if",
+        "else",
+        "condition",
+        "branch",
+        "decision",
+        "truthiness",
+        "boolean"
+      ],
+      "family": "control_flow",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-decision-fork-if-else-flowchart",
+      "template_file": "templates/decision-fork-if-else-flowchart.html",
+      "style_file": "styles/decision-fork-if-else-flowchart.css",
+      "slots": {
+        "condition": {
+          "type": "text",
+          "default": "age >= 18"
+        },
+        "yes_action": {
+          "type": "text",
+          "default": "grantAccess()"
+        },
+        "no_action": {
+          "type": "text",
+          "default": "denyAccess()"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "decision-fork-if-else-flowchart-diamond",
+          "say": "The if statement evaluates one condition, a question that is either true or false.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "decision-fork-if-else-flowchart-yes",
+          "say": "When the condition is true, the YES path runs. Only this block executes.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "decision-fork-if-else-flowchart-no",
+          "say": "When the condition is false, the NO path runs instead. The two paths are mutually exclusive.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "decision-fork-if-else-flowchart-rejoin",
+          "say": "Both paths rejoin. Code after the if-else block runs regardless of which path was taken.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "decision-fork-if-else-flowchart-truthy",
+          "say": "JavaScript evaluates conditions using truthiness. Zero, empty string, null, undefined and NaN are all falsy. Almost everything else is truthy.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "if/else",
+        "if else",
+        "condition branch",
+        "truthy and falsy",
+        "decision fork"
+      ]
+    },
+    {
+      "id": "loop-execution-cycle-with-exit",
+      "legacy_id": "d-17",
+      "name": "Loop execution cycle with exit",
+      "courses": [
+        "CL02",
+        "CL03"
+      ],
+      "lessons": [
+        "L023",
+        "L043"
+      ],
+      "subjects": [
+        "loop",
+        "for",
+        "while",
+        "iteration",
+        "counter",
+        "exit",
+        "body"
+      ],
+      "family": "control_flow",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-loop-execution-cycle-with-exit",
+      "template_file": "templates/loop-execution-cycle-with-exit.html",
+      "style_file": "styles/loop-execution-cycle-with-exit.css",
+      "slots": {
+        "init": {
+          "type": "text",
+          "default": "let i = 0"
+        },
+        "condition": {
+          "type": "text",
+          "default": "i < 3"
+        },
+        "update": {
+          "type": "text",
+          "default": "i++"
+        },
+        "body": {
+          "type": "text",
+          "default": "console.log(i)"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "loop-execution-cycle-with-exit-init",
+          "say": "Initialise once: set the counter variable before the loop starts.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "loop-execution-cycle-with-exit-test",
+          "say": "Test before every pass. If the condition is false, the loop exits immediately.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "loop-execution-cycle-with-exit-body",
+          "say": "The body runs. This is the work the loop repeats.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "loop-execution-cycle-with-exit-update",
+          "say": "Update the counter. Without this, the condition never becomes false and the loop runs forever.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "loop-execution-cycle-with-exit-exit",
+          "say": "When the test returns false, execution leaves the loop. Here, that happens when i reaches 3.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "loop-execution-cycle-with-exit-counter",
+          "say": "The counter animates through its values: zero, one, two, then exits at three.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "for loop",
+        "while loop",
+        "loop iteration",
+        "iteration counter",
+        "loop control"
+      ]
+    },
+    {
+      "id": "function-machine",
+      "legacy_id": "d-18",
+      "name": "Function machine",
+      "courses": [
+        "CL02",
+        "CL03"
+      ],
+      "lessons": [
+        "L024",
+        "L044",
+        "L052"
+      ],
+      "subjects": [
+        "function",
+        "parameter",
+        "return",
+        "call",
+        "argument",
+        "reusable"
+      ],
+      "family": "functions",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-function-machine",
+      "template_file": "templates/function-machine.html",
+      "style_file": "styles/function-machine.css",
+      "slots": {
+        "fn_name": {
+          "type": "text",
+          "default": "add"
+        },
+        "params": {
+          "type": "text",
+          "default": "a, b"
+        },
+        "process": {
+          "type": "text",
+          "default": "a + b"
+        },
+        "input_a": {
+          "type": "text",
+          "default": "a = 3"
+        },
+        "input_b": {
+          "type": "text",
+          "default": "b = 4"
+        },
+        "output_1": {
+          "type": "text",
+          "default": "7"
+        },
+        "call_2": {
+          "type": "text",
+          "default": "add(10, 5)"
+        },
+        "output_2": {
+          "type": "text",
+          "default": "15"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "function-machine-inputs",
+          "say": "A function receives inputs called parameters. Here, a and b are the two inputs.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "function-machine-machine",
+          "say": "The function body defines the process, what happens to the inputs. Here it adds them together.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "function-machine-output",
+          "say": "The function returns the result. Every call with these inputs produces this same output.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "function-machine-reuse",
+          "say": "Change the inputs and the same machine gives a different result. That is the power of a reusable function.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "function-machine-return-hint",
+          "say": "Without a return statement, the function produces undefined. Always be explicit about what the function gives back.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "function parameters and return",
+        "function call",
+        "function machine",
+        "function declaration"
+      ]
+    },
+    {
+      "id": "promise-traffic-light-and-async-await",
+      "legacy_id": "d-23",
+      "name": "Promise traffic light and async/await",
+      "courses": [
+        "CL02"
+      ],
+      "lessons": [
+        "L035",
+        "L036"
+      ],
+      "subjects": [
+        "promise",
+        "async",
+        "await",
+        "pending",
+        "fulfilled",
+        "rejected",
+        "fetch"
+      ],
+      "family": "javascript_async",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-promise-traffic-light-and-async-await",
+      "template_file": "templates/promise-traffic-light-and-async-await.html",
+      "style_file": "styles/promise-traffic-light-and-async-await.css",
+      "slots": {
+        "url": {
+          "type": "text",
+          "default": "https://api.example.com/data"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "promise-traffic-light-and-async-await-pending",
+          "say": "A Promise starts in the pending state. The request is in-flight. Your code continues running.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "promise-traffic-light-and-async-await-fulfilled",
+          "say": "When the server responds successfully, the Promise is fulfilled. The .then() handler runs with the data.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "promise-traffic-light-and-async-await-rejected",
+          "say": "If the request fails, the Promise is rejected. The .catch() handler runs with the error.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "promise-traffic-light-and-async-await-await",
+          "say": "async and await are syntax for the same three states. await pauses only the current function, not the whole application.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "promise-traffic-light-and-async-await-pause-note",
+          "say": "The paused function resumes when the Promise settles. Any parallel code keeps running during the pause.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "promises",
+        "async/await",
+        "promise states",
+        "pending fulfilled rejected"
+      ]
+    },
+    {
+      "id": "class-blueprint-to-instances",
+      "legacy_id": "d-24",
+      "name": "Class blueprint to instances",
+      "courses": [
+        "CL03",
+        "CL05",
+        "CL06"
+      ],
+      "lessons": [
+        "L052",
+        "L082",
+        "L107"
+      ],
+      "subjects": [
+        "class",
+        "instance",
+        "object",
+        "blueprint",
+        "init",
+        "self",
+        "method",
+        "oop"
+      ],
+      "family": "object_oriented_programming",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-class-blueprint-to-instances",
+      "template_file": "templates/class-blueprint-to-instances.html",
+      "style_file": "styles/class-blueprint-to-instances.css",
+      "slots": {
+        "class_name": {
+          "type": "text",
+          "default": "Course"
+        },
+        "field_1": {
+          "type": "text",
+          "default": "title: str"
+        },
+        "field_2": {
+          "type": "text",
+          "default": "completed: bool = False"
+        },
+        "method": {
+          "type": "text",
+          "default": "complete(self)"
+        },
+        "inst_1_title": {
+          "type": "text",
+          "default": "HTML Basics"
+        },
+        "inst_1_done": {
+          "type": "text",
+          "default": "✗"
+        },
+        "inst_2_title": {
+          "type": "text",
+          "default": "CSS Layout"
+        },
+        "inst_2_done": {
+          "type": "text",
+          "default": "✓"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "class-blueprint-to-instances-blueprint",
+          "say": "A class is a blueprint, it defines the structure and behaviour every object of this type will have.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "class-blueprint-to-instances-fields",
+          "say": "The __init__ method sets the initial attributes. Every instance gets its own copy of these values.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "class-blueprint-to-instances-method",
+          "say": "Methods are functions defined on the class. They operate on each instance through the self parameter.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "class-blueprint-to-instances-inst1",
+          "say": "Calling Course with arguments creates the first instance, a specific course object with its own data.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "class-blueprint-to-instances-inst2",
+          "say": "Calling Course again creates a second, completely independent instance. Same blueprint, different data.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "class-blueprint-to-instances-self-note",
+          "say": "self is the instance the method is currently working on. When you call course.complete(), self is that specific course object.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "class blueprint",
+        "class instances",
+        "classes and instances"
+      ]
+    },
+    {
+      "id": "python-notebook-cell-to-output",
+      "legacy_id": "d-39",
+      "name": "Python notebook cell to output",
+      "courses": [
+        "CL03"
+      ],
+      "lessons": [
+        "L041",
+        "L042",
+        "L043",
+        "L044",
+        "L045",
+        "L046",
+        "L047",
+        "L048",
+        "L049",
+        "L050",
+        "L051",
+        "L052",
+        "L053",
+        "L054",
+        "L055",
+        "L056",
+        "L057",
+        "L058",
+        "L059",
+        "L060"
+      ],
+      "subjects": [
+        "python",
+        "notebook",
+        "jupyter",
+        "cell",
+        "output",
+        "venv",
+        "repl",
+        "pip"
+      ],
+      "family": "python_runtime",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-python-notebook-cell-to-output",
+      "template_file": "templates/python-notebook-cell-to-output.html",
+      "style_file": "styles/python-notebook-cell-to-output.css",
+      "slots": {
+        "code_1": {
+          "type": "text",
+          "default": "print('Hello, CodeLaunch!')"
+        },
+        "out_1": {
+          "type": "text",
+          "default": "Hello, CodeLaunch!"
+        },
+        "code_2": {
+          "type": "text",
+          "default": "2 + 3 * 4"
+        },
+        "out_2": {
+          "type": "text",
+          "default": "14"
+        },
+        "code_3": {
+          "type": "text",
+          "default": "type([1,2,3])"
+        },
+        "out_3": {
+          "type": "text",
+          "default": "<class 'list'>"
+        },
+        "venv_prompt": {
+          "type": "text",
+          "default": "(.venv)"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "python-notebook-cell-to-output-venv",
+          "say": "The (.venv) prefix in the terminal prompt confirms the virtual environment is active. Packages you install go here, not into the system Python.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "python-notebook-cell-to-output-cell1",
+          "say": "Each notebook cell is an independent unit. You type code and run it. The output appears directly below.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "python-notebook-cell-to-output-cell2",
+          "say": "An expression without print() shows its value as the cell output, no print needed.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "python-notebook-cell-to-output-cell3",
+          "say": "Python's type() function reveals what kind of object you're looking at. This is how you investigate unfamiliar data.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "Python REPL",
+        "notebook cell output",
+        "Python code and output"
+      ]
+    },
+    {
+      "id": "string-slice-ruler",
+      "legacy_id": "d-40",
+      "name": "String slice ruler",
+      "courses": [
+        "CL03"
+      ],
+      "lessons": [
+        "L048"
+      ],
+      "subjects": [
+        "string",
+        "slice",
+        "index",
+        "python",
+        "ruler",
+        "substring",
+        "negative index"
+      ],
+      "family": "python_runtime",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-string-slice-ruler",
+      "template_file": "templates/string-slice-ruler.html",
+      "style_file": "styles/string-slice-ruler.css",
+      "slots": {
+        "text": {
+          "type": "text",
+          "default": "CodeLaunch"
+        },
+        "slice_start": {
+          "type": "text",
+          "default": "2"
+        },
+        "slice_end": {
+          "type": "text",
+          "default": "7"
+        },
+        "slice_result": {
+          "type": "text",
+          "default": "deLau"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "string-slice-ruler-string",
+          "say": "Every character in a Python string has an index. Counting starts at zero from the left.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "string-slice-ruler-ruler-neg",
+          "say": "Negative indices count from the right: minus-one is the last character, minus-two is second-to-last.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "string-slice-ruler-window",
+          "say": "A slice selects a range. Square bracket two colon seven means: start at index 2, stop before index 7.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "string-slice-ruler-result",
+          "say": "The result is the five characters between those positions.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "string slicing",
+        "string slice",
+        "negative string index"
+      ]
+    },
+    {
+      "id": "try-except-and-finally-dual-path",
+      "legacy_id": "d-41",
+      "name": "Try, except and finally dual path",
+      "courses": [
+        "CL03",
+        "CL02"
+      ],
+      "lessons": [
+        "L051",
+        "L035"
+      ],
+      "subjects": [
+        "try",
+        "except",
+        "finally",
+        "exception",
+        "error",
+        "python",
+        "path"
+      ],
+      "family": "python_runtime",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-try-except-and-finally-dual-path",
+      "template_file": "templates/try-except-and-finally-dual-path.html",
+      "style_file": "styles/try-except-and-finally-dual-path.css",
+      "slots": {
+        "risky_code": {
+          "type": "text",
+          "default": "result = 10 / number"
+        },
+        "except_type": {
+          "type": "text",
+          "default": "ZeroDivisionError"
+        },
+        "except_action": {
+          "type": "text",
+          "default": "print('Cannot divide by zero')"
+        },
+        "finally_action": {
+          "type": "text",
+          "default": "print('Done')"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "try-except-and-finally-dual-path-try",
+          "say": "The try block runs the risky code. If no exception is raised, the success path continues to completion.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "try-except-and-finally-dual-path-path-ok",
+          "say": "Success path, green. All try lines ran without error. Finally runs at the end.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "try-except-and-finally-dual-path-except",
+          "say": "If any line in try raises an exception, Python immediately jumps to except. The remaining try lines do not run.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "try-except-and-finally-dual-path-path-err",
+          "say": "Error path, red. The except block handles the failure.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "try-except-and-finally-dual-path-finally",
+          "say": "Finally always runs, after the success path and after the error path. Use it for cleanup: close files, release connections.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "try/except",
+        "try except finally",
+        "Python exception handling"
+      ]
+    },
+    {
+      "id": "sql-query-to-result-grid",
+      "legacy_id": "d-25",
+      "name": "SQL query to result grid",
+      "courses": [
+        "CL04"
+      ],
+      "lessons": [
+        "L064",
+        "L065",
+        "L066",
+        "L067",
+        "L068"
+      ],
+      "subjects": [
+        "sql",
+        "select",
+        "from",
+        "where",
+        "order by",
+        "query",
+        "result",
+        "grid",
+        "database"
+      ],
+      "family": "sql_data",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-sql-query-to-result-grid",
+      "template_file": "templates/sql-query-to-result-grid.html",
+      "style_file": "styles/sql-query-to-result-grid.css",
+      "slots": {
+        "query": {
+          "type": "lines",
+          "default": [
+            "SELECT name, email",
+            "FROM users",
+            "WHERE age > 18",
+            "ORDER BY name ASC;"
+          ]
+        },
+        "col_1": {
+          "type": "text",
+          "default": "name"
+        },
+        "col_2": {
+          "type": "text",
+          "default": "email"
+        },
+        "row_count": {
+          "type": "text",
+          "default": "5 rows · 0.012s"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "The query editor holds the SQL. Each clause has a specific job: SELECT, FROM, WHERE, and ORDER BY.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "SELECT names the columns you want. FROM names the table. WHERE filters rows. ORDER BY sorts the result.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "Press run. The database executes the query and returns only the rows that match every clause.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "The result grid shows the returned data, with column headers, matching rows, and a timing footer.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "",
+          "say": "NULL appears when a column has no value for that row. It is not zero or empty string, it means the value is unknown.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "SQL query result",
+        "SQL result grid",
+        "SELECT query result",
+        "query result table"
+      ]
+    },
+    {
+      "id": "erd-with-crow-s-foot",
+      "legacy_id": "d-32",
+      "name": "ERD with crow's foot",
+      "courses": [
+        "CL04"
+      ],
+      "lessons": [
+        "L063",
+        "L075",
+        "L064",
+        "L065"
+      ],
+      "subjects": [
+        "erd",
+        "entity",
+        "relationship",
+        "foreign key",
+        "primary key",
+        "table",
+        "sql",
+        "database"
+      ],
+      "family": "sql_data",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-erd-with-crow-s-foot",
+      "template_file": "templates/erd-with-crow-s-foot.html",
+      "style_file": "styles/erd-with-crow-s-foot.css",
+      "slots": {
+        "table_1": {
+          "type": "text",
+          "default": "user"
+        },
+        "pk_1": {
+          "type": "text",
+          "default": "id"
+        },
+        "col_1a": {
+          "type": "text",
+          "default": "name TEXT"
+        },
+        "col_1b": {
+          "type": "text",
+          "default": "email TEXT"
+        },
+        "table_2": {
+          "type": "text",
+          "default": "project"
+        },
+        "pk_2": {
+          "type": "text",
+          "default": "id"
+        },
+        "fk_col": {
+          "type": "text",
+          "default": "owner_id"
+        },
+        "col_2a": {
+          "type": "text",
+          "default": "title TEXT"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Each table in a relational database maps to one real-world entity. Here, the user table holds one row per user.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "The project table holds one row per project. Every project belongs to exactly one user.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "The foreign key, owner_id, creates the relationship. It stores the user's id inside each project row.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "The crow's-foot at the project end means 'many'. One user can own many projects. This is a one-to-many relationship.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "",
+          "say": "Primary key uniquely identifies a row. Foreign key references a primary key in another table. These two constraints maintain data integrity.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "entity relationship diagram",
+        "ERD",
+        "primary and foreign keys",
+        "database relationships"
+      ]
+    },
+    {
+      "id": "sql-clause-anatomy",
+      "legacy_id": "d-59",
+      "name": "SQL clause anatomy",
+      "courses": [
+        "CL04"
+      ],
+      "lessons": [
+        "L064"
+      ],
+      "subjects": [
+        "sql",
+        "select",
+        "from",
+        "where",
+        "order by",
+        "clause",
+        "colour",
+        "syntax"
+      ],
+      "family": "sql_data",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-sql-clause-anatomy",
+      "template_file": "templates/sql-clause-anatomy.html",
+      "style_file": "styles/sql-clause-anatomy.css",
+      "slots": {
+        "query_full": {
+          "type": "lines",
+          "default": [
+            "SELECT name, email",
+            "FROM users",
+            "WHERE age > 18",
+            "ORDER BY name ASC"
+          ]
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "SELECT declares the columns you want returned. Only these appear in the result.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "FROM names the table you are reading from.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "WHERE is the filter, only rows where this condition is true survive.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "ORDER BY sorts the survivors. ASC is smallest first; DESC is largest first.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "",
+          "say": "Watch: WHERE removes rows that do not match.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "",
+          "say": "ORDER BY then reorders the remaining rows.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "SQL clause anatomy",
+        "SELECT FROM WHERE",
+        "SQL query clauses"
+      ]
+    },
+    {
+      "id": "three-tier-architecture-stack",
+      "legacy_id": "d-60",
+      "name": "Three-tier architecture stack",
+      "courses": [
+        "CL04",
+        "CL05",
+        "CL06"
+      ],
+      "lessons": [
+        "L061",
+        "L095",
+        "L101"
+      ],
+      "subjects": [
+        "architecture",
+        "browser",
+        "api",
+        "database",
+        "tier",
+        "http",
+        "json",
+        "sql",
+        "fastapi"
+      ],
+      "family": "architecture",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-three-tier-architecture-stack",
+      "template_file": "templates/three-tier-architecture-stack.html",
+      "style_file": "styles/three-tier-architecture-stack.css",
+      "slots": {
+        "frontend": {
+          "type": "text",
+          "default": "React (Browser)"
+        },
+        "backend": {
+          "type": "text",
+          "default": "FastAPI (Python)"
+        },
+        "database": {
+          "type": "text",
+          "default": "PostgreSQL"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "The frontend runs in the user's browser. It sends requests and renders responses, but it cannot access the database directly.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "HTTP and JSON connect the frontend to the backend. The browser sends a request; the API returns JSON.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "The backend API processes the request, applies business logic, and queries the database.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "SQL connects the backend to the database. The backend sends queries; the database returns rows.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "",
+          "say": "The database stores data persistently. Only the backend can reach it, the browser never touches the database directly.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "three-tier architecture",
+        "browser API database architecture",
+        "client API database layers"
+      ]
+    },
+    {
+      "id": "react-partial-re-render",
+      "legacy_id": "d-27",
+      "name": "React partial re-render",
+      "courses": [
+        "CL05"
+      ],
+      "lessons": [
+        "L082",
+        "L083",
+        "L084",
+        "L086",
+        "L097",
+        "L098"
+      ],
+      "subjects": [
+        "react",
+        "re-render",
+        "state",
+        "setstate",
+        "virtual dom",
+        "diff",
+        "component"
+      ],
+      "family": "fullstack_rendering",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-react-partial-re-render",
+      "template_file": "templates/react-partial-re-render.html",
+      "style_file": "styles/react-partial-re-render.css",
+      "slots": {
+        "counter_label": {
+          "type": "text",
+          "default": "Completed"
+        },
+        "initial_count": {
+          "type": "text",
+          "default": "0"
+        },
+        "updated_count": {
+          "type": "text",
+          "default": "1"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "The App component renders a Header, a Counter card, and two ProjectCard components.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "Click the plus button. This triggers setCount, which updates state.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "React re-renders the Counter component. The whole component function runs again.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "React diffs the new output against the previous. Only the number has changed, everything else is identical.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "",
+          "say": "React patches only the changed DOM node. The Header and ProjectCards are untouched, no visual flash, no work.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "React state update",
+        "React re-render",
+        "partial component render",
+        "setState update"
+      ]
+    },
+    {
+      "id": "component-tree-and-rendered-ui",
+      "legacy_id": "d-37",
+      "name": "Component tree and rendered UI",
+      "courses": [
+        "CL05"
+      ],
+      "lessons": [
+        "L082",
+        "L083",
+        "L088"
+      ],
+      "subjects": [
+        "component",
+        "tree",
+        "react",
+        "render",
+        "jsx",
+        "hierarchy",
+        "props"
+      ],
+      "family": "fullstack_rendering",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-component-tree-and-rendered-ui",
+      "template_file": "templates/component-tree-and-rendered-ui.html",
+      "style_file": "styles/component-tree-and-rendered-ui.css",
+      "slots": {
+        "app_name": {
+          "type": "text",
+          "default": "App"
+        },
+        "child_1": {
+          "type": "text",
+          "default": "Header"
+        },
+        "child_2": {
+          "type": "text",
+          "default": "ProjectList"
+        },
+        "grandchild": {
+          "type": "text",
+          "default": "ProjectCard"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Every React application is a tree of components. App is the root, it renders all other components.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "The rendered UI on the right mirrors the tree on the left. Each node corresponds to a visible region.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "The colour-matching connects tree nodes to their rendered output. This mapping is what React DevTools displays.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "component tree",
+        "React component hierarchy",
+        "props and children"
+      ]
+    },
+    {
+      "id": "next-js-server-and-client-boundary",
+      "legacy_id": "d-44",
+      "name": "Next.js server and client boundary",
+      "courses": [
+        "CL05"
+      ],
+      "lessons": [
+        "L091",
+        "L092"
+      ],
+      "subjects": [
+        "nextjs",
+        "server component",
+        "client component",
+        "use client",
+        "boundary",
+        "react"
+      ],
+      "family": "fullstack_rendering",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-next-js-server-and-client-boundary",
+      "template_file": "templates/next-js-server-and-client-boundary.html",
+      "style_file": "styles/next-js-server-and-client-boundary.css",
+      "slots": {
+        "server_comp": {
+          "type": "text",
+          "default": "DataTable"
+        },
+        "client_comp": {
+          "type": "text",
+          "default": "SearchInput"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Server components run on the server. They can access databases, read secrets, and fetch data, but they cannot use browser APIs, state, or event handlers.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "Client components run in the browser. They can use useState, useEffect, and event handlers, but they cannot access the database or server-only secrets.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "The boundary is explicit. The 'use client' directive at the top of a file marks everything below it as a client component.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "By default, every component is a server component. Only add 'use client' when you need browser-specific behaviour.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "Next.js server and client components",
+        "server/client component boundary",
+        "use client boundary"
+      ]
+    },
+    {
+      "id": "useeffect-lifecycle-timeline",
+      "legacy_id": "d-63",
+      "name": "useEffect lifecycle timeline",
+      "courses": [
+        "CL05"
+      ],
+      "lessons": [
+        "L086"
+      ],
+      "subjects": [
+        "useeffect",
+        "lifecycle",
+        "mount",
+        "unmount",
+        "cleanup",
+        "dependency",
+        "react"
+      ],
+      "family": "fullstack_rendering",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-useeffect-lifecycle-timeline",
+      "template_file": "templates/useeffect-lifecycle-timeline.html",
+      "style_file": "styles/useeffect-lifecycle-timeline.css",
+      "slots": {
+        "dep": {
+          "type": "text",
+          "default": "[userId]"
+        },
+        "effect_code": {
+          "type": "text",
+          "default": "loadProfile(userId)"
+        },
+        "cleanup_code": {
+          "type": "text",
+          "default": "controller.abort()"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "On mount, React runs the effect once after the first render.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "The effect runs. Here, it loads the user profile.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "When the dependency changes, React first runs the cleanup from the previous effect.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "Cleanup cancels the previous operation, here, aborting the in-flight request.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "",
+          "say": "Then React runs the effect again with the new dependency value.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "",
+          "say": "On unmount, React runs cleanup one final time. This prevents memory leaks.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "useEffect lifecycle",
+        "effect cleanup",
+        "React effect dependencies"
+      ]
+    },
+    {
+      "id": "owasp-radial-threat-map",
+      "legacy_id": "d-45",
+      "name": "OWASP radial threat map",
+      "courses": [
+        "CL06",
+        "CL04"
+      ],
+      "lessons": [
+        "L113",
+        "L074",
+        "L079"
+      ],
+      "subjects": [
+        "owasp",
+        "security",
+        "injection",
+        "xss",
+        "csrf",
+        "authentication",
+        "access control",
+        "threat"
+      ],
+      "family": "auth_security",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-owasp-radial-threat-map",
+      "template_file": "templates/owasp-radial-threat-map.html",
+      "style_file": "styles/owasp-radial-threat-map.css",
+      "slots": {},
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Every web application has a surface an attacker might target. This map shows the most common categories.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "Injection: untrusted input interpreted as commands or queries. Parameterised queries and input validation stop it.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "Broken authentication: weak or missing identity controls. Hashing, rate limiting and secure sessions protect you.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "Cross-site scripting: untrusted script running in a user's browser. Output encoding and a Content Security Policy stop it.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "",
+          "say": "Broken access control: signed-in users reaching things they should not. Check permissions on the server for every request.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "",
+          "say": "Security misconfiguration: default passwords, debug mode in production, exposed stack traces. Review configuration for each environment.",
+          "pause": false
+        },
+        {
+          "i": 6,
+          "el": "",
+          "say": "CSRF: a forged request sent inside a user's signed-in session. CSRF tokens and SameSite cookies stop it.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "OWASP threat map",
+        "cross-site scripting",
+        "CSRF threat",
+        "web security threats"
+      ]
+    },
+    {
+      "id": "ci-cd-pipeline-with-failure-halt",
+      "legacy_id": "d-46",
+      "name": "CI/CD pipeline with failure halt",
+      "courses": [
+        "CL06"
+      ],
+      "lessons": [
+        "L117",
+        "L118"
+      ],
+      "subjects": [
+        "cicd",
+        "pipeline",
+        "tests",
+        "lint",
+        "build",
+        "staging",
+        "deploy",
+        "halt",
+        "stage"
+      ],
+      "family": "delivery_pipeline",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-ci-cd-pipeline-with-failure-halt",
+      "template_file": "templates/ci-cd-pipeline-with-failure-halt.html",
+      "style_file": "styles/ci-cd-pipeline-with-failure-halt.css",
+      "slots": {
+        "stage_1": {
+          "type": "text",
+          "default": "Tests"
+        },
+        "stage_2": {
+          "type": "text",
+          "default": "Lint"
+        },
+        "stage_3": {
+          "type": "text",
+          "default": "Build"
+        },
+        "stage_4": {
+          "type": "text",
+          "default": "Staging"
+        },
+        "stage_5": {
+          "type": "text",
+          "default": "Prod 🚀"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "A CI/CD pipeline runs every time code is pushed. Each stage must pass before the next one begins.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "A push triggers the pipeline. The first stage, the tests, starts automatically.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "Here is an earlier run. Every stage passed, so each one turned green and the pipeline moved on.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "In this run the tests fail. The pipeline halts, later stages are blocked, and the developer is notified.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "",
+          "say": "Only when every stage passes does the code reach production. This is the safety net that stops broken code shipping.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "CI/CD pipeline",
+        "continuous integration pipeline",
+        "quality gate pipeline"
+      ]
+    },
+    {
+      "id": "container-versus-vm-layers",
+      "legacy_id": "d-47",
+      "name": "Container versus VM layers",
+      "courses": [
+        "CL06"
+      ],
+      "lessons": [
+        "L119"
+      ],
+      "subjects": [
+        "container",
+        "vm",
+        "docker",
+        "virtual machine",
+        "hypervisor",
+        "kernel",
+        "layers"
+      ],
+      "family": "containers",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-container-versus-vm-layers",
+      "template_file": "templates/container-versus-vm-layers.html",
+      "style_file": "styles/container-versus-vm-layers.css",
+      "slots": {},
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "A virtual machine packages a full operating system on top of a hypervisor. It is complete but heavy.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "A container shares the host operating system kernel and packages only the app and its dependencies. It is lighter.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "The difference: a VM takes up to a minute to start and costs gigabytes. A container starts in milliseconds and costs megabytes.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "container versus virtual machine",
+        "container and VM layers"
+      ]
+    },
+    {
+      "id": "docker-layer-cache",
+      "legacy_id": "d-48",
+      "name": "Docker layer cache",
+      "courses": [
+        "CL06"
+      ],
+      "lessons": [
+        "L119"
+      ],
+      "subjects": [
+        "docker",
+        "layer",
+        "cache",
+        "dockerfile",
+        "build",
+        "rebuild",
+        "cached"
+      ],
+      "family": "containers",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-docker-layer-cache",
+      "template_file": "templates/docker-layer-cache.html",
+      "style_file": "styles/docker-layer-cache.css",
+      "slots": {
+        "layer_1": {
+          "type": "text",
+          "default": "FROM node:20-alpine"
+        },
+        "layer_2": {
+          "type": "text",
+          "default": "COPY package*.json ./"
+        },
+        "layer_3": {
+          "type": "text",
+          "default": "RUN npm ci"
+        },
+        "layer_4": {
+          "type": "text",
+          "default": "COPY . ."
+        },
+        "layer_5": {
+          "type": "text",
+          "default": "RUN npm run build"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Every Dockerfile line creates a layer, stacked from the top down.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "You change one source file. That affects the COPY . . layer.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "Docker reuses the first three layers from its cache. They do not rebuild.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "Only the changed layer and everything after it rebuild. Put the least-often-changed steps first to keep builds fast.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "Docker layer cache",
+        "Docker build cache",
+        "cached Docker layer"
+      ]
+    },
+    {
+      "id": "observability-three-signals",
+      "legacy_id": "d-49",
+      "name": "Observability: three signals",
+      "courses": [
+        "CL06"
+      ],
+      "lessons": [
+        "L111",
+        "L120"
+      ],
+      "subjects": [
+        "observability",
+        "logs",
+        "metrics",
+        "traces",
+        "monitoring",
+        "alert",
+        "production"
+      ],
+      "family": "performance_operations",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-observability-three-signals",
+      "template_file": "templates/observability-three-signals.html",
+      "style_file": "styles/observability-three-signals.css",
+      "slots": {
+        "log_message": {
+          "type": "text",
+          "default": "Slow query: orders lookup took 1620ms"
+        },
+        "metric_name": {
+          "type": "text",
+          "default": "http_request_duration_p95"
+        },
+        "trace_name": {
+          "type": "text",
+          "default": "POST /api/orders"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Metrics tell you that something is wrong. This line is steady, then climbs past the threshold.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "The spike fires an alert. Now you know when, but not why.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "Logs explain what happened. The error line carries a trace id you can follow.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "Traces show where the time went. One database query takes almost the whole request.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "observability signals",
+        "logs metrics and traces",
+        "production monitoring"
+      ]
+    },
+    {
+      "id": "full-stack-architecture-template",
+      "legacy_id": "d-50",
+      "name": "Full-stack architecture template",
+      "courses": [
+        "CL06",
+        "CAP"
+      ],
+      "lessons": [
+        "L101",
+        "L126",
+        "L127",
+        "L128",
+        "L129",
+        "L130"
+      ],
+      "subjects": [
+        "fullstack",
+        "architecture",
+        "react",
+        "fastapi",
+        "postgresql",
+        "jwt",
+        "api",
+        "capstone"
+      ],
+      "family": "architecture",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-full-stack-architecture-template",
+      "template_file": "templates/full-stack-architecture-template.html",
+      "style_file": "styles/full-stack-architecture-template.css",
+      "slots": {
+        "frontend": {
+          "type": "text",
+          "default": "React / Next.js"
+        },
+        "api": {
+          "type": "text",
+          "default": "FastAPI (Python)"
+        },
+        "db": {
+          "type": "text",
+          "default": "PostgreSQL"
+        },
+        "auth": {
+          "type": "text",
+          "default": "JWT Auth"
+        },
+        "ext_api": {
+          "type": "text",
+          "default": "External API"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Every full-stack application has the same basic structure. Your capstone follows this pattern, customised for your domain.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "The frontend lives in the browser. It handles the interface, routing and user interaction.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "The API layer receives requests, applies business logic, and talks to the database and outside services.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "The database keeps your data between sessions and enforces relationships and constraints.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "",
+          "say": "Authentication runs across both layers. The frontend stores and sends the token. The API checks it.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "",
+          "say": "Many apps call external APIs for payments, email, maps or AI. Your API makes those calls.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "full-stack architecture",
+        "full stack architecture diagram",
+        "capstone architecture"
+      ]
+    },
+    {
+      "id": "git-branch-pull-request-and-merge",
+      "legacy_id": "d-52",
+      "name": "Git branch, pull request and merge",
+      "courses": [
+        "CL06",
+        "CL01"
+      ],
+      "lessons": [
+        "L112",
+        "L018"
+      ],
+      "subjects": [
+        "git",
+        "branch",
+        "pull request",
+        "pr",
+        "merge",
+        "review",
+        "feature"
+      ],
+      "family": "git_workflow",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-git-branch-pull-request-and-merge",
+      "template_file": "templates/git-branch-pull-request-and-merge.html",
+      "style_file": "styles/git-branch-pull-request-and-merge.css",
+      "slots": {
+        "branch_name": {
+          "type": "text",
+          "default": "feature/login"
+        },
+        "commit_1": {
+          "type": "text",
+          "default": "a1b2c"
+        },
+        "commit_2": {
+          "type": "text",
+          "default": "d3e4f"
+        },
+        "pr_title": {
+          "type": "text",
+          "default": "Add login endpoint"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Main holds stable, deployable code. Every feature starts as a branch off main.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "The feature branch diverges from main. Commits here do not affect main.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "When the feature is ready, a pull request opens. Teammates review the code and checks run.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "After approval, the branch merges into main. Main now contains the feature, and the branch can be deleted.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "Git branch and pull request",
+        "pull request review",
+        "branch merge workflow"
+      ]
+    },
+    {
+      "id": "docker-build-run-and-port",
+      "legacy_id": "d-29",
+      "name": "Docker build, run and port",
+      "courses": [
+        "CL06",
+        "CAP"
+      ],
+      "lessons": [
+        "L117",
+        "L118",
+        "L119",
+        "L120",
+        "L128"
+      ],
+      "subjects": [
+        "docker",
+        "dockerfile",
+        "build",
+        "run",
+        "port",
+        "container",
+        "image",
+        "layers"
+      ],
+      "family": "containers",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-docker-build-run-and-port",
+      "template_file": "templates/docker-build-run-and-port.html",
+      "style_file": "styles/docker-build-run-and-port.css",
+      "slots": {
+        "dockerfile_lines": {
+          "type": "lines",
+          "default": [
+            "FROM node:20-alpine",
+            "COPY package*.json ./",
+            "RUN npm ci",
+            "COPY . .",
+            "RUN npm run build"
+          ]
+        },
+        "port_host": {
+          "type": "text",
+          "default": "8080"
+        },
+        "port_container": {
+          "type": "text",
+          "default": "80"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "A Dockerfile is a recipe. Each line becomes one layer of the image.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "docker build runs the recipe step by step. Steps that have not changed come from the cache.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "The result is an image, tagged and ready to run.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "",
+          "say": "docker run starts a container from the image. The flag maps a port on your machine to a port inside the container.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "",
+          "say": "Now the browser visits the host port, and the request is forwarded into the container. The page loads.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "Docker build and run",
+        "Dockerfile build",
+        "container port mapping"
+      ]
+    },
+    {
+      "id": "merge-conflict-resolution",
+      "legacy_id": "d-30",
+      "name": "Merge conflict resolution",
+      "courses": [
+        "CL01",
+        "CL06",
+        "CAP"
+      ],
+      "lessons": [
+        "L018",
+        "L112",
+        "L128"
+      ],
+      "subjects": [
+        "git",
+        "merge",
+        "conflict",
+        "branch",
+        "markers",
+        "resolve"
+      ],
+      "family": "git_workflow",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-merge-conflict-resolution",
+      "template_file": "templates/merge-conflict-resolution.html",
+      "style_file": "styles/merge-conflict-resolution.css",
+      "slots": {
+        "your_version": {
+          "type": "text",
+          "default": "const timeout = 3000;"
+        },
+        "their_version": {
+          "type": "text",
+          "default": "const timeout = 5000;"
+        },
+        "resolved_version": {
+          "type": "text",
+          "default": "const timeout = 5000;"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "",
+          "say": "Two branches changed the same line. Git cannot decide which one wins, so the merge stops with a conflict.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "",
+          "say": "Git marks both versions in the file. Between the first marker and the equals line is your version. Between the equals line and the last marker is theirs.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "",
+          "say": "You edit the file to keep what is correct, remove the markers, then add and commit. That creates the merge commit.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "Git merge conflict",
+        "merge conflict resolution",
+        "conflict markers"
+      ]
+    },
+    {
+      "id": "virtual-environment-bubbles",
+      "legacy_id": "d-64",
+      "name": "Virtual environment bubbles",
+      "courses": [
+        "CL03"
+      ],
+      "lessons": [
+        "L041",
+        "L050"
+      ],
+      "subjects": [
+        "venv",
+        "virtualenv",
+        "python",
+        "environment",
+        "bubble",
+        "packages",
+        "isolate"
+      ],
+      "family": "python_runtime",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-virtual-environment-bubbles",
+      "template_file": "templates/virtual-environment-bubbles.html",
+      "style_file": "styles/virtual-environment-bubbles.css",
+      "slots": {
+        "venv": {
+          "type": "text",
+          "default": ".venv"
+        },
+        "venv_name": {
+          "type": "text",
+          "default": ".venv"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "virtual-environment-bubbles-system",
+          "say": "Python is installed once on your machine: the system Python. Without a virtual environment, every project shares the same package folder.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "virtual-environment-bubbles-create1",
+          "say": "python -m venv creates an isolated bubble for your project. Packages installed inside it cannot reach other projects.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "virtual-environment-bubbles-bubble1",
+          "say": "This project now has its own Python environment, with only the packages it needs.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "virtual-environment-bubbles-create2",
+          "say": "A second project creates its own separate bubble. Same machine, completely different package sets.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "virtual-environment-bubbles-bubble2",
+          "say": "Project B can use a different version of the same library. No conflict, because the bubbles never touch.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "virtual-environment-bubbles-activate",
+          "say": "Running the activate script enters the bubble. The environment name in brackets on your prompt confirms you are inside it.",
+          "pause": false
+        },
+        {
+          "i": 6,
+          "el": "virtual-environment-bubbles-freeze",
+          "say": "pip freeze writes the bubble's exact package list to requirements.txt, so anyone can recreate the same bubble anywhere.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "virtual environment isolation",
+        "Python package environments"
+      ]
+    },
+    {
+      "id": "join-venn-circles-with-result",
+      "legacy_id": "d-65",
+      "name": "JOIN Venn circles with result",
+      "courses": [
+        "CL04"
+      ],
+      "lessons": [
+        "L065"
+      ],
+      "subjects": [
+        "join",
+        "inner join",
+        "left join",
+        "sql",
+        "venn",
+        "table",
+        "overlap",
+        "null"
+      ],
+      "family": "sql_data",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-join-venn-circles-with-result",
+      "template_file": "templates/join-venn-circles-with-result.html",
+      "style_file": "styles/join-venn-circles-with-result.css",
+      "slots": {
+        "table_a": {
+          "type": "text",
+          "default": "users table"
+        },
+        "table_b": {
+          "type": "text",
+          "default": "orders table"
+        },
+        "join_condition": {
+          "type": "text",
+          "default": "users.id = orders.user_id"
+        }
+      },
+      "beats": [
+        {
+          "i": 0,
+          "el": "join-venn-circles-with-result-circles",
+          "say": "Two tables drawn as circles. The left circle holds users, the right circle holds orders.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "join-venn-circles-with-result-overlap",
+          "say": "The overlap holds the rows where the join condition matches: users.id equals orders.user_id.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "join-venn-circles-with-result-inner",
+          "say": "INNER JOIN returns only the overlap. Users with no orders, and orders with no user, are left out.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "join-venn-circles-with-result-left",
+          "say": "LEFT JOIN keeps everyone in the left circle, even with no match on the right. The missing values come back as NULL.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "join-venn-circles-with-result-result",
+          "say": "In the result, Kofi appears with NULL because he has no orders. The join kept him from the left table.",
+          "pause": false
+        },
+        {
+          "i": 5,
+          "el": "join-venn-circles-with-result-sql",
+          "say": "The ON clause is the join condition. It tells the database which column in one table matches which column in the other.",
+          "pause": false
+        }
+      ]
+    },
+    {
+      "id": "network-timing-waterfall",
+      "legacy_id": "d-66",
+      "name": "Network timing waterfall",
+      "courses": [
+        "CL01",
+        "CL02",
+        "CL05"
+      ],
+      "lessons": [
+        "L005",
+        "L034",
+        "L090"
+      ],
+      "subjects": [
+        "network",
+        "waterfall",
+        "timing",
+        "dns",
+        "ttfb",
+        "download",
+        "devtools",
+        "performance"
+      ],
+      "family": "browser_network",
+      "roles": [
+        "explain",
+        "worked_example",
+        "guided_practice",
+        "debug"
+      ],
+      "template_id": "design-network-timing-waterfall",
+      "template_file": "templates/network-timing-waterfall.html",
+      "style_file": "styles/network-timing-waterfall.css",
+      "slots": {},
+      "beats": [
+        {
+          "i": 0,
+          "el": "network-timing-waterfall-panel",
+          "say": "Each row in the Network panel is one request. The bar on the right shows when it started and where its time went.",
+          "pause": false
+        },
+        {
+          "i": 1,
+          "el": "network-timing-waterfall-row1",
+          "say": "index.html has a long grey segment. That is waiting for the server's first byte, and it is the most common bottleneck.",
+          "pause": false
+        },
+        {
+          "i": 2,
+          "el": "network-timing-waterfall-row2",
+          "say": "style.css is quick. It reuses the open connection, so the DNS and connect segments are missing.",
+          "pause": false
+        },
+        {
+          "i": 3,
+          "el": "network-timing-waterfall-row3",
+          "say": "photo.jpg returned 404. Its bar stops after the wait segment, because the server sent an error and no file.",
+          "pause": false
+        },
+        {
+          "i": 4,
+          "el": "network-timing-waterfall-legend",
+          "say": "Each colour is a phase. Purple is DNS, blue is connecting, grey is waiting for the server, amber is downloading. Knowing the phase tells you what to fix.",
+          "pause": false
+        }
+      ],
+      "routing_phrases": [
+        "network timing waterfall",
+        "DNS and TTFB timing",
+        "request download timing"
+      ]
+    }
+  ],
+  "aliases": {
+    "d-01": "http-request-and-response",
+    "d-02": "dns-lookup",
+    "d-03": "html-skeleton",
+    "d-04": "tag-anatomy",
+    "d-05": "folder-tree-and-terminal",
+    "d-06": "relative-file-path",
+    "d-07": "css-box-model",
+    "d-08": "flexbox-axes",
+    "d-09": "grid-lines-and-spans",
+    "d-10": "dom-tree-and-html-source",
+    "d-11": "queryselector",
+    "d-12": "events-and-listeners",
+    "d-13": "git-three-zones",
+    "d-14": "git-commit-chain-and-push",
+    "d-15": "variable-box-farm",
+    "d-16": "decision-fork-if-else-flowchart",
+    "d-17": "loop-execution-cycle-with-exit",
+    "d-18": "function-machine",
+    "d-19": "live-code-to-live-render",
+    "d-21": "browser-console",
+    "d-22": "network-tab",
+    "d-23": "promise-traffic-light-and-async-await",
+    "d-24": "class-blueprint-to-instances",
+    "d-25": "sql-query-to-result-grid",
+    "d-26": "variable-scope",
+    "d-27": "react-partial-re-render",
+    "d-28": "auth-flow-sequence",
+    "d-29": "docker-build-run-and-port",
+    "d-30": "merge-conflict-resolution",
+    "d-31": "python-indentation",
+    "d-32": "erd-with-crow-s-foot",
+    "d-33": "join-venn-and-table-merge",
+    "d-34": "hashing-one-way-machine",
+    "d-35": "rbac-permission-matrix",
+    "d-36": "index-versus-table-scan",
+    "d-37": "component-tree-and-rendered-ui",
+    "d-38": "loading-error-and-empty-states",
+    "d-39": "python-notebook-cell-to-output",
+    "d-40": "string-slice-ruler",
+    "d-41": "try-except-and-finally-dual-path",
+    "d-42": "virtual-environments",
+    "d-43": "server-and-client-rendering",
+    "d-44": "next-js-server-and-client-boundary",
+    "d-45": "owasp-radial-threat-map",
+    "d-46": "ci-cd-pipeline-with-failure-halt",
+    "d-47": "container-versus-vm-layers",
+    "d-48": "docker-layer-cache",
+    "d-49": "observability-three-signals",
+    "d-50": "full-stack-architecture-template",
+    "d-51": "lists-and-tuples",
+    "d-52": "git-branch-pull-request-and-merge",
+    "d-53": "arrays",
+    "d-55": "dictionaries",
+    "d-56": "reading-and-writing-files",
+    "d-57": "objects",
+    "d-58": "fetch-and-json",
+    "d-59": "sql-clause-anatomy",
+    "d-60": "three-tier-architecture-stack",
+    "d-61": "transactions",
+    "d-62": "sql-injection-defence",
+    "d-63": "useeffect-lifecycle-timeline",
+    "d-64": "virtual-environment-bubbles",
+    "d-65": "join-venn-circles-with-result",
+    "d-66": "network-timing-waterfall"
+  }
+}

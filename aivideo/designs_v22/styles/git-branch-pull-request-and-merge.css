@@ -1,0 +1,8 @@
+#design-stage [data-design="git-branch-pull-request-and-merge"]{padding:0 50px;display:flex;flex-direction:column;justify-content:center;gap:10px;
+& .pr{background:#0D1117;border:1px solid #30363D;border-radius:12px;padding:16px 22px;color:#E6EDF3;position:relative}
+& .h{display:flex;align-items:center;gap:10px;position:relative}& .h b{font:800 22px var(--font-ui)}& .h small{font:600 20px var(--font-ui);color:#7D8590}
+& .h em{position:absolute;left:560px;font:700 13px var(--font-ui);font-style:normal;padding:4px 12px;border-radius:99px;background:#238636;color:#fff}& .h em.mg{background:#8957E5}
+& .pr p{margin:8px 0;font:500 14px var(--font-ui);color:#8D96A0}& .pr code{background:#388BFD33;color:#79C0FF;padding:1px 7px;border-radius:6px;font:600 13px var(--font-mono)}
+& .ck{display:flex;gap:22px;font:700 14px var(--font-ui);color:#3FB950;padding:10px 0;border-top:1px solid #30363D}
+& .bt{position:relative;height:42px}& .bt a{position:absolute;left:0;padding:9px 18px;border-radius:8px;background:#238636;font:800 14px var(--font-ui)}
+& .done{position:absolute;inset:0;padding:11px 16px;border-radius:8px;background:#8957E533;border:1px solid #8957E5;font:700 14px var(--font-ui);background:#271a4d}& .done u{color:#79C0FF}}

@@ -92,3 +92,8 @@ output/jobs_state.json
 *.mp4
 *.wav
 /tools/visual-raster/node_modules/
+/models/*.gguf
+/tools/llama.cpp/bin/
+
+# Generated design template index (rebuilt on startup)
+visual_library/design_templates/index.json

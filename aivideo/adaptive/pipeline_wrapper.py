@@ -1,4 +1,4 @@
-"""Adaptive pipeline wrapper — Phase 3 of the adaptive teaching layer.
+"""Adaptive pipeline wrapper – Phase 3 of the adaptive teaching layer.
 
 How it works
 ------------
@@ -10,25 +10,25 @@ text.
 The adaptive wrapper therefore uses a two-step approach that requires
 **zero changes** to ``pipeline.py``:
 
-Step 1 — Plan & adapt (before the pipeline runs):
+Step 1 – Plan & adapt (before the pipeline runs):
   • Run the same planning cascade the pipeline would run, but stop after
     planning (no TTS, no rendering).
   • Pass the resulting ScenePlan through SceneAdapter to get an adapted plan.
   • Save both plans and the adaptation report to ``outdir/``.
 
-Step 2 — Render via the existing pipeline:
+Step 2 – Render via the existing pipeline:
   • Call ``pipeline.build_video`` with the original arguments unchanged.
   • The pipeline re-plans internally (this is a small, fast operation).
   • The ``adaptive_*`` hints already written into ``scene.visual`` by
-    SceneAdapter's ``_add_visual_hints`` are advisory — the renderer
+    SceneAdapter's ``_add_visual_hints`` are advisory – the renderer
     reads them if it understands them, ignores them otherwise.  They
     carry no risk.
 
 The main value delivered in this phase:
-  • ``outdir/scene_plan_base.json``    — what the planner originally produced
-  • ``outdir/scene_plan_adapted.json`` — what the adapter produced
-  • ``outdir/adaptation_report.json``  — scene-by-scene diff
-  • ``outdir/learner_profile.json``    — the profile used
+  • ``outdir/scene_plan_base.json``    – what the planner originally produced
+  • ``outdir/scene_plan_adapted.json`` – what the adapter produced
+  • ``outdir/adaptation_report.json``  – scene-by-scene diff
+  • ``outdir/learner_profile.json``    – the profile used
 
 Narration and visual hints for the renderer land via ``scene.visual``
 in the adapted plan.  Full renderer integration of those hints is Phase 4.
@@ -76,7 +76,7 @@ def build_adaptive_video(
     Parameters
     ----------
     text : str
-        Lesson source text — identical to ``pipeline.build_video`` ``text``.
+        Lesson source text – identical to ``pipeline.build_video`` ``text``.
     outdir : str
         Job output directory.
     profile : LearnerProfile
@@ -101,8 +101,8 @@ def build_adaptive_video(
     try:
         base_plan = _plan_from_text(text, **kwargs)
     except Exception as exc:
-        logger.error("Adaptive wrapper — planner failed (%s). Using original pipeline.", exc)
-        return _build(text, outdir, **kwargs)
+        logger.error("Adaptive wrapper – planner failed (%s). Using original pipeline.", exc)
+        return _build(text, outdir, learner_profile=profile, **kwargs)
 
     _save_json(base_plan.to_dict(), os.path.join(outdir, "scene_plan_base.json"))
 
@@ -118,8 +118,8 @@ def build_adaptive_video(
             report.scenes_in, report.scenes_out, report.narration_delta_chars,
         )
     except Exception as exc:
-        logger.error("Adaptive wrapper — SceneAdapter failed (%s). Using original pipeline.", exc)
-        return _build(text, outdir, **kwargs)
+        logger.error("Adaptive wrapper – SceneAdapter failed (%s). Using original pipeline.", exc)
+        return _build(text, outdir, learner_profile=profile, **kwargs)
 
     _save_json(adapted_plan.to_dict(), os.path.join(outdir, "scene_plan_adapted.json"))
     _save_json(_report_dict(report),   os.path.join(outdir, "adaptation_report.json"))
@@ -128,8 +128,8 @@ def build_adaptive_video(
     # The adapted plan's scene.visual dicts now carry ``adaptive_*`` hint keys.
     # The existing renderer ignores unknown visual keys, so this is safe.
     # Full renderer use of those hints is Phase 4.
-    logger.info("Handing off to existing pipeline for rendering…")
-    return _build(text, outdir, **kwargs)
+    logger.info("Handing off to the integrated adaptive pipeline for rendering…")
+    return _build(text, outdir, learner_profile=profile, **kwargs)
 
 # ── Internal helpers ──────────────────────────────────────────────────────────
 

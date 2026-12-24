@@ -1,0 +1,18 @@
+<template id="design-loop-execution-cycle-with-exit" data-design="loop-execution-cycle-with-exit" data-legacy-id="d-17" data-family="control_flow" data-courses="CL02 CL03" data-roles="explain worked_example guided_practice debug"><div class="design-frame" data-design="loop-execution-cycle-with-exit">
+<div class="loop-execution-cycle-with-exit-dg">
+<div id="loop-execution-cycle-with-exit-init" class="loop-execution-cycle-with-exit-nd loop-execution-cycle-with-exit-i rv" style="--i:0"><small>1 init (once)</small><code data-slot="init">let i = 0</code></div>
+<b class="loop-execution-cycle-with-exit-ar">↓</b>
+<div class="loop-execution-cycle-with-exit-row"><div id="loop-execution-cycle-with-exit-test" class="loop-execution-cycle-with-exit-df rv" style="--i:1"><code data-slot="condition">i &lt; 3</code><b>?</b></div>
+<div id="loop-execution-cycle-with-exit-exit" class="loop-execution-cycle-with-exit-ex rv" style="--i:4"><b>NO →</b><span>exit loop</span></div></div>
+<b class="loop-execution-cycle-with-exit-ar" style="color:#5CF28F">↓ YES</b>
+<div id="loop-execution-cycle-with-exit-body" class="loop-execution-cycle-with-exit-nd loop-execution-cycle-with-exit-b rv" style="--i:2"><small>3 body (runs each pass)</small><code data-slot="body">console.log(i)</code></div>
+<b class="loop-execution-cycle-with-exit-ar">↓</b>
+<div id="loop-execution-cycle-with-exit-update" class="loop-execution-cycle-with-exit-nd loop-execution-cycle-with-exit-u rv" style="--i:3"><small>4 update</small><code data-slot="update">i++</code></div>
+<div class="loop-execution-cycle-with-exit-bk rv" style="--i:3">↑ back to test</div>
+</div>
+<div id="loop-execution-cycle-with-exit-counter" class="loop-execution-cycle-with-exit-ct rv" style="--i:5"><h3>Loop counter</h3><div class="loop-execution-cycle-with-exit-lcd"><span class="loop-execution-cycle-with-exit-l0">i = 0</span><span class="loop-execution-cycle-with-exit-l1">i = 1</span><span class="loop-execution-cycle-with-exit-l2">i = 2</span><span class="loop-execution-cycle-with-exit-l3">i = 3</span></div>
+<div class="loop-execution-cycle-with-exit-p loop-execution-cycle-with-exit-p1"><b>i=0</b><span class="chip chip-green">runs</span></div>
+<div class="loop-execution-cycle-with-exit-p loop-execution-cycle-with-exit-p2"><b>i=1</b><span class="chip chip-green">runs</span></div>
+<div class="loop-execution-cycle-with-exit-p loop-execution-cycle-with-exit-p3"><b>i=2</b><span class="chip chip-green">runs</span></div>
+<div class="loop-execution-cycle-with-exit-p loop-execution-cycle-with-exit-p4"><b style="color:#FF7B72">i=3</b><span class="chip chip-red">exits</span></div></div>
+</div></template>

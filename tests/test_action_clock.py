@@ -23,3 +23,20 @@ def test_estimated_schedule_with_no_alignment():
     cues,source=action_schedule([dict(op="board",say="Open file"),dict(op="save",say="Save file")],[],4)
     assert source=="estimated"
     assert ActionClock(cues,[]).sample(3)==[1,1000,-1,2000]
+
+
+def test_term_intro_does_not_flash_to_the_next_design():
+    steps = [
+        {"op": "board", "term_intro": True,
+         "say": "Before we use HTML, let's name it clearly."},
+        {"op": "type", "say": "Now we will see the example in the editor."},
+    ]
+    words = [
+        {"word": "Before", "start": 0.0, "end": 0.3},
+        {"word": "we", "start": 0.3, "end": 0.5},
+        {"word": "use", "start": 0.5, "end": 0.7},
+        {"word": "HTML", "start": 0.7, "end": 0.9},
+        {"word": "now", "start": 3.1, "end": 3.3},
+    ]
+    cues, _ = action_schedule(steps, words, 4.0)
+    assert cues[1]["start"] >= 2.8

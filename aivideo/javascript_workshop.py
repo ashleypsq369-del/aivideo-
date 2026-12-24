@@ -131,9 +131,9 @@ def draw_javascript_workbench(scene,progress,style):
     mode=spec["mode"]
     cues=spec.get("guide_reveal_fractions") or (.10,.42,.72)
     phase=min(2,max(0,sum(progress>=cue for cue in cues)-1))
-    frame=board_background(style in ("classic","whiteboard","kawaii")).copy()
+    frame=board_background(style in ("classic","whiteboard","kawaii","anime")).copy()
     draw=ImageDraw.Draw(frame)
-    ink="#eefaff" if style not in ("classic","whiteboard","kawaii") else "#183849"
+    ink="#eefaff" if style not in ("classic","whiteboard","kawaii","anime") else "#183849"
     mint,amber,coral="#79e3cf","#ffca8e","#ff9e9b"
     fitting_label(draw,scene.title,960,100,1720,ink,66)
     for x,w in ((95,800),(1005,820)):

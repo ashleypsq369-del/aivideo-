@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "minimum_examples": 10,
+  "minimum_distinct_routes": 6,
+  "minimum_stable_ids_per_scene": 1,
+  "require_engine_only_and_library_guided": true,
+  "require_rendered_frame": true,
+  "reject_blank_frame": true
+}

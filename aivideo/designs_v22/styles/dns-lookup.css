@@ -1,0 +1,9 @@
+
+#design-stage [data-design="dns-lookup"] h2{text-align:center;font-size:34px;margin:50px 0 60px}
+#design-stage [data-design="dns-lookup"] .row{display:flex;justify-content:space-between;padding:0 40px}
+#design-stage [data-design="dns-lookup"] .c{position:relative;width:240px;height:300px;padding:34px 16px;text-align:center;background:#fff;color:var(--ink);border-radius:14px;box-shadow:0 18px 40px #0008;border-top:8px solid var(--c-blue)}
+#design-stage [data-design="dns-lookup"] .c+.c::before{content:"➜";position:absolute;left:-39px;top:125px;color:var(--acc);font-size:30px}
+#design-stage [data-design="dns-lookup"] .n{position:absolute;left:12px;top:10px}
+#design-stage [data-design="dns-lookup"] .ic{font-size:64px}
+#design-stage [data-design="dns-lookup"] code{display:block;background:var(--ed-bg);color:var(--acc);border-radius:8px;padding:10px;font:700 15px var(--font-mono)}
+

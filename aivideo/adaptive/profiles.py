@@ -2,7 +2,7 @@
 
 A LearnerProfile captures *how* a learner prefers to receive content.
 It drives the scene-adaptation logic in later phases but carries zero
-dependency on any existing aivideo module — it is a plain data class.
+dependency on any existing aivideo module – it is a plain data class.
 
 Profiles are created either from a named preset (get_profile) or by
 constructing LearnerProfile directly with custom values.
@@ -93,9 +93,9 @@ class LearnerProfile:
         How much key content is re-stated across scenes.
 
     high_contrast : bool
-        Accessibility flag — passed to the slide renderer.
+        Accessibility flag – passed to the slide renderer.
     large_text : bool
-        Accessibility flag — increases minimum font sizes.
+        Accessibility flag – increases minimum font sizes.
     """
 
     # Primary

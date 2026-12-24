@@ -209,7 +209,23 @@ def workbook(key: str, learner: uuid.UUID | None = None):
         if key == "L023":
             archive.writestr("starter.js",'const tickets = ["amber", "blue"];\n// Write the loop here. Then test [] and a longer queue.\n')
         if key == "L002":
-            archive.writestr("L002_starter/index.html","<div>My portfolio</div>\n<div>Projects</div>\n")
+            archive.writestr("L002_starter/index.html", """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Portfolio</title>
+</head>
+<body>
+  <header><h1>My Portfolio</h1></header>
+  <main>
+    <section>
+      <h2>Projects</h2>
+      <!-- Add a paragraph that explains this section. -->
+    </section>
+  </main>
+</body>
+</html>
+""")
         if key == "L001":
             asset_root = course.ROOT / "curriculum" / "assets"
             lesson = course.production_contract(row)["manuscript_lesson"]

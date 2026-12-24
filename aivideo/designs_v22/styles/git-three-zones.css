@@ -1,0 +1,29 @@
+
+#design-stage [data-design="git-three-zones"]{display:flex;flex-direction:column;align-items:center;gap:20px;padding:34px 40px}
+#design-stage [data-design="git-three-zones"] .git-three-zones-zones{display:flex;align-items:stretch;width:100%}
+#design-stage [data-design="git-three-zones"] .git-three-zones-zone{flex:1;background:linear-gradient(180deg,#16263F,#0C1829);border-radius:16px;padding:20px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:276px;text-align:center;border:3px solid;box-shadow:0 14px 34px #000a,inset 0 1px #ffffff2a}
+#design-stage [data-design="git-three-zones"] .git-three-zones-z-wt{border-color:#7DB8FF}#design-stage [data-design="git-three-zones"] .git-three-zones-z-st{border-color:#FFC857}#design-stage [data-design="git-three-zones"] .git-three-zones-z-rp{border-color:#5CF28F}
+#design-stage [data-design="git-three-zones"] .git-three-zones-zone h3{margin:0;font:800 23px var(--font-ui);color:#FFC857}#design-stage [data-design="git-three-zones"] .git-three-zones-ic{font-size:42px;filter:drop-shadow(0 2px 4px #0008)}
+#design-stage [data-design="git-three-zones"] .git-three-zones-zone p{margin:0 0 8px;font:600 16px/1.35 var(--font-ui);color:#fff;max-width:210px}
+#design-stage [data-design="git-three-zones"] .git-three-zones-slot{position:relative;height:48px;display:flex;justify-content:center;width:100%}
+#design-stage [data-design="git-three-zones"] .git-three-zones-fb{display:flex;align-items:center;gap:8px;background:#2A3F5E;border:2px solid #ffffff66;border-radius:10px;padding:7px 14px;font:700 17px var(--font-mono);color:#fff;height:44px;box-shadow:0 4px 10px #0007;transition:opacity .5s,transform .5s,visibility .5s}
+#design-stage [data-design="git-three-zones"] .git-three-zones-mark{color:#FFC857;font-weight:800}
+#design-stage [data-design="git-three-zones"] .git-three-zones-ghost{position:absolute;inset:0 auto 0 auto;width:170px;height:44px;border:2px dashed #ffffff80;border-radius:9px;opacity:0;transition:opacity .5s}
+#design-stage [data-design="git-three-zones"]:has(#git-three-zones-file-stage.on) .git-three-zones-f1{opacity:0;visibility:hidden;transform:translateX(40px)}
+#design-stage [data-design="git-three-zones"]:has(#git-three-zones-file-stage.on) .git-three-zones-ghost{opacity:1}
+#design-stage [data-design="git-three-zones"] .git-three-zones-arrow-group{width:122px;flex:none;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px}
+#design-stage [data-design="git-three-zones"] .git-three-zones-cmd{display:flex;flex-direction:column;align-items:center;gap:0}
+#design-stage [data-design="git-three-zones"] .git-three-zones-cmd code{font:800 17px var(--font-mono);color:#5CF28F}#design-stage [data-design="git-three-zones"] .git-three-zones-ar{font:800 44px var(--font-ui);color:#5CF28F;line-height:1}
+#design-stage [data-design="git-three-zones"] .git-three-zones-back code,#design-stage [data-design="git-three-zones"] .git-three-zones-back .git-three-zones-ar{color:#FF7B72}
+#design-stage [data-design="git-three-zones"] .git-three-zones-commit{display:flex;flex-direction:column;gap:4px;background:#14502F;border:2px solid #5CF28F;border-radius:10px;padding:10px 14px;font:700 16px var(--font-ui);color:#fff;margin-top:4px;box-shadow:0 4px 10px #0007}
+#design-stage [data-design="git-three-zones"] .git-three-zones-hash{font:800 17px var(--font-mono);color:#FFC857}
+#design-stage [data-design="git-three-zones"] .git-three-zones-term{width:100%;border-radius:10px;overflow:hidden;box-shadow:0 12px 30px #000b;background:#0E0E10;border:1px solid #ffffff33}
+#design-stage [data-design="git-three-zones"] .git-three-zones-bar{height:30px;background:#3A3A3C;display:flex;align-items:center;gap:10px;padding:0 12px}
+#design-stage [data-design="git-three-zones"] .git-three-zones-tl{display:flex;gap:6px}#design-stage [data-design="git-three-zones"] .git-three-zones-tl i{width:11px;height:11px;border-radius:50%;background:#FF5F57;display:block}
+#design-stage [data-design="git-three-zones"] .git-three-zones-tl i:nth-child(2){background:#FEBC2E}#design-stage [data-design="git-three-zones"] .git-three-zones-tl i:nth-child(3){background:#28C840}
+#design-stage [data-design="git-three-zones"] .git-three-zones-tt{flex:1;text-align:center;font:600 13px var(--font-ui);color:#fff;margin-right:50px}
+#design-stage [data-design="git-three-zones"] .git-three-zones-body{padding:12px 20px;font:600 17px/1.55 var(--font-mono);color:#fff}
+#design-stage [data-design="git-three-zones"] .git-three-zones-pr{color:#8AF03C}#design-stage [data-design="git-three-zones"] .git-three-zones-pr b{color:#FFC857;font-weight:700}#design-stage [data-design="git-three-zones"] .git-three-zones-m{color:#e6e9ee}
+#design-stage [data-design="git-three-zones"] .git-three-zones-g{color:#5CF28F}#design-stage [data-design="git-three-zones"] .git-three-zones-r{color:#FF7B72}#design-stage [data-design="git-three-zones"] .git-three-zones-in{padding-left:26px}
+#design-stage [data-design="git-three-zones"] .git-three-zones-hint{font:600 19px var(--font-ui);color:#fff;text-align:center}#design-stage [data-design="git-three-zones"] .git-three-zones-hint code{font-family:var(--font-mono);color:var(--acc)}
+

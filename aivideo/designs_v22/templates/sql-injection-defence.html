@@ -1,0 +1,11 @@
+<template id="design-sql-injection-defence" data-design="sql-injection-defence" data-legacy-id="d-62" data-family="sql_security" data-courses="CL04" data-roles="explain worked_example guided_practice debug"><div class="design-frame kx" data-design="sql-injection-defence"><h2>Never build SQL from user input</h2><div class="row"><div class="cd rv" style="--i:0"><b class="bad">Unsafe: string joining</b><div class="in"><pre>q = "SELECT * FROM users WHERE name = '"
+    + name + "'"</pre></div></div>
+<div class="cd rv" style="--i:1"><b class="bad">Hostile input</b><div class="in"><pre>name = <span class="am"><span data-slot="evil">' OR '1'='1</span></span>
+<span class="bad">→ WHERE name = '' OR '1'='1'
+→ returns every user</span></pre></div></div></div>
+<div class="row"><div class="cd rv" style="--i:2"><b class="ok">Safe: parameterised query</b><div class="in"><pre>cur.execute(
+  "SELECT * FROM users WHERE name = %s",
+  (name,))</pre></div></div>
+<div class="cd rv" style="--i:3"><b class="ok">Result</b><div class="in"><pre>Value sent separately.
+<span class="ok">→ looks for a user literally named
+  "' OR '1'='1" → none found</span></pre></div></div></div></div></template>

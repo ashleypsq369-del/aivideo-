@@ -15,6 +15,7 @@ BOOTSTRAP_PACK = PACK.with_name("bootstrap-icons-1.11.3.zip")
 ICON_PACKS = {"":PACK, "bootstrap/":BOOTSTRAP_PACK, "tabler/":PACK.with_name("tabler-icons-3.46.0.zip"),
               "material/":PACK.with_name("material-design-icons-7.4.47.zip"),
               "devicon/":PACK.with_name("devicon-2.17.0.zip")}
+ICON_STOPWORDS = {"a", "an", "the", "and", "or", "of", "to", "for", "from", "with", "its", "this", "that", "then", "than", "in", "on", "at", "by", "as", "is", "are", "be", "how", "what", "when", "where", "why", "it", "their", "into"}
 NUMERIC = re.compile(r"(\d{1,9}(?:\.\d{1,6})?)\s*([a-zA-Z%°][a-zA-Z0-9%°/ -]{0,14})?")
 SUBJECT_ICONS = (
     (r"\b(?:javascript|ecmascript)\b", "devicon/javascript"),
@@ -40,6 +41,9 @@ SUBJECT_ICONS = (
     (r"\b(?:astronomy|galaxy|solar system)\b", "tabler/planet"),
     (r"\b(?:archaeology|museum)\b", "material/pillar"),
     (r"\b(?:agriculture|farming|tractor)\b", "tabler/tractor"),
+    (r"\b(?:smoking|tobacco|cigarettes?)\b", "cigarette"),
+    (r"\b(?:lung|lungs|respiratory|respiration)\b", "tabler/lungs"),
+    (r"\b(?:disease|clinic|medical|healthcare)\b", "heart-pulse"),
     (r"\b(?:anatomy|lungs|respiration)\b", "tabler/lungs"),
     (r"\b(?:music theory|musical notation)\b", "material/music-clef-treble"),
     (r"\b(?:supply chain|logistics|shipping)\b", "tabler/truck-delivery"),
@@ -65,9 +69,17 @@ SUBJECT_ICONS = (
     (r"\b(?:command line|terminal|shell|console)\b", "square-terminal"),
     (r"\b(?:diagnostics|debugger|debugging|bug)\b", "bug"),
     (r"\b(?:rain|water|rainfall|liquid|drops?)\b", "droplets"),
+    (r"\b(?:animals?|wildlife|species|habitat|zoology|mammals?|birds?|insects?)\b", "tabler/paw"),
+    (r"\b(?:theater|drama|stage|actor|playwright)\b", "tabler/theater"),
+    (r"\b(?:soil science|soil horizon|sediment|erosion|strata)\b", "tabler/shovel"),
+    (r"\b(?:preschool|early childhood|kindergarten|play-based learning)\b", "tabler/school"),
     (r"\b(?:plants?|trees?|soil|seed|garden|forest|leav[ef]s?)\b", "sprout"),
+    (r"\b(?:geology|tectonic plates?|volcano(?:es)?|volcanic eruption|magma|lava|minerals?|fossils?)\b", "tabler/volcano"),
+    (r"\b(?:finance|personal finance|saving|savings|budget|interest rate|compound interest|bank account)\b", "wallet"),
+    (r"\b(?:music theory|musical notation|music notes?|chords?|melody|rhythm)\b", "music"),
+    (r"\b(?:history|historical|centur(?:y|ies)|ancient|empire|chronology)\b", "scroll-text"),
     (r"\b(?:light|sun|warmth|temperature|heat)\b", "sun"),
-    (r"\b(?:time|hours?|duration|days?|history)\b", "clock"),
+    (r"\b(?:time|hours?|duration|days?)\b", "clock"),
     (r"\b(?:money|cost|budgets?|prices?)\b", "wallet"),
     (r"\b(?:rules?|boundaries|protection|safety)\b", "shield-check"),
     (r"\b(?:computer|software|program|code|script)\b", "square-terminal"),
@@ -90,8 +102,8 @@ def icon_names():
     return frozenset(names)
 
 
-def select_icon(text, used=(), *, fallback=None):
-    words = re.findall(r"[a-z]+", text.casefold())
+def select_icon(text, used=(), *, fallback=None, subject_id=None):
+    words = [word for word in re.findall(r"[a-z]+", text.casefold()) if word not in ICON_STOPWORDS]
     for pattern, icon in SUBJECT_ICONS:
         if re.search(pattern, text, re.I) and icon in icon_names() and icon not in used:
             return icon
@@ -104,6 +116,21 @@ def select_icon(text, used=(), *, fallback=None):
                 candidate = prefix + key
                 if len(key) >= 3 and candidate in icon_names() and candidate not in used:
                     return candidate
+    # Search the indexed local pack catalog after high-confidence direct
+    # matches. Subject tags break ties for broad words such as "cell" or
+    # "field" without displacing exact icon-name matches above.
+    try:
+        from .visual_assets import search_icons
+
+        choices = search_icons(text, subject_id=subject_id, used=tuple(used), limit=1)
+        candidate = choices[0]["id"] if choices and choices[0].get("score", 0) >= 3 else None
+        if candidate:
+            if candidate.startswith("lucide/"):
+                candidate = candidate.partition("/")[2]
+            if candidate in icon_names():
+                return candidate
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
     if fallback and fallback in icon_names():
         return fallback
     return next((name for name in ("layers", "shapes", "circle-dot") if name not in used), "layers")
@@ -204,8 +231,8 @@ def composition_surface(spec, style, paper=False):
     tokens = spec.get("teacher_tokens") if style == "auto" else None
     if tokens:
         return Image.new("RGB", (W, H), tokens["background"]), tokens["text"]
-    if style in ("classic", "whiteboard", "kawaii"):
-        surface = {"classic": "#eff2f6", "whiteboard": "#fbfaf4", "kawaii": "#fff0f5"}[style]
+    if style in ("classic", "whiteboard", "kawaii", "anime"):
+        surface = {"classic": "#eff2f6", "whiteboard": "#fbfaf4", "kawaii": "#fff0f5", "anime": "#f6f4ff"}[style]
         return Image.new("RGB", (W, H), surface), "#192934"
     return background(paper).copy(), "#273b45" if paper else "#effaff"
 

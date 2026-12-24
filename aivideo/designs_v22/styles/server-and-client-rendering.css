@@ -1,0 +1,7 @@
+
+#design-stage .kx[data-design="server-and-client-rendering"] .server-and-client-rendering-to{display:flex;flex-direction:column;gap:3px;margin-top:6px;font:700 14px var(--font-ui)}
+#design-stage .kx[data-design="server-and-client-rendering"] pre{font-size:17px}
+#design-stage .kx[data-design="server-and-client-rendering"] .cd>.in{justify-content:flex-start;padding-top:22px}
+
+
+#design-stage [data-design="server-and-client-rendering"]{& .pg{margin-top:8px;padding:14px;border-radius:8px;background:#ffffff12;font:700 15px var(--font-ui);text-align:center}}

@@ -101,7 +101,7 @@ def draw_technical_workflow(scene,progress,style):
     from .teaching_visuals import arrow,fitting_label,label
 
     spec = scene.visual
-    light = style in ("whiteboard","classic","kawaii")
+    light = style in ("whiteboard","classic","kawaii","anime")
     frame = board_background(light).copy()
     draw = ImageDraw.Draw(frame)
     ink = "#132f43" if light else "#edf9ff"

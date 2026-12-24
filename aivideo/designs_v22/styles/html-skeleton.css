@@ -1,0 +1,12 @@
+
+#design-stage [data-design="html-skeleton"]{display:flex;gap:40px;align-items:center;justify-content:center}
+#design-stage [data-design="html-skeleton"] .html,#design-stage [data-design="html-skeleton"] .head,#design-stage [data-design="html-skeleton"] .body{border:3px solid #A78BFA;border-radius:12px;padding:14px 20px;background:#0B1526CC}
+#design-stage [data-design="html-skeleton"] .html{width:800px}
+#design-stage [data-design="html-skeleton"] .head{border-color:#60A5FA;margin:12px 0}
+#design-stage [data-design="html-skeleton"] .body{border-color:#4ADE80;margin:12px 0}
+#design-stage [data-design="html-skeleton"] code{font:700 18px var(--font-mono);color:#8CC8FF}
+#design-stage [data-design="html-skeleton"] .ch{display:flex;gap:10px;margin:22px 0}
+#design-stage [data-design="html-skeleton"] .ch>span{flex:1;background:#ffffff18;border-radius:8px;padding:14px 10px}
+#design-stage [data-design="html-skeleton"] aside{width:260px;font-size:19px}
+#design-stage [data-design="html-skeleton"] aside p{background:#0B1526CC;padding:16px;border-radius:10px;margin:40px 0}
+

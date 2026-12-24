@@ -1,7 +1,7 @@
-"""design_narration.py — narration/design coordinator.
+"""design_narration.py – narration/design coordinator.
 
 The narration track (TTS) reads scene.narration verbatim.  For rich v2 designs
-each beat must carry exactly its own sentence — no overlap, no repetition.
+each beat must carry exactly its own sentence – no overlap, no repetition.
 
 This module:
   1. DETECTS which studio design will render the scene.
@@ -34,11 +34,14 @@ def detect_design(scene) -> str:
     if not steps:
         return "unknown"
     first = steps[0]
+    named = first.get("design") or first.get("dz") or {}
+    if named.get("frag"):
+        return str(named["frag"])
     hero_c = (first.get("hero") or {}).get("c", "")
-    if hero_c == "dz des-vscode":  return "design-vscode"
-    if hero_c == "dz des-split":   return "design-split"
-    if hero_c == "dz des-tree":    return "design-paths"
-    if hero_c == "dz des-count":   return "design-countdown"
+    if hero_c in {"design des-vscode", "dz des-vscode"}:  return "design-vscode"
+    if hero_c in {"design des-split", "dz des-split"}:   return "lv-concept"
+    if hero_c in {"design des-tree", "dz des-tree"}:    return "design-paths"
+    if hero_c in {"design des-count", "dz des-count"}:   return "design-countdown"
     if any(s.get("cd") for s in steps): return "design-countdown"
     # 4-beat browser-server: wb board with bd net + say-only beats after
     if first.get("win") == "wb" and any(d and d[0] in {"net", "bs_model"} for d in first.get("bd", [])) and \
@@ -120,7 +123,7 @@ def _shape_vscode(scene) -> list:
             beats.append(region_sents[key])
             used.add(region_sents[key])
         elif key in region_sents and key in _REGION_DEFAULT_NOTES:
-            # Narration didn't give this region its own sentence — use the
+            # Narration didn't give this region its own sentence – use the
             # generic teaching line for it (about the region, not the lesson)
             beats.append(_REGION_DEFAULT_NOTES[key])
     tail = _context_tail(n)
@@ -150,28 +153,6 @@ def _shape_paths(scene) -> list:
     beats = [b0, b1, b2, b3, b4]
     if tail:
         beats.append(tail)
-    return _uniq(beats)
-
-
-def _shape_split(scene) -> list:
-    """Three-four beats: hook → left panel → right panel → optional footer."""
-    n     = scene.narration or ""
-    sents = _split_sents(n)
-    if not sents:
-        return [n]
-
-    left_sents  = [s for s in sents if re.search(
-        r"\bon the left\b|\bwhat you see\b|\bbefore\b|\bwithout\b|\bappears?\b", s, re.I)]
-    right_sents = [s for s in sents if re.search(
-        r"\bon the right\b|\bwhat (really )?(happens?|is happening)\b"
-        r"|\bafter\b|\bactually\b|\breally\b|\bbehind\b", s, re.I)]
-    if not left_sents:  left_sents  = sents[:max(1, len(sents)//2)]
-    if not right_sents: right_sents = sents[max(1, len(sents)//2):]
-    footer = sents[-1] if len(sents) >= 4 else ""
-
-    beats = [sents[0], " ".join(left_sents[:3]), " ".join(right_sents[:3])]
-    if footer and footer not in " ".join(beats[:3]):
-        beats.append(footer)
     return _uniq(beats)
 
 
@@ -235,7 +216,6 @@ def _shape_browser_server(scene) -> list:
 _SHAPERS = {
     "design-vscode":    _shape_vscode,
     "design-paths":     _shape_paths,
-    "design-split":     _shape_split,
     "design-countdown": _shape_countdown,
     "browser-server":   _shape_browser_server,
 }
@@ -246,7 +226,7 @@ _SHAPERS = {
 def coordinate_scene(scene):
     """Shape one scene's narration to its design and lock the design.
 
-    The shaper returns a LIST of beat strings — one per animated step.
+    The shaper returns a LIST of beat strings – one per animated step.
     We store that list on visual["_beat_narration"] (consumed by the
     dispatcher) and set scene.narration to the beats joined, for TTS.
     """
@@ -317,7 +297,7 @@ def _shape_intro(scene, itype, concepts=None) -> str:
         chain = ", then ".join(symbols)
         first = outcomes[0] if outcomes else "you will build something real"
         first = first[0].lower() + first[1:] if first else ""
-        return (f"Today's lesson is a journey: {chain} — each idea builds on the last. "
+        return (f"Today's lesson is a journey: {chain} – each idea builds on the last. "
                 f"By the end, {first}")
 
     if itype == "intro-course":

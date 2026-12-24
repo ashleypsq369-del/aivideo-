@@ -39,6 +39,18 @@ def validate_lesson(lesson):
     # Validate each scene
     for scene_idx, scene in enumerate(lesson["scenes"]):
         scene_name = scene.get('n', f'Scene {scene_idx + 1}')
+
+        # v28 Studio scenes are expanded in the browser from a top-level
+        # template ID and editable data object.  Validate the ID here so a
+        # typo cannot reach Chromium and fail during capture.
+        if scene.get("tpl"):
+            from .v28_designs import validate_template_id
+            valid, reason = validate_template_id(scene.get("tpl"))
+            if not valid:
+                raise ValueError(f"{scene_name}: {reason}")
+            if not isinstance(scene.get("data", {}), dict):
+                raise ValueError(f"{scene_name}: v28 template data must be an object")
+            continue
         
         if not scene.get("s"):
             raise ValueError(f"Empty desktop scene: {scene_name}")
@@ -53,19 +65,19 @@ def validate_lesson(lesson):
 def _validate_step(action, scene_name, step_idx):
     """Validate a single step in a scene."""
 
-    # Hero intro steps are always valid — no win/card needed
+    # Hero intro steps are always valid – no win/card needed
     if action.get("hero"):
         return
 
-    # Document page steps — valid, no card required
+    # Document page steps – valid, no card required
     if action.get("doc"):
         return
 
-    # v2 reveal beat — valid, no win/card required
+    # v2 reveal beat – valid, no win/card required
     if action.get("reveal") is not None:
         return
 
-    # v2 countdown beat — valid, no win/card required
+    # v2 countdown beat – valid, no win/card required
     if action.get("cd"):
         return
 
@@ -74,7 +86,7 @@ def _validate_step(action, scene_name, step_idx):
     if win and win not in WINDOWS:
         raise ValueError(f"{scene_name}, step {step_idx}: Unknown window type '{win}'")
 
-    # Narration check — allow empty say on non-content steps (tick, vw-only, etc.)
+    # Narration check – allow empty say on non-content steps (tick, vw-only, etc.)
     say = action.get("say")
     if say is not None and not isinstance(say, str):
         raise ValueError(f"{scene_name}, step {step_idx}: Narration must be a string")
@@ -132,13 +144,13 @@ def _validate_card(card, scene_name, step_idx):
     
     # Quiz card specific validation
     if card_type == "q":
-        # q cards from desktop_lesson use pr: countdown — no *-prefixed answer needed
+        # q cards from desktop_lesson use pr: countdown – no *-prefixed answer needed
         # Only enforce the * requirement when rows contain answer choices (old format)
         answer_rows = [r for r in rows if isinstance(r, str) and not r.startswith("```")]
         has_star = any(r.startswith('*') for r in answer_rows)
         has_pr   = False  # checked at step level
         if not has_star and len(answer_rows) >= 3:
-            # Three+ choices with no * marked — this is an old-format quiz, enforce
+            # Three+ choices with no * marked – this is an old-format quiz, enforce
             raise ValueError(f"{scene_name}, step {step_idx}: Quiz card has no correct answer (prefix with *)")
 
 

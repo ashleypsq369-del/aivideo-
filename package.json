@@ -1,1 +1,12 @@
-{"private":true,"dependencies":{"playwright-core":"^1.57.0"}}
+{
+  "private": true,
+  "dependencies": {
+    "playwright-core": "^1.57.0"
+  },
+  "devDependencies": {
+    "roughjs": "4.6.6",
+    "animejs": "4.5.0",
+    "@fontsource/caveat": "5.2.8",
+    "@fontsource/kalam": "5.2.8"
+  }
+}

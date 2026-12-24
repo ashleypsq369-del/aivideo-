@@ -1,9 +1,9 @@
-"""Renderer hints — read adaptive_* keys from scene.visual and produce
+"""Renderer hints – read adaptive_* keys from scene.visual and produce
 concrete rendering parameters consumed by assets.py, slides.py, and pipeline.py.
 
 This module is the single source of truth for how adaptive visual hints map to
 real rendering decisions.  Every existing module imports only what it needs from
-here — there is no circular dependency because this module only imports from
+here – there is no circular dependency because this module only imports from
 aivideo.adaptive.profiles (pure data) and standard library.
 
 API
@@ -18,7 +18,7 @@ API
         font_size_scale,         # 1.0 normal, 1.2 for large_text profiles
     )
 
-All functions are safe to call with any scene — when no adaptive hints are
+All functions are safe to call with any scene – when no adaptive hints are
 present they return sensible defaults that match the existing behaviour exactly.
 """
 
@@ -43,7 +43,7 @@ def visual_type_for_scene(scene: Any, default_type: str, default_spec: dict) -> 
 
     Returns
     -------
-    (visual_type, spec) — either the originals or adaptively chosen ones.
+    (visual_type, spec) – either the originals or adaptively chosen ones.
     """
     v = getattr(scene, "visual", {}) or {}
 
@@ -86,13 +86,13 @@ def slide_overrides(scene: Any) -> dict:
     """Return a dict of override kwargs consumed by render_bullets / render_title.
 
     Keys that render_bullets / render_title understand:
-        adaptive_color_coding : bool  — tint bullet numbers with per-bullet colour
-        adaptive_show_checklist: bool — replace numbered bullets with tick icons
-        adaptive_pause_prompt : bool  — append a "⏸ Pause here" footer line
-        adaptive_annotation_panel: bool — show a right-margin annotation strip
-        adaptive_large_text   : bool  — bump all font sizes by 20 %
-        adaptive_high_contrast: bool  — force white text on dark card bg
-        adaptive_animation_level: str — "none" | "minimal" | "moderate" | "high"
+        adaptive_color_coding : bool  – tint bullet numbers with per-bullet colour
+        adaptive_show_checklist: bool – replace numbered bullets with tick icons
+        adaptive_pause_prompt : bool  – append a "⏸ Pause here" footer line
+        adaptive_annotation_panel: bool – show a right-margin annotation strip
+        adaptive_large_text   : bool  – bump all font sizes by 20 %
+        adaptive_high_contrast: bool  – force white text on dark card bg
+        adaptive_animation_level: str – "none" | "minimal" | "moderate" | "high"
     """
     v = getattr(scene, "visual", {}) or {}
     result = {}
@@ -174,15 +174,15 @@ def color_accent_override(scene: Any) -> tuple | None:
     """
     v = getattr(scene, "visual", {}) or {}
     if v.get("adaptive_high_contrast"):
-        return (255, 255, 255)   # white — maximum contrast
+        return (255, 255, 255)   # white – maximum contrast
     return None
 
 
 def font_size_scale(scene: Any) -> float:
     """Return a font-size multiplier for this scene.
 
-    1.0 — normal (default, matches existing behaviour exactly)
-    1.2 — large text (adaptive_large_text flag)
+    1.0 – normal (default, matches existing behaviour exactly)
+    1.2 – large text (adaptive_large_text flag)
     """
     v = getattr(scene, "visual", {}) or {}
     if v.get("adaptive_large_text"):

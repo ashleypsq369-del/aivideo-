@@ -1,0 +1,15 @@
+
+#design-stage [data-design="folder-tree-and-terminal"] h2{position:absolute;left:40px;top:16px;margin:0;font-size:34px}
+#design-stage [data-design="folder-tree-and-terminal"] .win2{position:absolute;top:90px;height:520px;border-radius:12px;overflow:hidden;box-shadow:0 18px 40px #0008;font:18px var(--font-mono)}
+#design-stage [data-design="folder-tree-and-terminal"] .win2 header{background:#3A3A3C;padding:10px 16px;font-size:14px}
+#design-stage [data-design="folder-tree-and-terminal"] .ex{left:40px;width:430px;background:#1F1F1F}
+#design-stage [data-design="folder-tree-and-terminal"] .tm{left:700px;width:460px;background:var(--tm-bash);color:#8AE234}
+#design-stage [data-design="folder-tree-and-terminal"] .tm>div{padding:16px 20px 0}
+#design-stage [data-design="folder-tree-and-terminal"] .tm p{color:var(--acc);margin:8px 0}
+#design-stage [data-design="folder-tree-and-terminal"] .root{padding:24px 20px;font-weight:700}
+#design-stage [data-design="folder-tree-and-terminal"] .list{position:absolute;top:290px;font:18px var(--font-mono)}
+#design-stage [data-design="folder-tree-and-terminal"] .list>div{height:48px;line-height:48px;position:relative;white-space:nowrap}
+#design-stage [data-design="folder-tree-and-terminal"] .tree{left:90px;width:340px}
+#design-stage [data-design="folder-tree-and-terminal"] .out{left:740px;color:#fff}
+#design-stage [data-design="folder-tree-and-terminal"] i{position:absolute;left:260px;width:380px;top:23px;border-top:2px dashed var(--acc)}
+

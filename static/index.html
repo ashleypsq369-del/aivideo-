@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -8,17 +8,66 @@
 :root{color-scheme:light;--ink:#172321;--muted:#5c6764;--line:#dfe5e1;--paper:#fff;--bg:#f4f6f4;--accent:#234f42;--wash:#edf3ef;--red:#a5332e;--green:#234f42;--sans:Inter,"Segoe UI",system-ui,sans-serif;--text:var(--ink);--dim:var(--muted)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--sans);min-width:320px}
 h1,h2,h3,p{margin:0}
 button,input,textarea,select{font:inherit}
 a{color:var(--accent)}
 button,summary{cursor:pointer}
 button:disabled{cursor:wait;opacity:.56}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:62px;padding:0 max(24px,calc((100vw - 1552px)/2));background:var(--paper);border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:baseline;gap:11px;text-decoration:none;color:var(--ink);font-size:19px;font-weight:720;letter-spacing:-.035em}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:72px;padding:0 28px;background:var(--paper);border-bottom:1px solid var(--line)}
+.topbar-left,.topbar-actions{display:flex;align-items:center;gap:14px;min-width:0}
+.topbar-left{flex:1}
+.topbar-actions{justify-content:flex-end}
+.mobile-nav{display:none;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:7px;padding:7px 10px;font-size:18px}
+.brand{display:flex;align-items:baseline;gap:9px;flex:none;text-decoration:none;color:var(--ink);font-size:19px;font-weight:760;letter-spacing:-.035em}
 .brand span{font-size:13px;font-weight:500;color:var(--muted);letter-spacing:0}
-.workspace{display:grid;grid-template-columns:minmax(275px,320px) minmax(0,1fr) minmax(220px,260px);gap:18px;max-width:1600px;margin:auto;padding:26px 24px;align-items:start}
+.breadcrumb{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breadcrumb strong{font-weight:500;color:var(--line)}
+.breadcrumb-current{color:var(--ink);font-weight:650;overflow:hidden;text-overflow:ellipsis}
+.top-action{display:inline-flex;align-items:center;min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font-size:12px;font-weight:650;text-decoration:none;white-space:nowrap}
+.top-action:hover{background:var(--wash)}
+.top-create{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.app-shell{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:calc(100vh - 72px)}
+.side-nav{position:sticky;top:72px;align-self:start;height:calc(100vh - 72px);display:flex;flex-direction:column;gap:16px;padding:22px 14px;border-right:1px solid var(--line);background:var(--paper);overflow-y:auto}
+.side-mark{display:flex;align-items:center;gap:9px;padding:7px 10px;color:var(--ink);text-decoration:none;font-weight:760;letter-spacing:-.025em}
+.side-mark-badge{display:grid;place-items:center;width:30px;height:30px;border:1px solid var(--line);border-radius:7px;font-size:13px}
+.side-mark small{font-size:11px;font-weight:500}
+.nav-heading{padding:0 11px;color:var(--muted);font-size:10px;font-weight:760;letter-spacing:.12em;text-transform:uppercase}
+.side-nav nav{display:grid;gap:3px}
+.nav-item{display:flex;align-items:center;gap:10px;min-height:40px;padding:8px 11px;border:1px solid transparent;border-radius:7px;color:var(--muted);font-size:13px;font-weight:620;text-decoration:none}
+.nav-item:hover,.nav-item.active{background:var(--wash);border-color:var(--line);color:var(--ink)}
+.nav-icon{display:grid;place-items:center;width:22px;height:22px;flex:none;border:1px solid currentColor;border-radius:5px;font-size:12px;font-weight:700}
+.nav-divider{height:1px;background:var(--line);margin:1px 10px}
+.side-status{margin-top:auto;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.side-status strong{display:flex;align-items:center;gap:7px;font-size:12px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;flex:none}
+.side-status small{display:block;margin-top:5px;line-height:1.4}
+.app-main{min-width:0}
+.app-main[data-active-zone]:not([data-active-zone="create"])>.page-intro,
+.app-main[data-active-zone]:not([data-active-zone="create"])>.overview-wrap,
+.app-main[data-active-zone]:not([data-active-zone="create"])>.production-strip{display:none}
+.page-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:30px 36px 22px;border-bottom:1px solid var(--line);background:var(--paper)}
+.eyebrow{color:var(--muted);font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase}
+.page-intro h1{margin-top:5px;font-size:clamp(1.7rem,3vw,2.45rem);line-height:1.08;letter-spacing:-.045em}
+.page-intro p{max-width:760px;margin-top:8px;color:var(--muted);font-size:14px}
+.page-intro-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.overview-wrap{padding:18px 36px 0}
+.overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.overview-card{padding:14px 15px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.overview-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:11px;font-weight:650}
+.overview-card strong{display:block;margin-top:5px;font-size:22px;line-height:1.1;letter-spacing:-.035em}
+.overview-card small{display:block;margin-top:4px}
+.production-strip{display:flex;align-items:stretch;justify-content:space-between;gap:14px;margin:18px 36px 0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.flow-steps{display:flex;align-items:center;gap:3px;min-width:0}
+.flow-step{display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:6px;color:var(--muted);font-size:11px;font-weight:650;text-decoration:none;white-space:nowrap}
+.flow-step:hover,.flow-step.current{background:var(--wash);color:var(--ink)}
+.flow-step span{display:grid;place-items:center;width:21px;height:21px;border:1px solid currentColor;border-radius:50%;font-size:10px}
+.engine-summary{display:flex;align-items:center;gap:7px;min-width:240px;color:var(--ink);font-size:11px;text-align:right}
+.engine-summary small{display:block;margin-left:auto;max-width:220px}
+.workspace{display:grid;grid-template-columns:minmax(310px,360px) minmax(0,1fr) minmax(260px,300px);gap:18px;max-width:none;margin:auto;padding:22px 36px 36px;align-items:start}
+.workspace>.panel{scroll-margin-top:92px}
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;min-width:0}
 .editor,.library,.viewer{padding:20px}
 .viewer{padding:0;overflow:hidden}
@@ -37,6 +86,18 @@ fieldset{margin:0;padding:0;border:0;min-width:0}
 textarea,input[type=text],input[type=url],select,input[type=file]{width:100%;min-width:0;color:var(--ink);background:var(--paper);border:1px solid #ccd5cf;border-radius:6px;padding:8px 9px}
 textarea{min-height:136px;resize:vertical;line-height:1.6}
 input[type=file]{font-size:12px}
+.file-picker{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.file-button{position:relative;display:inline-flex;align-items:center;min-height:42px;padding:8px 14px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font-weight:620;cursor:pointer}
+.file-button:hover{background:var(--wash)}
+.file-picker input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.file-name{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+.field-label{font-size:12px;font-weight:620}
+.customize-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--wash)}
+.output-picker{display:grid;gap:9px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}.output-picker legend{padding:0 4px;font-size:14px;font-weight:700}.output-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.output-options label{display:flex;align-items:center;gap:8px;min-height:38px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:550}.output-picker>small{display:block}
+dialog.customize-modal{width:min(680px,calc(100vw - 28px));max-height:min(86vh,820px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);box-shadow:0 24px 80px #0005}
+dialog.customize-modal::backdrop{background:#10201999;backdrop-filter:blur(3px)}
+.modal-head,.modal-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-head h2{font-size:18px}.modal-body{max-height:calc(86vh - 130px);overflow:auto;padding:18px 20px}.modal-foot{border-top:1px solid var(--line);border-bottom:0;justify-content:flex-end}
 input[type=checkbox]{accent-color:var(--accent)}
 .check{display:flex;align-items:center;gap:8px;font-weight:500}
 details{border-top:1px solid var(--line);padding-top:11px}
@@ -66,6 +127,14 @@ video{display:block;width:100%;aspect-ratio:16/9;background:#202824;border-radiu
 .scard h3{font-size:14px}.scard p,.scard ul,.tkchip{margin-top:7px}.scard ul{padding-left:20px}
 .scene-watch{display:inline-flex;align-items:center;gap:10px;margin-top:8px;text-align:left}
 .scene-watch img{width:112px;height:auto;border-radius:4px}
+.scene-preview-editor{display:grid;gap:10px;margin-bottom:16px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#f8f4ec}
+.scene-preview-editor h3{font-size:15px}.scene-preview-editor textarea{min-height:110px;font:12px/1.5 ui-monospace,Consolas,monospace}
+.scene-preview-editor #scenePreviewNarration{font:13px/1.55 var(--sans);min-height:100px}
+.scene-preview-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.viewer-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.scene-preview-editor select{max-width:100%}
+.scene-preview-editor video{margin-top:8px}
+.scene-preview-editor .meta{max-width:90ch}
 .fci{cursor:pointer}.fcb,.flip .fcf{display:none}.flip .fcb{display:block}
 .qquestion{margin:8px 0;font-weight:620}.qopt.correct{border-color:var(--green)}.qopt.wrong{border-color:var(--red)}
 .imgwrap img,.igwrap img{display:block;max-width:100%;height:auto;margin:auto}
@@ -76,6 +145,14 @@ video{display:block;width:100%;aspect-ratio:16/9;background:#202824;border-radiu
 .dlbtn:hover,.htitle:hover{text-decoration:underline}
 .hitem{border-top:1px solid var(--line);padding:10px 0}
 .hitem:first-child{margin-top:8px}
+.hitem{display:grid;grid-template-columns:minmax(140px,220px) minmax(0,1fr);gap:12px;align-items:start}
+.library-preview{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:16/9;overflow:hidden;border:1px solid var(--line);border-radius:7px;background:#17201d;color:var(--ink);cursor:pointer}
+.library-preview img{width:100%;height:100%;object-fit:cover}
+.library-thumb-placeholder{padding:12px;color:#fff;text-align:center;font-size:13px}
+.library-play{position:absolute;left:8px;bottom:8px;padding:4px 7px;border-radius:5px;background:#0c1512dd;color:#fff;font-size:11px}
+.hitem-body{min-width:0}
+@media(max-width:560px){.hitem{grid-template-columns:1fr}.library-preview{max-width:360px}}
+.hfolder{display:block;margin-top:3px;color:var(--dim);font:11px ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
 #historyBox{max-height:560px;overflow-y:auto}
 .queue-list{list-style:none;padding:0;margin:4px 0;max-height:220px;overflow:auto}
 .queue-list li{padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
@@ -99,13 +176,49 @@ video{display:block;width:100%;aspect-ratio:16/9;background:#202824;border-radiu
 .render-view{padding:16px;display:grid;gap:10px}
 .render-status{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px}
 progress{width:100%;height:7px;accent-color:var(--accent)}
-.scene-previews{display:flex;flex-wrap:wrap;gap:6px}
+.scene-previews{display:flex;flex-wrap:wrap;gap:6px;max-height:220px;overflow:auto;align-content:flex-start}
 .scene-previews .btn{font-size:12px}
+.scene-previews .planned-scene{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .scene-previews .btn[aria-pressed=true]{background:var(--wash);border-color:var(--accent)}
 .worker{max-width:390px;padding:7px 0;border:0}
 .worker .field-stack{position:absolute;right:24px;z-index:2;width:min(350px,calc(100vw - 48px));background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px}
-@media(max-width:1080px){.workspace{grid-template-columns:280px minmax(0,1fr)}.library{grid-column:2}}
-@media(max-width:670px){.workspace{display:flex;flex-direction:column;padding:12px;gap:12px}.workspace>.panel{width:100%}.topbar{padding:0 14px}.editor,.library{padding:15px}.viewer-head{padding:13px 15px}}
+@media(max-width:1260px){.workspace{grid-template-columns:minmax(300px,340px) minmax(0,1fr)}.library{grid-column:2}.overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.top-action{display:none}}
+@media(max-width:930px){.app-shell{grid-template-columns:72px minmax(0,1fr)}.side-nav{padding:18px 9px;align-items:stretch}.side-mark{justify-content:center;padding:7px 0}.side-mark>span:last-child,.nav-heading,.nav-label,.side-status small{display:none}.nav-item{justify-content:center;padding:8px 0}.nav-divider{margin:1px 4px}.side-status{padding:10px 0;text-align:center}.side-status strong{justify-content:center;font-size:0}.side-status strong .status-dot{width:9px;height:9px}.page-intro,.overview-wrap{padding-left:24px;padding-right:24px}.production-strip{margin-left:24px;margin-right:24px}.workspace{padding-left:24px;padding-right:24px}.engine-summary{min-width:190px}.flow-step{padding-left:6px;padding-right:6px}.flow-step:not(.current){font-size:0}.flow-step:not(.current) span{font-size:10px}}
+@media(max-width:670px){.topbar{padding:0 14px;min-height:64px}.mobile-nav{display:block}.topbar-actions{gap:7px}.topbar-actions .top-action{display:none}.top-create{font-size:12px;padding:7px 9px}.breadcrumb{display:none}.app-shell{display:block;min-height:0}.side-nav{position:fixed;top:64px;left:0;z-index:25;width:min(275px,86vw);height:calc(100vh - 64px);padding:18px 14px;transform:translateX(-105%);transition:transform .18s ease;box-shadow:4px 0 16px #1723211c}.side-nav.open{transform:translateX(0)}.side-mark{justify-content:flex-start;padding:7px 10px}.side-mark>span:last-child,.nav-heading,.nav-label,.side-status small{display:block}.nav-item{justify-content:flex-start;padding:8px 11px}.nav-divider{margin:1px 10px}.side-status{text-align:left;padding:12px}.side-status strong{justify-content:flex-start;font-size:12px}.page-intro{display:block;padding:24px 16px 18px}.page-intro-actions{margin-top:17px;justify-content:flex-start}.overview-wrap{padding:14px 16px 0}.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.overview-card{padding:11px 12px}.overview-card strong{font-size:19px}.production-strip{display:block;margin:14px 16px 0;padding:9px}.flow-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px}.flow-step{display:grid;justify-items:center;gap:4px;padding:5px 2px;text-align:center;font-size:9px!important}.flow-step span{font-size:9px!important}.engine-summary{justify-content:center;min-width:0;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);text-align:left}.engine-summary small{margin-left:0;max-width:none}.workspace{display:flex;flex-direction:column;padding:12px 16px 24px;gap:12px}.workspace>.panel{width:100%}.editor,.library{padding:15px}.viewer-head{padding:13px 15px}.field-pair{grid-template-columns:1fr}.rframe{min-height:380px}}
+.workspace{display:block}
+.studio-zone{display:none;scroll-margin-top:92px}
+.studio-zone.active{display:block}
+.zone-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;max-width:1120px;margin:0 auto 14px;padding:0 2px}
+.zone-heading h2{margin-top:3px;font-size:clamp(1.35rem,2.5vw,1.8rem);letter-spacing:-.035em}
+.zone-heading p{max-width:760px;margin-top:5px;color:var(--muted);font-size:13px}
+.zone-state{flex:none;padding:6px 9px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-size:11px;font-weight:650}
+.studio-zone>.panel{max-width:1120px;margin:0 auto}
+#zone-create>.panel{max-width:900px;margin:0 auto}
+#zone-create .editor{padding:22px}
+#zone-jobs>.panel,#zone-library>.panel{min-height:260px}
+.guide-panel{padding:clamp(16px,3vw,28px)}
+.guide-workflow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:20px}
+.guide-workflow article{padding:15px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.guide-workflow strong{font-size:13px}
+.guide-workflow p,.guide-copy p{margin:7px 0 0;color:var(--muted);font-size:13px;line-height:1.65}
+.guide-faqs{display:grid;gap:9px}
+.guide-faqs details{border:1px solid var(--line);border-radius:9px;background:var(--paper)}
+.guide-faqs summary{padding:13px 15px;font-weight:700;cursor:pointer}
+.guide-copy{padding:0 15px 15px}
+.guide-copy p+p{margin-top:10px}
+.preflight-modal{width:min(1080px,calc(100vw - 28px));max-width:none;max-height:calc(100vh - 28px);padding:0;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--paper);box-shadow:0 24px 90px #101b1680}
+.preflight-modal::backdrop{background:#101b16b8;backdrop-filter:blur(3px)}
+.preflight-head,.preflight-foot{position:sticky;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;background:var(--paper)}
+.preflight-head{top:0;border-bottom:1px solid var(--line)}.preflight-foot{bottom:0;border-top:1px solid var(--line)}
+.preflight-head h2{font-size:18px}.preflight-content{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:16px;padding:16px;max-height:calc(100vh - 150px);overflow:auto}
+.preflight-video{position:sticky;top:0;align-self:start}.preflight-video video{margin-top:8px}.preflight-options{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}.preflight-chip{padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:11px;color:var(--muted)}
+.preflight-design-image{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;margin-top:8px;border:1px solid var(--line);border-radius:8px;background:#101820}.preflight-no-image{display:grid;place-items:center;aspect-ratio:16/9;margin-top:8px;padding:20px;border:1px dashed var(--line);border-radius:8px;background:var(--bg);color:var(--muted);text-align:center;font-size:13px}.preflight-design-label{margin-top:6px;color:var(--accent);font-size:12px;font-weight:650}
+.preflight-scene-list{display:grid;gap:8px}.preflight-scene{padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}.preflight-scene.selected{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.preflight-scene button{margin-top:8px}.preflight-scene h3{font-size:13px}.preflight-scene p{margin-top:6px;color:var(--muted);font-size:12px;white-space:pre-wrap}.preflight-route{margin-top:6px;color:var(--accent);font-size:11px;font-weight:650}
+.preflight-scene img{display:block;width:100%;max-height:210px;object-fit:contain;margin-top:8px;border:1px solid var(--line);border-radius:6px;background:#101820}
+@media(max-width:760px){.preflight-content{grid-template-columns:1fr;max-height:calc(100vh - 145px)}.preflight-video{position:static}.preflight-head,.preflight-foot{padding:11px 13px}}
+@media(max-width:900px){.guide-workflow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.guide-workflow{grid-template-columns:1fr}}
+@media(max-width:670px){.zone-heading{display:block;margin-bottom:11px}.zone-state{display:inline-block;margin-top:9px}.studio-zone>.panel,#zone-create>.panel{max-width:none;margin:0}.studio-zone .editor,.studio-zone .library{padding:15px}}
 body.high-contrast { --muted:#f0f4ff; --dim:#f0f4ff; --accent:#92e9ff; }
 body.high-contrast :is(button,select,input,a):focus-visible { outline:3px solid #ffeb76; outline-offset:3px; }
 body.reading-font { --sans:Verdana,Geneva,sans-serif; }
@@ -114,51 +227,169 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="/">AIVideo <span>Studio</span></a>
-  <details class="worker" id="workerSettings" hidden>
-    <summary>Worker connection</summary>
-    <div class="field-stack">
-      <label for="workerUrl">Worker URL</label>
-      <input type="url" id="workerUrl" value="http://127.0.0.1:8083" autocomplete="off">
-      <button class="btn" type="button" id="connectWorker">Connect</button>
-      <small id="workerStatus" role="status"></small>
-    </div>
-  </details>
+  <div class="topbar-left">
+    <button class="mobile-nav" id="mobileNav" type="button" aria-label="Open studio navigation" aria-expanded="false">☰</button>
+    <a class="brand" href="/">AIVideo <span>Studio</span></a>
+    <div class="breadcrumb" aria-label="Current location"><span>Workspace</span><strong>/</strong><span class="breadcrumb-current" id="activePage">New production</span></div>
+  </div>
+  <div class="topbar-actions">
+    <a class="btn primary top-create" href="#zone-create" data-zone="create">＋ Create video</a>
+    <details class="worker" id="workerSettings" hidden>
+      <summary>Worker connection</summary>
+      <div class="field-stack">
+        <label for="workerUrl">Worker URL</label>
+        <input type="url" id="workerUrl" value="http://127.0.0.1:8083" autocomplete="off">
+        <button class="btn" type="button" id="connectWorker">Connect</button>
+        <small id="workerStatus" role="status"></small>
+      </div>
+    </details>
+  </div>
 </header>
-<main class="workspace">
-  <section class="panel editor" aria-labelledby="createTitle">
-    <h1 class="panel-title" id="createTitle">Create a video</h1>
+<div class="app-shell">
+  <aside class="side-nav" id="sideNav" aria-label="Studio navigation">
+    <a class="side-mark" href="/"><span class="side-mark-badge">▶</span><span>AI Video <small>workspace</small></span></a>
+    <div class="nav-heading">Production</div>
+    <nav>
+      <a class="nav-item active" href="#zone-create" data-zone="create" data-nav-target="create-panel"><span class="nav-icon">＋</span><span class="nav-label">Create</span></a>
+      <a class="nav-item" href="#zone-preview" data-zone="preview" data-nav-target="preview-panel"><span class="nav-icon">◫</span><span class="nav-label">Preview</span></a>
+      <a class="nav-item" href="#zone-jobs" data-zone="jobs" data-nav-target="queuePanel"><span class="nav-icon">≡</span><span class="nav-label">Jobs</span></a>
+      <a class="nav-item" href="#zone-library" data-zone="library" data-nav-target="workspace-library"><span class="nav-icon">□</span><span class="nav-label">Video library</span></a>
+      <a class="nav-item" href="/scene-design-gallery"><span class="nav-icon">▦</span><span class="nav-label">Scene design gallery</span></a>
+    </nav>
+    <div class="nav-heading">Help</div>
+    <nav aria-label="Help and settings">
+      <a class="nav-item" href="/external-planner"><span class="nav-icon">+</span><span class="nav-label">AI plan exchange</span></a>
+      <a class="nav-item" href="#zone-guide" data-zone="guide" data-nav-target="guide-panel"><span class="nav-icon">?</span><span class="nav-label">How it works &amp; settings</span></a>
+    </nav>
+    <div class="side-status"><strong><span class="status-dot"></span> Studio status</strong><small id="sideStatus">Ready to plan a source-grounded video.</small></div>
+  </aside>
+  <div class="app-main" data-active-zone="create">
+    <section class="page-intro" aria-labelledby="workspaceTitle">
+      <div>
+        <div class="eyebrow">AIVideo Studio · Teaching production workspace</div>
+        <h1 id="workspaceTitle">Turn a source into a teachable production.</h1>
+        <p>Plan the lesson, choose how it should teach, review the visual route, then generate the video and every connected study output.</p>
+      </div>
+      <div class="page-intro-actions"><a class="btn" href="#zone-preview" data-zone="preview">Open preview</a><a class="btn primary" href="#zone-create" data-zone="create">＋ Start a production</a></div>
+    </section>
+    <section class="overview-wrap" aria-label="Workspace overview">
+      <div class="overview-grid">
+        <article class="overview-card"><div class="overview-card-head"><span>Active jobs</span><span>Live</span></div><strong id="overviewActive">0</strong><small id="overviewActiveNote">Nothing rendering now</small></article>
+        <article class="overview-card"><div class="overview-card-head"><span>Video library</span><span>Ready</span></div><strong id="overviewVideos">0</strong><small>Completed productions</small></article>
+        <article class="overview-card"><div class="overview-card-head"><span>Output set</span><span>Connected</span></div><strong>7</strong><small>Video, audio, notes and study tools</small></article>
+      </div>
+    </section>
+    <section class="production-strip" aria-label="Production flow">
+      <div class="flow-steps">
+        <a class="flow-step current" href="#zone-create" data-zone="create"><span>1</span>Source</a>
+        <a class="flow-step" href="#zone-create" data-zone="create"><span>2</span>Teaching plan</a>
+        <a class="flow-step" href="#zone-create" data-zone="create"><span>3</span>Visual route</a>
+        <a class="flow-step" href="#zone-preview" data-zone="preview"><span>4</span>Review</a>
+        <a class="flow-step" href="#zone-preview" data-zone="preview"><span>5</span>Export</a>
+      </div>
+      <div class="engine-summary"><span class="status-dot"></span><strong>Engine ready</strong><small id="designSummaryNav">The engine selects and adapts designs to each lesson.</small></div>
+    </section>
+    <div class="workspace" role="main">
+  <section class="studio-zone active" id="zone-create" data-zone="create" aria-labelledby="createZoneTitle">
+    <div class="zone-heading"><div><div class="eyebrow">01 · Source and teaching plan</div><h2 id="createZoneTitle">Create learning materials</h2><p>Choose your source, teaching approach, deliverables and narrator before generation.</p></div><span class="zone-state">Planning</span></div>
+  <section class="panel editor" id="create-panel" aria-labelledby="createTitle">
+    <h1 class="panel-title" id="createTitle">Source content</h1>
     <form id="lessonForm">
       <div class="source-switch" role="group" aria-label="Lesson source">
         <button type="button" id="textMode" aria-pressed="true">Lesson text</button>
         <button type="button" id="courseMode" aria-pressed="false">Course document</button>
-        <a id="curriculumLink" href="/curriculum">CodeLaunch curriculum</a>
       </div>
       <div class="field-stack" id="textSource">
         <div class="field"><label for="text">Lesson text</label><textarea id="text" placeholder="Paste your lesson text"></textarea></div>
         <div class="field"><label for="topic">Video title <small>(optional)</small></label><input type="text" id="topic"></div>
       </div>
       <div class="field-stack" id="courseSource" hidden>
-        <div class="field"><label for="courseFile">Course document, lesson manuscript or manuscript library (.docx, .zip)</label><input id="courseFile" type="file" accept=".docx,.zip"><p id="courseInspect" class="meta" role="status"></p></div>
+        <div class="field"><span class="field-label">Course document or source file</span><div class="file-picker"><button class="file-button" id="chooseCourseFile" type="button">Choose document</button><input id="courseFile" type="file" accept=".docx,.zip,.md,.markdown,.txt,.html,.htm,text/plain,text/markdown,text/html"><span id="courseFileName" class="file-name">No document selected</span></div><small>DOCX, ZIP, Markdown, text, or HTML. Maximum upload size: 8 MB. Source stays on this machine unless Cloud planning is selected.</small><p id="courseInspect" class="meta" role="status"></p></div>
         <div class="field"><label for="courseStart">Start at lesson position</label><input id="courseStart" type="number" min="1" value="1"></div>
         <div class="field"><label for="courseCount">Lessons to render</label><input id="courseCount" type="number" min="1" max="130" value="5"></div>
       </div>
-      <div class="field"><label for="voiceArtist">Narrator voice and 3D presenter</label><select id="voiceArtist">
-        <option value="af_heart">AF Heart — US English, female</option>
-        <option value="am_michael">AM Michael — US English, male</option>
-        <option value="bf_emma">BF Emma — UK English, female</option>
-        <option value="bm_george">BM George — UK English, male</option>
+      <fieldset class="output-picker">
+        <legend>Choose what to create</legend>
+        <small>Select only the deliverables you want. Video is selected by default.</small>
+        <div class="output-options">
+          <label><input type="checkbox" name="selectedOutput" value="video" checked> Teaching video</label>
+          <label><input type="checkbox" name="selectedOutput" value="audio_explanation"> Audio explanation</label>
+          <label><input type="checkbox" name="selectedOutput" value="study_guide"> Study guide</label>
+          <label><input type="checkbox" name="selectedOutput" value="flashcards"> Flashcards</label>
+          <label><input type="checkbox" name="selectedOutput" value="quiz"> Quiz</label>
+          <label><input type="checkbox" name="selectedOutput" value="visual_summary"> Visual summary / mind map</label>
+          <label><input type="checkbox" name="selectedOutput" value="slides"> Slides</label>
+          <label><input type="checkbox" name="selectedOutput" value="infographic"> Infographic</label>
+        </div>
+        <small id="outputSelectionSummary" aria-live="polite">Teaching video only</small>
+      </fieldset>
+      <div class="customize-summary"><div><strong id="customizeSummaryTitle">Detailed explainer - Animated scenes - Recommended approach</strong><div class="meta" id="customizeSummaryDetail">Detailed visuals - Automatic theme</div></div><button class="btn" type="button" id="openCustomize">Customize</button></div>
+    </form>
+      <dialog class="customize-modal" id="customizeModal" aria-labelledby="customizeModalTitle">
+      <div class="modal-head"><h2 id="customizeModalTitle">Customize this video</h2><button class="btn" type="button" id="closeCustomize" aria-label="Close settings">Close</button></div>
+      <div class="modal-body">
+      <div class="field"><label for="voiceArtist">Narrator voice</label><select id="voiceArtist">
+        <option value="af_heart">AF Heart – US English, female</option>
+        <option value="am_michael">AM Michael – US English, male</option>
+        <option value="bf_emma">BF Emma – UK English, female</option>
+        <option value="bm_george">BM George – UK English, male</option>
       </select></div>
-      <details>
-        <summary>Video settings</summary>
+      <section class="video-settings">
+        <h3 class="rsec-title">Video settings</h3>
         <div class="field-stack">
           <div class="field"><label for="quality">Render quality</label><select id="quality"><option value="standard">Standard (animated)</option><option value="draft">Fast preview (still frames)</option><option value="cinematic">Cinematic (animated)</option></select></div>
+          <div class="field-pair">
+            <label><input type="checkbox" id="includeMusic" checked> Include background music</label>
+            <label><input type="checkbox" id="includeCaptions" checked> Include video captions</label>
+          </div>
+          <div class="field"><label for="narrationSpeed">Narration speed</label><select id="narrationSpeed">
+            <option value="0.85" selected>Patient · 0.85×</option>
+            <option value="1">Normal · 1.00×</option>
+            <option value="1.15">Faster · 1.15×</option>
+          </select><small>Adjusts the teacher's pace while keeping the same narration.</small></div>
           <div class="field-stack" id="lessonOptions">
+            <div class="field-pair teaching-controls" aria-label="Explanation depth and visual treatment">
+              <div class="field"><label for="explanationDepth">Explanation depth</label><select id="explanationDepth">
+                <option value="brief">Brief</option>
+                <option value="detailed" selected>Detailed explainer</option>
+              </select><small id="explanationDepthSummary">Explains the full topic in connected steps and examples.</small></div>
+              <div class="field"><label for="visualTreatment">Visual treatment</label><select id="visualTreatment">
+                <option value="text">Text and narration</option>
+                <option value="summary">Visual summary</option>
+                <option value="animated" selected>Animated scenes</option>
+              </select><small id="visualTreatmentSummary">Narrated scenes with synchronized animation.</small></div>
+              <select id="teachingFormat" hidden aria-hidden="true" tabindex="-1">
+                <option value="animated_explainer">Animated lesson</option>
+                <option value="quick_text">Quick explanation</option>
+                <option value="detailed_text">Detailed text lesson</option>
+                <option value="visual_summary">Visual summary</option>
+              </select>
+            </div>
+            <div class="field-pair teaching-controls">
+              <div class="field"><label for="teachingPersona">Teaching approach</label><select id="teachingPersona">
+                <option value="auto" selected>Recommended</option>
+                <option value="guide">Guide</option>
+                <option value="coach">Coach</option>
+                <option value="challenger">Challenger</option>
+                <option value="mapper">Connector</option>
+              </select><small id="teachingPersonaSummary">The engine recommends the approach from the subject and lesson goal.</small></div>
+              <div class="field"><label for="visualDetail">Visual detail</label><select id="visualDetail">
+                <option value="basic">Basic reusable visuals</option>
+                <option value="detailed" selected>Detailed custom visuals</option>
+              </select><small>Basic uses reusable designs; Detailed adds scene-specific illustrations when available.</small></div>
+            </div>
+            <div class="field"><label for="theme">Theme</label><select id="theme">
+                <option value="auto" selected>Automatic</option><option value="light">Light</option><option value="dark">Dark</option>
+              </select><small>Text contrast is checked before rendering.</small></div>
+            </div>
+            <details class="advanced-production-settings" hidden>
+              <summary>Advanced production controls</summary>
+              <div class="field-stack">
             <div class="field-pair">
               <div class="field"><label for="format">Format</label><select id="format"><option value="deep_dive">Explainer</option><option value="brief">Short</option><option value="critique">Critique</option><option value="debate">Debate</option></select></div>
               <div class="field"><label for="length">Length</label><select id="length"><option value="default">Default</option><option value="short">Short</option><option value="long">Long</option></select></div>
             </div>
-            <div class="field"><label for="style">Visual style</label><select id="style"><option value="auto">Automatic</option><option value="classic">Classic</option><option value="whiteboard">Whiteboard</option><option value="kawaii">Kawaii</option></select></div>
+            <div class="field"><label for="style">Visual style</label><select id="style"><option value="auto">Automatic</option><option value="classic">Classic</option><option value="whiteboard">Whiteboard marker</option><option value="kawaii">Kawaii</option><option value="anime">Anime inspired</option></select></div>
             <div class="field"><label for="focusInput">Teaching focus <small>(optional)</small></label><input id="focusInput" type="text"></div>
             <div class="field-pair">
               <div class="field"><label for="audience">Audience</label><input id="audience" type="text" maxlength="120" placeholder="General learners"></div>
@@ -175,15 +406,67 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
               <option value="local" disabled>Local model</option>
               <option value="cloud" disabled>Cloud model</option>
             </select></div>
-            <div class="field"><label for="teacher">Teacher</label><select id="teacher">
+            <small id="cloudPrivacyNotice" hidden role="status">Cloud planning sends the source text to the connected provider. Basic and Local planning keep source text on this machine.</small>
+            <div class="field"><label for="learningMode">Learning mode</label><select id="learningMode">
+              <option value="standard">Standard · balanced explanation</option>
+              <option value="show">Show · visual explanation</option>
+              <option value="listen">Listen · calm screen and narration</option>
+              <option value="do">Do · practice and feedback</option>
+              <option value="study">Study · notes and review</option>
+            </select></div>
+            <div class="field"><label for="difficulty">Difficulty</label><select id="difficulty">
+              <option value="easy">Easy · more scaffolding</option><option value="standard" selected>Standard</option><option value="hard">Hard · more independence</option>
+            </select></div>
+            <div class="field"><label for="teacher">Teaching style</label><select id="teacher">
               <option value="">Standard narration</option>
-              <option value="guide">The Guide - small steps and time to think</option>
-              <option value="mapper">The Mapper - connect ideas and fill gaps</option>
-              <option value="challenger">The Challenger - predict and test your reasoning</option>
-              <option value="coach">The Coach - focus and practice</option>
-              <option value="storyteller">The Storyteller - teach through a situation</option>
+              <option value="guide">Guide - small steps and time to think</option>
+              <option value="challenger">Challenge - predict and test your reasoning</option>
+              <option value="coach">Coach - focus and practice</option>
             </select></div>
             <small id="teacherRecommendation" aria-live="polite"></small>
+              </div>
+            </details>
+            <details id="learnerSettings">
+              <summary>Advanced learner settings</summary>
+              <div class="field-stack">
+                <div class="field"><label for="subjectPreset">Subject and visual language</label><select id="subjectPreset">
+                  <option value="">Automatic from the source</option>
+                </select></div>
+                <small id="subjectSummary" aria-live="polite">The engine will detect the subject and choose a grounded visual grammar.</small>
+                <div class="field"><label for="profilePreset">Learner profile</label><select id="profilePreset">
+                  <option value="">Standard lesson (no adaptation)</option>
+                  <option value="visual_beginner">Visual beginner</option>
+                  <option value="auditory_beginner">Auditory beginner</option>
+                  <option value="kinesthetic_beginner">Hands-on beginner</option>
+                  <option value="reading_beginner">Reading/writing beginner</option>
+                  <option value="custom">Custom learner settings</option>
+                </select></div>
+                <div class="field-pair" id="learnerManualFields" hidden>
+                  <div class="field"><label for="learningStyle">Learning style</label><select id="learningStyle">
+                    <option value="visual">Visual</option><option value="auditory">Auditory</option>
+                    <option value="kinesthetic">Hands-on</option><option value="reading_writing">Reading/writing</option>
+                  </select></div>
+                  <div class="field"><label for="learnerSkill">Skill level</label><select id="learnerSkill">
+                    <option value="beginner">Beginner</option><option value="intermediate">Intermediate</option><option value="advanced">Advanced</option>
+                  </select></div>
+                  <div class="field"><label for="learnerPace">Learning pace</label><select id="learnerPace">
+                    <option value="slow">Patient</option><option value="moderate" selected>Moderate</option><option value="fast">Fast</option>
+                  </select></div>
+                </div>
+                <small id="learnerProfileSummary" aria-live="polite">The standard lesson keeps the existing visual and narration path.</small>
+                <small id="learnerStateSummary" aria-live="polite"></small>
+                <button class="btn" id="applyAdaptiveRecommendation" type="button" hidden>Apply next lesson recommendation</button>
+              </div>
+            </details>
+            <details id="designSettings" hidden>
+              <summary>Design engine and supplied scene designs</summary>
+              <div class="field-stack">
+                <label><input type="checkbox" id="useSourceDesigns" checked> Use exact supplied scene designs</label>
+                <small>The engine uses a matching supplied design when available and adapts a built-in design for other scenes.</small>
+                <label><input type="checkbox" id="generatedHtmlCapture" checked> Capture generated HTML/SVG fallback scenes</label>
+                <small id="designEngineSummary" aria-live="polite">Checking available scene designs...</small>
+              </div>
+            </details>
             <div class="field"><label for="teacherHandoff">Progress from another teacher <small>(optional)</small></label><input type="file" id="teacherHandoff" accept=".json,application/json"><small id="handoffStatus" aria-live="polite"></small></div>
             <label><input type="checkbox" id="reducedMotion"> Reduce motion in generated video</label>
             <label><input type="checkbox" id="lowBandwidth"> Include a smaller 480p video</label>
@@ -191,22 +474,59 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
               <div class="field"><label for="researchTopic">Research topic <small>(optional)</small></label><input id="researchTopic" type="text" maxlength="160"></div>
             </div>
           </div>
+        </section>
+      </div>
+      <div class="modal-foot"><button class="btn primary" type="button" id="applyCustomize">Done</button></div></dialog>
+      <dialog class="preflight-modal" id="preGenerationModal" aria-labelledby="preGenerationTitle">
+        <header class="preflight-head"><div><div class="eyebrow">Review before generation</div><h2 id="preGenerationTitle">Your scenes and narration</h2></div><button class="btn" id="closePreGeneration" type="button">Back to settings</button></header>
+        <div class="preflight-content">
+          <section class="preflight-video" aria-label="Captured scene design preview">
+            <div class="preflight-options" id="preflightOptions"></div>
+            <img class="preflight-design-image" id="preflightDesignImage" alt="Selected scene design preview" hidden>
+            <div class="preflight-no-image" id="preflightNoImage">Choose a scene with a captured design to view it here.</div>
+            <p class="preflight-design-label" id="preflightImageLabel"></p>
+            <p class="meta" id="preflightStatus" role="status">Showing captured design images from the scene gallery.</p>
+          </section>
+          <section aria-label="Planned scenes and narration">
+            <p class="meta" id="preflightSummary"></p>
+            <div class="preflight-scene-list" id="preflightScenes"></div>
+          </section>
         </div>
-      </details>
-      <button class="btn primary" id="go">Generate video</button>
+        <footer class="preflight-foot"><span class="meta">The reviewed plan is attached to the job when you continue.</span><div class="scene-preview-actions"><button class="btn" id="cancelPreGeneration" type="button">Keep editing</button><button class="btn primary" id="confirmPreGeneration" type="button">Generate this production</button></div></footer>
+      </dialog>
+      <button class="btn primary" id="go" type="button">Generate selected output</button>
       <div id="statusMsg" role="status"></div>
-      <div class="utility">
+      <section id="generatedArtifactList" class="field-stack" hidden aria-live="polite"></section>
+      <div class="utility" hidden>
         <button type="button" class="text-btn" id="loadSample">Load sample</button>
         <button type="button" class="text-btn" id="previewVisuals">Preview visual choices</button>
         <a class="text-btn" id="visualPack" href="/api/visual-library/pack">Download visual resources</a>
+        <a class="text-btn" href="/lesson-001-design-review" target="_blank" rel="noopener">Review Lesson 1 real designs</a>
         <button type="button" class="text-btn" id="cl01Responsive">Render responsive design demo</button>
       </div>
       <section id="visualChoices" class="field-stack" aria-live="polite" hidden></section>
       <small id="localPlannerStatus"></small>
-    </form>
   </section>
-  <section class="panel viewer" aria-labelledby="viewerTitle">
-    <header class="viewer-head"><h2 class="panel-title" id="viewerTitle">Video preview</h2></header>
+  </section>
+  <section class="studio-zone" id="zone-preview" data-zone="preview" aria-labelledby="previewZoneTitle">
+    <div class="zone-heading"><div><div class="eyebrow">02 · Review and outputs</div><h2 id="previewZoneTitle">Preview and export</h2><p>Inspect the rendered video, scene narration, visual route and connected learning materials.</p></div><span class="zone-state">Review</span></div>
+  <section class="panel viewer" id="preview-panel" aria-labelledby="viewerTitle">
+    <header class="viewer-head"><h2 class="panel-title" id="viewerTitle">Video preview</h2><button class="btn" id="openSingleScenePreview" type="button">Preview one lesson scene</button></header>
+    <section class="scene-preview-editor" id="singleScenePreview" aria-labelledby="singleScenePreviewTitle" hidden>
+      <h3 id="singleScenePreviewTitle">Test one scene before rendering the full lesson</h3>
+      <p class="meta">Attach your lesson manuscript to build the preview from that document, or choose the built-in CodeLaunch lesson plan. Then edit the narration or visuals and render just one scene with voice and optional music.</p>
+      <label for="singleSceneSource">Lesson source</label><select id="singleSceneSource"><option value="upload" selected>Attach one lesson manuscript (.docx)</option><option value="library">Built-in CodeLaunch lesson plan</option><option value="current" hidden>Current render job</option></select>
+      <div id="singleCodeLaunchPicker" hidden><label for="singleLessonSelect">CodeLaunch lesson</label><select id="singleLessonSelect"><option value="">Choose a lesson</option></select></div>
+      <div id="singleUploadPicker"><label for="singleLessonFile">Lesson manuscript (.docx, up to 8 MB)</label><input id="singleLessonFile" type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"><button class="btn" id="readSingleLesson" type="button">Read manuscript and load its scenes</button></div>
+      <p id="currentSceneSourceHint" class="meta" hidden>Using the exact scene plan from this render. Choosing or previewing a scene will not change the full lesson video.</p>
+      <label for="singleSceneSelect">Scene</label><select id="singleSceneSelect" disabled></select>
+      <label for="singlePartSelect">Scene part</label><select id="singlePartSelect" disabled><option value="-1">Full scene</option></select>
+      <label for="singleSceneNarration">Narration</label><textarea id="singleSceneNarration" spellcheck="true"></textarea>
+      <details><summary id="singleSceneVisualLabel">Edit visual steps (JSON)</summary><textarea id="singleSceneVisuals" spellcheck="false" aria-label="Scene visual steps JSON"></textarea></details>
+      <label><input type="checkbox" id="singleSceneMusic" checked> Include background music under narration</label>
+      <div class="scene-preview-actions"><button class="btn primary" id="renderSingleScene" type="button" disabled>Generate this scene only</button><span id="singleSceneStatus" class="meta" role="status"></span></div>
+      <video id="singleScenePlayer" controls playsinline preload="metadata" hidden aria-label="Single lesson scene preview"></video>
+    </section>
     <div class="empty" id="emptyState"><div><h3>No video selected</h3><p>Generate a video or open one from the library.</p></div></div>
     <section id="renderView" class="render-view" hidden aria-label="Live render">
       <div class="render-status"><span id="renderStatus" role="status">Starting render</span><small id="renderElapsed"></small><small id="renderCount"></small></div>
@@ -219,6 +539,8 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
       </details>
       <video id="livePlayer" crossorigin="anonymous" controls playsinline hidden></video>
       <small id="liveCaption" hidden></small>
+      <small class="meta">Live scene previews contain narration while rendering. Background music is mixed into the final video after all scenes are joined.</small>
+      <small id="plannedScenesLabel" class="meta" hidden>Scenes from this lesson plan – select one to inspect its narration and animated steps.</small>
       <div class="scene-previews" id="liveScenes"></div>
     </section>
     <div id="result" hidden>
@@ -230,6 +552,17 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
         <button class="tab" data-tab="practice" hidden>Teacher practice</button>
       </nav>
       <div class="tp on" id="tp-video">
+        <section class="scene-preview-editor" id="scenePreviewEditor" aria-labelledby="scenePreviewTitle" hidden>
+          <h3 id="scenePreviewTitle">Generate a single scene preview</h3>
+          <p class="meta">Choose one lesson scene, edit its narration or visual steps, and render only that scene. This creates a separate preview and leaves the lesson video untouched.</p>
+          <label for="scenePreviewSelect">Choose scene</label><select id="scenePreviewSelect"></select>
+          <label for="scenePreviewPart">Choose scene part</label><select id="scenePreviewPart"><option value="-1">Full scene</option></select>
+          <label for="scenePreviewNarration">Narration for this preview</label><textarea id="scenePreviewNarration" spellcheck="true"></textarea>
+          <details><summary id="scenePreviewVisualLabel">Edit visual steps (JSON)</summary><textarea id="scenePreviewSteps" spellcheck="false" aria-label="Scene visual steps JSON"></textarea></details>
+          <label><input type="checkbox" id="scenePreviewMusic" checked> Include background music with the narration</label>
+          <div class="scene-preview-actions"><button class="btn primary" id="animateOneScene" type="button">Generate this scene only</button><span id="scenePreviewStatus" class="meta" role="status"></span></div>
+          <video id="scenePreviewPlayer" controls playsinline preload="metadata" hidden aria-label="Single scene animation preview"></video>
+        </section>
         <video crossorigin="anonymous" id="player" aria-label="Lesson video" preload="metadata" controls playsinline><track id="captionTrack" kind="subtitles" srclang="en" label="English" default></video>
         <div id="lessonFiles" aria-label="Lesson downloads" style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0"></div>
         <div class="utility">
@@ -237,9 +570,12 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
           <label><input type="checkbox" id="highContrast"> High contrast</label>
           <label><input type="checkbox" id="readingFont"> Spaced text</label>
         </div>
+        <section id="adaptiveSummary" class="meta" aria-live="polite" hidden></section>
         <div class="tlbar" id="timeline"></div><div class="tlinfo" id="tlInfo"></div>
       </div>
-      <div class="tp" id="tp-scenes"><div class="slist" id="sceneList"></div></div>
+      <div class="tp" id="tp-scenes">
+        <div class="slist" id="sceneList"></div>
+      </div>
       <div class="tp" id="tp-fc"><div class="fcgrid" id="fcGrid"></div><p class="meta" id="fcCount"></p></div>
       <div class="tp" id="tp-quiz"><div id="quizBox"></div></div>
       <div class="tp" id="tp-practice"><div id="teacherPractice" class="field-stack"></div></div>
@@ -248,7 +584,10 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
       <div class="tp" id="tp-report"><iframe class="rframe" id="reportFrame" title="Report"></iframe></div>
     </div>
   </section>
-  <aside class="panel library">
+  </section>
+  <section class="studio-zone" id="zone-jobs" data-zone="jobs" aria-labelledby="jobsZoneTitle">
+    <div class="zone-heading"><div><div class="eyebrow">03 · Production monitoring</div><h2 id="jobsZoneTitle">Current video jobs</h2><p>Follow active renders, queued work and failed jobs without mixing them into the creation form.</p></div><span class="zone-state">Live queue</span></div>
+  <aside class="panel library" id="jobs-panel">
     <section class="rsec" id="queuePanel">
       <h2 class="panel-title">Render queue</h2>
       <p class="meta" id="queueStatus" role="status">Checking worker…</p>
@@ -256,12 +595,19 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
       <details open id="waitingGroup" hidden><summary id="waitingCount">Queued</summary><ul id="waitingList" class="queue-list"></ul></details>
       <details id="interruptedGroup" hidden><summary id="interruptedCount">Interrupted</summary><ul id="interruptedList" class="queue-list"></ul></details>
     </section>
+  </aside>
+  </section>
+  <section class="studio-zone" id="zone-library" data-zone="library" aria-labelledby="libraryZoneTitle">
+    <div class="zone-heading"><div><div class="eyebrow">04 · Finished productions</div><h2 id="libraryZoneTitle">Video library and exports</h2><p>Open completed videos, download deliverables and find the design and teaching reports attached to each production.</p></div><span class="zone-state">Library</span></div>
+  <aside class="panel library" id="workspace-library">
     <section class="rsec">
       <h2 class="panel-title">Video library</h2>
       <div id="historyBox" class="meta">Loading videos…</div>
     </section>
     <section class="rsec" id="dlSec" hidden>
       <h3 class="rsec-title">Downloads</h3>
+      <a class="dlbtn" id="learningWorkspace" hidden target="_blank"><span class="dlbl">Open learning workspace</span><span class="dsz">HTML</span></a>
+      <div id="selectedResultLinks" class="field-stack" hidden aria-label="Selected generated outputs"></div>
       <a class="dlbtn" id="lessonWorkspace" hidden>Open lesson and practice</a>
       <a class="dlbtn" id="courseReport" hidden>Course requirements and measured runtime</a>
       <small id="courseTiming" hidden></small>
@@ -277,27 +623,152 @@ body.reading-font :is(p,label,button) { letter-spacing:.035em; word-spacing:.06e
       <a class="dlbtn" id="dlVisualPlan" href="#" download="visual_plan.json"><span class="dlbl">Visual choices</span><span class="dsz">JSON</span></a>
       <a class="dlbtn" id="dlTeacherPlan" href="#" download="teacher_plan.json"><span class="dlbl">Teacher plan</span><span class="dsz">JSON</span></a>
       <a class="dlbtn" id="dlSelfReview" href="#" download="self_review.json"><span class="dlbl">Teacher self-review</span><span class="dsz">JSON</span></a>
+      <a class="dlbtn" id="dlLearnerProfile" href="#" download="learner_profile.json"><span class="dlbl">Learner profile</span><span class="dsz">JSON</span></a>
+      <a class="dlbtn" id="dlAdaptationReport" href="#" download="adaptation_report.json"><span class="dlbl">Adaptation report</span><span class="dsz">JSON</span></a>
+      <a class="dlbtn" id="dlSubjectProfile" href="#" download="subject_profile.json"><span class="dlbl">Subject design profile</span><span class="dsz">JSON</span></a>
+      <a class="dlbtn" id="dlPresentationContracts" href="#" download="presentation_contracts.json"><span class="dlbl">Presentation contracts</span><span class="dsz">JSON</span></a>
+      <a class="dlbtn" id="dlVisualNarration" href="#" download="visual_narration_report.json"><span class="dlbl">Visual + narration validation</span><span class="dsz">JSON</span></a>
+      <a class="dlbtn" id="dlVisualAuthoring" href="#" download="visual_authoring_report.json"><span class="dlbl">Generated scene authoring</span><span class="dsz">JSON</span></a>
+      <a class="dlbtn" id="dlVisualAuthoringPreview" href="#" target="_blank"><span class="dlbl">Open generated HTML scenes</span><span class="dsz">HTML</span></a>
+      <a class="dlbtn" id="dlNarrationPolish" href="#" download="narration_polish_report.json"><span class="dlbl">Natural narration report</span><span class="dsz">JSON</span></a>
+      <a class="dlbtn" id="dlSourceDesign" href="#" download="design_report.json"><span class="dlbl">Design report</span><span class="dsz">JSON</span></a>
       <a class="dlbtn" id="dlQA" href="#" download="07_qa_report.json"><span class="dlbl">Quality report</span><span class="dsz">JSON</span></a>
       <a class="dlbtn" id="dlSpec" href="#" download="lesson_spec.json"><span class="dlbl">Lesson specification</span><span class="dsz">JSON</span></a>
       <a class="dlbtn" id="dlTeaching" href="#" download="07_teaching_report.json"><span class="dlbl">Teaching report</span><span class="dsz">JSON</span></a>
+      <a class="dlbtn" id="dlTreatment" href="#" download="teaching_treatment.json"><span class="dlbl">Teaching treatment</span><span class="dsz">JSON</span></a>
 
     </section>
   </aside>
-</main>
+  </section>
+  <section class="studio-zone" id="zone-guide" data-zone="guide" aria-labelledby="guideTitle">
+    <div class="zone-heading"><div><div class="eyebrow">Help &amp; settings</div><h2 id="guideTitle">How it works and what each setting changes</h2><p>A practical guide to choosing a source, configuring a teaching video, and finding the finished files.</p></div><span class="zone-state">Guide</span></div>
+    <section class="panel guide-panel" id="guide-panel">
+      <div class="guide-workflow" aria-label="Production workflow">
+        <article><strong>1 · Add a source</strong><p>Paste lesson text or attach a course document. For a course, choose the starting lesson and how many lessons to render.</p></article>
+        <article><strong>2 · Choose deliverables</strong><p>Select only what you want produced. Teaching video is selected by default; other study materials are optional.</p></article>
+        <article><strong>3 · Set the teaching plan</strong><p>Choose the explanation style, teaching approach, visual detail, narrator, and other options in Customize.</p></article>
+        <article><strong>4 · Generate and review</strong><p>Follow progress under Jobs. Open a finished video in Preview or Video library, then play or download it.</p></article>
+      </div>
+      <div class="guide-faqs">
+        <details open><summary>Source and deliverables</summary><div class="guide-copy">
+          <p><b>Lesson text</b> makes a production from the text you paste. <b>Course document</b> accepts a course file and lets you choose the first lesson and number of lessons to render.</p>
+          <p><b>Teaching video</b> creates narrated scenes. <b>Audio explanation</b> creates narration audio. <b>Study guide</b> creates organized notes. <b>Flashcards</b> create review cards. <b>Quiz</b> creates questions. <b>Visual summary / mind map</b> maps key ideas and connections. <b>Slides</b> creates presentation pages. <b>Infographic</b> creates a single visual overview. Select only the deliverables you need.</p>
+        </div></details>
+        <details><summary>Video type, teaching approach, and visuals</summary><div class="guide-copy">
+          <p><b>Explanation depth</b> controls the narration plan. <b>Brief</b> asks the planner for a short, focused explanation. <b>Detailed explainer</b> asks for a longer explanation with connected steps and examples. The narrator speaks the resulting script; narration speed changes delivery pace, not how much is written.</p>
+          <p><b>Visual treatment</b> is a separate choice. <b>Text and narration</b> keeps visuals readable and restrained. <b>Visual summary</b> highlights the main ideas in a few beats. <b>Animated scenes</b> illustrates the explanation as it unfolds. Brief and Detailed can each be paired with any treatment.</p>
+          <p><b>Teaching approach – Recommended</b> lets the engine choose based on the source and learning goal. <b>Guide</b> explains in small steps with pauses. <b>Coach</b> emphasizes practice, feedback, and recap. <b>Challenge</b> asks learners to predict or reason before showing the explanation. <b>Connector</b> links ideas with comparisons and relationships.</p>
+          <p><b>Basic reusable visuals</b> favors clear, adaptable layouts. <b>Detailed custom visuals</b> adds subject-matched illustrations for scenes that benefit from them. <b>Automatic theme</b> chooses a readable palette; <b>Light</b> and <b>Dark</b> select the screen theme.</p>
+        </div></details>
+        <details><summary>Narrator and video settings</summary><div class="guide-copy">
+          <p><b>Narrator voice</b> selects the spoken voice and accent. <b>Narration speed</b> changes delivery pace while keeping the narration wording. <b>Include video captions</b> adds subtitles. <b>Include background music</b> mixes music under the voice where suitable.</p>
+          <p><b>Fast preview</b> turns motion off and uses a smaller video file for quicker review. <b>Standard</b> uses animation with the normal quality profile. <b>Cinematic</b> keeps animation, adds transitions, and uses higher-quality video encoding, so it takes longer.</p>
+          <p><b>Reduce motion</b> limits movement for accessibility. <b>Include a smaller 480p video</b> adds a lower-bandwidth copy alongside the main video.</p>
+        </div></details>
+        <details><summary>Audience, planner, and learning settings</summary><div class="guide-copy">
+          <p><b>Audience</b> names who the explanation is for; <b>Level</b> sets beginner, intermediate, or advanced expectations. <b>Familiar examples</b> gives contexts the explanation can use. <b>Language level</b> asks for simpler or more technical wording. <b>Teaching focus</b> highlights a topic or goal within the source.</p>
+          <p><b>Learning goal</b> can be general study, deadline preparation, or topic exploration. Add a <b>Deadline</b> when relevant. <b>Basic planner</b> uses the built-in planning rules. A configured <b>Local model</b> plans on this machine; a configured <b>Cloud model</b> uses the connected service. Unavailable planners stay disabled.</p>
+          <p>In the advanced production controls, <b>Format</b> selects an explainer, short overview, critique, or debate structure. <b>Length</b> selects short, default, or long coverage. <b>Visual style</b> selects Automatic, Classic, Whiteboard, or Kawaii; it changes the presentation style, not the source.</p>
+          <p><b>Learning mode</b> adjusts delivery: Standard is balanced, Show emphasizes visual explanation, Listen keeps the screen calmer, Do adds practice and feedback, and Study favors notes and review. <b>Difficulty</b> controls scaffolding: Easy adds support, Standard is balanced, and Hard expects more independence.</p>
+          <p><b>Teaching style</b> controls narration behavior: Standard uses the default delivery, Guide moves step by step, Challenge puts prediction before explanation, and Coach emphasizes practice. The separate <b>Teaching approach</b> above shapes the structure of the video; the two settings can be combined.</p>
+        </div></details>
+        <details><summary>Subject and learner profile</summary><div class="guide-copy">
+          <p><b>Subject and visual language</b> can be detected automatically from the source or selected manually. <b>Learner profile</b> can stay at Standard or adapt for a visual, auditory, hands-on, or reading/writing beginner. <b>Custom learner settings</b> let you choose learning style, skill level, and pace.</p>
+          <p>These settings guide explanation, pacing, visual density, and practice cues. They do not change the source facts. Use Standard when you want a balanced lesson without a specific learner adaptation.</p>
+        </div></details>
+        <details><summary>Optional controls and common questions</summary><div class="guide-copy">
+          <p><b>Progress from another teacher</b> attaches a handoff file so the next production can continue from prior teaching context. <b>Research topic</b> is an optional prompt for supported online planning; it does not replace checking the source.</p>
+          <p><b>Why can rendering take a while?</b> The engine still creates narration, captures each video scene, and encodes the video even when other deliverables are unchecked. More scenes and longer narration take longer.</p>
+          <p><b>Where are my files?</b> Use Preview for the current production, Jobs to check progress, and Video library for completed videos. Each output is generated only when selected.</p>
+          <p><b>What does “Needs review” mean?</b> A video may have finished rendering while a content or quality check asks for review. Open the job report to see the specific check.</p>
+        </div></details>
+      </div>
+    </section>
+  </section>
+    </div>
+  </div>
+</div>
 <dialog class="history-player" id="historyPlayer" aria-labelledby="historyTitle">
   <div class="history-player-head"><h2 id="historyTitle"></h2><form method="dialog"><button class="hdl" autofocus>Close</button></form></div>
   <video id="historyVideo" controls playsinline></video>
-  <p id="historyPlaybackError" role="status" hidden>Video playback failed. Open the video file from the library.</p>
+  <p id="historyPlaybackError" role="status" hidden>Video playback failed. Close this preview and retry the download, or refresh the library.</p>
 </dialog>
 <script>
 let quizCtx={};
 const $=id=>document.getElementById(id);
+const teachingFormatSummaries={
+  quick_text:"Short explanation with readable source-grounded text.",
+  detailed_text:"Longer explanation with notes, captions, and quiet reveals.",
+  visual_summary:"A concise visual summary with narration and a small number of reveals.",
+  animated_explainer:"Full explanation with custom scenes and synchronized animation."
+};
+function syncExplanationSettings(){
+  const depth=$("explanationDepth").value;
+  const visual=$("visualTreatment").value;
+  const treatment=visual==="text"?(depth==="brief"?"quick_text":"detailed_text"):
+    visual==="summary"?"visual_summary":"animated_explainer";
+  $("teachingFormat").value=treatment;
+  $("format").value=depth==="brief"?"brief":"deep_dive";
+  $("length").value=depth==="brief"?"short":"long";
+  $("explanationDepthSummary").textContent=depth==="brief"
+    ?"Covers the key idea and takeaway with a concise narration."
+    :"Explains the topic in connected steps, with supporting details and examples.";
+  $("visualTreatmentSummary").textContent={
+    text:"Readable on-screen text supports the spoken explanation.",
+    summary:"A few visual beats highlight the main ideas.",
+    animated:"Narrated scenes illustrate the explanation as it unfolds."
+  }[visual];
+  updateTeachingControls();
+  updateCustomizeSummary();
+}
+const teachingPersonaSummaries={
+  auto:"The engine recommends the approach from the subject and lesson goal.",
+  guide:"Small steps, clear definitions, pauses, and gentle checks.",
+  coach:"Frequent checkpoints, practice prompts, feedback, and recap.",
+  challenger:"Prediction or attempt first, then the explanation and reveal.",
+  mapper:"Connections, comparisons, systems, and carefully labelled analogies."
+};
+function updateTeachingControls(){
+  const format=$("teachingFormat")?.value||"animated_explainer";
+  const detail=$("visualDetail")?.value||"detailed";
+  if($("teachingFormatSummary"))$("teachingFormatSummary").textContent=teachingFormatSummaries[format]||"Source-grounded teaching video.";
+  const persona=$("teachingPersona")?.value||"auto";
+  if($("teachingPersonaSummary"))$("teachingPersonaSummary").textContent=teachingPersonaSummaries[persona]||teachingPersonaSummaries.auto;
+  if($("visualDetail"))$("visualDetail").title=detail==="basic"
+    ? "Reusable designs, selected to fit the lesson."
+    : "Subject-matched designs and scene-specific illustrations when available.";
+}
+// The older fields remain in the DOM for saved-job/API compatibility, but the
+// primary generation workflow is the small teaching contract above.
+for(const id of ["format","length","style","focusInput","audience","audienceLevel","audienceContext","languageLevel","learningGoal","deadline","plannerMode","learningMode","difficulty","teacher","learnerSettings","designSettings","teacherHandoff"]){
+  const node=$(id);
+  if(node)node.closest(".field, details")?.setAttribute("hidden","true");
+}
+$("explanationDepth")?.addEventListener("change",syncExplanationSettings);
+$("visualTreatment")?.addEventListener("change",syncExplanationSettings);
+$("teachingFormat")?.addEventListener("change",updateTeachingControls);
+$("teachingPersona")?.addEventListener("change",updateTeachingControls);
+$("visualDetail")?.addEventListener("change",updateTeachingControls);
+$("theme")?.addEventListener("change",updateTeachingControls);
+syncExplanationSettings();
+function simpleLearnerRequest(){
+  // Learner profiles remain an API compatibility feature. The main video
+  // workflow now uses teaching format and persona instead of learner modes.
+  if($("teachingFormat")?.value)return {profile_preset:null,learning_style:null,skill_level:null,pace_preference:null};
+  const advanced=$("profilePreset").value;
+  if(advanced&&advanced!=="custom")return {profile_preset:advanced,learning_style:null,skill_level:null,pace_preference:null};
+  if(advanced==="custom")return {profile_preset:null,learning_style:$("learningStyle").value,skill_level:$("learnerSkill").value,pace_preference:$("learnerPace").value};
+  const mode=$("learningMode").value, difficulty=$("difficulty").value;
+  const styles={show:"visual",listen:"auditory",do:"kinesthetic",study:"reading_writing"};
+  const levels={easy:"beginner",standard:"intermediate",hard:"advanced"};
+  if(mode==="standard"&&difficulty==="standard")return {profile_preset:null,learning_style:null,skill_level:null,pace_preference:null};
+  return {profile_preset:null,learning_style:styles[mode]||"visual",skill_level:levels[difficulty]||"intermediate",pace_preference:difficulty==="easy"?"slow":difficulty==="hard"?"fast":"moderate"};
+}
 const hosted=/\.(?:vercel\.app|tmp\.now)$/.test(location.hostname);
 let workerOrigin="";
 const workerPath=path=>workerOrigin+path;
 const workerFetch=(path,options)=>fetch(workerPath(path),options);
 if(hosted){
-  $("curriculumLink").hidden=true;
   $("workerSettings").hidden=false;
   $("workerUrl").value=localStorage.getItem("aivideoWorker")||$("workerUrl").value;
   $("connectWorker").onclick=connectWorker;
@@ -313,10 +784,11 @@ async function connectWorker(){
     const response=await fetch(url.origin+"/api/health",{signal:AbortSignal.timeout(5000)});
     if(!response.ok||!(await response.json()).ok)throw new Error("Worker unavailable.");
     workerOrigin=url.origin;
-    $("curriculumLink").href=workerPath("/curriculum");$("curriculumLink").hidden=false;
     localStorage.setItem("aivideoWorker",workerOrigin);
     $("workerStatus").textContent="Connected to "+workerOrigin;
     refreshHealth();
+    loadSubjects();
+    loadAdaptiveProfiles();
     loadHistory();
     resumeGeneration();
   }catch(error){
@@ -326,7 +798,7 @@ async function connectWorker(){
   }
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const SAMPLE=`The water cycle describes how water moves continuously through Earth's environment. Water evaporates from oceans and lakes when heat from the sun turns liquid water into water vapour. This water vapour rises into the atmosphere, cools, and condenses into clouds. When enough water droplets collect, they fall as precipitation — rain, snow or hail. Water on land flows into rivers, soaks into the ground, or is taken up by plants through their roots. Plants release water vapour through transpiration. Human activities such as deforestation reduce transpiration and alter local rainfall patterns significantly. Conservation of forests and wetlands helps maintain the natural water cycle balance.`;
+const SAMPLE=`The water cycle describes how water moves continuously through Earth's environment. Water evaporates from oceans and lakes when heat from the sun turns liquid water into water vapour. This water vapour rises into the atmosphere, cools, and condenses into clouds. When enough water droplets collect, they fall as precipitation – rain, snow or hail. Water on land flows into rivers, soaks into the ground, or is taken up by plants through their roots. Plants release water vapour through transpiration. Human activities such as deforestation reduce transpiration and alter local rainfall patterns significantly. Conservation of forests and wetlands helps maintain the natural water cycle balance.`;
 
 
 async function refreshHealth(){
@@ -337,6 +809,7 @@ async function refreshHealth(){
     const planner=$("plannerMode");
     planner.querySelector('[value="local"]').disabled=status.local_planner==="rules";
     planner.querySelector('[value="cloud"]').disabled=!status.claude_planning;
+    $("cloudPrivacyNotice").hidden=planner.value!=="cloud";
     if(!planner.dataset.selected)planner.value=status.local_planner==="rules"?"basic":"local";
     $("localPlannerStatus").textContent={
       ready:"Local planner ready",
@@ -347,21 +820,50 @@ async function refreshHealth(){
 }
 
 let sourceMode="text";
+function selectedOutputTypes(){return [...document.querySelectorAll('input[name="selectedOutput"]:checked')].map(input=>input.value)}
+function updateOutputSelection(){
+  const labels={video:"Teaching video",audio_explanation:"Audio explanation",study_guide:"Study guide",flashcards:"Flashcards",quiz:"Quiz",visual_summary:"Visual summary",slides:"Slides",infographic:"Infographic"};
+  const selected=selectedOutputTypes();
+  $("outputSelectionSummary").textContent=selected.length?selected.map(value=>labels[value]).join(" · "):"Choose at least one output to generate";
+  $("go").textContent=selected.length===1?"Generate "+labels[selected[0]]:"Generate selected outputs";
+  $("createZoneTitle").textContent=selected.includes("video")?"Create a video":"Create learning materials";
+  $("customizeModalTitle").textContent=selected.includes("video")?"Customize this video":"Customize these outputs";
+  $("go").disabled=selected.length===0;
+}
+document.querySelectorAll('input[name="selectedOutput"]').forEach(input=>input.addEventListener("change",updateOutputSelection));
+updateOutputSelection();
 function setSourceMode(mode){
   sourceMode=mode;
   const course=mode==="course";
   $("textSource").hidden=course;
   $("courseSource").hidden=!course;
-  $("lessonOptions").hidden=course;
+  // The same teaching contract applies to pasted lessons and uploaded
+  // courses. Legacy fields remain hidden for compatibility; only the four
+  // primary treatment controls are shown in either source mode.
+  $("lessonOptions").hidden=false;
   $("textMode").setAttribute("aria-pressed",String(!course));
   $("courseMode").setAttribute("aria-pressed",String(course));
-  $("go").textContent=course?"Generate lessons":"Generate video";
+  $("go").textContent=course?"Review lessons":"Review, then generate";
   $("loadSample").hidden=course;
   $("previewVisuals").hidden=course;
   $("visualChoices").hidden=true;
 }
 $("textMode").onclick=()=>setSourceMode("text");
 $("courseMode").onclick=()=>setSourceMode("course");
+$("openCustomize").onclick=()=>$("customizeModal").showModal();
+$("closeCustomize").onclick=()=>$("customizeModal").close();
+$("applyCustomize").onclick=()=>$("customizeModal").close();
+function updateCustomizeSummary(){
+  const depth=$("explanationDepth").value==="brief"?"Brief":"Detailed explainer";
+  const visual={text:"Text and narration",summary:"Visual summary",animated:"Animated scenes"}[$("visualTreatment").value]||"Animated scenes";
+  const persona=$("teachingPersona").selectedOptions[0]?.textContent||"Recommended";
+  const detail=$("visualDetail").value==="basic"?"Basic visuals":"Detailed visuals";
+  const theme=$("theme").selectedOptions[0]?.textContent||"Automatic";
+  $("customizeSummaryTitle").textContent=depth+" - "+visual+" - "+persona+" approach";
+  $("customizeSummaryDetail").textContent=detail+" - "+theme+" theme";
+}
+["teachingPersona","visualDetail","theme"].forEach(id=>$(id).addEventListener("change",updateCustomizeSummary));
+updateCustomizeSummary();
 $("loadSample").onclick=()=>{$("text").value=SAMPLE;$("text").focus();};
 $("visualPack").onclick=event=>{
   if(hosted&&!workerOrigin){event.preventDefault();$("workerSettings").open=true;return;}
@@ -385,7 +887,7 @@ $("previewVisuals").onclick=async()=>{
     for(const choice of data.choices){
       const item=document.createElement("p"), title=document.createElement("strong");
       title.textContent=choice.visual;
-      item.append(title,document.createTextNode(" — "+choice.scene+". "+choice.reason));
+      item.append(title,document.createTextNode(" – "+choice.scene+". "+choice.reason));
       if(choice.assets?.length)item.append(document.createTextNode(" Local artwork: "+[...new Set(choice.assets)].join(", ")+"."));
       target.appendChild(item);
     }
@@ -401,6 +903,7 @@ $("previewVisuals").onclick=async()=>{
 $("plannerMode").onchange=()=>{
   $("plannerMode").dataset.selected="true";
   $("onlineOptions").hidden=$("plannerMode").value!=="cloud";
+  $("cloudPrivacyNotice").hidden=$("plannerMode").value!=="cloud";
 };
 async function recommendTeacher(){
   try{
@@ -413,9 +916,154 @@ async function recommendTeacher(){
     $("teacherRecommendation").textContent=teacher.display_name+". "+data.reason;
   }catch{}
 }
+let adaptiveProfiles={};
+let subjectCatalog={subjects:{}};
+const learnerPreferencesKey="aivideo-learner-settings";
+const learnerIdKey="aivideo-learner-id";
+const storageGet=key=>{try{return localStorage.getItem(key);}catch{return null;}};
+const storageSet=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
+let adaptiveLearnerState=null;
+let adaptivePreferencesLoaded=false;
+let adaptiveLearnerId=storageGet(learnerIdKey);
+if(!adaptiveLearnerId){
+  adaptiveLearnerId=window.crypto?.randomUUID?.()||("learner-"+Date.now()+"-"+Math.random().toString(36).slice(2,10));
+  storageSet(learnerIdKey,adaptiveLearnerId);
+}
+async function loadSubjects(){
+  try{
+    const response=await workerFetch("/api/subjects");
+    if(!response.ok)return;
+    subjectCatalog=await response.json();
+    const select=$("subjectPreset"),current=select.value;
+    select.replaceChildren(new Option("Automatic from the source",""));
+    Object.values(subjectCatalog.subjects||{}).filter(profile=>profile.id!=="general").forEach(profile=>{
+      select.appendChild(new Option(profile.name,profile.id));
+    });
+    if([...select.options].some(option=>option.value===current))select.value=current;
+    updateSubjectSummary();
+  }catch{}
+}
+function updateSubjectSummary(){
+  const id=$("subjectPreset").value,profile=subjectCatalog.subjects?.[id];
+  $("subjectSummary").textContent=profile
+    ? `${profile.name}: ${profile.visual_grammars.slice(0,3).join(", ")}. The design planner will use ${profile.tools.slice(0,3).join(", ")} when the source supports them.`
+    : "The engine will detect the subject and choose a grounded visual grammar.";
+}
+async function loadAdaptiveProfiles(){
+  try{
+    const response=await workerFetch("/api/adaptive/profiles");
+    if(!response.ok)return;
+    adaptiveProfiles=await response.json();
+    const select=$("profilePreset"),current=select.value;
+    const custom=select.querySelector('[value="custom"]');
+    select.replaceChildren(new Option("Standard lesson (no adaptation)",""));
+    Object.entries(adaptiveProfiles).forEach(([name,profile])=>{
+      const label=name.replaceAll("_"," ").replace(/\b\w/g,c=>c.toUpperCase());
+      select.appendChild(new Option(label+" · "+profile.pace_preference+" pace",name));
+    });
+    select.appendChild(custom||new Option("Custom learner settings","custom"));
+    if(!adaptivePreferencesLoaded)restoreLearnerPreferences();
+    else if([...select.options].some(option=>option.value===current))select.value=current;
+    updateLearnerControls();
+    adaptivePreferencesLoaded=true;
+    loadAdaptiveLearnerState();
+  }catch{}
+}
+function restoreLearnerPreferences(){
+  let saved=null;
+  try{saved=JSON.parse(storageGet(learnerPreferencesKey)||"null");}catch{}
+  if(!saved||typeof saved!=="object")return;
+  if(typeof saved.teacher==="string"&&[...$("teacher").options].some(option=>option.value===saved.teacher))$("teacher").value=saved.teacher;
+  if(typeof saved.profile_preset==="string"&&[...$("profilePreset").options].some(option=>option.value===saved.profile_preset))$("profilePreset").value=saved.profile_preset;
+  for(const [key,id] of [["learning_style","learningStyle"],["skill_level","learnerSkill"],["pace_preference","learnerPace"]]){
+    if(typeof saved[key]==="string"&&[...$(id).options].some(option=>option.value===saved[key]))$(id).value=saved[key];
+  }
+}
+function saveLearnerPreferences(){
+  try{storageSet(learnerPreferencesKey,JSON.stringify({
+    teacher:$("teacher").value,profile_preset:$("profilePreset").value,
+    learning_style:$("learningStyle").value,skill_level:$("learnerSkill").value,
+    pace_preference:$("learnerPace").value
+  }));}catch{}
+}
+async function loadAdaptiveLearnerState(){
+  try{
+    const response=await workerFetch("/api/adaptive/learners/"+encodeURIComponent(adaptiveLearnerId));
+    if(!response.ok)return;
+    adaptiveLearnerState=await response.json();
+    updateLearnerStateSummary();
+  }catch{}
+}
+function updateLearnerStateSummary(){
+  const summary=$("learnerStateSummary"),button=$("applyAdaptiveRecommendation");
+  const state=adaptiveLearnerState,recommendation=state?.recommendation;
+  button.hidden=true;
+  if(!state||!state.attempts){summary.textContent="";return;}
+  const last=state.last_result||{};
+  const score=last.total?Math.round(100*last.score):null;
+  summary.textContent=`Learner progress: ${state.attempts} check${state.attempts===1?"":"s"}${score===null?"":" · last result "+score+"%"}. `+
+    (recommendation?.reason||"Ready for the next lesson.");
+  const preset=recommendation?.recommended_preset;
+  const target=recommendation?.recommended_profile||{};
+  const canApplyPreset=preset&&adaptiveProfiles[preset];
+  const canApplyCustom=target.learning_style&&target.skill_level&&target.pace_preference;
+  const currentMatches=canApplyPreset?$("profilePreset").value===preset:
+    $("profilePreset").value==="custom"&&$("learningStyle").value===target.learning_style&&
+    $("learnerSkill").value===target.skill_level&&$("learnerPace").value===target.pace_preference;
+  if((canApplyPreset||canApplyCustom)&&!currentMatches){
+    button.hidden=false;
+    button.onclick=()=>{
+      if(canApplyPreset)$("profilePreset").value=preset;
+      else{
+        $("profilePreset").value="custom";
+        $("learningStyle").value=target.learning_style;
+        $("learnerSkill").value=target.skill_level;
+        $("learnerPace").value=target.pace_preference;
+      }
+      updateLearnerControls();saveLearnerPreferences();updateLearnerStateSummary();
+    };
+  }
+}
+function updateLearnerControls(){
+  const preset=$("profilePreset").value,custom=preset==="custom";
+  $("learnerManualFields").hidden=!custom;
+  const summary=$("learnerProfileSummary");
+  if(!preset){summary.textContent="The standard lesson keeps the existing visual and narration path.";return;}
+  if(custom){summary.textContent="Custom settings will change the lesson's visual route, scaffolding and narration pace.";return;}
+  const profile=adaptiveProfiles[preset];
+  summary.textContent=profile
+    ? `${profile.learning_style.replaceAll("_","/")} learner · ${profile.skill_level} · ${profile.pace_preference} pace. The engine will adapt visuals, pacing and checks.`
+    : "Learner adaptation enabled.";
+}
+let designLibraryStatus=null;
+function updateDesignSummary(){
+  const source=$('useSourceDesigns').checked, generated=$('generatedHtmlCapture').checked;
+  if(!source){
+    $('designEngineSummary').textContent=`Supplied designs are disabled. The engine will use its built-in ${generated?'illustrated or ':''}fallback designs.`;
+    return;
+  }
+  const layers=designLibraryStatus?.source_layers||[];
+  const available=layers.filter(item=>item.available).map(item=>item.id).join(', ');
+  $('designEngineSummary').textContent=available
+    ? `Matching scene designs are available. Unmatched scenes use ${generated?'generated or ':''}built-in designs.`
+    : `The engine will adapt available designs to each scene and use built-in designs where needed.`;
+}
+async function loadDesignLibraryStatus(){
+  try{
+    const response=await workerFetch('/api/design-library');
+    if(response.ok){designLibraryStatus=await response.json();updateDesignSummary();}
+  }catch(_){/* the checkbox and deterministic engine remain usable offline */}
+}
 $("audienceLevel").addEventListener("change",()=>{$("audienceLevel").dataset.explicit="true";recommendTeacher();});
 $("learningGoal").addEventListener("change",recommendTeacher);
 $("teacher").addEventListener("focus",recommendTeacher);
+$("teacher").addEventListener("change",saveLearnerPreferences);
+$("subjectPreset").addEventListener("change",updateSubjectSummary);
+$("profilePreset").addEventListener("change",()=>{updateLearnerControls();saveLearnerPreferences();updateLearnerStateSummary();});
+for(const id of ["learningStyle","learnerSkill","learnerPace"]){$(id).addEventListener("change",saveLearnerPreferences);}
+$('useSourceDesigns').addEventListener('change',updateDesignSummary);
+$('generatedHtmlCapture').addEventListener('change',updateDesignSummary);
+$('useSourceDesigns').checked=true;$('generatedHtmlCapture').checked=true;updateDesignSummary();loadDesignLibraryStatus();
 $("voiceArtist").addEventListener("change",()=>{$("voiceArtist").dataset.explicit="true";});
 $("reducedMotion").checked=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 $("highContrast").onchange=()=>document.body.classList.toggle("high-contrast",$("highContrast").checked);
@@ -434,8 +1082,135 @@ $("teacherHandoff").onchange=async()=>{
     $("handoffStatus").textContent="Progress loaded.";
   }catch{$("handoffStatus").textContent="Choose a Studio handoff file.";}
 };
-$("lessonForm").onsubmit=event=>{event.preventDefault();generate();};
+$("lessonForm").addEventListener("submit",event=>{event.preventDefault();safeGenerate();});
+$("go").addEventListener("click",safeGenerate);
 $("cl01Responsive").onclick=()=>runGeneration("/api/lessons/cl01-responsive",{method:"POST"});
+
+let generationStarting=false;
+let preflightConfirmed=false,preflightId=null,preflightRequestSnapshot="",preflightPlan=null;
+async function safeGenerate(){
+  if(generationStarting||$("go").disabled)return;
+  generationStarting=true;
+  try{
+    if(!preflightConfirmed){
+      await preparePreGenerationReview();
+      return;
+    }
+    preflightConfirmed=false;
+    await generate();
+  }catch(error){
+    const message=error?.message||String(error)||"Something went wrong while preparing this video.";
+    setStatus("Could not start generation: "+message);
+    $("renderStatus").textContent="Generation could not start";
+  }finally{
+    generationStarting=false;
+  }
+}
+
+function textJobPayload(){
+  const plannerMode=$("plannerMode").value,simpleLearner=simpleLearnerRequest();
+  return {
+    text:$("text").value.trim(),topic:$("topic").value.trim()||null,engine:"kokoro",
+    selected_outputs:selectedOutputTypes(),voice:$("voiceArtist").value,
+    quality:$("quality").value,reduced_motion:$("reducedMotion").checked,low_bandwidth:$("lowBandwidth").checked,
+    include_music:$("includeMusic").checked,include_captions:$("includeCaptions").checked,
+    narration_speed:Number($("narrationSpeed").value),source_design_native:$("useSourceDesigns").checked,
+    generated_html_capture:$("generatedHtmlCapture").checked,planner_mode:plannerMode,
+    teacher_id:$("teacher").value||null,teaching_format:$("teachingFormat").value,
+    explanation_depth:$("explanationDepth").value,teaching_persona:$("teachingPersona").value,
+    visual_detail:$("visualDetail").value,theme:$("theme").value,subject_id:$("subjectPreset").value||null,
+    learner_id:adaptiveLearnerId,...simpleLearner,
+    audience:{who:$("audience").value.trim()||"General learners",level:$("audienceLevel").value,
+      context:$("audienceContext").value.split(",").map(entry=>entry.trim().slice(0,180)).filter(Boolean).slice(0,10),
+      goal:$("learningGoal").value||null,deadline:$("deadline").value||null,
+      handoff:$("teacher").value?teacherHandoff:null,
+      language_level:$("languageLevel").value.trim()||"Plain language"},
+    format:$("format").value,length:$("length").value,style:$("style").value,
+    focus:$("focusInput").value.trim(),research_topic:plannerMode==="cloud"?$("researchTopic").value.trim():""
+  };
+}
+
+async function preparePreGenerationReview(){
+  let courseFile=null,courseStart=null,courseCount=null;
+  if(sourceMode==="course"){
+    if($("courseInspect").dataset.kind==="source text"){
+      setSourceMode("text");
+    }else{
+      courseFile=$("courseFile").files[0];courseStart=Number($("courseStart").value);courseCount=Number($("courseCount").value);
+      if(!courseFile)throw new Error("Select a course document first.");
+      if(!$("courseInspect").dataset.kind)throw new Error("Wait for the course document check to finish, then review its scenes.");
+    }
+  }
+  const payload=textJobPayload();
+  if(!courseFile&&payload.text.length<20)throw new Error("Enter at least 20 characters of lesson text.");
+  if(!payload.selected_outputs.length)throw new Error("Choose at least one output to generate.");
+  $("go").disabled=true;setStatus("Building the exact narration and visual route for review…");
+  try{
+    let response;
+    if(courseFile){
+      const form=new FormData();form.append("file",courseFile);form.append("start",String(courseStart));form.append("settings_json",JSON.stringify(payload));
+      response=await workerFetch("/api/courses/preview-plan",{method:"POST",body:form});
+    }else response=await workerFetch("/api/production/preview-plan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    const data=await response.json();if(!response.ok)throw new Error(responseError(data,"Could not prepare the scene and narration review."));
+    preflightId=data.preview_id;preflightPlan=data.plan;preflightRequestSnapshot=reviewSettingsSnapshot();
+    data.review_heading=courseFile?"First selected course lesson · "+$("courseInspect").textContent:"";
+    renderPreGenerationReview(data,payload);
+    $("preGenerationModal").showModal();
+    setStatus("");
+  }finally{$("go").disabled=false;}
+}
+
+function renderPreGenerationReview(data,payload){
+  const plan=data.plan,scenes=Array.isArray(plan.scenes)?plan.scenes:[];
+  $("preflightSummary").textContent=(plan.topic||payload.topic||"Source-based production")+" · "+scenes.length+" scenes · "+(data.review_heading?data.review_heading+" · ":"")+"review the gallery capture and narration for each scene.";
+  const chips=[data.teaching_treatment?.label||payload.explanation_depth,payload.visual_detail+" visuals",payload.theme+" theme",payload.teaching_persona||payload.teaching_format,
+    payload.voice,payload.narration_speed+"× pace",payload.include_music?"Music on":"Music off",payload.include_captions?"Captions on":"Captions off"];
+  $("preflightOptions").replaceChildren(...chips.filter(Boolean).map(value=>{const span=document.createElement("span");span.className="preflight-chip";span.textContent=String(value);return span}));
+  const list=$("preflightScenes");list.replaceChildren();
+  scenes.forEach((scene,index)=>{
+    const card=document.createElement("article");card.className="preflight-scene";card.dataset.sceneIndex=String(index);
+    const title=document.createElement("h3");title.textContent=(index+1)+". "+(scene.title||"Scene "+(index+1));card.append(title);
+    const visual=scene.visual||{},source=visual.source_design||{};
+    const route=document.createElement("div");route.className="preflight-route";
+    route.textContent=source.library_version?source.library_version+" · "+(source.scene_id||source.player||"authored scene"):visual.visual_detail?visual.visual_detail+" · "+(visual.type||visual.visual_type||"composed scene"):(visual.type||"Planned visual");card.append(route);
+    if(visual.preflight_image_url){const image=document.createElement("img");image.loading="lazy";image.src=workerPath(visual.preflight_image_url);image.alt=(scene.title||"Scene")+" captured design";card.append(image);}
+    const narration=document.createElement("p");narration.textContent=scene.narration||"Narration is not available for this scene.";card.append(narration);
+    const button=document.createElement("button");button.type="button";button.className="btn";button.textContent=visual.preflight_image_url?"View design":"Select scene";
+    button.onclick=()=>showPreGenerationDesign(index);card.append(button);
+    list.append(card);
+  });
+  $("preflightStatus").textContent="These are the captured designs the selected scene routes use. No audio or animation is rendered in this review.";
+  if(scenes.length)showPreGenerationDesign(0);
+}
+
+function showPreGenerationDesign(sceneIndex){
+  document.querySelectorAll(".preflight-scene").forEach(card=>card.classList.toggle("selected",Number(card.dataset.sceneIndex)===sceneIndex));
+  const scene=preflightPlan?.scenes?.[sceneIndex],visual=scene?.visual||{},url=visual.preflight_image_url;
+  const image=$("preflightDesignImage"),empty=$("preflightNoImage");
+  if(url){image.src=workerPath(url);image.alt=(scene?.title||"Scene")+" captured design · "+(visual.preflight_image_label||"scene gallery");image.hidden=false;empty.hidden=true;
+    $("preflightImageLabel").textContent=visual.preflight_image_label||"Captured scene design";
+  }else{image.removeAttribute("src");image.hidden=true;empty.hidden=false;empty.textContent="No captured gallery image is mapped to this scene yet. Its narration and selected visual route are shown beside it.";$("preflightImageLabel").textContent="";}
+}
+
+$("closePreGeneration").onclick=()=>$("preGenerationModal").close();
+$("cancelPreGeneration").onclick=()=>$("preGenerationModal").close();
+function reviewSettingsSnapshot(){
+  const file=$("courseFile").files[0];
+  return JSON.stringify({payload:textJobPayload(),sourceMode,courseFile:file?{name:file.name,size:file.size,lastModified:file.lastModified}:null,
+    courseStart:$("courseStart").value,courseCount:$("courseCount").value});
+}
+$("confirmPreGeneration").onclick=()=>{
+  const current=reviewSettingsSnapshot();
+  if(current!==preflightRequestSnapshot){$("preGenerationModal").close();preflightId=null;preflightConfirmed=false;safeGenerate();return;}
+  preflightConfirmed=true;$("preGenerationModal").close();safeGenerate();
+};
+
+function responseError(data,fallback="Request failed."){
+  const detail=data?.detail;
+  if(typeof detail==="string")return detail;
+  if(detail&&typeof detail==="object")return [detail.message,...(detail.blockers||[])].filter(Boolean).join("\n");
+  return fallback;
+}
 
 function switchTab(name){
   document.querySelectorAll(".tab").forEach(t=>{
@@ -452,6 +1227,10 @@ async function generate(){
   const voice=$("voiceArtist").value;
   const quality=$("quality").value;
   if(sourceMode==="course"){
+    if($("courseInspect").dataset.kind==="source text"){
+      setSourceMode("text");
+      return generate();
+    }
     const file=$("courseFile").files[0];
     if(!file){setStatus("Select a course document first.");return;}
     const body=new FormData();
@@ -460,41 +1239,117 @@ async function generate(){
     body.append("start",$("courseStart").value);
     body.append("voice",voice);
     body.append("quality",quality);
+    body.append("include_music",String($("includeMusic").checked));
+    body.append("include_captions",String($("includeCaptions").checked));
+    body.append("narration_speed",$("narrationSpeed").value);
+    body.append("source_design_native",String($("useSourceDesigns").checked));
+    body.append("generated_html_capture",String($("generatedHtmlCapture").checked));
+    body.append("teaching_format",$("teachingFormat").value);
+    body.append("explanation_depth",$("explanationDepth").value);
+    body.append("teaching_persona",$("teachingPersona").value);
+    body.append("visual_detail",$("visualDetail").value);
+    body.append("theme",$("theme").value);
+    if(preflightId)body.append("preview_id",preflightId);
+    body.append("style",$("style").value);
+    for(const output of selectedOutputTypes())body.append("selected_outputs",output);
+    if($("teacher").value)body.append("teacher_id",$("teacher").value);
+    if($("subjectPreset").value)body.append("subject_id",$("subjectPreset").value);
+    body.append("learner_id",adaptiveLearnerId);
+    const simpleLearner=simpleLearnerRequest();
+    for(const [key,value] of Object.entries(simpleLearner))if(value)body.append(key,value);
+    if($("courseInspect").dataset.kind==="lesson manuscript"){
+      await runGeneration("/api/manuscript/video",{method:"POST",body});
+      return;
+    }
     await runGeneration("/api/courses/docx",{method:"POST",body});
     return;
   }
-  const text=$("text").value.trim();
-  if(text.length<20){setStatus("Enter at least 20 characters of lesson text.");return;}
-  const plannerMode=$("plannerMode").value;
-  const body=JSON.stringify({
-    text,topic:$("topic").value.trim()||null,engine:"kokoro",
-    voice:$("teacher").value&&!$("voiceArtist").dataset.explicit?null:voice,
-    quality,reduced_motion:$("reducedMotion").checked,low_bandwidth:$("lowBandwidth").checked,
-    planner_mode:plannerMode,teacher_id:$("teacher").value||null,
-    audience:{who:$("audience").value.trim()||"General learners",level:$("audienceLevel").value,
-      context:$("audienceContext").value.split(",").map(entry=>entry.trim().slice(0,180)).filter(Boolean).slice(0,10),
-      goal:$("learningGoal").value||null,deadline:$("deadline").value||null,
-      handoff:$("teacher").value?teacherHandoff:null,
-      language_level:$("languageLevel").value.trim()||"Plain language"},
-    format:$("format").value,length:$("length").value,style:$("style").value,
-    focus:$("focusInput").value.trim(),research_topic:plannerMode==="cloud"?$("researchTopic").value.trim():""
-  });
+  const payload=textJobPayload();
+  if(payload.text.length<20){setStatus("Enter at least 20 characters of lesson text.");return;}
+  if(preflightId)payload.preview_id=preflightId;
+  const body=JSON.stringify(payload);
   await runGeneration("/api/jobs",{method:"POST",headers:{"Content-Type":"application/json"},body});
 }
 
+$("chooseCourseFile").addEventListener("click",()=>{
+  const input=$("courseFile");
+  try{
+    if(typeof input.showPicker==="function")input.showPicker();
+    else input.click();
+  }catch(error){
+    $("courseInspect").textContent="The browser blocked the file picker. Click Choose document again or use a different browser window.";
+  }
+});
+function extractUploadedSource(content,extension){
+  let text=String(content||"");
+  if(extension===".html"||extension===".htm"){
+    const doc=new DOMParser().parseFromString(text,"text/html");
+    doc.querySelectorAll("script,style,noscript,template,svg,canvas,iframe,nav,footer").forEach(node=>node.remove());
+    const walker=doc.createTreeWalker(doc.body,NodeFilter.SHOW_TEXT);
+    const parts=[];let node,lastBlock=null;
+    while((node=walker.nextNode())){
+      const value=node.nodeValue?.trim();if(!value)continue;
+      const block=node.parentElement?.closest("h1,h2,h3,h4,h5,h6,p,li,blockquote,pre,td,th,section,article,div")||doc.body;
+      if(lastBlock&&block!==lastBlock)parts.push("\n\n");
+      else if(parts.length&&parts.at(-1)!=="\n\n")parts.push(" ");
+      parts.push(value);lastBlock=block;
+    }
+    text=parts.join("");
+  }else if(extension===".md"||extension===".markdown"){
+    text=text.replace(/^---\s*\n[\s\S]*?\n---\s*\n/,"")
+      .replace(/<!--[\s\S]*?-->/g,"")
+      .replace(/!\[([^\]]*)\]\([^)]*\)/g,"$1")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g,"$1")
+      .replace(/^\s{0,3}#{1,6}\s+/gm,"")
+      .replace(/^\s{0,3}>\s?/gm,"")
+      .replace(/^\s*[-*+]\s+/gm,"")
+      .replace(/^\s*\d+[.)]\s+/gm,"")
+      .replace(/```[^\n]*\n?/g,"")
+      .replace(/`([^`]+)`/g,"$1")
+      .replace(/\*\*([^*]+)\*\*/g,"$1")
+      .replace(/__([^_]+)__/g,"$1")
+      .replace(/\*([^*\n]+)\*/g,"$1")
+      .replace(/_([^_\n]+)_/g,"$1")
+      .replace(/^\s*\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?\s*$/gm,"")
+      .replace(/\s*\|\s*/g,"; ");
+  }
+  return text.replace(/[\t\f\v ]+/g," ").replace(/\r\n?/g,"\n")
+    .replace(/\n{3,}/g,"\n\n").trim();
+}
 $("courseFile").addEventListener("change",async()=>{
   const file=$("courseFile").files[0];
-  if(!file){$("courseInspect").textContent="";return;}
+  $("courseFileName").textContent=file?.name||"No document selected";
+  if(!file){$("courseInspect").textContent="";$("courseInspect").dataset.kind="";return;}
   $("courseInspect").textContent="Reading document…";
+  $("courseInspect").dataset.kind="";
   try{
+    const extension=file.name.toLowerCase().match(/\.[a-z0-9]+$/)?.[0]||"";
+    if(file.size>8_000_000)throw Error("Choose a source file under 8 MB.");
+    if(![".docx",".zip",".md",".markdown",".txt",".html",".htm"].includes(extension))
+      throw Error("Choose a DOCX, ZIP, Markdown, text, or HTML file.");
+    const plainSource=[".md",".markdown",".txt",".html",".htm"].includes(extension)
+      || /^(text\/plain|text\/markdown|text\/html)$/i.test(file.type);
+    if(plainSource){
+      const content=extractUploadedSource(await file.text(),extension);
+      if(content.trim().length<20)throw Error("This source file is too short. Add at least a couple of sentences.");
+      $("text").value=content;
+      if(!$("topic").value.trim())$("topic").value=file.name.replace(/\.[^.]+$/," ").trim();
+      setSourceMode("text");
+      $("courseInspect").dataset.kind="source text";
+      $("courseInspect").textContent="Loaded "+file.name+" into the lesson source editor. You can now generate the video.";
+      $("text").focus();
+      return;
+    }
     const body=new FormData();body.append("file",file);
     const response=await workerFetch("/api/courses/inspect",{method:"POST",body});
     const result=await response.json();
-    if(!response.ok)throw Error(result.detail||"Could not inspect document.");
+    if(!response.ok)throw Error(responseError(result,"Could not inspect document."));
+    $("courseInspect").dataset.kind=result.kind;
     $("courseInspect").textContent=result.kind+" · "+result.count+" lesson(s) · first: "+result.first_lesson+
-      (result.review?" · "+result.review.issues.length+" manuscript content flags":"");
+      (result.review?.issues?.length?" · "+result.review.issues.length+" blocking content issue(s)":"")+
+      (result.review?.warnings?.length?" · "+result.review.warnings.length+" generic glossary card(s) will be skipped":"");
     if(result.count===1){$("courseStart").value="1";$("courseCount").value="1";}
-  }catch(error){$("courseInspect").textContent=error.message;}
+  }catch(error){$("courseInspect").dataset.kind="";$("courseInspect").textContent=error.message;}
 });
 
 
@@ -503,19 +1358,25 @@ async function runGeneration(url,options){
   if($("go").disabled)return;
   $("go").disabled=$("cl01Responsive").disabled=true;
   $("connectWorker").disabled=true;
+  window.activateStudioZone?.("preview");
   beginPreview();
-  if(matchMedia("(max-width:670px)").matches)$("viewerTitle").scrollIntoView({block:"start"});
   setStatus("");
   try{
     const response=await workerFetch(url,options);
-    if(!response.ok)throw new Error((await response.json()).detail||"Request failed.");
+    if(!response.ok)throw new Error(responseError(await response.json()));
     const job=await response.json();
     const pending=(job.jobs||[job]).map(({id,topic})=>({id,topic}));
     storePending(pending);
     await watchPending(pending);
   }catch(error){
-    setStatus(error.message);
-    $("renderStatus").textContent="Render unavailable";
+    const detail=error?.message||"The Studio did not return a render status.";
+    setStatus("Render status error: "+detail);
+    $("renderStatus").textContent="Could not read render status";
+    $("renderProgress").hidden=true;
+    $("backendLastUpdate").textContent="Worker status request failed: "+detail;
+    const line=document.createElement("li");
+    line.textContent=detail;
+    $("backendUpdates").prepend(line);
   }finally{
     $("go").disabled=$("cl01Responsive").disabled=false;
     $("connectWorker").disabled=false;
@@ -559,6 +1420,7 @@ async function resumeGeneration(){
   try{pending=JSON.parse(localStorage.getItem(pendingKey())||"[]");}catch{return;}
   const job=new URLSearchParams(location.search).get("job");
   if(job && /^[a-f0-9]{10}$/.test(job)){
+    window.activateStudioZone?.("preview");
     const item=await fetch(workerPath("/api/jobs/"+job)).then(r=>r.ok?r.json():null).catch(()=>null);
     if(item){
       if(!Array.isArray(pending))pending=[];
@@ -573,9 +1435,31 @@ async function resumeGeneration(){
   finally{$("go").disabled=$("cl01Responsive").disabled=$("connectWorker").disabled=false;}
 }
 
+async function resumeLatestActiveJob(){
+  if(new URLSearchParams(location.search).has("job")||activeRenderJobId)return;
+  let pending=[];
+  try{pending=JSON.parse(localStorage.getItem(pendingKey())||"[]");}catch{}
+  if(Array.isArray(pending)&&pending.length)return;
+  try{
+    const response=await workerFetch("/api/jobs?limit=20",{cache:"no-store",signal:AbortSignal.timeout(8000)});
+    if(!response.ok)return;
+    const jobs=await response.json();
+    const job=jobs.find(item=>["running","queued","pausing","stopping"].includes(item.state));
+    if(!job||activeRenderJobId||autoOpenedJobId)return;
+    autoOpenedJobId=job.id;
+    window.activateStudioZone?.("preview");
+    beginPreview(job.topic||"Rendering video");
+    const active=[{id:job.id,topic:job.topic||"Rendering video"}];
+    storePending(active);
+    await watchPending(active);
+  }catch(error){setStatus(error.message||"Could not reopen the active render.");}
+}
+
 function setStatus(message){$("statusMsg").textContent=message;}
 
 function beginPreview(title){
+  activeRenderJob=null;activeRenderJobId=null;
+  plannedSceneJobId=null;plannedSceneFetchJobId=null;
   $("renderProgress").hidden=false;
   $("backendStages").replaceChildren();
   $("backendUpdates").replaceChildren();
@@ -589,6 +1473,8 @@ function beginPreview(title){
   $("renderElapsed").textContent="";
   $("renderProgress").removeAttribute("value");
   $("liveScenes").replaceChildren();
+  delete $("liveScenes").dataset.planJob;
+  $("plannedScenesLabel").hidden=true;
   $("liveCaption").hidden=true;
   const player=$("livePlayer");
   player.pause();
@@ -605,6 +1491,11 @@ function renderLive(preview){
   $("renderCount").textContent=preview.scenes.length+" of "+preview.total+" scenes ready";
   const buttons=$("liveScenes");
   const player=$("livePlayer");
+  if(preview.scenes.length&&buttons.dataset.planJob){
+    buttons.replaceChildren();
+    delete buttons.dataset.planJob;
+    $("plannedScenesLabel").hidden=true;
+  }
   for(let index=buttons.children.length;index<preview.scenes.length;index++){
     const scene=preview.scenes[index];
     const button=document.createElement("button");
@@ -627,17 +1518,39 @@ function renderLive(preview){
 }
 
 async function poll(id,prefix){
+  activeRenderJobId=id;
+  let reconnectDelay=1000;
   for(;;){
-    const response=await workerFetch("/api/jobs/"+encodeURIComponent(id),{cache:"no-store"});
+    let response;
+    try{
+      response=await workerFetch("/api/jobs/"+encodeURIComponent(id),{cache:"no-store",signal:AbortSignal.timeout(15000)});
+    }catch(error){
+      const detail=error?.message||"Connection interrupted";
+      $("renderStatus").textContent="Connection interrupted; reconnecting to render…";
+      $("backendLastUpdate").textContent="Status check failed: "+detail+". Retrying automatically.";
+      await new Promise(resolve=>setTimeout(resolve,reconnectDelay));
+      reconnectDelay=Math.min(10000,reconnectDelay*1.7);
+      continue;
+    }
     if(response.status===404)return {state:"cancelled",status:"Job removed"};
-    if(!response.ok)throw new Error("Could not read render status.");
+    if(response.status>=500){
+      $("renderStatus").textContent="Studio is temporarily unavailable; reconnecting…";
+      await new Promise(resolve=>setTimeout(resolve,reconnectDelay));
+      reconnectDelay=Math.min(10000,reconnectDelay*1.7);
+      continue;
+    }
+    if(!response.ok)throw new Error("Could not read render status (HTTP "+response.status+").");
+    reconnectDelay=1000;
     const job=await response.json();
+    activeRenderJob=job;
+    renderLive(job.render_preview);
+    if(!$("singleScenePreview").hidden&&$("singleSceneSource").value==="current"&&singlePreviewJobId!==id)loadCurrentRenderPlan(id);
+    if(!job.render_preview?.scenes?.length&&plannedSceneJobId!==id)loadPlannedScenes(id);
     showBackendActivity(job);
-    if(["done","degraded","error","cancelled"].includes(job.state))return job;
+    if(["done","degraded","error","cancelled","interrupted"].includes(job.state))return job;
     if(job.topic)$("viewerTitle").textContent=job.topic;
     $("renderStatus").textContent=prefix+job.status;
     $("renderElapsed").textContent=job.state==="running" ? renderElapsed(job.created_at) : "";
-    renderLive(job.render_preview);
     await new Promise(resolve=>setTimeout(resolve,900));
   }
 }
@@ -681,6 +1594,8 @@ function renderElapsed(start){
 }
 
 function render(job){
+  activeRenderJob=job;
+  if(job.id)activeRenderJobId=job.id;
   $("livePlayer").pause();
   $("emptyState").hidden=$("renderView").hidden=true;
   $("result").hidden=false;
@@ -690,6 +1605,7 @@ function render(job){
     setStatus("Needs review"+(reasons.length?". "+reasons.map(stage=>stage.stage+": "+stage.reason).join(". "):""));
   }
   const available={
+    video:!!job.video_url,
     fc:job.plan.scenes.some(scene=>scene.flashcards?.length),
     quiz:job.plan.scenes.some(scene=>scene.kind==="quiz"&&scene.question),
     mindmap:job.mindmap_url,ig:job.infographic_url,report:job.report_url,practice:job.teacher_review
@@ -697,10 +1613,59 @@ function render(job){
   for(const [name,supported] of Object.entries(available)){
     document.querySelector('.tab[data-tab="'+name+'"]').hidden=!supported;
   }
+  const artifactBox=$("generatedArtifactList");
+  artifactBox.replaceChildren();
+  const generated=job.selected_output_files||[];
+  if(generated.length){
+    artifactBox.hidden=false;
+    const title=document.createElement("strong");title.textContent="Selected outputs";artifactBox.append(title);
+    for(const item of generated){const link=document.createElement("a");link.className="btn";link.href=workerPath(item.url);link.target="_blank";link.rel="noopener";link.textContent="Open "+item.label;artifactBox.append(link);}
+  }else artifactBox.hidden=true;
   renderVideo(job);renderScenes(job);renderFlashcards(job);renderQuiz(job);
   renderTeacherPractice(job);
+  renderAdaptiveSummary(job);
   renderMindmap(job);renderIG(job);renderReport(job);renderDownloads(job);
-  loadHistory();switchTab("video");
+  loadHistory();
+  const firstVisibleTab=[...document.querySelectorAll(".tab")].find(tab=>!tab.hidden);
+  if(firstVisibleTab)switchTab(firstVisibleTab.dataset.tab);
+}
+
+function renderAdaptiveSummary(job){
+  const box=$("adaptiveSummary");
+  const profile=job.learner_profile||job.adaptation_report?.profile_name;
+  const subject=job.subject_profile;
+  const sourceDesign=job.source_design_report_url;
+  const generatedAuthoring=job.visual_authoring_index_url||job.visual_authoring_report_url;
+  if(!profile&&!subject&&!sourceDesign&&!generatedAuthoring){box.hidden=true;box.textContent="";return;}
+  const report=job.adaptation_report||{};
+  const label=typeof profile==="string"?profile.replaceAll("_","/"):"Adaptive learner";
+  box.hidden=false;
+  box.textContent=`Adaptive learner: ${label}. ${report.scenes_out||job.plan?.scenes?.length||0} scenes prepared${report.quizzes_added?" · "+report.quizzes_added+" checks added":""}.`;
+  if(subject){
+    const subjectText=`Subject design: ${subject.name||subject.id||"General"}${subject.visual_grammars?.length?" · "+subject.visual_grammars.slice(0,3).join(", "):""}.`;
+    box.textContent=profile?box.textContent+" "+subjectText:subjectText;
+  }
+  if(sourceDesign)box.textContent+=" Design report ready.";
+  if(generatedAuthoring)box.textContent+=" Generated HTML/SVG scene index ready.";
+}
+
+async function sendAdaptiveFeedback(job,result){
+  const response=await workerFetch("/api/adaptive/feedback",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      learner_id:job.learner_id||adaptiveLearnerId,
+      lesson_id:job.curriculum?.lesson_id||job.topic||job.plan?.topic||"lesson",
+      topic:job.plan?.topic||job.topic||null,
+      profile_preset:$('profilePreset').value&&$('profilePreset').value!=="custom"?$('profilePreset').value:null,
+      profile:job.learner_profile||null,
+      correct:result.correct,total:result.total,responses:result.responses||[]
+    })
+  });
+  const data=await response.json();
+  if(!response.ok)throw new Error(responseError(data,"Could not sync learner progress."));
+  adaptiveLearnerState=data;
+  updateLearnerStateSummary();
+  return data;
 }
 
 function renderTeacherPractice(job){
@@ -791,6 +1756,12 @@ function renderTeacherPractice(job){
           shaky:latest.filter(response=>response.chunk_id&&!response.correct),
           review_schedule:review.review_dates||[],unanswered_questions:[]});
       };
+      const syncStatus=add("p","Syncing learner progress…",panel);
+      sendAdaptiveFeedback(job,result).then(()=>{
+        syncStatus.textContent="Learner progress synced. The next recommendation will use this check.";
+      }).catch(()=>{
+        syncStatus.textContent="Progress is saved locally; reconnect the worker to sync it for the next lesson.";
+      });
       return;
     }
     if(teacher.id==="challenger")add("p","Predict your answer before revealing the feedback.",panel);
@@ -891,14 +1862,46 @@ function playScene(video,time){
 function renderVideo(j){
   const files=$("lessonFiles");
   files.replaceChildren();
+  const player=$("player");
+  if(!j.video_url){
+    player.pause();player.removeAttribute("src");player.load();
+    files.textContent="A teaching video was not selected for this job. Open the selected study output below.";
+    return;
+  }
+  const poster=j.poster_url||j.cover_url;
+  if(poster)player.poster=workerPath(poster)+"?v="+encodeURIComponent(j.id||Date.now());
+  else player.removeAttribute("poster");
   for(const [asset,url,label] of [["video",j.video_url,"Video MP4"],["transcript",j.transcript_url,"Transcript TXT"],
-                                 ["srt",j.srt_url,"Captions SRT"],["vtt",j.vtt_url,"Captions VTT"]]){
+                                 ["srt",j.srt_url,"Captions SRT"],["vtt",j.vtt_url,"Captions VTT"],
+                                 ["storyboard",j.storyboard_url,"Storyboard MD"]]){
     if(!url)continue;
     const link=document.createElement("a");
     link.className="btn";
-    link.href=workerPath("/api/jobs/"+encodeURIComponent(j.id)+"/download?asset="+asset);
+    link.href=asset==="storyboard"?workerPath(url):
+      workerPath("/api/jobs/"+encodeURIComponent(j.id)+"/download?asset="+asset);
     link.textContent=label;
     files.append(link);
+  }
+  if(j.id){
+    const musicWasIncluded=(j.stages||[]).some(stage=>stage.stage==="music"&&stage.status==="ok");
+    const remix=document.createElement("button");remix.type="button";remix.className="btn";
+    remix.textContent=musicWasIncluded?"Create separate music version":"Add background music";
+    remix.onclick=async()=>{
+      if(remix.dataset.url){const player=$("player");player.src=workerPath(remix.dataset.url);player.load();player.play().catch(()=>{});return}
+      remix.disabled=true;remix.textContent="Mixing music under narration…";
+      try{
+        const response=await workerFetch("/api/jobs/"+encodeURIComponent(j.id)+"/music-remix",{method:"POST"});
+        const result=await response.json();if(!response.ok)throw new Error(result.detail||"Music mix failed.");
+        remix.dataset.url=result.url;remix.textContent="Play music version";
+        const player=$("player");player.src=workerPath(result.url);player.load();player.play().catch(()=>{});
+      }catch(error){remix.textContent="Retry music mix";remix.title=error.message||"Music mix failed."}
+      finally{remix.disabled=false}
+    };
+    files.append(remix);
+    const savedRemix=(j.file_prefix||("/files/"+encodeURIComponent(j.id)))+"/remixes/lesson-music-remix.mp4";
+    workerFetch(savedRemix,{method:"HEAD",cache:"no-store"}).then(response=>{
+      if(response.ok){remix.dataset.url=savedRemix;remix.textContent="Play music version"}
+    }).catch(()=>{});
   }
   const v=$("player");v.src=namedPlayback(j.id,j.plan?.topic||j.topic);v.load();
   const bandwidth=$("useLowBandwidth");
@@ -926,46 +1929,271 @@ function renderVideo(j){
   v.ontimeupdate=()=>{[...tl.children].forEach((c,i)=>{const t=j.timeline[i];c.classList.toggle("on",v.currentTime>=t.start&&v.currentTime<t.start+t.duration);});};
 }
 
-function renderScenes(j){
-  const list=$("sceneList");
-  list.innerHTML=j.timeline.map(t=>{
-    const s=j.plan.scenes[t.scene]||t;
-    const dur=t.duration;
-    const bullets=s.bullets?.length?`<ul>${s.bullets.map(b=>`<li>${esc(b)}</li>`).join("")}</ul>`:"";
-    const takeaway=s.takeaway?`<div class="tkchip">${esc(s.takeaway)}</div>`:"";
-    return `<div class="scard ${s.kind}"><h3>${esc(s.title)}</h3><span class="smeta">${s.kind} · ${dur.toFixed(1)}s</span>${s.narration?`<p>${esc(s.narration)}</p>`:""}${bullets}${takeaway}</div>`;
-  }).join("");
-  j.timeline.forEach((t,index)=>{
-    const card=list.children[index], spec=j.plan.scenes[t.scene]?.visual||{};
-    const button=document.createElement("button");
-    button.type="button";button.className="scene-watch";
-    if(j.visual_plan_url && j.id){
-      const img=document.createElement("img");
-      img.loading="lazy";img.alt="";
-      img.onerror=()=>img.remove();
-      img.src=workerPath("/files/"+encodeURIComponent(j.id)+"/slides/slide_"+String(index).padStart(2,"0")+".png");
-      button.append(img);
-    }
-    button.append(document.createTextNode("Watch this scene"));
-    button.onclick=()=>{
-      const video=$("player");
-      switchTab("video");playScene(video,t.start);
-    };
-    card.append(button);
-    const credits=[...new Set([...(spec.assets||[]),spec.picture,spec.template].filter(Boolean))];
-    if(credits.length){
-      const note=document.createElement("p");
-      note.className="meta";note.textContent="Local artwork and templates: "+credits.join(", ");card.append(note);
-    }
+function loadScenePreviewEditor(job,sceneIndex){
+  const scene=(job.previewPlan||job.plan)?.scenes?.[sceneIndex];if(!scene)return;
+  const editor=$("scenePreviewEditor");editor.hidden=false;
+  $("scenePreviewSelect").value=String(sceneIndex);
+  $("scenePreviewNarration").value=scene.narration||scene.title||"";
+  const actions=Array.isArray(scene.visual?.actions);
+  const visualSteps=actions?scene.visual.actions:(scene.visual?.desktop_steps||[]);
+  $("scenePreviewSteps").dataset.kind=actions?"actions":"steps";
+  $("scenePreviewSteps").value=JSON.stringify(visualSteps,null,2);
+  const part=$("scenePreviewPart");part.replaceChildren();
+  const full=document.createElement("option");full.value="-1";full.textContent="Full scene";part.append(full);
+  visualSteps.forEach((step,index)=>{
+    const option=document.createElement("option");option.value=String(index);
+    const cue=actions?(step?.[0]||""):(step?.say||step?.card?.t||step?.tpl||step?.win||"");
+    option.textContent="Part "+(index+1)+(cue?": "+String(cue).replace(/\s+/g," ").slice(0,90):"");part.append(option);
   });
+  part.value="-1";
+  part.onchange=()=>{
+    const index=Number(part.value);
+    if(index<0){$("scenePreviewNarration").value=scene.narration||scene.title||"";return}
+    if(actions){
+      const before=visualSteps[Math.max(0,index-1)],current=visualSteps[index];
+      $("scenePreviewNarration").value=index>0?[before?.[0],current?.[0]].filter(Boolean).join(" "):current?.[0]||scene.narration||scene.title||"";
+    }else $("scenePreviewNarration").value=visualSteps[index]?.say||scene.narration||scene.title||"";
+  };
+  $("scenePreviewVisualLabel").textContent=actions?"Edit page states and highlights (JSON)":"Edit visual steps (JSON)";
+  $("scenePreviewMusic").checked=job.include_music!==false;
+  $("scenePreviewStatus").textContent="Choose the full scene or one part, edit the narration or visuals, then generate only that preview. The lesson video is not changed.";
+}
+
+let activeRenderJob=null,activeRenderJobId=null;
+let singleScenePlan=null,singlePreviewId=null,singlePreviewJobId=null;
+let plannedSceneJobId=null,plannedSceneFetchJobId=null;
+let singleLessonCatalogLoaded=false;
+function singleVscodeParts(steps){
+  if(steps.length!==1||steps[0]?.tpl!=="design-vscode")return null;
+  const data=steps[0].data||{},cues=String(data.say||"").split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const parts=Array.isArray(data.parts)?data.parts:[];
+  return parts.map((row,index)=>{const cols=Array.isArray(row)?row.map(String):String(row).split("|").map(s=>s.trim());return{row,label:cols[0]||("Callout "+(index+1)),cue:cues[index+1]||cols.slice(2).join(" | ")}});
+}
+function applySingleScenePlan(plan){
+  singleScenePlan=plan;const select=$("singleSceneSelect");select.replaceChildren();
+  singleScenePlan.scenes.forEach((scene,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=(index+1)+". "+(scene.title||"Scene "+(index+1));select.append(option)});
+  select.disabled=false;select.onchange=()=>showSingleScene(Number(select.value));
+  if(singleScenePlan.scenes.length)showSingleScene(0);else throw new Error("This lesson has no scenes to preview.");
+}
+function showSingleScene(sceneIndex){
+  const scene=singleScenePlan?.scenes?.[sceneIndex];if(!scene)return;
+  const actions=Array.isArray(scene.visual?.actions),steps=actions?scene.visual.actions:(scene.visual?.desktop_steps||[]);
+  const internal=actions?null:singleVscodeParts(steps),part=$("singlePartSelect");part.replaceChildren();
+  const full=document.createElement("option");full.value="-1";full.textContent="Full scene";part.append(full);
+  if(internal)internal.forEach((item,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent="Callout "+(index+1)+": "+item.label;part.append(option)});
+  else steps.forEach((step,index)=>{
+    const option=document.createElement("option");option.value=String(index);
+    const cue=actions?(step?.[0]||""):(step?.say||step?.card?.t||step?.tpl||step?.win||"");
+    option.textContent="Part "+(index+1)+(cue?": "+String(cue).replace(/\s+/g," ").slice(0,90):"");part.append(option);
+  });
+  part.dataset.internalTemplate=internal?"design-vscode":"";part.disabled=steps.length===0;part.value="-1";
+  $("singleSceneNarration").value=scene.narration||scene.title||"";
+  $("singleSceneVisuals").dataset.kind=actions?"actions":"steps";
+  $("singleSceneVisuals").value=JSON.stringify(steps,null,2);
+  $("singleSceneVisualLabel").textContent=actions?"Edit page states and highlights (JSON)":"Edit visual steps (JSON)";
+  part.onchange=()=>{
+    const index=Number(part.value);if(index<0){$("singleSceneNarration").value=scene.narration||scene.title||"";return}
+    if(internal){const item=internal[index];if(item)$ ("singleSceneNarration").value="Now let's focus on the "+item.label+" area.\n"+item.cue;return}
+    if(actions){const prior=steps[Math.max(0,index-1)],current=steps[index];$("singleSceneNarration").value=index>0?[prior?.[0],current?.[0]].filter(Boolean).join(" "):current?.[0]||scene.narration||scene.title||""}
+    else $("singleSceneNarration").value=steps[index]?.say||scene.narration||scene.title||"";
+  };
+  $("renderSingleScene").disabled=false;
+  $("singleSceneStatus").textContent=(scene.title||"Scene")+" loaded. Select the full scene or a part to preview.";
+}
+async function loadSingleLessonPlan(lessonId){
+  singlePreviewId=null;singlePreviewJobId=null;singleScenePlan=null;$("singleSceneSelect").replaceChildren();$("singleSceneSelect").disabled=true;$("renderSingleScene").disabled=true;
+  $("singleSceneStatus").textContent="Loading the lesson scene plan…";
+  try{
+    const response=await workerFetch("/api/curriculum/"+encodeURIComponent(lessonId)+"/scene-preview-plan");
+    const data=await response.json();if(!response.ok)throw new Error(data.detail||"Could not load this lesson plan.");
+    applySingleScenePlan(data.plan);
+  }catch(error){$("singleSceneStatus").textContent=error.message||"Could not load this lesson plan."}
+}
+async function loadCurrentRenderPlan(jobId){
+  if(!jobId){$("singleSceneStatus").textContent="There is no current render job to preview.";return}
+  singlePreviewId=null;singlePreviewJobId=jobId;singleScenePlan=null;
+  $("singleSceneSelect").replaceChildren();$("singleSceneSelect").disabled=true;
+  $("singlePartSelect").replaceChildren();$("singlePartSelect").disabled=true;
+  $("renderSingleScene").disabled=true;
+  $("singleSceneStatus").textContent="Loading scenes from the current render's attached lesson…";
+  try{
+    const response=await workerFetch("/api/jobs/"+encodeURIComponent(jobId)+"/scene-preview-plan",{cache:"no-store"});
+    const data=await response.json();if(!response.ok)throw new Error(data.detail||"Could not load this render's scene plan.");
+    applySingleScenePlan(data.plan);
+    const title=activeRenderJob?.topic||data.plan.topic||"Current lesson";
+    $("singleSceneStatus").textContent=title+" – "+data.plan.scenes.length+" manuscript scenes loaded. Choose a scene or animated part to preview.";
+  }catch(error){singlePreviewJobId=null;$("singleSceneStatus").textContent=error.message||"Could not load this render's scenes."}
+}
+async function loadPlannedScenes(jobId){
+  if(!jobId||plannedSceneJobId===jobId||plannedSceneFetchJobId===jobId)return;
+  plannedSceneFetchJobId=jobId;
+  try{
+    const response=await workerFetch("/api/jobs/"+encodeURIComponent(jobId)+"/scene-preview-plan",{cache:"no-store"});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.detail||"Scene plan is not available yet.");
+    if(activeRenderJobId!==jobId||activeRenderJob?.render_preview?.scenes?.length||!Array.isArray(data.plan?.scenes))return;
+    const buttons=$("liveScenes");buttons.replaceChildren();buttons.dataset.planJob=jobId;
+    data.plan.scenes.forEach((scene,index)=>{
+      const button=document.createElement("button");button.type="button";button.className="btn planned-scene";
+      button.textContent=(index+1)+". "+(scene.title||"Scene "+(index+1));button.title=scene.title||"Scene "+(index+1);
+      button.setAttribute("aria-label","Inspect scene "+(index+1)+": "+(scene.title||""));
+      button.onclick=()=>openCurrentJobScene(jobId,index);buttons.append(button);
+    });
+    $("plannedScenesLabel").textContent="Planned scenes from this render – select a scene to inspect its narration and visual steps, then preview it on its own.";
+    $("plannedScenesLabel").hidden=false;plannedSceneJobId=jobId;
+  }catch(error){
+    // Planning can still be underway when the render is first accepted; poll again.
+    if(activeRenderJobId===jobId&&error)plannedSceneJobId=null;
+  }finally{if(plannedSceneFetchJobId===jobId)plannedSceneFetchJobId=null}
+}
+async function openCurrentJobScene(jobId,index){
+  const panel=$("singleScenePreview");panel.hidden=false;
+  $("openSingleScenePreview").textContent="Close scene preview";
+  $("singleSceneSource").querySelector('option[value="current"]').hidden=false;
+  $("singleSceneSource").value="current";
+  $("singleUploadPicker").hidden=true;$("singleCodeLaunchPicker").hidden=true;$("currentSceneSourceHint").hidden=false;
+  if(singlePreviewJobId!==jobId)await loadCurrentRenderPlan(jobId);
+  const select=$("singleSceneSelect");
+  if(index<select.options.length){select.value=String(index);showSingleScene(index)}
+  panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function loadSingleLessonCatalog(){
+  if(singleLessonCatalogLoaded)return;
+  const select=$("singleLessonSelect");select.innerHTML='<option value="">Loading lessons…</option>';
+  try{
+    const response=await workerFetch("/api/curriculum"),data=await response.json();
+    if(!response.ok)throw new Error(data.detail||"Could not load CodeLaunch lessons.");
+    const lessons=(data.lessons||[]).filter(row=>/^L\d{3}$/.test(row.lesson_id));
+    select.replaceChildren(...lessons.map(row=>{const option=document.createElement("option");option.value=row.lesson_id;option.textContent=row.lesson_id+" · "+row.title;return option}));
+    if(!lessons.length)throw new Error("No CodeLaunch lessons are available.");
+    singleLessonCatalogLoaded=true;select.onchange=()=>loadSingleLessonPlan(select.value);
+    select.value=lessons.some(row=>row.lesson_id==="L001")?"L001":lessons[0].lesson_id;
+    await loadSingleLessonPlan(select.value);
+  }catch(error){select.innerHTML='<option value="">Lesson list unavailable</option>';$("singleSceneStatus").textContent=error.message||"Could not load the lesson list."}
+}
+$("openSingleScenePreview").onclick=async()=>{
+  const panel=$("singleScenePreview"),open=panel.hidden;panel.hidden=!open;
+  $("openSingleScenePreview").textContent=open?"Close scene preview":"Preview one lesson scene";
+  if(open){
+    if($("result").hidden)$("emptyState").hidden=true;
+    $("singleSceneMusic").checked=$("includeMusic").checked;
+    const currentOption=$("singleSceneSource").querySelector('option[value="current"]');
+    if(activeRenderJobId){
+      currentOption.hidden=false;
+      currentOption.textContent="Current render: "+(activeRenderJob?.topic||activeRenderJobId);
+      $("singleSceneSource").value="current";
+      $("singleUploadPicker").hidden=true;$("singleCodeLaunchPicker").hidden=true;$("currentSceneSourceHint").hidden=false;
+      if(singlePreviewJobId!==activeRenderJobId)await loadCurrentRenderPlan(activeRenderJobId);
+    }else if(!singleScenePlan){
+      $("currentSceneSourceHint").hidden=true;
+      if($("singleSceneSource").value==="library")await loadSingleLessonCatalog();
+      else $("singleSceneStatus").textContent="Attach a lesson manuscript, then choose Read manuscript and load its scenes.";
+    }
+  }
+  else if($("result").hidden)$("emptyState").hidden=false;
+};
+$("singleSceneSource").onchange=async()=>{
+  const library=$("singleSceneSource").value==="library";
+  const current=$("singleSceneSource").value==="current";
+  $("singleCodeLaunchPicker").hidden=!library;$("singleUploadPicker").hidden=library||current;$("currentSceneSourceHint").hidden=!current;
+  singleScenePlan=null;singlePreviewId=null;singlePreviewJobId=null;$("singleSceneSelect").replaceChildren();$("singleSceneSelect").disabled=true;$("singlePartSelect").replaceChildren();$("singlePartSelect").disabled=true;$("renderSingleScene").disabled=true;
+  if(current)await loadCurrentRenderPlan(activeRenderJobId);
+  else if(library){if(singleLessonCatalogLoaded)await loadSingleLessonPlan($("singleLessonSelect").value);else await loadSingleLessonCatalog()}
+  else $("singleSceneStatus").textContent="Attach a lesson manuscript, then choose Read manuscript and load its scenes.";
+};
+$("readSingleLesson").onclick=async()=>{
+  const file=$("singleLessonFile").files[0];if(!file){$("singleSceneStatus").textContent="Choose the lesson manuscript (.docx) first.";return}
+  const button=$("readSingleLesson");button.disabled=true;$("singleSceneStatus").textContent="Reading the attached manuscript and building its scene plan…";
+  try{
+    const body=new FormData();body.append("file",file);
+    const response=await workerFetch("/api/manuscript/scene-preview-plan",{method:"POST",body});
+    const data=await response.json();if(!response.ok){const detail=data.detail;throw new Error(detail?.message||((detail?.blockers||[]).length?detail.blockers.join(" "):typeof detail==="string"?detail:"Could not read this manuscript."))}
+    singlePreviewId=data.preview_id;singlePreviewJobId=null;applySingleScenePlan(data.plan);
+    $("singleSceneStatus").textContent="Read “"+(data.title||file.name)+"” from the attached manuscript; "+data.plan.scenes.length+" scenes are ready to preview.";
+  }catch(error){$("singleSceneStatus").textContent=error.message||"Could not read this manuscript."}
+  finally{button.disabled=false}
+};
+$("renderSingleScene").onclick=async()=>{
+  const button=$("renderSingleScene"),status=$("singleSceneStatus"),player=$("singleScenePlayer");
+  let steps;try{steps=JSON.parse($("singleSceneVisuals").value||"[]");if(!Array.isArray(steps))throw new Error("Visual steps must be a JSON array.")}
+  catch(error){status.textContent=error.message;return}
+  const partIndex=Number($("singlePartSelect").value),kind=$("singleSceneVisuals").dataset.kind,internal=kind!=="actions"?singleVscodeParts(steps):null;
+  if(partIndex>=0&&partIndex>=(internal?internal.length:steps.length)){status.textContent="That scene part is not in the edited visual steps.";return}
+  let narration=$("singleSceneNarration").value,selected=partIndex<0?steps:kind==="actions"?(partIndex>0?[steps[partIndex-1],steps[partIndex]]:[steps[0],steps[0]]):[steps[partIndex]];
+  if(internal&&partIndex>=0){
+    const row=internal[partIndex],copy=JSON.parse(JSON.stringify(steps[0])),text=narration.trim();let beats=text.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+    if(beats.length<2){const sentences=text.split(/(?<=[.!?])\s+/).filter(Boolean);beats=sentences.length>1?["Now let's focus on the "+row.label+" area.",sentences.join(" ")]:["Now let's focus on the "+row.label+" area.",text||row.cue]}
+    copy.data=copy.data||{};copy.data.parts=[row.row];copy.data.say=beats.join("\n");copy.say=copy.data.say;selected=[copy];narration=copy.data.say;
+  }
+  button.disabled=true;status.textContent=$("singleSceneMusic").checked?"Rendering one scene with narration and music…":"Rendering one scene with narration…";
+  try{
+    const route=singlePreviewId?"/api/manuscript/scene-preview/"+encodeURIComponent(singlePreviewId):singlePreviewJobId?"/api/jobs/"+encodeURIComponent(singlePreviewJobId)+"/scene-preview":"/api/curriculum/"+encodeURIComponent($("singleLessonSelect").value)+"/scene-preview";
+    const sceneIndex=Number($("singleSceneSelect").value),originalNarration=singleScenePlan?.scenes?.[sceneIndex]?.narration||"";
+    const body={scene_index:sceneIndex,voice:$("voiceArtist").value,include_music:$("singleSceneMusic").checked,...(kind==="actions"?{actions:selected}:{desktop_steps:selected})};
+    if(partIndex>=0||narration.trim()!==originalNarration.trim())body.narration=narration;
+    const response=await workerFetch(route,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    const result=await response.json();if(!response.ok)throw new Error(result.detail||"Scene preview failed.");
+    player.src=workerPath(result.url)+"?v="+Date.now();player.hidden=false;player.load();
+    status.textContent="Preview ready: "+Number(result.duration||0).toFixed(1)+" seconds"+(result.music_added?"; music mixed under narration":$("singleSceneMusic").checked?"; no music was available for this scene":"; voice only");
+    player.play().catch(()=>{});
+  }catch(error){status.textContent=error.message||"Scene preview failed."}
+  finally{button.disabled=false}
+};
+
+function renderScenes(j){
+  const list=$("sceneList"), select=$("scenePreviewSelect");
+  list.innerHTML="";select.innerHTML="";
+  j.timeline.forEach((t,index)=>{
+    const s=j.plan.scenes[t.scene]||t, spec=s.visual||{};
+    const card=document.createElement("div");card.className="scard "+(s.kind||"");
+    const title=document.createElement("h3");title.textContent=s.title||"Scene "+(index+1);card.append(title);
+    const meta=document.createElement("span");meta.className="smeta";meta.textContent=(s.kind||"scene")+" · "+Number(t.duration||0).toFixed(1)+"s";card.append(meta);
+    if(s.narration){const p=document.createElement("p");p.textContent=s.narration;card.append(p)}
+    if(s.bullets?.length){const ul=document.createElement("ul");s.bullets.forEach(item=>{const li=document.createElement("li");li.textContent=item;ul.append(li)});card.append(ul)}
+    if(s.takeaway){const tk=document.createElement("div");tk.className="tkchip";tk.textContent=s.takeaway;card.append(tk)}
+    const option=document.createElement("option");option.value=String(t.scene);option.textContent=(index+1)+". "+(s.title||"Scene");select.append(option);
+    const preview=document.createElement("button");preview.type="button";preview.className="btn scene-watch";preview.textContent="Preview animation";
+    preview.onclick=()=>{const pp=j.previewPlan||j.plan;let pi=pp?.scenes?.findIndex(x=>x.title===s.title)??-1;if(pi<0)pi=Math.min(t.scene,(pp?.scenes?.length||1)-1);loadScenePreviewEditor(j,pi);switchTab("video");$("scenePreviewEditor").scrollIntoView({behavior:"smooth",block:"start"})};card.append(preview);
+    const button=document.createElement("button");button.type="button";button.className="scene-watch";
+    if(j.visual_plan_url&&j.id){const img=document.createElement("img");img.loading="lazy";img.alt="";img.onerror=()=>img.remove();img.src=workerPath((j.file_prefix||("/files/"+encodeURIComponent(j.id)))+"/slides/slide_"+String(index).padStart(2,"0")+".png");button.append(img)}
+    button.append(document.createTextNode("Watch this scene"));button.onclick=()=>{switchTab("video");playScene($("player"),t.start)};card.append(button);
+    const credits=[...new Set([...(spec.assets||[]),spec.picture,spec.template].filter(Boolean))];
+    if(credits.length){const note=document.createElement("p");note.className="meta";note.textContent="Local artwork and templates: "+credits.join(", ");card.append(note)}
+    list.append(card);
+  });
+  select.onchange=()=>loadScenePreviewEditor(j,Number(select.value));
+  $("animateOneScene").onclick=async()=>{
+    const button=$("animateOneScene"),status=$("scenePreviewStatus"),player=$("scenePreviewPlayer");
+    let steps;try{steps=JSON.parse($("scenePreviewSteps").value||"[]");if(!Array.isArray(steps))throw new Error("Visual steps must be a JSON array.")}
+    catch(error){status.textContent=error.message;return}
+    const partIndex=Number($("scenePreviewPart").value),kind=$("scenePreviewSteps").dataset.kind;
+    if(partIndex>=0&&partIndex>=steps.length){status.textContent="That scene part is not in the edited visual steps.";return}
+    let selectedSteps=steps;
+    if(partIndex>=0)selectedSteps=kind==="actions"?(partIndex>0?[steps[partIndex-1],steps[partIndex]]:[steps[0],steps[0]]):[steps[partIndex]];
+    button.disabled=true;status.textContent=$("scenePreviewMusic").checked?"Rendering one scene with narration and music...":"Rendering one scene with narration...";
+    try{
+      const response=await workerFetch("/api/jobs/"+encodeURIComponent(j.id)+"/scene-preview",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scene_index:Number(select.value),narration:$("scenePreviewNarration").value,include_music:$("scenePreviewMusic").checked,...(kind==="actions"?{actions:selectedSteps}:{desktop_steps:selectedSteps})})});
+      const result=await response.json();if(!response.ok)throw new Error(result.detail||"Scene preview failed.");
+      player.src=workerPath(result.url)+"?v="+Date.now();player.hidden=false;player.load();status.textContent="Preview ready: "+Number(result.duration||0).toFixed(1)+" seconds"+(result.music_added?"; music mixed under narration":$("scenePreviewMusic").checked?"; music unavailable or muted for this scene":"; voice only");
+      player.play().catch(()=>{});
+    }catch(error){status.textContent=error.message||"Scene preview failed."}
+    finally{button.disabled=false}
+  };
+  if(j.timeline.length)loadScenePreviewEditor(j,j.timeline[0].scene);
+  if(j.id)workerFetch("/api/jobs/"+encodeURIComponent(j.id)+"/scene-preview-plan").then(r=>r.ok?r.json():null).then(data=>{
+    if(!data?.plan?.scenes?.length)return;
+    j.previewPlan=data.plan;select.innerHTML="";
+    data.plan.scenes.forEach((scene,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=(index+1)+". "+(scene.title||"Scene");select.append(option)});
+    loadScenePreviewEditor(j,0);
+  }).catch(()=>{});
 }
 
 function renderFlashcards(j){
   const cards=[];j.plan.scenes.forEach(s=>{if(s.flashcards)cards.push(...s.flashcards);});
   const g=$("fcGrid");
-  if(!cards.length){g.innerHTML=`<p style="color:var(--muted);font-size:13px">No flashcards — use Explainer format.</p>`;return;}
+  if(!cards.length){g.innerHTML=`<p style="color:var(--muted);font-size:13px">No flashcards – use Explainer format.</p>`;return;}
   g.innerHTML=cards.map(c=>`<div class="fci" onclick="this.classList.toggle('flip')"><div class="fci-inner"><div class="fcf">${esc(c.front)}</div><div class="fcb">${esc(c.back)}</div></div></div>`).join("");
-  $("fcCount").textContent=cards.length+" cards — click to flip";
+  $("fcCount").textContent=cards.length+" cards – click to flip";
 }
 
 function renderQuiz(j){
@@ -1005,30 +2233,54 @@ function renderReport(j){if(j.report_url)$("reportFrame").src=workerPath(j.repor
 
 function renderDownloads(j){
   const curriculumId=j.curriculum?.lesson_id;
+  const workspace=$('learningWorkspace');
+  workspace.hidden=!j.learning_workspace_url;
+  workspace.style.display=j.learning_workspace_url?"flex":"none";
+  if(j.learning_workspace_url)workspace.href=workerPath(j.learning_workspace_url)+"?t="+Date.now();
+  const resultLinks=$("selectedResultLinks");
+  resultLinks.replaceChildren();
+  const chosenFiles=j.selected_output_files||[];
+  if(chosenFiles.length){
+    resultLinks.hidden=false;
+    const heading=document.createElement("strong");heading.textContent="Your selected outputs";resultLinks.append(heading);
+    for(const item of chosenFiles){const link=document.createElement("a");link.className="dlbtn";link.href=workerPath(item.url);link.target="_blank";link.rel="noopener";link.textContent=item.label;resultLinks.append(link);}
+  }else resultLinks.hidden=true;
   $("lessonWorkspace").style.display=curriculumId?"flex":"none";
   $("lessonWorkspace").hidden=!curriculumId;
   if(curriculumId)$("lessonWorkspace").href=workerPath("/curriculum?lesson="+encodeURIComponent(curriculumId));
   $("courseReport").hidden=!curriculumId;
   $("courseReport").style.display=curriculumId?"flex":"none";
-  if(curriculumId)$("courseReport").href=workerPath("/files/"+encodeURIComponent(j.id)+"/curriculum_review.json");
+  if(curriculumId)$("courseReport").href=workerPath((j.file_prefix||("/files/"+encodeURIComponent(j.id)))+"/curriculum_review.json");
   const contract=j.curriculum?.production_contract;
   $("courseTiming").hidden=!contract;
   if(contract){
     const check=j.qa?.checks?.find(item=>item.check==="course_video_runtime");
     const seconds=Math.round(check?.value??j.total_seconds);
+    const minimum=contract.video_minutes?.[0]??5;
     $("courseTiming").textContent="Video "+Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0")+
-      " · Course target "+contract.video_minutes.join("–")+" min"+
+      " · Course target at least "+minimum+" min; no maximum"+
       (check&&!check.pass?" · Outside target":"")+(contract.lesson_duration?" · Whole lesson "+contract.lesson_duration:"");
   }
   const title=(j.plan?.topic||j.topic||"lesson").replace(/[<>:"/\\|?*\x00-\x1f]/g,"-").trim();
-  $("dlVideo").download=(title||"lesson")+".mp4";
+  const jobDate=(j.created_at||"").slice(0,10);
+  const downloadTag=[jobDate,j.id].filter(Boolean).join(" - ");
+  $("dlVideo").download=(title||"lesson")+(downloadTag?" - "+downloadTag:"")+".mp4";
   const download="/api/jobs/"+encodeURIComponent(j.id)+"/download";
   for(const [id,url] of [["dlVideo",j.video_url&&download],["dlSRT",j.srt_url&&download+"?asset=srt"],["dlMM",j.mindmap_url],
     ["dlIG",j.infographic_url],["dlRpt",j.report_url],["dlPractice",j.practice_url],
     ["dlTranscript",j.transcript_url&&download+"?asset=transcript"],["dlCover",j.cover_url],["dlQA",j.qa_url],["dlPoster",j.poster_url],
     ["dlVisualPlan",j.visual_plan_url],
     ["dlSpec",j.lesson_spec_url],["dlTeaching",j.teaching_report_url],
-    ["dlTeacherPlan",j.teacher_plan_url],["dlSelfReview",j.self_review_url]]){
+    ["dlTreatment",j.teaching_treatment_url],
+    ["dlTeacherPlan",j.teacher_plan_url],["dlSelfReview",j.self_review_url],
+    ["dlLearnerProfile",j.learner_profile_url],["dlAdaptationReport",j.adaptation_report_url],
+    ["dlSubjectProfile",j.subject_profile_url],
+    ["dlPresentationContracts",j.presentation_contracts_url],
+    ["dlVisualNarration",j.visual_narration_report_url],
+    ["dlVisualAuthoring",j.visual_authoring_report_url],
+    ["dlVisualAuthoringPreview",j.visual_authoring_index_url],
+    ["dlNarrationPolish",j.narration_polish_report_url],
+    ["dlSourceDesign",j.source_design_report_url]]){
     const link=$(id);link.style.display=url?"flex":"none";
     if(url)link.href=workerPath(url);
   }
@@ -1052,20 +2304,19 @@ historyPlayer.addEventListener("close",()=>{
   historyVideo.removeAttribute("src");
   historyVideo.load();
 });
-$("historyBox").addEventListener("click",async event=>{
+function formatVideoDuration(value){
+  const seconds=Number(value);
+  if(!Number.isFinite(seconds)||seconds<0)return "";
+  const whole=Math.floor(seconds);
+  return `${Math.floor(whole/60)}:${String(whole%60).padStart(2,"0")}`;
+}
+$("historyBox").addEventListener("click",event=>{
   const button=event.target.closest("button[data-preview]");
-  if(!button||$("go").disabled)return;
-  if(button.dataset.lessonJob){
-    try{
-      const response=await workerFetch("/api/jobs/"+button.dataset.lessonJob);
-      if(!response.ok)throw new Error("Could not open the lesson.");
-      const job=await response.json();
-      if(job.plan?.scenes && Array.isArray(job.timeline)){render(job);return;}
-    }catch{}
-  }
+  if(!button)return;
   $("historyTitle").textContent=button.dataset.title;
   historyPlaybackError.hidden=true;
   historyVideo.src=button.dataset.preview;
+  historyVideo.load();
   historyPlayer.showModal();
   historyVideo.play().catch(()=>{});
 });
@@ -1076,24 +2327,30 @@ async function loadHistory(){
     if(!response.ok)throw new Error("Could not load video history");
     const vids=await response.json();
     const box=$("historyBox");
-    if(!vids||!vids.length){box.innerHTML=`<p style="color:var(--dim);font-size:11px">No videos yet.</p>`;return;}
+    if(!vids||!vids.length){box.innerHTML=`<p style="color:var(--dim);font-size:11px">No available MP4 videos. Jobs with missing video files are hidden.</p>`;return;}
     box.innerHTML=vids.map(v=>{
       const date=v.created_at?v.created_at.substring(0,10):"";
-      const dur=v.total_seconds?Math.round(v.total_seconds)+"s":"";
+      const dur=formatVideoDuration(v.total_seconds);
       const topic=v.topic||"Untitled";
       const url=namedPlayback(v.job_id,topic);
       const lessonJob=encodeURIComponent(v.job_id);
       const download=workerPath("/api/jobs/"+lessonJob+"/download");
-      return `<div class="hitem"><button type="button" class="htitle" data-preview="${esc(url)}" data-title="${esc(topic)}" data-lesson-job="${lessonJob}">${esc(topic)}</button><div class="hmeta">${esc([date,dur].filter(Boolean).join(" · "))} <a href="${esc(download)}" aria-label="Download ${esc(topic)}">Download MP4</a> <button type="button" data-action="delete" data-job="${lessonJob}">Delete files</button></div></div>`;
+      const folder=v.folder_name||v.job_id;
+      const poster=v.poster_url?workerPath(v.poster_url):"";
+      const thumb=poster?`<img src="${esc(poster)}" alt="" loading="lazy">`:`<span class="library-thumb-placeholder">${esc(topic)}</span>`;
+      return `<div class="hitem"><button type="button" class="library-preview" data-preview="${esc(url)}" data-title="${esc(topic)}" aria-label="Preview ${esc(topic)}">${thumb}<span class="library-play">Play preview</span></button><div class="hitem-body"><button type="button" class="htitle" data-preview="${esc(url)}" data-title="${esc(topic)}" data-lesson-job="${lessonJob}">${esc(topic)}</button><small class="hfolder">Folder: ${esc(folder)}</small><div class="hmeta">${esc([date,dur].filter(Boolean).join(" | "))} <a href="${esc(download)}" download aria-label="Download ${esc(topic)}">Download MP4</a> <button type="button" data-action="delete" data-job="${lessonJob}" data-folder="${esc(folder)}">Delete job</button></div></div></div>`;
     }).join("");
   }catch{$("historyBox").innerHTML=`<p style="color:var(--dim);font-size:11px">Could not load.</p>`;}
 }
-let queueLoading=false, queueSignature=null;
+let queueLoading=false, queueSignature=null, autoOpenedJobId=null;
 async function handleJobAction(event){
   const button=event.target.closest("button[data-action][data-job]");
   if(!button)return;
   const {action,job}=button.dataset;
-  if(action==="delete"&&!confirm("Permanently delete this render, its video, transcript, and scene files?"))return;
+  if(action==="delete"&&!confirm("Permanently delete "+(button.dataset.folder||job)+" and all its generated files?"))return;
+  if(action==="restart"&&!confirm(button.dataset.recovered==="true"
+    ?"Rebuild this lesson from its current curriculum source using current default settings? The original settings were not saved."
+    :"Restart from the beginning? This deletes the saved partial scenes for this job."))return;
   button.disabled=true;
   try{
     const response=await workerFetch("/api/jobs/"+encodeURIComponent(job)+"/control/"+action,{method:"POST"});
@@ -1101,7 +2358,31 @@ async function handleJobAction(event){
     queueSignature=null;
     await refreshQueue();
     await loadHistory();
-  }catch(error){$("queueStatus").textContent=error.message;}
+    if(action==="retry"||action==="restart"){
+      autoOpenedJobId=job;
+      window.activateStudioZone?.("preview");
+      const topic=button.dataset.topic||"Rendering video";
+      beginPreview(topic);
+      const pending=[{id:job,topic}];
+      storePending(pending);
+      await watchPending(pending);
+    }
+  }catch(error){
+    if(action==="retry"||action==="restart"){
+      const current=await workerFetch("/api/jobs/"+encodeURIComponent(job),{cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+      if(current&&["queued","running","paused","pausing","stopping"].includes(current.state)){
+        autoOpenedJobId=job;
+        queueSignature=null;
+        await refreshQueue();
+        window.activateStudioZone?.("preview");
+        beginPreview(current.topic||button.dataset.topic||"Rendering video");
+        const pending=[{id:job,topic:current.topic||button.dataset.topic||"Rendering video"}];
+        storePending(pending);
+        try{await watchPending(pending);return;}catch(pollError){error=pollError;}
+      }
+    }
+    $("queueStatus").textContent=error.message;
+  }
   finally{button.disabled=false;}
 }
 $("queuePanel").addEventListener("click",handleJobAction);
@@ -1114,6 +2395,21 @@ async function refreshQueue(){
     const response=await workerFetch("/api/render-queue",{cache:"no-store",signal:AbortSignal.timeout(8000)});
     if(!response.ok)throw Error();
     const jobs=await response.json();
+    // The server's legacy queue projection can label a retried old job
+    // interrupted from its original creation date. Its direct job record is
+    // authoritative: if that record is running, keep it in the active list.
+    const projectedInterrupted=jobs.filter(job=>job.state==="interrupted")
+      .sort((a,b)=>Date.parse(b.updated_at||"")-Date.parse(a.updated_at||"")).slice(0,3);
+    await Promise.all(projectedInterrupted.map(async job=>{
+      const current=await workerFetch("/api/jobs/"+encodeURIComponent(job.id),{cache:"no-store"})
+        .then(r=>r.ok?r.json():null).catch(()=>null);
+      if(current&&["queued","running","paused","pausing","stopping"].includes(current.state)){
+        job.state=current.state;
+        job.status=current.status||job.status;
+        job.updated_at=current.updated_at||job.updated_at;
+        job.topic=current.topic||job.topic;
+      }
+    }));
     const active=jobs.filter(j=>["running","pausing","stopping"].includes(j.state)), waiting=jobs.filter(j=>["queued","paused"].includes(j.state)), stopped=jobs.filter(j=>["interrupted","cancelled","error"].includes(j.state));
     const signature=JSON.stringify(jobs);
     if(queueSignature!==signature){
@@ -1121,25 +2417,45 @@ async function refreshQueue(){
         $(id).replaceChildren(...items.map(job=>{
           const item=document.createElement("li");
           item.textContent=job.topic||"Job "+job.id;
-          if(id==="generatingList"){
+          if(id==="generatingList"||id==="interruptedList"){
             const link=document.createElement("a");
             link.href="?job="+encodeURIComponent(job.id);
             link.textContent=item.textContent;
-            const step=document.createElement("small");
-            step.textContent=job.status;
-            item.replaceChildren(link,step);
+            if(id==="generatingList"){
+              const step=document.createElement("small");
+              step.textContent=job.status;
+              item.replaceChildren(link,step);
+            }else item.replaceChildren(link);
           }
           if(id!=="generatingList"){
             const status=document.createElement("small");
             status.textContent=job.state==="interrupted"?"Worker interrupted":job.status;
             item.append(status);
           }
+          if(job.folder_name){
+            const folder=document.createElement("small");
+            folder.textContent="Folder: "+job.folder_name;
+            folder.className="hfolder";
+            item.append(folder);
+          }
+          if(id==="interruptedList"&&job.completed_scenes){
+            const progress=document.createElement("small");
+            progress.textContent=job.completed_scenes+" completed scene"+(job.completed_scenes===1?"":"s")+" saved";
+            item.append(progress);
+          }
           const actions={queued:["pause","stop"],running:["pause","stop"],paused:["resume","stop"],
-            pausing:["resume","stop"],interrupted:["stop"],cancelled:["delete"],error:["delete"]};
+            pausing:["resume","stop"],interrupted:job.has_request?["retry","restart","delete"]:job.can_restart?["restart","delete"]:["delete"],
+            cancelled:job.has_request?["retry","restart","delete"]:job.can_restart?["restart","delete"]:["delete"],
+            error:job.has_request?["retry","restart","delete"]:job.can_restart?["restart","delete"]:["delete"]};
           for(const action of actions[job.state]||[]){
             const button=document.createElement("button");
-            button.type="button";button.dataset.job=job.id;button.dataset.action=action;
-            button.textContent={pause:"Pause",resume:"Resume",stop:"Stop",delete:"Delete files"}[action];
+            button.type="button";button.dataset.job=job.id;button.dataset.action=action;button.dataset.folder=job.folder_name||job.id;
+            button.dataset.topic=job.topic||"";
+            button.dataset.recovered=String(!job.has_request&&job.can_restart);
+            button.textContent={pause:"Pause",resume:"Resume",stop:"Stop",
+              restart:job.has_request?"Restart fresh":"Restart from current lesson",delete:"Delete job"}[action];
+            if(action==="retry")button.textContent=job.completed_scenes
+              ?"Retry and keep "+job.completed_scenes+" scenes":"Retry job";
             item.append(button);
           }
           return item;
@@ -1152,13 +2468,89 @@ async function refreshQueue(){
     }
     const status=active.length+" active, "+waiting.filter(j=>j.state==="queued").length+" queued, "+waiting.filter(j=>j.state==="paused").length+" paused";
     if($("queueStatus").textContent!==status)$("queueStatus").textContent=status;
+    const liveJob=active[0];
+    if(liveJob&&autoOpenedJobId!==liveJob.id&&activeRenderJobId!==liveJob.id){
+      let hasSavedPending=false;
+      try{hasSavedPending=JSON.parse(localStorage.getItem(pendingKey())||"[]").length>0;}catch{}
+      if(!hasSavedPending&&!new URLSearchParams(location.search).has("job")){
+        autoOpenedJobId=liveJob.id;
+        window.activateStudioZone?.("preview");
+        beginPreview(liveJob.topic||"Rendering video");
+        const pending=[{id:liveJob.id,topic:liveJob.topic||"Rendering video"}];
+        storePending(pending);
+        watchPending(pending).catch(error=>setStatus(error.message||"Could not follow this render."));
+      }
+    }
   }catch{$("queueStatus").textContent="Worker unavailable · queue status unconfirmed";}
   finally{queueLoading=false;}
 }
 document.addEventListener("visibilitychange",refreshQueue);
 setInterval(refreshQueue,5000);
-if(hosted){$("historyBox").textContent="Connect a worker to load your videos.";connectWorker();}else{refreshHealth();loadHistory();resumeGeneration();}
+if(hosted){$("historyBox").textContent="Connect a worker to load your videos.";connectWorker();}else{refreshHealth();loadSubjects();loadAdaptiveProfiles();loadHistory();resumeGeneration();resumeLatestActiveJob();}
 refreshQueue();
+</script>
+<script>
+// The studio shell is intentionally a thin navigation layer around the existing
+// generation controls. It keeps the engine's selectors and API contract intact.
+(()=>{
+  const nav=document.getElementById("sideNav"), mobile=document.getElementById("mobileNav");
+  const links=[...document.querySelectorAll("[data-nav-target]")];
+  // Sections also carry data-zone. Listening on every matching element
+  // catches clicks on their child download links and prevents the download
+  // navigation. Bind navigation only to the actual anchor controls.
+  const zoneLinks=[...document.querySelectorAll("a[data-zone]")];
+  const activePage=document.getElementById("activePage");
+  const names={create:"New production",preview:"Preview and export",jobs:"Jobs",library:"Video library",guide:"How it works & settings"};
+  const activate=(zone,navTarget,scroll=true)=>{
+    if(!document.querySelector(`.studio-zone[data-zone="${zone}"]`))return;
+    document.querySelectorAll(".studio-zone").forEach(item=>item.classList.toggle("active",item.dataset.zone===zone));
+    links.forEach(link=>link.classList.toggle("active",link===navTarget || (!navTarget&&link.dataset.zone===zone)));
+    if(activePage&&names[zone])activePage.textContent=names[zone];
+    const main=document.querySelector(".app-main");
+    if(main)main.dataset.activeZone=zone;
+    if(scroll)window.scrollTo({top:0,behavior:"instant"});
+  };
+  window.activateStudioZone=(zone)=>activate(zone,null,true);
+  zoneLinks.forEach(link=>link.addEventListener("click",event=>{
+    const zone=link.dataset.zone;if(!zone)return;
+    event.preventDefault();
+    activate(zone,link,true);
+    if(nav&&nav.classList.contains("open")){nav.classList.remove("open");mobile?.setAttribute("aria-expanded","false")}
+  }));
+  const requestedJob=new URLSearchParams(location.search).get("job");
+  let savedPending=false;
+  try{savedPending=JSON.parse(localStorage.getItem("aivideo-pending:"+(workerOrigin||location.origin))||"[]").length>0;}catch{}
+  if((requestedJob&&/^[a-f0-9]{10}$/.test(requestedJob))||savedPending)activate("preview",null,true);
+  mobile?.addEventListener("click",()=>{
+    const open=nav.classList.toggle("open");
+    mobile.setAttribute("aria-expanded",String(open));
+  });
+  document.addEventListener("click",event=>{
+    if(!nav?.classList.contains("open")||nav.contains(event.target)||mobile?.contains(event.target))return;
+    nav.classList.remove("open");mobile?.setAttribute("aria-expanded","false");
+  });
+  const syncOverview=()=>{
+    const active=document.querySelectorAll("#generatingList li").length;
+    const queued=document.querySelectorAll("#waitingList li").length;
+    const videos=document.querySelectorAll("#historyBox .hitem").length;
+    const activeEl=document.getElementById("overviewActive"), activeNote=document.getElementById("overviewActiveNote"), videosEl=document.getElementById("overviewVideos");
+    if(activeEl)activeEl.textContent=String(active);
+    if(activeNote)activeNote.textContent=active?`${active} rendering now`:queued?`${queued} waiting in queue`:"Nothing rendering now";
+    if(videosEl&&videos)videosEl.textContent=String(videos);
+    const queue=document.getElementById("queueStatus"), side=document.getElementById("sideStatus");
+    if(side&&queue&&queue.textContent)side.textContent=queue.textContent;
+    const design=document.getElementById("designEngineSummary"), navSummary=document.getElementById("designSummaryNav");
+    if(design&&navSummary&&design.textContent){
+      const summary=design.textContent.trim();
+      navSummary.textContent=summary.split(".")[0]+(summary.includes(".")?".":"");
+    }
+  };
+  ["queuePanel","historyBox","designEngineSummary"].forEach(id=>{
+    const target=document.getElementById(id);if(target)new MutationObserver(syncOverview).observe(target,{subtree:true,childList:true,characterData:true,attributes:true});
+  });
+  syncOverview();
+})();
 </script>
 </body>
 </html>
+

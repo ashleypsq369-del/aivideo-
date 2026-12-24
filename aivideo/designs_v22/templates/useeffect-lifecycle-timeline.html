@@ -1,0 +1,16 @@
+<template id="design-useeffect-lifecycle-timeline" data-design="useeffect-lifecycle-timeline" data-legacy-id="d-63" data-family="fullstack_rendering" data-courses="CL05" data-roles="explain worked_example guided_practice debug"><div class="design-frame" data-design="useeffect-lifecycle-timeline">
+<div class="useeffect-lifecycle-timeline-line">
+<div id="useeffect-lifecycle-timeline-mount" class="useeffect-lifecycle-timeline-ev useeffect-lifecycle-timeline-blue rv" style="--i:0"><i></i><b>Mount</b></div><div class="useeffect-lifecycle-timeline-ev useeffect-lifecycle-timeline-grey"><i></i><b>render</b></div>
+<div id="useeffect-lifecycle-timeline-effect-1" class="useeffect-lifecycle-timeline-ev useeffect-lifecycle-timeline-green rv" style="--i:1"><i></i><b>effect runs</b><code data-slot="effect_code">loadProfile(userId)</code></div>
+<div id="useeffect-lifecycle-timeline-dep-change" class="useeffect-lifecycle-timeline-ev useeffect-lifecycle-timeline-amber rv" style="--i:2"><i></i><b>dep changes,<br>re-render</b><code data-slot="dep">[userId]</code></div>
+<div id="useeffect-lifecycle-timeline-cleanup" class="useeffect-lifecycle-timeline-ev useeffect-lifecycle-timeline-red rv" style="--i:3"><i></i><b>cleanup</b><code data-slot="cleanup_code">controller.abort()</code></div>
+<div id="useeffect-lifecycle-timeline-effect-2" class="useeffect-lifecycle-timeline-ev useeffect-lifecycle-timeline-green rv" style="--i:4"><i></i><b>effect runs<br>again</b><code>new userId</code></div>
+<div id="useeffect-lifecycle-timeline-unmount" class="useeffect-lifecycle-timeline-ev useeffect-lifecycle-timeline-red rv" style="--i:5"><i></i><b>Unmount</b><code>final cleanup</code></div></div>
+<div class="useeffect-lifecycle-timeline-con"><div class="useeffect-lifecycle-timeline-bar"><span class="useeffect-lifecycle-timeline-dots"><i></i><i></i><i></i></span><span>Console</span></div><div class="useeffect-lifecycle-timeline-logs">
+<div class="rv" style="--i:0">Profile mounted, userId = 1</div>
+<div class="rv" style="--i:1"><span class="useeffect-lifecycle-timeline-g">effect</span>   <span data-slot="effect_code">loadProfile(userId)</span>   // userId = 1</div>
+<div class="rv" style="--i:2"><span class="useeffect-lifecycle-timeline-a">update</span>   userId 1 → 2</div>
+<div class="rv" style="--i:3"><span class="useeffect-lifecycle-timeline-r">cleanup</span>  <span data-slot="cleanup_code">controller.abort()</span>   // userId = 1</div>
+<div class="rv" style="--i:4"><span class="useeffect-lifecycle-timeline-g">effect</span>   <span data-slot="effect_code">loadProfile(userId)</span>   // userId = 2</div>
+<div class="rv" style="--i:5"><span class="useeffect-lifecycle-timeline-r">cleanup</span>  <span data-slot="cleanup_code">controller.abort()</span>   // unmount</div></div></div>
+</div></template>

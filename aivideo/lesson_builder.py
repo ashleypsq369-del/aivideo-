@@ -1,4 +1,4 @@
-"""lesson_builder.py — lesson state extractor, scene skeleton builder, and pre-render gates.
+"""lesson_builder.py – lesson state extractor, scene skeleton builder, and pre-render gates.
 
 Three-step pipeline:
   1. extract_lesson_state(pack)   → LessonState
@@ -388,7 +388,7 @@ def build_scene_skeleton(pack: dict, ledger: dict) -> list[SceneSkeleton]:
                         claimed.add(sent["id"])
                         matched = True
                         break
-                # Sentence doesn't name any specific concept — leave unclaimed for fallback
+                # Sentence doesn't name any specific concept – leave unclaimed for fallback
 
             # Distribute unclaimed sentences evenly across concepts that need them
             unclaimed = [s for s in all_seg_sents if s["id"] not in claimed]
@@ -456,7 +456,7 @@ def run_prerender_gates(
         for beat in scene.beats:
             sid = beat.source_id
             if sid.startswith("vs"):
-                # Synthetic IDs from the video-scene fallback — not in the ledger
+                # Synthetic IDs from the video-scene fallback – not in the ledger
                 continue
             if sid in beat_map:
                 failures.append(
@@ -489,7 +489,7 @@ def run_prerender_gates(
     # ── Gate 3: at least one misconception scene exists ───────────────────────
     if not any(s.role == "misconception" for s in scenes):
         failures.append(
-            "Gate 3: no 'misconception' scene found — debugging lab is required by Section 12"
+            "Gate 3: no 'misconception' scene found – debugging lab is required by Section 12"
         )
 
     # ── Gate 4: recap references deliverable, not the full solution ───────────
@@ -521,7 +521,7 @@ def run_prerender_gates(
             if sol and sol in all_spoken:
                 failures.append(
                     f"Gate 4: recap scene {scene.scene_id} names the solution asset "
-                    f"'{sol}' — video should end before the full solution"
+                    f"'{sol}' – video should end before the full solution"
                 )
 
     # ── Gate 5: shell / folder / file names in beats match LessonState ───────
@@ -561,7 +561,7 @@ def run_prerender_gates(
 
         if not we_spoken:
             failures.append(
-                "Gate 6: no worked_example beats found — demo code is never covered"
+                "Gate 6: no worked_example beats found – demo code is never covered"
             )
         else:
             uncovered = [
@@ -613,14 +613,14 @@ if __name__ == "__main__":
         _HAVE_INGEST = True
         print("[import] manuscript_ingest available (parse_manuscript)")
     except ImportError as _e:
-        print(f"[import] manuscript_ingest not importable: {_e} — using stub")
+        print(f"[import] manuscript_ingest not importable: {_e} – using stub")
 
     try:
         from aivideo.requirements_ledger import build_ledger
         _HAVE_LEDGER = True
         print("[import] requirements_ledger available")
     except ImportError as _e:
-        print(f"[import] requirements_ledger not importable: {_e} — using stub")
+        print(f"[import] requirements_ledger not importable: {_e} – using stub")
 
     # ── load L001 manuscript from disk ────────────────────────────────────────
     MANUSCRIPT_PATH = (

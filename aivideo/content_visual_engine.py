@@ -1,4 +1,4 @@
-"""content_visual_engine.py — General Content-to-Visual Engine
+"""content_visual_engine.py – General Content-to-Visual Engine
 
 PURPOSE
 -------
@@ -22,30 +22,30 @@ CONTENT TYPES DETECTED
 
 HOW TO ADD A NEW CONTENT TYPE
 ------------------------------
-1. Add a detection rule to _detect_content_type() — one regex line.
+1. Add a detection rule to _detect_content_type() – one regex line.
 2. Add a renderer function below named _render_<type>().
 3. No other file needs changing.
 
 INTEGRATION
 -----------
 Called from:
-  beat_visuals.analyse_narration()   — for 'explain' role sentences
-  manuscript_scene_builder._build_concept_scenes() — for concept frames
+  beat_visuals.analyse_narration()   – for 'explain' role sentences
+  manuscript_scene_builder._build_concept_scenes() – for concept frames
 
 Signature for all public renderers:
   fn(progress: float, style: str, title: str, **ctx) → PIL.Image.Image
 
-ctx keys (all optional — engine uses whatever is available):
-  code        : str   — the demo code snippet
-  language    : str   — "html", "css", "javascript", "python", "bash", ...
-  definition  : str   — full plain-English definition
-  before_code : str   — code before the change
-  after_code  : str   — code after the change
-  error_msg   : str   — error message text
-  fix_msg     : str   — fix explanation
-  tree_nodes  : list  — [{label, parent, color}] for a tree diagram
-  flow_steps  : list  — [str] for a flow/pipeline diagram
-  concept_name: str   — overrides title if set
+ctx keys (all optional – engine uses whatever is available):
+  code        : str   – the demo code snippet
+  language    : str   – "html", "css", "javascript", "python", "bash", ...
+  definition  : str   – full plain-English definition
+  before_code : str   – code before the change
+  after_code  : str   – code after the change
+  error_msg   : str   – error message text
+  fix_msg     : str   – fix explanation
+  tree_nodes  : list  – [{label, parent, color}] for a tree diagram
+  flow_steps  : list  – [str] for a flow/pipeline diagram
+  concept_name: str   – overrides title if set
 """
 from __future__ import annotations
 import math
@@ -95,11 +95,11 @@ _TYPE_PATTERNS: list[tuple[str, str]] = [
      r"|traceback|does not exist|failed to|cannot read prop", "error"),
     # Before/after: has two code blocks or explicit before/after markers
     (r"before:|after:|was:|now:|changed from|changed to", "comparison"),
-    # Tree: indented structure or nesting language — check BEFORE generic code
+    # Tree: indented structure or nesting language – check BEFORE generic code
     (r"<html>|<head>|<body>|nested|parent.*child|tree|hierarchy|folder.*file|file.*folder"
      r"|nesting|semantic.*element|element.*semantic|html.*structure|document.*structure"
      r"|\bfolder\b|\bdirectory\b|\bproject structure\b", "tree"),
-    # Flow: steps or arrows or pipeline — check BEFORE generic code
+    # Flow: steps or arrows or pipeline – check BEFORE generic code
     (r"→|->|step \d|first.*then|request.*response|input.*output|A →|pipeline"
      r"|browser.*server|server.*browser|http request|get request|send.*receive"
      r"|git.*workflow|stage.*commit|fetch.*api|async.*await", "flow"),
@@ -1190,7 +1190,7 @@ def make_concept_renderer(
     """Return a renderer function bound to this concept's data.
 
     Uses auto_visual() to pick the best visual type at bind time.
-    fn(progress, style, title) → Image — compatible with beat_visuals.
+    fn(progress, style, title) → Image – compatible with beat_visuals.
     """
     from .visual_renderers import auto_visual, render_visual
 

@@ -37,6 +37,7 @@
     "subjects": ["water cycle", "hydrologic cycle", "hydrological cycle"],
     "credit": "U.S. Geological Survey Water Science School",
     "source": "https://www.usgs.gov/media/images/water-cycle-diagram-diagram-only",
-    "license": "Public domain"
+    "license": "Public domain",
+    "requires_source_terms": ["evaporation", "condensation", "precipitation"]
   }
 ]

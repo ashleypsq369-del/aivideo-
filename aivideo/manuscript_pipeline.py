@@ -1,4 +1,4 @@
-"""manuscript_pipeline.py — full video build driven by a lesson manuscript.
+"""manuscript_pipeline.py – full video build driven by a lesson manuscript.
 
 Takes a lesson_pack from manuscript_ingest and runs the complete pipeline:
   1. Build requirements_ledger  → outdir/requirements_ledger.json
@@ -656,7 +656,7 @@ def _pack_to_curriculum_row(pack: dict, plan: ScenePlan) -> dict:
             "objective":      pack.get("objective", deliverable),
             "lesson_duration": pack.get("estimated_minutes", "90-120"),
             "course_hours":   None,
-            "video_minutes":  [5, 12],
+            "video_minutes":  [5, None],
             "outline":        [],
             "media_rules":    list(pack.get("production_cues", {}).values()),
             "course_outcomes": [],

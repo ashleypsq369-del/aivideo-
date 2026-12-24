@@ -1,11 +1,11 @@
-"""Analogy generation — Section 5.3 of the guide.
+"""Analogy generation – Section 5.3 of the guide.
 
 For each abstract concept (abstractness >= 3):
   1. DIVERGE:  5 analogies from 5 different domains + 2 visual metaphors
   2. MAP:      mapping table (source -> target, min 3 pairs) + "where it breaks"
   3. SCORE:    1-5 on accuracy, familiarity, visualisability, memorability, novelty
   4. CONVERGE: pick highest total with accuracy >= 4
-  5. CRITIQUE: skeptical teacher pass — fix misleading parts
+  5. CRITIQUE: skeptical teacher pass – fix misleading parts
   6. HISTORY:  never reuse same domain in same video; track across workspace
 
 Output: 02_creative.json
@@ -75,7 +75,7 @@ _DIVERGE_SYSTEM = """You are a creative educator who invents vivid teaching anal
 For the concept and audience provided, propose:
 - 5 analogies from 5 DIFFERENT everyday domains (e.g. kitchen, sport, farming,
   market, travel, weather, construction, nature, family, technology)
-- 2 visual metaphors (not story analogies — things that can be DRAWN)
+- 2 visual metaphors (not story analogies – things that can be DRAWN)
 
 For each analogy/metaphor provide:
   - domain: one word (kitchen, sport, etc.)
@@ -88,7 +88,7 @@ Avoid these clichés: {cliches}
 Avoid these recently used domains: {recent_domains}
 Prefer domains familiar to this audience: {audience}
 
-Return ONLY valid JSON — no markdown:
+Return ONLY valid JSON – no markdown:
 {{"analogies": [
   {{"domain":"...", "analogy":"...",
     "mapping":[{{"source":"...","target":"..."}}],
@@ -125,7 +125,7 @@ _DOMAIN_TEMPLATES = {
         "domain": "kitchen",
     },
     "filter": {
-        "template": "{concept} works like a filter — only certain things pass through.",
+        "template": "{concept} works like a filter – only certain things pass through.",
         "domain": "filter",
     },
     "garden": {
@@ -155,7 +155,7 @@ def _rules_analogy(concept: dict, audience: str, used_domains: list[str]) -> dic
     else:
         domain = "filter"
 
-    analogy_text = f"{name} is like a protective shield — it blocks harmful things from reaching you, just as {defn.lower()}"
+    analogy_text = f"{name} is like a protective shield – it blocks harmful things from reaching you, just as {defn.lower()}"
 
     return {
         "concept_id":    concept.get("id", "c1"),
@@ -167,10 +167,10 @@ def _rules_analogy(concept: dict, audience: str, used_domains: list[str]) -> dic
             {"source": "attacker",  "target": "the harmful factor"},
             {"source": "protected", "target": "the person or thing being helped"},
         ],
-        "breaks_at":     "Unlike a physical shield, this cannot be seen or held — it works through behaviour or biology.",
+        "breaks_at":     "Unlike a physical shield, this cannot be seen or held – it works through behaviour or biology.",
         "visual_idea":   f"Draw a shield labelled '{name}' deflecting arrows labelled with the harmful factor.",
         "mislead_risk":  "Learners may think the protection is absolute.",
-        "narration_fix": "Clarify that no protection is 100% — it significantly reduces risk but does not eliminate it.",
+        "narration_fix": "Clarify that no protection is 100% – it significantly reduces risk but does not eliminate it.",
         "scores": {"accuracy": 4, "familiarity": 4, "visualisability": 4,
                    "memorability": 3, "novelty": 3},
         "_fallback": True,

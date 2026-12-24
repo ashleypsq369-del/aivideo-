@@ -1,0 +1,12 @@
+
+#design-stage [data-design="relative-file-path"] h2{position:absolute;left:40px;top:16px;margin:0;font-size:34px}
+#design-stage [data-design="relative-file-path"] .map{position:absolute;left:30px;top:90px;width:680px;height:440px;background:#101722;border-radius:14px;box-shadow:0 18px 40px #0008}
+#design-stage [data-design="relative-file-path"] .node{position:absolute;font:20px/44px var(--font-mono);white-space:nowrap}
+#design-stage [data-design="relative-file-path"] svg{position:absolute;left:0;top:0;width:1200px;height:640px;fill:none;stroke-width:4;pointer-events:none}
+#design-stage [data-design="relative-file-path"] .up{stroke:#FFB020}
+#design-stage [data-design="relative-file-path"] .dn{stroke:#4ADE80}
+#design-stage [data-design="relative-file-path"] .d.on{marker-end:url(#d06a)}
+#design-stage [data-design="relative-file-path"] text{fill:#fff;font:700 18px var(--font-mono)}
+#design-stage [data-design="relative-file-path"] .res{position:absolute;left:740px;top:90px;width:420px;padding:26px;background:#fff;color:var(--ink);border-radius:14px;font-size:18px}
+#design-stage [data-design="relative-file-path"] .res code{display:block;margin:20px 0;padding:16px 10px;border-radius:8px;background:var(--ed-bg);color:#7EF0A5;font:700 18px var(--font-mono);overflow-wrap:anywhere}
+

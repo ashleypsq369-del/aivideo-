@@ -896,8 +896,6 @@ function docBlocks(html){var d=document.createElement("div"),out=[],loose="";d.i
  d.childNodes.forEach(n=>{var t=n.localName;if(/^(ul|ol)$/.test(t)){flush();[...n.children].forEach((li,i)=>out.push("<"+t+(t=="ol"?' start="'+(i+1)+'"':"")+">"+li.outerHTML+"</"+t+">"))}
   else if(/^(h1|h2|h3|p|table|pre)$/.test(t)){flush();if(n.textContent.trim())out.push(n.outerHTML)}else loose+=n.nodeType==1?n.outerHTML:X(n.nodeValue)});flush();return out}
 
-T("document","Document (type or paste, like Word)","Pages",[["name","File name","text","Lesson.docx"],["html","Your document","doc","<h1>Folders and files</h1><p>A folder is a named container that groups related files. Every file has a path, and the terminal uses that path to find, create or open it.</p><h2>Check where you are</h2><ul><li><b>pwd</b> prints the folder you are in.</li><li><b>ls</b> lists what is inside it.</li></ul>"],["speed","Typing speed (words per second)","num",6],TITLE,SAY("")],
- d=>voice(d,[{win:"lb",doc:{name:String(d.name),blocks:docBlocks(d.html),wps:num(d.speed,6,1,30)}},{show:"all",wps:num(d.speed,6,1,30)}]));
 TPL_LIST.unshift(TPL_LIST.pop());
 /* former card templates are now pages */
 TPL_LIST.forEach(t=>{if(t.group=="Cards"){t.group="Pages";t.name=t.name.replace(/^Card: (.)/,(m,c)=>"Page: "+c.toUpperCase()).replace("Form: label and long text","Page: label and text")}});

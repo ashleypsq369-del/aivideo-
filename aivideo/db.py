@@ -20,6 +20,7 @@ jobs
   updated_at    TEXT                -- ISO-8601
   result_json   TEXT                -- full pipeline result as JSON
   traceback     TEXT                -- last error traceback if state=error
+  request_json  TEXT                -- source and settings needed for retry
 
 video_index
   job_id        TEXT FK jobs.id
@@ -38,6 +39,9 @@ from typing import Optional
 
 _LOCK = threading.Lock()
 _DB_PATH: Optional[str] = None
+DB_SCHEMA_VERSION = 2
+JOB_REQUEST_CONTRACT_VERSION = 2
+DESIGN_CONTRACT_VERSION = 1
 
 
 def _now() -> str:
@@ -76,11 +80,16 @@ def init_db() -> None:
             quality     TEXT NOT NULL DEFAULT 'standard',
             engine      TEXT NOT NULL DEFAULT 'kokoro',
             topic       TEXT,
+            folder_name TEXT,
+            job_request_version INTEGER NOT NULL DEFAULT 1,
+            design_contract_version INTEGER NOT NULL DEFAULT 1,
+            pipeline_version TEXT NOT NULL DEFAULT '0.1.0',
             source_hash TEXT,
             created_at  TEXT NOT NULL,
             updated_at  TEXT NOT NULL,
             result_json TEXT,
-            traceback   TEXT
+            traceback   TEXT,
+            request_json TEXT
         );
 
         CREATE TABLE IF NOT EXISTS video_index (
@@ -104,6 +113,22 @@ def init_db() -> None:
         CREATE INDEX IF NOT EXISTS idx_jobs_created ON jobs(created_at);
         CREATE INDEX IF NOT EXISTS idx_video_job ON video_index(job_id);
         """)
+        columns = {row[1] for row in c.execute("PRAGMA table_info(jobs)")}
+        if "folder_name" not in columns:
+            c.execute("ALTER TABLE jobs ADD COLUMN folder_name TEXT")
+        if "request_json" not in columns:
+            c.execute("ALTER TABLE jobs ADD COLUMN request_json TEXT")
+        if "job_request_version" not in columns:
+            c.execute("ALTER TABLE jobs ADD COLUMN job_request_version INTEGER NOT NULL DEFAULT 1")
+        if "design_contract_version" not in columns:
+            c.execute("ALTER TABLE jobs ADD COLUMN design_contract_version INTEGER NOT NULL DEFAULT 1")
+        if "pipeline_version" not in columns:
+            c.execute("ALTER TABLE jobs ADD COLUMN pipeline_version TEXT NOT NULL DEFAULT '0.1.0'")
+        c.execute("CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)")
+        applied = {row[0] for row in c.execute("SELECT version FROM schema_migrations")}
+        for version in range(1, DB_SCHEMA_VERSION + 1):
+            if version not in applied:
+                c.execute("INSERT INTO schema_migrations(version, applied_at) VALUES (?, ?)", (version, _now()))
 
 
 def create_job(job_id: str, **kwargs) -> None:
@@ -113,8 +138,9 @@ def create_job(job_id: str, **kwargs) -> None:
         c.execute(
             """INSERT OR IGNORE INTO jobs
                (id, state, status, format, length, style, quality, engine,
-                topic, source_hash, created_at, updated_at)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                topic, folder_name, source_hash, request_json, job_request_version,
+                design_contract_version, pipeline_version, created_at, updated_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (
                 job_id,
                 kwargs.get("state", "running"),
@@ -125,7 +151,12 @@ def create_job(job_id: str, **kwargs) -> None:
                 kwargs.get("quality", "standard"),
                 kwargs.get("engine",  "kokoro"),
                 kwargs.get("topic"),
+                kwargs.get("folder_name"),
                 kwargs.get("source_hash"),
+                json.dumps(kwargs.get("request_json"), ensure_ascii=False, default=str) if kwargs.get("request_json") is not None else None,
+                int(kwargs.get("job_request_version", JOB_REQUEST_CONTRACT_VERSION)),
+                int(kwargs.get("design_contract_version", DESIGN_CONTRACT_VERSION)),
+                str(kwargs.get("pipeline_version", "0.1.0")),
                 now, now,
             )
         )
@@ -164,11 +195,22 @@ def get_job(job_id: str) -> Optional[dict]:
 def active_render_jobs(worker_started: str) -> list:
     with _LOCK, _conn() as connection:
         rows = connection.execute("""
-            SELECT id, topic, CASE WHEN created_at < ? AND state IN ('queued','running','paused','pausing','stopping') THEN 'interrupted' ELSE state END AS state,
-                   status, created_at, updated_at FROM jobs WHERE state IN ('queued','running','paused','pausing','stopping','cancelled','error')
+            SELECT id, topic, CASE WHEN updated_at < ? AND state IN ('queued','running','paused','pausing','stopping') THEN 'interrupted' ELSE state END AS state,
+                   status, created_at, updated_at, request_json, result_json FROM jobs WHERE state IN ('queued','running','paused','pausing','stopping','interrupted','cancelled','error')
             ORDER BY created_at DESC, rowid DESC LIMIT 50
         """, (worker_started,)).fetchall()
-    return [dict(row) for row in rows]
+    result = []
+    for row in rows:
+        item = dict(row)
+        try:
+            item["has_request"] = bool(json.loads(item.pop("request_json") or "null"))
+            payload = json.loads(item.pop("result_json") or "{}")
+            item["completed_scenes"] = len(payload.get("render_preview", {}).get("scenes", []))
+        except (ValueError, TypeError, AttributeError):
+            item["has_request"] = False
+            item["completed_scenes"] = 0
+        result.append(item)
+    return result
 
 
 def list_jobs(limit: int = 50, offset: int = 0) -> list:
@@ -236,6 +278,11 @@ def get_job_stages(job_id: str):
             "SELECT stage, status, reason FROM job_stages WHERE job_id = ? ORDER BY rowid",
             (job_id,),
         )]
+
+
+def clear_job_stages(job_id: str) -> None:
+    with _LOCK, _conn() as connection:
+        connection.execute("DELETE FROM job_stages WHERE job_id = ?", (job_id,))
 
 def delete_job_records(job_id):
     with _LOCK, _conn() as c:

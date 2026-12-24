@@ -15,7 +15,7 @@ Public API
     band_for_lesson("L023")          -> Band
     scaffold_level_for_lesson("L023") -> "beginner" | "intermediate" | "advanced"
     auto_profile_for_lesson("L023", learning_style="visual")
-    apply_difficulty(plan, lesson_id)  — stamps scaffolding hints per band
+    apply_difficulty(plan, lesson_id)  – stamps scaffolding hints per band
 
 The bands map to the learner-profile skill levels so a student can be a
 *visual* learner at any stage, but the *default* scaffolding tightens as

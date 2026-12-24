@@ -89,7 +89,15 @@ def test_docx_range_reaches_last_core_lesson(client, monkeypatch):
     # Call the sync handler directly to keep the test's thread stub away from the ASGI transport.
     from fastapi import UploadFile
     with doc.open("rb") as file:
-        response = app.create_course(UploadFile(file), count=5, start=21, voice="af_heart", quality="standard")
+        response = app.create_course(
+            UploadFile(file), count=5, start=21, voice="af_heart", quality="standard",
+            include_music=True, include_captions=True, narration_speed=1.0, style="auto",
+            source_design_native=True, generated_html_capture=True, teacher_id=None,
+            subject_id=None, learner_id=None, profile_preset=None, learning_style=None,
+            skill_level=None, pace_preference=None, teaching_format=None,
+            explanation_depth="detailed", teaching_persona=None, visual_detail=None,
+            theme="auto", selected_outputs=["video"],
+        )
     assert selected == [f"L{i}" for i in range(101,106)]
     assert len(response["jobs"]) == 5
 
@@ -97,7 +105,7 @@ def test_docx_range_reaches_last_core_lesson(client, monkeypatch):
 def test_course_production_targets_and_supplement(client):
     row = client.get("/api/curriculum/L023").json()
     policy = row["production"]
-    assert policy["video_minutes"] == [5,12]
+    assert policy["video_minutes"] == [5,None]
     assert policy["lesson_duration"] == "90–120 minutes"
     assert policy["assigned_requirements"]["debug_tool"] == "browser DevTools"
     assert len(policy["course_rubric"]) == 6
@@ -112,7 +120,7 @@ def test_course_production_targets_and_supplement(client):
     assert len(entries)==28
     assert entries[-1][1] == curriculum.library()[1]["FREE-AI-STARTER-L08"]["title"]
     assert [curriculum.check_runtime(policy["video_minutes"],s)["pass"] for s in
-            (123.2,299.9,300,720,720.1,5400)] == [False,False,True,True,False,False]
+            (123.2,299.9,300,720,720.1,5400)] == [False,False,True,True,True,True]
 
 
 def test_short_course_stops_without_planner_and_preserves_source(client, monkeypatch):

@@ -1,0 +1,8 @@
+<template id="design-docker-build-run-and-port" data-design="docker-build-run-and-port" data-legacy-id="d-29" data-family="containers" data-courses="CL06 CAP" data-roles="explain worked_example guided_practice debug"><div class="design-frame" data-design="docker-build-run-and-port"><div class="lft"><div class="df rv" style="--i:0"><h4>Dockerfile</h4><div data-list="dockerfile_lines"><code data-item></code></div></div><pre class="tm rv" style="--i:1"><d>$ docker build -t myapp .</d>
+<b>Step 1/5</b> FROM node:20-alpine  <g>Using cache</g>
+<b>Step 2/5</b> COPY package*.json ./  <g>Using cache</g>
+<b>Step 3/5</b> RUN npm ci  <g>Using cache</g>
+<b>Step 4/5</b> COPY . .
+<b>Step 5/5</b> RUN npm run build
+<g class="rv" style="--i:2">Successfully tagged myapp:latest</g></pre></div><div class="rgt"><pre class="tm rv" style="--i:3"><d>$ docker run -p <span data-slot="port_host">8080</span>:<span data-slot="port_container">80</span> myapp</d>
+<g>Listening on port <span data-slot="port_container">80</span></g></pre><div class="host rv" style="--i:3"><small>Your machine (host)</small><div class="cn"><small>Container · myapp</small><b>App :<span data-slot="port_container">80</span></b></div><div class="br"><i>:<span data-slot="port_host">8080</span></i>→<i>:<span data-slot="port_container">80</span></i></div></div><div class="bw rv" style="--i:4"><div class="ba">localhost:<span data-slot="port_host">8080</span></div><div class="bp">✓ 200 OK · Hello from the container</div></div></div></div></template>

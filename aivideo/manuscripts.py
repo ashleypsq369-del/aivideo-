@@ -132,7 +132,7 @@ def identify_upload(data):
     lesson_id = _lesson_id_from_heading(document)
     if lesson_id and lesson_id in manifest():
         return [lesson_id]
-    # Manuscript structure present but no recognised lesson ID — return a sentinel
+    # Manuscript structure present but no recognised lesson ID – return a sentinel
     # so callers know it is a valid manuscript of an unknown or new lesson.
     return ["UNKNOWN"]
 
@@ -163,7 +163,7 @@ def audit(record, *, raise_on_block=False):
         for index, line in enumerate(lines):
             if any(phrase in line.casefold() for phrase in GENERIC):
                 issues.append({"area": area, "severity": "block",
-                               "reason": "Boilerplate or template phrase — replace with lesson-specific content",
+                               "reason": "Boilerplate or template phrase – replace with lesson-specific content",
                                "excerpt": line[:150]})
             context = line if area == "glossary" else (lines[index - 1] + " " + line if index else line)
             if any(topic in context.casefold() and wrong in line.casefold() for topic, wrong in WRONG_SUBJECT):
@@ -280,18 +280,29 @@ def media_checks(context, plan, outdir, timeline=()):
     add("opening", "opening visual" in cues,
         bool(opening and opening.get("duration", 999) <= 30) if timeline else
         any(scene.kind == "title" for scene in scenes), "Opening visual lasts at most 30 seconds")
+    concept_visual_types = {
+        "technical_workflow", "grouped_pipeline", "html_tree", "html_anatomy",
+        "html_semantics", "sketch_collage", "layered_explainer", "mapping",
+        "comparison", "browser_navigation", "click_counter", "image_path_repair",
+        "expression_trace",
+    }
+    def has_concept_visual(scene):
+        if scene.visual.get("type") in concept_visual_types:
+            return True
+        return any(frame.get("type") in concept_visual_types
+                   for frame in scene.visual.get("_frames", []))
+
     add("concept_graphic", "concept graphic" in cues,
-        any(scene.visual.get("type") in ("technical_workflow", "grouped_pipeline", "html_tree",
-            "sketch_collage", "mapping", "comparison",
-            "browser_navigation", "click_counter", "image_path_repair", "expression_trace")
-            for scene in scenes), "A concept-specific diagram appears in the lesson")
+        any(has_concept_visual(scene) for scene in scenes),
+        "A concept-specific diagram appears in the lesson")
     add("screen_demo", "screen demonstration" in cues,
         any(scene.visual.get("browser_capture") for scene in scenes),
         "Real editor, terminal or browser evidence is captured")
     recalls = [item for item in timeline if item.get("visual_type") == "recall"]
     from .tts import RECALL_PAUSE_MIN, RECALL_PAUSE_MAX
     add("prediction", "prediction pause" in cues,
-        any(RECALL_PAUSE_MIN <= item.get("recall_pause_seconds", 0) <= RECALL_PAUSE_MAX for item in recalls) if timeline else
+        any(RECALL_PAUSE_MIN <= (item.get("recall_pause_seconds") or 0) <= RECALL_PAUSE_MAX
+            for item in recalls) if timeline else
         any(scene.visual.get("type") == "recall" for scene in scenes),
         f"A prediction and reveal with a {RECALL_PAUSE_MIN}–{RECALL_PAUSE_MAX} second pause appears")
     add("debugging", "debugging segment" in cues,

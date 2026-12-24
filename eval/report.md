@@ -1,5 +1,35 @@
 # Lesson video evaluation
 
+This report contains historical measurements from individual renders. These
+samples are not a passing regression suite. The current, machine-readable
+delivery gates are in `quality_gates.json`; evaluate a completed job with:
+
+```powershell
+python scripts/evaluate_jobs.py output/jobs/<job-folder> --output output/jobs/<job-folder>/evaluation.json
+```
+
+The command fails if media measurements or authoring QA evidence are missing or
+outside the gates. Add representative lesson and non-lesson jobs to the review
+set before changing quality thresholds.
+
+## Current design review result
+
+The saved design review at
+`output/previews/design_playground/runs/final_engine_expanded/review_report.json`
+passes `scripts/evaluate_design_review.py`: 11 rendered examples, 7 distinct
+routes, both engine-only and library-guided modes, and no reported compiler,
+HTML, stable-ID, missing-frame, or blank-frame failures. This checks technical
+completeness and visible output presence; it is not an automated artistic
+quality score.
+
+## Existing L002 delivery result
+
+The current media evaluator was run against the saved L002 job. It correctly
+fails: QA score 0.80, integrated loudness -13.5 LUFS, true peak +0.1 dBTP,
+silence share 0.0022, and speech unverified. The saved result is in that job's
+`evaluation.json`. These findings still need correction in the renderer before
+that job meets the delivery gates.
+
 The draft uses the existing static renderer and offline Windows speech supplied
 by a test harness. The analyzer samples visual change at 2 fps with a
 0.02 threshold and measures silence at -45 dB for gaps of at least 0.7 s.

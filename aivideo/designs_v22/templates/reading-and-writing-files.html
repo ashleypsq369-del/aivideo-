@@ -1,0 +1,8 @@
+<template id="design-reading-and-writing-files" data-design="reading-and-writing-files" data-legacy-id="d-56" data-family="python_runtime" data-courses="CL03" data-roles="explain worked_example guided_practice debug"><div class="design-frame kx" data-design="reading-and-writing-files"><h2>Files: write, read, close</h2><div class="row"><div class="cd rv" style="--i:0"><b>with open(...)</b><div class="in"><pre>with open("<span data-slot="fname">notes.txt</span>", "w") as f:
+    f.write("hello")
+<span class="mu"># file closes here</span></pre></div></div>
+<div class="cd rv" style="--i:1"><b>modes</b><div class="in"><table><tr><td class="am">"r"</td><td>read (default)</td></tr><tr><td class="am">"w"</td><td class="bad">write, replaces all</td></tr><tr><td class="am">"a"</td><td>append to the end</td></tr></table></div></div></div>
+<div class="row"><div class="cd rv" style="--i:2"><b>read it back</b><div class="in"><pre>text = open("notes.txt").read()
+<span class="ok">→ "hello"</span></pre></div></div>
+<div class="cd rv" style="--i:3"><b>missing file</b><div class="in"><pre>open("nope.txt")
+<span class="bad">FileNotFoundError</span></pre></div></div></div></div></template>

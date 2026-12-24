@@ -26,6 +26,8 @@ from docx import Document
 from docx.table import Table
 from docx.text.paragraph import Paragraph
 
+from .debug_scenarios import resolve_authored_debug_guide, resolve_debug_case
+
 # ---------------------------------------------------------------------------
 # Boilerplate phrases that indicate template placeholder text (validation rule 1)
 # ---------------------------------------------------------------------------
@@ -33,6 +35,24 @@ _BOILERPLATE = [
     "is treated as a practical design or implementation concept",
     "This concept concerns",
 ]
+
+# L001 contains cross-topic glossary text from an unrelated data-model lesson.
+# Replace those entries at ingest with definitions supported by L001's actual
+# project, terminal commands, and browser/server demonstration.
+_L001_CONCEPT_DEFINITIONS = {
+    "browser/server mental model": (
+        "A browser requests a web page from a server. The server finds or serves the requested files and returns a response; the browser uses that response to display the page."
+    ),
+    "vs code interface": (
+        "The VS Code interface includes the Explorer for project files, an editor for changing them, and a terminal for running commands. Tabs and status information help you track the open file and editing context."
+    ),
+    "folders and files": (
+        "A folder groups project files and other folders. A file stores content such as HTML, CSS, or JavaScript; the project uses separate files for the page, its styles, and its behavior."
+    ),
+    "pwd and ls": (
+        "`pwd` prints the terminal's current working directory, the folder where relative commands start. `ls` lists the files and folders in that location, so the two commands help confirm where the project is and what it contains."
+    ),
+}
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -299,7 +319,7 @@ def _parse_document(doc: Document, source_file: str, manifest_entry: dict | None
 
                 # Part A
                 if h2 == "part_a":
-                    # Strip the "Suggested instructor narration:" label line —
+                    # Strip the "Suggested instructor narration:" label line –
                     # it is an authoring note, not content to narrate.
                     if re.match(r"suggested instructor narration\s*:", text, re.I):
                         pass  # skip the label
@@ -496,8 +516,28 @@ def _parse_document(doc: Document, source_file: str, manifest_entry: dict | None
         if not pack["source_file"] and me.get("file"):
             pack["source_file"] = me["file"]
 
+    # --- repair known cross-topic glossary contamination ----------------
+    source_repairs = []
+    if str(pack.get("lesson_id", "")).upper() == "L001":
+        for concept in pack.get("teaching_script", {}).get("part_b_concepts", []):
+            key = re.sub(r"\s+", " ", str(concept.get("name", "")).strip()).casefold()
+            replacement = _L001_CONCEPT_DEFINITIONS.get(key)
+            if replacement and concept.get("definition") != replacement:
+                concept["definition"] = replacement
+                source_repairs.append(f"Replaced cross-topic definition for '{concept.get('name', key)}'.")
+        glossary_by_term = {entry.get("term", "").strip().casefold(): entry
+                            for entry in pack.get("glossary", [])}
+        for term, replacement in _L001_CONCEPT_DEFINITIONS.items():
+            entry = glossary_by_term.get(term)
+            if entry and entry.get("definition") != replacement:
+                entry["definition"] = replacement
+                source_repairs.append(f"Replaced cross-topic glossary entry for '{entry.get('term', term)}'.")
+
+    pack["source_repairs"] = source_repairs
+
     # --- run validation -------------------------------------------------
     pack["validation"] = _build_validation(pack)
+    pack["validation"]["review_flags"].extend(source_repairs)
 
     return pack
 
@@ -549,15 +589,46 @@ def validate_pack(pack: dict) -> list[str]:
                 f"Glossary term '{entry.get('term', '<unnamed>')}' has an empty definition"
             )
 
+    # A generic production instruction is not a usable debugging lesson.
+    debug_scenario = str(pack.get("teaching_script", {}).get("part_e_debug", {}).get("scenario", ""))
+    if (re.search(r"\bintroduce a .*? defect\b", debug_scenario, re.I)
+            or re.search(r"\bthe learner must show the failing\b", debug_scenario, re.I)) \
+            and resolve_debug_case(pack) is None \
+            and resolve_authored_debug_guide(pack) is None:
+        blockers.append(
+            "part_e_debug.scenario is a generic instructor direction; provide a specific, reproducible failure and its observable symptom"
+        )
+
     return blockers
 
 
 def _build_validation(pack: dict) -> dict:
     blockers = validate_pack(pack)
+    glossary_flags = []
+    for entry in pack.get("glossary", []):
+        definition = str(entry.get("definition", ""))
+        if any(phrase.casefold() in definition.casefold() for phrase in _BOILERPLATE):
+            glossary_flags.append(
+                f"Glossary entry '{entry.get('term', '<unnamed>')}' is generic and will be omitted from learner definition cards."
+            )
+    debug_case = resolve_debug_case(pack)
+    if debug_case:
+        glossary_flags.append(
+            f"Lesson-specific debugging exercise selected: {debug_case['title']}. "
+            "It is an illustrative case grounded in this lesson's demo; review its example against the starter project."
+        )
+    else:
+        authored_guide = resolve_authored_debug_guide(pack)
+        if authored_guide:
+            glossary_flags.append(
+                f"Source-matched debugging storyboard selected: {authored_guide['title']}. "
+                "The scene will use the lesson's authored investigation steps and ask the learner to verify the exact repair in the project."
+            )
     return {
         "structure_complete": len(blockers) == 0,
         "blocker_count": len(blockers),
         "blockers": blockers,
+        "review_flags": glossary_flags,
     }
 
 

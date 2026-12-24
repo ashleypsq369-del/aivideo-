@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "layer": "v68",
+      "version": "v118",
+      "path": "visual_library/custom_designs/scene_visuals_v118.html",
+      "active": true
+    },
+    {
+      "layer": "general_subject_v26",
+      "path": "visual_library/custom_designs/general_scenes_subject_v26.html",
+      "active": true
+    },
+    {
+      "layer": "general_basic_v26",
+      "path": "visual_library/custom_designs/general_scenes_basic_v26.html",
+      "active": true
+    }
+  ],
+  "example": {
+    "layer": "v68",
+    "path": "visual_library/custom_designs/my_design.html"
+  },
+  "instructions": "The active custom lesson design is v118. The internal v68 layer name is retained only for compatibility with saved jobs and edit packs. Copy compatible v118 or general-player HTML designs into visual_library/custom_designs, add each entry to sources, and restart the server after changing this manifest. Accepted layers: v68 (legacy alias), general_subject_v26, general_basic_v26, general_v26.1. Scene IDs must use L###-S##."
+}

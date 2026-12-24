@@ -11,7 +11,7 @@ def recommend(level=None, goal=None):
         return "challenger", "You already know the basics, so we can start with problems."
     if goal == "deadline":
         return "coach", "You have a goal and limited time, so we can focus and test."
-    return "storyteller", "We can start with a story and a question."
+    return "mapper", "We can connect the new idea to what you already know."
 
 
 def review_dates(teacher, start, deadline=None):

@@ -54,6 +54,17 @@ def action_schedule(steps, words, duration):
         else:
             anchored=False
             starts.append(max(starts[-1],expected))
+    # A term card is a teacher-led introduction, not a flash between designs.
+    # Keep it visible long enough for the learner to hear the full name and
+    # explanation even when word matching lands the next cue too early.
+    for i, step in enumerate(steps[:-1]):
+        if not step.get("term_intro"):
+            continue
+        minimum_next = min(speech_end, starts[i] + 2.8)
+        if starts[i + 1] < minimum_next:
+            shift = minimum_next - starts[i + 1]
+            for j in range(i + 1, len(starts)):
+                starts[j] = min(speech_end, starts[j] + shift)
     marks = [w["start"] for w in words]
     schedule=[]
     for i,step in enumerate(steps):

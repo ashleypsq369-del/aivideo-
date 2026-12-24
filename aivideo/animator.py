@@ -1,12 +1,12 @@
-"""Animated clip renderer — MoviePy + NumPy + Pillow.
+"""Animated clip renderer – MoviePy + NumPy + Pillow.
 
 Each scene kind gets its own animated treatment:
-  title     — badge scales in, title slides from left, subtitle fades, particles scatter
-  bullets   — accent bar draws down, badge pops, title slides, bullets stagger up,
+  title     – badge scales in, title slides from left, subtitle fades, particles scatter
+  bullets   – accent bar draws down, badge pops, title slides, bullets stagger up,
                right-panel visual fades in (from assets.py)
-  quiz      — question slides down, options fly in from right
-  summary   — bullets fly up, completion band rises, confetti falls
-  flashcard — cards flip in sequentially
+  quiz      – question slides down, options fly in from right
+  summary   – bullets fly up, completion band rises, confetti falls
+  flashcard – cards flip in sequentially
 
 Falls back to static video.make_clip() if MoviePy unavailable or quality=="draft".
 """

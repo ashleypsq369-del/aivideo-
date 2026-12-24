@@ -4,7 +4,7 @@ Production lessons use a locally stored, license-tracked stock library with
 scene-aware selection and crossfades. A first-principles synthesizer remains
 available as an offline fallback.
 
-All music is synthesized from first principles — no external audio files,
+All music is synthesized from first principles – no external audio files,
 no licensing concerns.  The engine selects a musical character from a
 3-axis matrix:
 
@@ -73,7 +73,7 @@ PAD = 0.1          # very short crossfade between sections (seconds)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# Music profiles — one per teacher
+# Music profiles – one per teacher
 # ─────────────────────────────────────────────────────────────────────────────
 
 class _NoteSet(NamedTuple):
@@ -92,15 +92,15 @@ def _midi(n: int) -> float:
 
 
 TEACHER_PROFILES: dict[str, _NoteSet] = {
-    # Guide — warm C-major, slow 60 bpm, 2 harmonics (fundamental + octave only = warm, no buzz)
+    # Guide – warm C-major, slow 60 bpm, 2 harmonics (fundamental + octave only = warm, no buzz)
     "guide":       _NoteSet(_midi(60), (0, 4, 7, 12, 16), 60.0,  2.5, 2),
-    # Mapper — structured D-minor, steady 72 bpm, 2 harmonics
+    # Mapper – structured D-minor, steady 72 bpm, 2 harmonics
     "mapper":      _NoteSet(_midi(62), (0, 3, 7, 10, 14), 72.0,  3.5, 2),
-    # Challenger — open-fifth C5, 66 bpm, 2 harmonics
+    # Challenger – open-fifth C5, 66 bpm, 2 harmonics
     "challenger":  _NoteSet(_midi(60), (0, 7, 12, 19),    66.0,  4.0, 2),
-    # Coach — bright A-major pentatonic, 90 bpm, 2 harmonics
+    # Coach – bright A-major pentatonic, 90 bpm, 2 harmonics
     "coach":       _NoteSet(_midi(57), (0, 4, 7, 11, 16), 90.0,  5.0, 2),
-    # Storyteller — D-dorian modal, 56 bpm, 2 harmonics
+    # Storyteller – D-dorian modal, 56 bpm, 2 harmonics
     "storyteller": _NoteSet(_midi(62), (0, 2, 3, 7, 9, 14), 56.0, 2.0, 2),
 }
 
@@ -111,8 +111,8 @@ ROLE_ENERGY: dict[str, float] = {
     "explain":          0.40,
     "worked_example":   0.55,
     "guided_practice":  0.30,
-    "knowledge_check":  0.00,   # silence — learner is thinking
-    "recall":           0.00,   # silence — pause beat
+    "knowledge_check":  0.00,   # silence – learner is thinking
+    "recall":           0.00,   # silence – pause beat
     "misconception":    0.50,
     "recap":            0.45,
     "default":          0.45,
@@ -144,26 +144,34 @@ _BED_LEVEL = 1.10
 # installs.  Production generation uses the downloaded Mixkit tracks when the
 # library is present, because long-form lessons need musical variation rather
 # than a short loop repeated under every scene.
-STOCK_MANIFEST = Path(__file__).parent / "assets" / "music" / "stock_manifest.json"
+STOCK_MANIFEST = Path(__file__).parent / "assets" / "music" / "lesson_stock_manifest.json"
+FALLBACK_STOCK_MANIFEST = Path(__file__).parent / "assets" / "music" / "stock_manifest.json"
 STOCK_CROSSFADE = 0.65
 STOCK_ROLE_GAIN: dict[str, float] = {
-    "hook": 0.18,
-    "orientation": 0.14,
-    "explain": 0.105,
-    "worked_example": 0.13,
-    "guided_practice": 0.09,
-    "misconception": 0.13,
-    "recap": 0.11,
-    "default": 0.10,
+    # The previous values produced a bed around -31 dBFS before ducking. That
+    # was technically present but effectively inaudible on laptop speakers.
+    # These keep narration dominant while leaving a clear, gentle music bed.
+    "hook": 0.52,
+    "orientation": 0.48,
+    "explain": 0.46,
+    "worked_example": 0.50,
+    "guided_practice": 0.40,
+    "misconception": 0.46,
+    "recap": 0.46,
+    "default": 0.42,
 }
 
 
 @lru_cache(maxsize=1)
 def _stock_manifest() -> dict:
-    try:
-        return json.loads(STOCK_MANIFEST.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
+    for manifest_path in (STOCK_MANIFEST, FALLBACK_STOCK_MANIFEST):
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if manifest.get("tracks"):
+            return manifest
+    return {}
 
 
 def stock_music_available() -> bool:
@@ -384,7 +392,7 @@ def _synth_pad_section(
 
     # --- low-pass filter to remove inter-voice beating hiss ---
     # Applies a smoothing box-filter (moving average) which acts as a low-pass.
-    # Window of 3 samples at 24kHz cuts frequencies above ~8kHz — well above
+    # Window of 3 samples at 24kHz cuts frequencies above ~8kHz – well above
     # the fundamental tones but removes the aliasing/beating artifacts.
     if n > 4 and amp_base > 1e-6:
         # 3-sample box filter: y[i] = (x[i-1] + x[i] + x[i+1]) / 3
@@ -482,13 +490,13 @@ def mix_music_into_video(
     output_path: str,
     music_wav: str,
     *,
-    music_gain: float = 1.0,  # additional gain factor (1.0 = no change)
+    music_gain: float = 1.35,  # audible bed gain before narration ducking
 ) -> str:
     """Mix a background music WAV into an MP4 under the existing audio track.
 
     Uses FFmpeg amix with normalize=0 so the narration level is unaffected.
     The music WAV should already be at the desired level (~−24 dBFS).
-    Degrades silently — if FFmpeg fails, the original video is untouched.
+    Degrades silently – if FFmpeg fails, the original video is untouched.
 
     Returns output_path.
     """
@@ -497,18 +505,24 @@ def mix_music_into_video(
             dir=os.path.dirname(os.path.abspath(output_path))
         ) as tmp:
             out = os.path.join(tmp, "with_music.mp4")
-            # amix with normalize=0 preserves narration level
-            # music is trimmed to video duration via atrim or just amix duration=first
+            # Keep both inputs in the same clean format before processing. The
+            # voice sidechain lowers only the music while the teacher speaks.
             cmd = [
                 _ffmpeg_exe(), "-y", "-loglevel", "error",
                 "-i", video_path,
                 "-i", music_wav,
                 "-filter_complex",
                 (
-                    # Resample music to match video sample rate (44100 after normalize_mix)
-                    # before amix — mixing at mismatched sample rates causes hissing/static.
-                    f"[1:a]aresample=44100,volume={music_gain:.4f}[music];"
-                    "[0:a][music]amix=inputs=2:duration=first:normalize=0[amixed]"
+                    "[0:a]aresample=44100,"
+                    "aformat=sample_fmts=fltp:sample_rates=44100:"
+                    "channel_layouts=stereo,asplit=2[voice][sidechain];"
+                    f"[1:a]aresample=44100,"
+                    "aformat=sample_fmts=fltp:sample_rates=44100:"
+                    f"channel_layouts=stereo,volume={music_gain:.4f}[music];"
+                    "[music][sidechain]sidechaincompress="
+                    "threshold=0.08:ratio=2.5:attack=20:release=420:makeup=1[ducked];"
+                    "[voice][ducked]amix=inputs=2:duration=first:"
+                    "dropout_transition=0:normalize=0,alimiter=limit=0.95[amixed]"
                 ),
                 "-map", "0:v:0",
                 "-map", "[amixed]",
@@ -519,7 +533,7 @@ def mix_music_into_video(
             ]
             result = subprocess.run(cmd, capture_output=True, text=True)
             if result.returncode != 0:
-                # Log but don't crash — lesson still works without music
+                # Log but don't crash – lesson still works without music
                 print(f"[music] FFmpeg mix failed (non-fatal): {result.stderr[-500:]}")
                 return video_path
             os.replace(out, output_path)
@@ -547,14 +561,14 @@ def add_adaptive_music(
     Parameters
     ----------
     video_path   : input MP4
-    output_path  : output MP4 (can be the same path — atomic replace used)
+    output_path  : output MP4 (can be the same path – atomic replace used)
     timeline     : list of timeline dicts from pipeline (scene role + duration)
     teacher_id   : one of guide / mapper / challenger / coach / storyteller
     learner_style: one of visual / auditory / kinesthetic / reading
     enabled      : set False to skip entirely (e.g. quality="draft")
 
     Returns output_path (or video_path unchanged if music was skipped).
-    Degrades silently — music is a nicety, not a correctness requirement.
+    Degrades silently – music is a nicety, not a correctness requirement.
     """
     if not enabled or not timeline:
         return video_path
@@ -578,7 +592,7 @@ def add_adaptive_music(
                     return video_path
                 _write_wav(samples, music_wav)
             return mix_music_into_video(
-                video_path, output_path, music_wav, music_gain=1.0
+                video_path, output_path, music_wav, music_gain=1.5
             )
     except Exception as exc:
         print(f"[music] add_adaptive_music failed (non-fatal): {exc}")

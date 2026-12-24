@@ -14,11 +14,11 @@ Catalogue and license:
 
 Tracks:
 
-- **Valley Sunset** — Alejandro Magaña (A. M.) — Mixkit ID 127
-- **Forest Mist Whispers** — Alejandro Magaña (A. M.) — Mixkit ID 148
-- **Meditation** — Arulo — Mixkit ID 441
-- **Smooth Meditation** — Arulo — Mixkit ID 324
-- **Sonor #2** — Eugenio Mininni — Mixkit ID 570
-- **Nature Meditation** — Arulo — Mixkit ID 345
-- **Feedback Dreams** — Eugenio Mininni — Mixkit ID 588
-- **Relaxation 07** — Lily J — Mixkit ID 760
+- **Valley Sunset** – Alejandro Magaña (A. M.) – Mixkit ID 127
+- **Forest Mist Whispers** – Alejandro Magaña (A. M.) – Mixkit ID 148
+- **Meditation** – Arulo – Mixkit ID 441
+- **Smooth Meditation** – Arulo – Mixkit ID 324
+- **Sonor #2** – Eugenio Mininni – Mixkit ID 570
+- **Nature Meditation** – Arulo – Mixkit ID 345
+- **Feedback Dreams** – Eugenio Mininni – Mixkit ID 588
+- **Relaxation 07** – Lily J – Mixkit ID 760

@@ -1,0 +1,39 @@
+
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-dots{display:flex;gap:6px}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-dots i{width:11px;height:11px;border-radius:50%;background:#FF5F57}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-dots i:nth-child(2){background:#FEBC2E}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-dots i:nth-child(3){background:#28C840}
+#design-stage [data-design="sql-clause-anatomy"]{display:flex;align-items:center;justify-content:center;gap:40px}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-ed{width:520px;border-radius:10px;overflow:hidden;background:#1e1e1e;box-shadow:0 18px 40px #000b}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-bar{display:flex;align-items:center;gap:14px;height:34px;padding:0 14px;background:#3a3a3c;font:600 14px var(--font-ui);color:#ddd}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-code{padding:14px 0}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-ln{--c:#6CB6FF;padding:8px 20px;border-left:5px solid transparent;opacity:.45;font:700 20px var(--font-mono);color:#D4D4D4;transition:.4s}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-ln b{color:var(--c)}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-ln small{display:block;font:600 14px var(--font-ui);color:var(--c);margin-top:3px}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-ln.sql-clause-anatomy-k1{--c:#5CF28F}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-ln.sql-clause-anatomy-k2{--c:#FFC857}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-ln.sql-clause-anatomy-k3{--c:#C99BFF}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-ln.rv.on{border-left-color:var(--c);background:#ffffff0d}
+#design-stage [data-design="sql-clause-anatomy"] #sql-clause-anatomy-select.sql-clause-anatomy-ln,#design-stage [data-design="sql-clause-anatomy"] #sql-clause-anatomy-from.sql-clause-anatomy-ln,#design-stage [data-design="sql-clause-anatomy"] #sql-clause-anatomy-where.sql-clause-anatomy-ln,#design-stage [data-design="sql-clause-anatomy"] #sql-clause-anatomy-order.sql-clause-anatomy-ln{opacity:.45}
+#design-stage [data-design="sql-clause-anatomy"] #sql-clause-anatomy-select.sql-clause-anatomy-ln.on,#design-stage [data-design="sql-clause-anatomy"] #sql-clause-anatomy-from.sql-clause-anatomy-ln.on,#design-stage [data-design="sql-clause-anatomy"] #sql-clause-anatomy-where.sql-clause-anatomy-ln.on,#design-stage [data-design="sql-clause-anatomy"] #sql-clause-anatomy-order.sql-clause-anatomy-ln.on{opacity:1}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-tbl{width:320px;border-radius:10px;overflow:hidden;background:#fff;color:#1b2430;box-shadow:0 18px 40px #000b}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-th,#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-r{display:grid;grid-template-columns:1fr 1fr;align-items:center;height:48px;font:700 18px var(--font-ui)}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-th{background:#2C3E50;color:#fff;font-weight:800}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-th span,#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-r span{padding:0 18px}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-body{position:relative;height:192px}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-r{position:absolute;left:0;width:320px;background:#fff;border-bottom:1px solid #e3e6ea;transition:transform .8s ease,background .4s}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-r1{top:0}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-r2{top:48px}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-r3{top:96px}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-r4{top:144px}
+#design-stage [data-design="sql-clause-anatomy"] #sql-clause-anatomy-anim-filter.sql-clause-anatomy-r{opacity:1;transform:none}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-r em{position:absolute;right:14px;padding:2px 8px;border-radius:4px;background:#fee2e2;color:#B91C1C;font:800 13px var(--font-ui);font-style:normal;opacity:0}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-r2.on{background:#fff1f1}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-r2.on span{color:#9ca3af;text-decoration:line-through}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-r2.on em{opacity:1}
+#design-stage [data-design="sql-clause-anatomy"]:has(#sql-clause-anatomy-anim-sort.on) .sql-clause-anatomy-r4{transform:translateY(-144px)}
+#design-stage [data-design="sql-clause-anatomy"]:has(#sql-clause-anatomy-anim-sort.on) .sql-clause-anatomy-r1{transform:translateY(48px)}
+#design-stage [data-design="sql-clause-anatomy"]:has(#sql-clause-anatomy-anim-sort.on) .sql-clause-anatomy-r3{transform:translateY(0)}
+#design-stage [data-design="sql-clause-anatomy"]:has(#sql-clause-anatomy-anim-sort.on) .sql-clause-anatomy-r2{transform:translateY(96px)}
+#design-stage [data-design="sql-clause-anatomy"] .sql-clause-anatomy-hint{padding:10px 18px;background:#f3ecff;border-top:3px solid #6D28D9;font:800 15px var(--font-ui);color:#6D28D9}
+

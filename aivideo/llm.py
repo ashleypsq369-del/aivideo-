@@ -26,6 +26,7 @@ Usage
 """
 
 import base64
+from contextvars import ContextVar
 import json
 import os
 import time
@@ -41,7 +42,7 @@ except ImportError:
     BaseModel    = object
     ValidationError = Exception
 
-# Cost estimates (USD per 1M tokens) — update when pricing changes
+# Cost estimates (USD per 1M tokens) – update when pricing changes
 COST_PER_M = {
     "claude-sonnet-4-5":  {"in": 3.0,  "out": 15.0},
     "claude-haiku-3-5":   {"in": 0.25, "out": 1.25},
@@ -66,19 +67,29 @@ def _max_cost() -> float:
 
 _COST_LOG_PATH: Optional[str] = None
 _TOTAL_COST_USD: float = 0.0
+_COST_STATE: ContextVar[dict | None] = ContextVar("aivideo_llm_cost_state", default=None)
 
 
 def set_cost_log(path: str) -> None:
-    """Point the cost log at a job-specific file."""
+    """Start an isolated cost account for this render worker context."""
     global _COST_LOG_PATH, _TOTAL_COST_USD
     _COST_LOG_PATH = path
     _TOTAL_COST_USD = 0.0
+    _COST_STATE.set({"path": path, "total": 0.0})
 
 
 def _log_cost(stage: str, model: str, in_tokens: int, out_tokens: int,
               latency: float, cost_usd: float) -> None:
     global _TOTAL_COST_USD
-    _TOTAL_COST_USD += cost_usd
+    state = _COST_STATE.get()
+    if state is None:
+        _TOTAL_COST_USD += cost_usd
+        total_cost = _TOTAL_COST_USD
+        log_path = _COST_LOG_PATH
+    else:
+        state["total"] = float(state.get("total", 0.0)) + cost_usd
+        total_cost = state["total"]
+        log_path = state.get("path")
     entry = {
         "stage":     stage,
         "model":     model,
@@ -86,14 +97,14 @@ def _log_cost(stage: str, model: str, in_tokens: int, out_tokens: int,
         "out_tokens": out_tokens,
         "latency_s": round(latency, 2),
         "cost_usd":  round(cost_usd, 5),
-        "total_usd": round(_TOTAL_COST_USD, 5),
+        "total_usd": round(total_cost, 5),
         "ts":        time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
     print(f"[llm] {stage}  {model}  "
           f"in={in_tokens} out={out_tokens}  "
-          f"${cost_usd:.4f}  total=${_TOTAL_COST_USD:.4f}  {latency:.1f}s")
-    if _COST_LOG_PATH:
-        log_file = Path(_COST_LOG_PATH)
+          f"${cost_usd:.4f}  total=${total_cost:.4f}  {latency:.1f}s")
+    if log_path:
+        log_file = Path(log_path)
         log_file.parent.mkdir(parents=True, exist_ok=True)
         entries: list = []
         if log_file.exists():
@@ -103,6 +114,11 @@ def _log_cost(stage: str, model: str, in_tokens: int, out_tokens: int,
                 pass
         entries.append(entry)
         log_file.write_text(json.dumps(entries, indent=2))
+    if total_cost > _max_cost():
+        raise RuntimeError(
+            f"[llm] The completed {stage} request reached ${total_cost:.4f}, "
+            f"above MAX_JOB_COST_USD={_max_cost():.2f}; stopping further hosted calls."
+        )
 
 
 def _estimate_cost(model: str, in_tokens: int, out_tokens: int) -> float:
@@ -116,7 +132,7 @@ _MOCK_FIXTURES: dict[str, dict] = {}
 
 
 def register_mock(stage: str, response: dict) -> None:
-    """Register a fixture for a stage — used in tests."""
+    """Register a fixture for a stage – used in tests."""
     _MOCK_FIXTURES[stage] = response
 
 
@@ -164,7 +180,7 @@ def call(
     stage       : Label for cost/debug logging (e.g. "analysis", "storyboard")
     system      : System prompt text
     messages    : List of {"role": "user"|"assistant", "content": "..."}
-    schema      : Optional Pydantic model — if provided, response is validated
+    schema      : Optional Pydantic model – if provided, response is validated
     temperature : 0.0–1.0
     model       : Override AIVIDEO_MODEL
     images      : List of local image file paths to include in the last user message
@@ -172,7 +188,7 @@ def call(
 
     Returns
     -------
-    dict  — parsed JSON (validated against schema if provided)
+    dict  – parsed JSON (validated against schema if provided)
 
     Raises
     ------
@@ -181,13 +197,15 @@ def call(
     """
     # Mock mode
     if os.environ.get("MOCK_LLM", "0") == "1":
-        print(f"[llm] MOCK_LLM=1 — returning fixture for stage '{stage}'")
+        print(f"[llm] MOCK_LLM=1 – returning fixture for stage '{stage}'")
         return _mock_response(stage)
 
     # Budget check
-    if _TOTAL_COST_USD >= _max_cost():
+    cost_state = _COST_STATE.get()
+    job_total = float(cost_state.get("total", 0.0)) if cost_state is not None else _TOTAL_COST_USD
+    if job_total >= _max_cost():
         raise RuntimeError(
-            f"[llm] Job cost ${_TOTAL_COST_USD:.4f} exceeds MAX_JOB_COST_USD={_max_cost():.2f}. Aborting."
+            f"[llm] Job cost ${job_total:.4f} reached MAX_JOB_COST_USD={_max_cost():.2f}. Aborting."
         )
 
     try:
@@ -198,7 +216,8 @@ def call(
         )
 
     model_name = model or _model()
-    client     = anthropic.Anthropic()
+    timeout_seconds = max(5.0, min(300.0, float(os.environ.get("AIVIDEO_LLM_TIMEOUT_SECONDS", "90"))))
+    client     = anthropic.Anthropic(timeout=timeout_seconds, max_retries=0)
 
     # Attach images to the last user message if provided
     final_messages = list(messages)
@@ -241,7 +260,7 @@ def call(
                 system=system,
                 messages=final_messages,
             )
-            # temperature is not supported in all anthropic SDK versions — skip it
+            # temperature is not supported in all anthropic SDK versions – skip it
             if tools:
                 kwargs["tools"] = tools
                 kwargs["tool_choice"] = tool_choice
@@ -250,10 +269,10 @@ def call(
 
         except Exception as e:
             err_str = str(e)
-            # Rate limit or server error — retry
+            # Rate limit or server error – retry
             if any(code in err_str for code in ["429", "529", "500", "503", "overloaded"]):
                 wait = backoff * (2 ** attempt)
-                print(f"[llm] {stage} attempt {attempt+1} error: {e} — retrying in {wait:.0f}s")
+                print(f"[llm] {stage} attempt {attempt+1} error: {e} – retrying in {wait:.0f}s")
                 time.sleep(wait)
                 continue
             raise
@@ -290,7 +309,7 @@ def call(
                             raise RuntimeError(f"[llm] Validation failed after retry: {ve}")
                     return raw_dict if isinstance(raw_dict, dict) else {"result": raw_dict}
         else:
-            # plain text response — parse JSON
+            # plain text response – parse JSON
             for block in resp.content:
                 if hasattr(block, "text"):
                     raw += block.text

@@ -21,7 +21,7 @@ def capture_foundation_evidence(plan, outdir):
     """Capture real command results and the starter page in the local browser.
 
     Runs with a hard 25-second timeout. On any failure, marks the scene as
-    degraded and continues — a missing screenshot never blocks a render.
+    degraded and continues – a missing screenshot never blocks a render.
     """
     from .responsive_lesson import _browser
 
@@ -74,7 +74,7 @@ def capture_foundation_evidence(plan, outdir):
                 rgb.save(image_path)
             scene.visual.update(browser_capture=str(image_path), real_project_capture=True)
         except (subprocess.SubprocessError, RuntimeError, OSError) as err:
-            # Degrade gracefully — the workspace visual still draws without a screenshot
+            # Degrade gracefully – the workspace visual still draws without a screenshot
             scene.visual.update(real_project_capture=False,
                                 _capture_error=str(err))
 

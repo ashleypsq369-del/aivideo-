@@ -23,7 +23,10 @@ from .intro_stage import (
     intro_today, intro_predict
 )
 
-_TEMPLATE = Path(__file__).parent.parent / "lesson_studio.html"
+# All desktop capture paths use the v28 Studio runtime.  It is the complete
+# 198-design teaching library and exposes the playback API used by
+# pack_capture.cjs.
+_TEMPLATE = Path(__file__).parent / "design_stage_v28.html"
 
 # Terminal type mappings
 TERMINAL_TYPES = {
@@ -44,6 +47,12 @@ TERMINAL_TYPES = {
 def pack_lesson(scene, steps, with_intro=True):
     lesson = _pack_lesson(scene, steps, with_intro)
     lesson["narration"] = scene.narration
+    visual = getattr(scene, "visual", {}) or {}
+    # The browser capture uses these job-level tokens for the outer stage and
+    # caption treatment. The authored source scene itself remains untouched.
+    lesson["theme"] = str(visual.get("theme") or "auto")
+    lesson["teaching_format"] = str(visual.get("teaching_format") or "animated_explainer")
+    lesson["visual_detail"] = str(visual.get("visual_detail") or "detailed")
     # Display examples only on the action that introduces them.
     return lesson
 
@@ -53,7 +62,7 @@ def _pack_lesson(scene, steps, with_intro=True):  # Enable intro by default
 
     Accepts both old-format steps (op: ...) and new-format steps from
     desktop_lesson.py (win:/card:/run: ...).  New-format steps are passed
-    straight through as beats — they are already valid lesson_studio.html
+    straight through as beats – they are already valid lesson_studio.html
     step objects and need no further translation.
     """
     role = {"guided_practice": "task", "misconception": "dbg", "recap": "sum",
@@ -63,14 +72,14 @@ def _pack_lesson(scene, steps, with_intro=True):  # Enable intro by default
     width = 900
 
     # ── NEW-FORMAT FAST PATH ──────────────────────────────────────────────────
-    # Steps from desktop_lesson.py use win:/card:/run: keys — they are already
+    # Steps from desktop_lesson.py use win:/card:/run: keys – they are already
     # valid lesson_studio.html step objects.  Wrap each one directly into a beat
     # and skip the old op: translation logic entirely.
-    is_new_format = steps and not steps[0].get("op") and (
-        steps[0].get("win") or steps[0].get("hero") or
-        steps[0].get("card") or steps[0].get("run") or
-        steps[0].get("xw")
-    )
+    # Every current desktop renderer emits executable Studio actions without
+    # an ``op`` field. Detect that contract directly so authored design/DZ/SVG
+    # actions cannot fall through to the older op translator and raise KeyError.
+    is_new_format = bool(steps and isinstance(steps[0], dict)
+                         and "op" not in steps[0])
 
     if is_new_format:
         # Handle intro slide first (same as old path)
@@ -120,28 +129,66 @@ def _pack_lesson(scene, steps, with_intro=True):  # Enable intro by default
                 print(f"Warning: Could not generate intro slide: {e}")
 
         # Wrap each new-format step as a beat.
-        # E9: Blank window at scene start — ensure the first content step fires
+        # E9: Blank window at scene start – ensure the first content step fires
         # AFTER the window is visible. Add a zero-narration window-switch beat
         # first so the window is "on" before narration plays.
         steps_have_hero = any(s.get("hero") for s in steps)
         if steps_have_hero and beats and beats[0].get("n") == "Introduction":
             beats.pop(0)  # remove the duplicate intro_slide beat
 
+        native_steps = []
+        native_source_indices = []
+        capture_action_beats = [None] * len(steps)
+
+        def flush_native_steps():
+            if native_steps:
+                # Keep a lesson scene's action sequence together.  Splitting
+                # each card reveal, pause, and answer into a new video scene
+                # reset the page between clips and left the learner staring
+                # at an empty "Pause and think" board.
+                beat_index = len(beats)
+                beats.append({"n": scene.title, "s": list(native_steps)})
+                for source_index in native_source_indices:
+                    capture_action_beats[source_index] = beat_index
+                native_steps.clear()
+                native_source_indices.clear()
+
         for idx, step in enumerate(steps):
             say   = step.get("say") or ""
             title = step.get("card", {}).get("t") if step.get("card") else None
             name  = title or scene.title
+            if step.get("tpl"):
+                flush_native_steps()
+                # v28 template scenes are expanded by design_stage_v28.html's
+                # setL() contract.  Keep the full editable data together with
+                # the template ID instead of flattening it into a card.
+                data = dict(step.get("data") or {})
+                data.setdefault("title", scene.title)
+                data.setdefault("say", say)
+                capture_action_beats[idx] = len(beats)
+                beats.append({"n": name, "tpl": step["tpl"], "data": data,
+                              "lesson": True})
+                continue
             beat_step = dict(step)
             if "say" not in beat_step:
                 beat_step["say"] = say
 
-            beats.append({"n": name, "s": [beat_step]})
+            native_steps.append(beat_step)
+            native_source_indices.append(idx)
 
-        return validate_lesson({
+        flush_native_steps()
+
+        lesson = validate_lesson({
             "k": scene.teaching_role,
             "title": scene.title,
             "scenes": beats
         })
+        last_content_beat = max(0, len(lesson["scenes"]) - 1)
+        lesson["_capture_action_beats"] = [
+            last_content_beat if beat_index is None else beat_index
+            for beat_index in capture_action_beats
+        ]
+        return lesson
     # ── END NEW-FORMAT FAST PATH ──────────────────────────────────────────────
     
     # Validate steps before processing
@@ -221,7 +268,37 @@ def _pack_lesson(scene, steps, with_intro=True):  # Enable intro by default
             print(f"Warning: Could not generate intro slide: {e}")
             intro_step = None
     
-    for step in steps:
+    render_steps = []
+    render_step_sources = []
+    index = 0
+    while index < len(steps):
+        step = dict(steps[index])
+        op = step.get("op")
+        pairable = op == "recall" or (op == "question" and not step.get("rows"))
+        if (pairable and index + 1 < len(steps)
+                and steps[index + 1].get("op") == "board"):
+            step["_paired_answer"] = steps[index + 1]
+            render_steps.append(step)
+            render_step_sources.append((index, index + 1))
+            index += 2
+        else:
+            render_steps.append(step)
+            render_step_sources.append((index,))
+            index += 1
+
+    def answer_rows(answer_step):
+        answer_heading = str(answer_step.get("heading") or "").strip()
+        values = [str(value) for value in answer_step.get("values", [])]
+        rows = []
+        if answer_heading:
+            if not answer_heading.casefold().startswith("answer"):
+                answer_heading = "Answer: " + answer_heading
+            rows.append("**" + answer_heading + "**")
+        rows.extend(values)
+        return [escape(value) for value in board_rows(rows)]
+
+    capture_action_beats = [None] * len(steps)
+    for render_index, step in enumerate(render_steps):
         heading = step.get("heading", scene.title)
         speech = step["say"]
         op = step["op"]
@@ -278,29 +355,28 @@ def _pack_lesson(scene, steps, with_intro=True):  # Enable intro by default
         elif op == "tool":
             action = {"win":"xw","xw":step["tool"]}
         elif op == "question":
-            choices = [escape(r) for r in step.get("rows", [])]
-            card = {"k":"q","t":escape(heading),"r":choices} if choices else {
-                "k":"task","t":"Predict the result","r":[escape(heading)]}
-            
-            # Countdown timer (default 5 seconds)
-            countdown = step.get("countdown", 5)
-            
-            action = {
-                "win": "lb",
-                "card": card,
-                "show": "all",
-                "pr": countdown
-            }
-            
-            # cursor_to not used anymore  
-        elif op == "recall" or (not step.get("values") and scene.teaching_role == "knowledge_check"):
-            # Recall/knowledge check scenes: show question and answer as card rows
             question = step.get("question", heading)
-            answer = step.get("answer", step.get("say", ""))
+            paired = step.get("_paired_answer")
+            choices = [escape(r) for r in step.get("rows", [])]
+            if paired:
+                action = {"win": "lb", "card": {"k": "q", "open": True,
+                          "t": escape(question), "r": answer_rows(paired)}, "show": 0}
+            elif choices:
+                action = {"win": "lb", "card": {"k": "q", "t": escape(question), "r": choices},
+                          "show": "all", "pr": step.get("countdown", 4)}
+            else:
+                answer = str(step.get("answer") or "")
+                action = {"win": "lb", "card": {"k": "q", "open": True,
+                          "t": escape(question), "r": [escape(answer)] if answer else []}}
+        elif op == "recall" or (not step.get("values") and scene.teaching_role == "knowledge_check"):
+            question = step.get("question", heading)
+            paired = step.get("_paired_answer")
+            answer = str(step.get("answer") or "")
             if answer.startswith(question):
                 answer = answer[len(question):].strip()
+            rows = answer_rows(paired) if paired else ([escape(answer)] if answer else [])
             action = {"win": "lb", "card": {"k": "q", "open": True,
-                      "t": escape(question), "r": [escape(answer)]}, "pr": 4}
+                      "t": escape(question), "r": rows}, "show": 0}
         elif op in {"open", "type", "edit"}:
             if op == "type":
                 draft = step["text"]
@@ -351,21 +427,27 @@ def _pack_lesson(scene, steps, with_intro=True):  # Enable intro by default
                 rows = [escape(heading)]
             
             action = {"win": "lb", "card": {
-                "k": role, "t": escape(heading), "r": rows}}
-            # Sync row reveal with narration instead of showing all at once
-            # Show rows progressively: 1 for very short, 2-3 for medium, all for lists
-            if len(rows) <= 2:
-                action["show"] = 1  # Show one at a time
-            elif len(rows) <= 5:
-                action["show"] = 2  # Show 2 at a time
-            else:
-                action["show"] = 3  # Show 3 at a time for long content
-            # rows length check not used anymore
+                "k": step.get("card_kind", role), "t": escape(heading), "r": rows}}
+            # Reveal every authored row sequentially on this same card.
+            action["show"] = "all"
         beat_actions = [dict(action, say=escape(speech))]
-        if action.get("card", {}).get("open") and answer:
-            beat_actions.append({"show": "all"})
+        paired_answer = step.get("_paired_answer")
+        reveal_speech = (str(paired_answer.get("say") or "") if paired_answer
+                         else str(step.get("answer") or ""))
+        if paired_answer or (action.get("card", {}).get("open") and reveal_speech):
+            beat_actions.append({"pr": 4, "w": 1})
+            if reveal_speech:
+                beat_actions.append({"show": "all", "say": escape(reveal_speech)})
+        beat_index = len(beats)
         beats.append({"n": heading, "s": beat_actions})
+        for source_index in render_step_sources[render_index]:
+            capture_action_beats[source_index] = beat_index
     lesson = validate_lesson({"k": scene.teaching_role, "title": scene.title, "scenes": beats})
+    last_content_beat = max(0, len(lesson["scenes"]) - 1)
+    lesson["_capture_action_beats"] = [
+        last_content_beat if beat_index is None else beat_index
+        for beat_index in capture_action_beats
+    ]
     
     # Debug: Check if hero beats survived validation
     hero_beats = [b for b in lesson["scenes"] if b.get("s") and len(b["s"]) > 0 and b["s"][0].get("hero")]
@@ -376,7 +458,7 @@ def _pack_lesson(scene, steps, with_intro=True):  # Enable intro by default
     
     # Post-process beats, but skip intro beats (they have 'hero' field and don't need processing)
     step_beats = [b for b in beats if not (b.get("s") and len(b["s"]) > 0 and b["s"][0].get("hero"))]
-    for step,beat in zip(steps,step_beats):
+    for step,beat in zip(render_steps,step_beats):
         action = beat["s"][0]
         fields = {"heading":"", "say":step["say"]}
         if step["op"] == "template":
@@ -394,7 +476,9 @@ def _pack_lesson(scene, steps, with_intro=True):  # Enable intro by default
                         "bs_model":"browser-server","cas":"cascade","pt":"file-paths",
                         "dl":"dom-link","sl":"script-loading","lm":"landmarks","ct":"contrast",
                         "tk":"tokens","gt":"git-areas","fw":"flex-wrap"}.get(diagram[0])
-            if template:
+            if template and not (
+                    diagram[0] == "f" and isinstance(diagram[2], list)
+                    and len(diagram[2]) < 4):
                 from html import unescape
                 if diagram[0] in ("bm", "net", "f"):
                     if diagram[0] == "bm":
@@ -407,6 +491,11 @@ def _pack_lesson(scene, steps, with_intro=True):  # Enable intro by default
                         beat.update(tpl=template, data=dict(fields, title=beat["n"]))
                 else:
                     beat.update(tpl=template, data=dict(fields, title=beat["n"]))
+    # Mark generated template scenes so the browser runtime can distinguish
+    # real lesson payloads from the Studio's intentionally populated examples.
+    for beat in lesson.get("scenes", []):
+        if beat.get("tpl"):
+            beat["lesson"] = True
     return lesson
 
 
@@ -419,9 +508,10 @@ class PackCapture:
         self.process.stdin.flush()
 
     def frame(self, state):
-        # Validate state is a 4-element list before sending
-        if not isinstance(state, (list, tuple)) or len(state) != 4:
-            raise RuntimeError(f"Invalid state for frame: {state!r} (expected [beat, elapsed, word, span])")
+        # The optional fifth flag tells capture to retain the outgoing design
+        # across an in-scene template handoff. Four-field callers remain valid.
+        if not isinstance(state, (list, tuple)) or len(state) not in (4, 5):
+            raise RuntimeError(f"Invalid state for frame: {state!r} (expected [beat, elapsed, word, span, keep_visual?])")
         self.send(state)
         frame = self.process.stdout.readline()
         if not frame:
@@ -433,7 +523,7 @@ class PackCapture:
 
 @contextmanager
 def pack_capture(scene, steps, words):
-    """Single-scene capture — one Node/Chromium process per scene."""
+    """Single-scene capture – one Node/Chromium process per scene."""
     script = Path(__file__).with_name("pack_capture.cjs")
     with subprocess.Popen(["node", str(script)], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE, stderr=subprocess.PIPE) as process:
@@ -556,6 +646,13 @@ def batch_pack_capture(scenes_steps_words: list):
         "title":  "Batch lesson render",
         "scenes": all_beats,
     }
+    if scenes_steps_words:
+        first_visual = getattr(scenes_steps_words[0][0], "visual", {}) or {}
+        batch_lesson.update({
+            "theme": str(first_visual.get("theme") or "auto"),
+            "teaching_format": str(first_visual.get("teaching_format") or "animated_explainer"),
+            "visual_detail": str(first_visual.get("visual_detail") or "detailed"),
+        })
 
     with subprocess.Popen(
         ["node", str(script)],

@@ -1,0 +1,17 @@
+
+#design-stage .kx[data-design="dictionaries"] .dictionaries-tw{position:relative}
+#design-stage .kx[data-design="dictionaries"] .dictionaries-ptr{position:absolute;left:-17px;top:40px;font:800 14px var(--font-ui);color:var(--acc);opacity:0}
+#design-stage .kx[data-design="dictionaries"]:has(#dictionaries-read.on) .dictionaries-ptr{animation:d55scan 1.7s ease-in-out forwards}
+@keyframes d55scan{0%{opacity:0;top:40px}12%{opacity:1;top:40px}40%{opacity:1;top:40px}70%{opacity:1;top:73px}100%{opacity:1;top:73px}}
+#design-stage .kx[data-design="dictionaries"]:has(#dictionaries-read.on) .dictionaries-r1 td{animation:d55dim 1.7s ease both}
+@keyframes d55dim{0%,12%{background:transparent}25%,45%{background:#ffffff1a}70%,100%{background:transparent}}
+#design-stage .kx[data-design="dictionaries"]:has(#dictionaries-read.on) .dictionaries-r2 td{animation:d55hit 1.7s ease both}
+@keyframes d55hit{0%,68%{background:transparent}100%{background:#F2B84B33}}
+/*dictionaries*/
+#design-stage .kx[data-design="dictionaries"] .dictionaries-hash{margin-top:10px;padding:7px 10px;border-radius:8px;background:#F2B84B14;border:1px solid #F2B84B66;font:600 13px var(--font-ui);color:#CBD5E1;opacity:0}
+#design-stage .kx[data-design="dictionaries"] .dictionaries-hash code{font:700 13px var(--font-mono);color:var(--acc)}
+#design-stage .kx[data-design="dictionaries"] .dictionaries-hash b{font-family:var(--font-mono)}
+#design-stage .kx[data-design="dictionaries"]:has(#dictionaries-read.on) .dictionaries-hash{animation:d55h .4s 1.5s both}
+@keyframes d55h{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#design-stage .kx[data-design="dictionaries"] .dictionaries-note{font:600 12px var(--font-ui);color:#9AA7B8;margin-top:4px}
+

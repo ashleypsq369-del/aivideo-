@@ -1,0 +1,6 @@
+<template id="design-transactions" data-design="transactions" data-legacy-id="d-61" data-family="sql_data" data-courses="CL04" data-roles="explain worked_example guided_practice debug"><div class="design-frame kx" data-design="transactions"><h2>All or nothing</h2><div class="row"><div class="cd rv" style="--i:0"><b>BEGIN</b><div class="in fl3"><div class="ac">Account A<br><b>€<span data-slot="a_bal">500</span></b></div><span class="arr">→ €100 →</span><div class="ac">Account B<br><b>€<span data-slot="b_bal">200</span></b></div></div></div></div>
+<div class="row"><div class="cd rv" style="--i:1"><b>1 · debit A</b><div class="in"><pre>UPDATE accounts SET bal = bal - 100
+WHERE id = 'A';</pre><span class="chip am">A is now €400 (not saved yet)</span></div></div>
+<div class="cd rv" style="--i:2"><b>2 · credit B</b><div class="in"><pre>UPDATE accounts SET bal = bal + 100
+WHERE id = 'B';</pre><span class="chip am">B is now €300 (not saved yet)</span></div></div></div>
+<div class="row"><div class="cd rv ok" style="--i:3"><b>COMMIT</b><div class="in">Both changes are saved together. A €400, B €300.</div></div><div class="cd rv bad" style="--i:3"><b>ROLLBACK (if anything fails)</b><div class="in">Both changes are undone. A €500, B €200.</div></div></div></div></template>

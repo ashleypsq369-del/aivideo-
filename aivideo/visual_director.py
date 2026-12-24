@@ -174,6 +174,12 @@ def describe_visuals(plan, *, provisional=False):
             picture = catalog[spec["picture"]]
             components += [f"Local image credited to {picture['credit']}"]
             asset_ledger[picture["id"]] = {key:picture[key] for key in ("source","credit","license")}
+        source_design = spec.get("source_design")
+        if source_design:
+            components.append(
+                f"Supplied {source_design.get('library_version') or source_design.get('player', 'HTML')} source scene "
+                f"{source_design.get('scene_id', '')}"
+            )
         assets = list(dict.fromkeys([*spec.get("assets", []), *spec.get("panel_symbols", [])]))
         for asset in assets:
             if asset in asset_ledger or asset not in icon_names():
@@ -191,7 +197,8 @@ def describe_visuals(plan, *, provisional=False):
                         "visual_type": kind, "visual": name, "reason": reason,
                         "components": components,
                         "intent":spec.get("intent"), "cues":spec.get("guide_phrases") or spec.get("beat_phrases", []),
-                        "assets": assets, "terms":spec.get("term_cards",[])})
+                        "assets": assets, "terms":spec.get("term_cards",[]),
+                        **({"source_design": source_design} if source_design else {})})
     manifest = [{"id":key,"name":name,"purpose":purpose} for key,(name,purpose) in RECIPES.items()]
     return {"title": plan.topic, "provisional": provisional, "choices": choices, "renderers":manifest,
             "asset_ledger":asset_ledger,

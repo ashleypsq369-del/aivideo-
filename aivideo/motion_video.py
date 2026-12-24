@@ -2,6 +2,7 @@
 from base64 import b64decode
 from contextlib import closing, contextmanager
 import json
+import math
 from pathlib import Path
 import subprocess
 import tempfile
@@ -51,7 +52,9 @@ class BrowserPage:
 
     def frame(self, state):
         self.evaluate(f"window.drawFrame({json.dumps(state)})")
-        image = self.call("Page.captureScreenshot", format="jpeg", quality=88,
+        # Lossless source frames keep small text, code, and SVG edges sharp.
+        # H.264 compression is applied once at the end of the pipe.
+        image = self.call("Page.captureScreenshot", format="png",
                           captureBeyondViewport=False)
         return b64decode(image["data"])
 
@@ -99,15 +102,26 @@ def chromium_page(browser):
 
 
 def render_motion_clip(page, wav, output, sample, *, pause=0.0, fps=FPS):
-    """Render only changing frames and repeat identical frames through narration holds."""
-    frames = round((video.audio_seconds(wav) + pause + video.PAD) * fps)
-    duration = frames / fps
+    """Render changing frames through narration, ending at its audio boundary."""
+    audio_duration = video.audio_seconds(wav) + max(0.0, float(pause or 0.0))
+    frames = max(1, math.ceil(audio_duration * fps))
+    audio_padding = max(0.0, float(pause or 0.0))
     command = [video._ffmpeg(), "-y", "-loglevel", "error",
                "-f", "image2pipe", "-framerate", str(fps), "-threads", "1",
-               "-vcodec", "mjpeg", "-i", "pipe:0", "-i", str(wav),
-               "-t", f"{duration:.6f}", "-af", "apad", "-c:a", "aac",
-               "-ar", "24000", "-ac", "1", "-c:v", "libx264", "-threads", "4",
-               "-preset", "veryfast", "-pix_fmt", "yuv420p", str(output)]
+               "-vcodec", "png", "-i", "pipe:0", "-i", str(wav)]
+    if audio_padding:
+        command.extend(["-af", f"apad=pad_dur={audio_padding:.6f}"])
+    command.extend(["-c:a", "aac",
+               "-ar", "24000", "-ac", "1", "-c:v", "libx264", "-threads", "1",
+               # One encoder thread keeps the 1080p capture compatible with
+               # the memory footprint of local narration models such as
+               # Kokoro. The visual frame rate and resolution are unchanged.
+               # Faster H.264 compression keeps the same input frames, frame
+               # rate, CRF target, and audio timestamps while reducing the
+               # CPU time spent encoding each 1080p scene. The tradeoff is a
+               # potentially larger file than the previous medium preset.
+               "-preset", "veryfast", "-crf", "18", "-tune", "zerolatency",
+               "-pix_fmt", "yuv420p", "-shortest", str(output)])
     with tempfile.TemporaryFile() as diagnostics:
         process = subprocess.Popen(command, stdin=subprocess.PIPE, stderr=diagnostics)
         try:
@@ -131,4 +145,4 @@ def render_motion_clip(page, wav, output, sample, *, pause=0.0, fps=FPS):
             if process.poll() is None:
                 process.kill()
                 process.wait()
-    return duration
+    return audio_duration

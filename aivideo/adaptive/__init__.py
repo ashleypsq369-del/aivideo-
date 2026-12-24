@@ -20,7 +20,7 @@ leaves every existing code-path completely unchanged.
 import os
 
 # Single feature flag for the whole package.
-# Nothing in the existing pipeline checks this — it only guards the
+# Nothing in the existing pipeline checks this – it only guards the
 # new adaptive entry-points added in app.py (Phase 6).
 ENABLED: bool = os.getenv("AIVIDEO_ADAPTIVE", "0").strip() == "1"
 
@@ -33,6 +33,7 @@ from .profiles import (          # noqa: E402  (import after flag)
     list_profiles,
     PROFILE_PRESETS,
 )
+from .learner_state import LearnerStateStore  # noqa: E402
 
 __all__ = [
     "ENABLED",
@@ -43,4 +44,5 @@ __all__ = [
     "get_profile",
     "list_profiles",
     "PROFILE_PRESETS",
+    "LearnerStateStore",
 ]

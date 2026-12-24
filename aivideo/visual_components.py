@@ -53,7 +53,8 @@ WINDOW_TYPES = {
 
 # Card types with their colors and icons
 CARD_TYPES = {
-    'def':  {'name': 'DEFINITION',      'color': '#1F5FBF', 'icon': '"',  'layout': 'single'},
+    'def':  {'name': 'DEFINITION',      'color': '#B98B56', 'icon': '"',  'layout': 'single'},
+    'abbr': {'name': 'ABBREVIATION',    'color': '#B98B56', 'icon': 'Aa', 'layout': 'single'},
     'ex':   {'name': 'EXAMPLE',         'color': '#0F766E', 'icon': '≈',  'layout': 'single'},
     'demo': {'name': 'DEMO',            'color': '#B45309', 'icon': '▶',  'layout': 'single'},
     'how':  {'name': 'INSTRUCTIONS',    'color': '#6D28D9', 'icon': '1.', 'layout': 'numbered'},
@@ -61,11 +62,11 @@ CARD_TYPES = {
     'fm':   {'name': 'FORMULA',         'color': '#B91C1C', 'icon': 'Σ',  'layout': 'big_first'},
     'tb':   {'name': 'TABLE',           'color': '#0369A1', 'icon': '▦',  'layout': 'grid'},
     'cmp':  {'name': 'COMPARE',         'color': '#9333EA', 'icon': '⇄',  'layout': 'grid'},
-    'q':    {'name': 'CHECK',           'color': '#C2410C', 'icon': '?',  'layout': 'quiz'},
+    'q':    {'name': 'QUESTION',        'color': '#1F5FBF', 'icon': '?',  'layout': 'quiz'},
     'dbg':  {'name': 'DEBUG RECORD',    'color': '#B91C1C', 'icon': '!',  'layout': 'numbered'},
     'task': {'name': 'TASK',            'color': '#0F766E', 'icon': '☐',  'layout': 'checklist'},
     # Additional card types used by desktop_lesson.py
-    'hook': {'name': 'HOOK',            'color': '#1F5FBF', 'icon': '"',  'layout': 'single'},
+    'hook': {'name': 'HOOK',            'color': '#B45309', 'icon': '"',  'layout': 'single'},
     'out':  {'name': 'OUTCOMES',        'color': '#0F766E', 'icon': '▸',  'layout': 'checklist'},
     'gp':   {'name': 'GUIDED PRACTICE', 'color': '#6D28D9', 'icon': '☐',  'layout': 'checklist'},
     'rec':  {'name': 'RECAP',           'color': '#15803D', 'icon': '✓',  'layout': 'checklist'},

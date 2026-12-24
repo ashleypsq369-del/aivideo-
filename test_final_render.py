@@ -50,7 +50,7 @@ curriculum_row = {
         "lesson_id": pack["lesson_id"],
         "course_id": "CL01",
         "objective": pack.get("deliverable",""),
-        "video_minutes": [5, 12],
+        "video_minutes": [5, None],
         "outline": [], "media_rules": [],
         "course_outcomes": [], "course_rubric": {},
         "source_sections": {}, "brief": pack.get("deliverable",""),

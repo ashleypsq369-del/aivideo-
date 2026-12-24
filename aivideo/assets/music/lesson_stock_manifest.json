@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "CodeLaunch tutorial underscore library",
+  "license_note": "Selected from the user's Downloads folder. The selected source pages identify these as Pixabay Content License tracks. Keep the source URLs and re-check the license before distribution.",
+  "design_goal": "Warm, instrumental, low-distraction tutorial music. The narration remains dominant; knowledge checks and recall stay silent.",
+  "scene_aliases": {
+    "intro": ["hook", "orientation"],
+    "illustration": ["explain", "worked_example"],
+    "practice": ["guided_practice"],
+    "debugging": ["misconception"]
+  },
+  "tracks": {
+    "corporate_lofi_flute": {
+      "file": "lesson_stock/corporate-lofi-flute-presentation.mp3",
+      "title": "Corporate Lofi Flute Presentation",
+      "artist": "alex-morgan",
+      "source": "https://pixabay.com/music/search/corporate%20lofi%20flute/",
+      "use": "primary explanation and lesson opening"
+    },
+    "sakura_lofi": {
+      "file": "lesson_stock/sakura-lofi.mp3",
+      "title": "Sakura",
+      "artist": "Florews",
+      "source": "https://pixabay.com/music/beats-sakura-325896/",
+      "use": "bright transitions and creative/project scenes"
+    },
+    "background_studiokolomna": {
+      "file": "lesson_stock/background-music-studiokolomna.mp3",
+      "title": "Background Music",
+      "artist": "StudioKolomna",
+      "source": "https://pixabay.com/users/studiokolomna-2073170/",
+      "use": "orientation and calm recap"
+    },
+    "ancient_garden": {
+      "file": "lesson_stock/ancient-garden-zen-lofi.mp3",
+      "title": "Ancient Garden (Zen Lofi)",
+      "artist": "Turning_Pages",
+      "source": "https://pixabay.com/music/lofi-ancient-garden-zen-lofi-469290/",
+      "use": "quiet guided practice and reflection"
+    },
+    "asian_lofi_hiphop": {
+      "file": "lesson_stock/asian-lofi-hip-hop-03.mp3",
+      "title": "Asian Lofi Hip-Hop 03",
+      "artist": "vjgalaxy",
+      "source": "https://pixabay.com/music/lofi-asian-lofi-hip-hop-03-499459/",
+      "use": "worked coding examples and build moments"
+    },
+    "asian_lofi_zephira": {
+      "file": "lesson_stock/asian-lofi-zephira.mp3",
+      "title": "Asian Lofi",
+      "artist": "ZephiraMusic",
+      "source": "https://pixabay.com/music/beats-asian-lofi-592637/",
+      "use": "steady technical explanation and practice"
+    }
+  },
+  "roles": {
+    "hook": ["corporate_lofi_flute", "sakura_lofi"],
+    "orientation": ["background_studiokolomna", "corporate_lofi_flute"],
+    "explain": ["corporate_lofi_flute", "asian_lofi_zephira", "background_studiokolomna"],
+    "worked_example": ["asian_lofi_hiphop", "corporate_lofi_flute", "sakura_lofi"],
+    "guided_practice": ["ancient_garden", "asian_lofi_zephira", "corporate_lofi_flute"],
+    "misconception": ["background_studiokolomna", "corporate_lofi_flute"],
+    "recap": ["sakura_lofi", "background_studiokolomna", "corporate_lofi_flute"],
+    "default": ["corporate_lofi_flute", "asian_lofi_zephira"]
+  },
+  "silent_roles": ["knowledge_check", "recall"],
+  "excluded_downloads": {
+    "DJ Khaled ft. Drake - POPSTAR (Official Music Video - Starring Justin Bieber).mp3": "commercial copyright risk; do not use",
+    "AUD-20260731-WA0016.mp3": "unknown source and license",
+    "turning_pages-gentle-forest-stream-with-flute-575284.mp3": "sound effect/forest ambience, not a teaching music bed",
+    "hitslab-soft-background-626448.mp3": "25-second sound-effect clip, too short for a lesson bed",
+    "prettyjohn1-corporate-background-music_33sec-483404.mp3": "33-second musical clip, too short for a lesson bed",
+    "the_mountain-asian-cinematic-637115.mp3": "cinematic track with atmospheric vocal elements; not suitable under narration",
+    "djartmusic-nemu-asian-sleepy-chillout-lofi-beat-432hz-641322.mp3": "sleep-focused mood; too sleepy for a technical teaching bed"
+  }
+}

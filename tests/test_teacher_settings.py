@@ -69,19 +69,24 @@ def test_job_worker_forwards_video_settings(monkeypatch):
 
     monkeypatch.setattr(studio, "build_video", build)
     monkeypatch.setattr(studio, "update_job", lambda *args, **options: None)
+    monkeypatch.setattr(studio, "get_job", lambda *args: {"state": "running"})
     request = studio.JobRequest.model_validate({
         "text": "A lesson with enough words.", "topic": "Topic", "voice": "bf_emma",
         "format": "critique", "length": "long", "focus": "mechanism", "style": "whiteboard",
         "quality": "cinematic", "reduced_motion": True, "low_bandwidth": True,
+        "include_music": False, "include_captions": False, "narration_speed": 1.15,
         "teacher_id": "challenger", "planner_mode": "local",
         "audience": {"level": "advanced", "deadline": "2026-11-29", "context": ["familiar equations"]},
     })
-    studio._render_job("settings-test", request)
+    studio._render_job("a1b2c3d4e5", request)
     assert {key: seen[key] for key in ("voice", "fmt", "length", "focus", "style", "quality",
-                                      "reduced_motion", "low_bandwidth", "teacher_id", "planner_mode")} == {
+                                      "reduced_motion", "low_bandwidth", "include_music",
+                                      "include_captions", "narration_speed", "teacher_id",
+                                      "planner_mode")} == {
         "voice": "bf_emma", "fmt": "critique", "length": "long", "focus": "mechanism",
         "style": "whiteboard", "quality": "cinematic", "reduced_motion": True,
-        "low_bandwidth": True, "teacher_id": "challenger", "planner_mode": "local",
+        "low_bandwidth": True, "include_music": False, "include_captions": False,
+        "narration_speed": 1.15, "teacher_id": "challenger", "planner_mode": "local",
     }
     assert seen["audience"]["deadline"] == "2026-11-29"
     assert seen["audience"]["context"] == ["familiar equations"]

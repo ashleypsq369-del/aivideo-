@@ -94,7 +94,7 @@ def render_report(plan, path, references=()):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{_esc(plan.topic)} — Report</title>
+<title>{_esc(plan.topic)} – Report</title>
 <style>
 :root{{--bg:#0A1223;--card:#141E32;--accent:#38BDF8;--gold:#FBB724;--green:#4ADE80;
   --text:#F1F5F9;--muted:#94A3B8;--red:#F87171;--border:#1E2D45;

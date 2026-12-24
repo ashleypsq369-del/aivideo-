@@ -1,4 +1,4 @@
-"""beat_visuals.py — Narration-to-Visual Analysis Engine
+"""beat_visuals.py – Narration-to-Visual Analysis Engine
 
 SYSTEM ROLE
 -----------
@@ -17,7 +17,7 @@ HOW IT WORKS
 
 2. For every lesson in the 130-lesson course the TOPIC_PATTERNS table
    maps keyword patterns to visual renderers.  New lessons get new
-   entries here — nowhere else.
+   entries here – nowhere else.
 
 3. render_beat_clip(scene, audio, out) encodes a clip where the visual
    changes at every sentence boundary to match what is being said.
@@ -68,7 +68,7 @@ def _get_patterns():
     RECALL = "recall"  # signals "show prediction pause card"
 
     return [
-        # ── Shell commands (highest priority — exact command words) ───────────
+        # ── Shell commands (highest priority – exact command words) ───────────
         (r"\bmkdir\b",                              "mkdir",        TERM),
         (r"\bcd\s+\S|\bcd\b.*\bfolder\b",          "cd",           TERM),
         (r"\btouch\b",                              "touch",        TERM),
@@ -85,7 +85,7 @@ def _get_patterns():
          r"|\bwhat (?:do you think|would you expect)\b",
                                                     "predict",      RECALL),
 
-        # ── CL01 — Web Foundations ─────────────────────────────────────────────
+        # ── CL01 – Web Foundations ─────────────────────────────────────────────
         # Browser/server
         (r"\bbrowser\b.*\bserver\b|\bserver\b.*\bbrowser\b"
          r"|\bhttp request\b|\bget request\b|\bhtml response\b"
@@ -132,7 +132,7 @@ def _get_patterns():
          r"|\bip address\b.*\bdomain\b",
                                                     "dns_https",        draw_dns_https),
 
-        # ── CL02 — JavaScript ─────────────────────────────────────────────────
+        # ── CL02 – JavaScript ─────────────────────────────────────────────────
         # Variables / types
         (r"\bconst\b|\blet\b|\bvar\b(?!iable)|string.*number\b|\bboolean\b"
          r"|\btypeof\b|\bdata type\b|\btype conversion\b",
@@ -150,7 +150,7 @@ def _get_patterns():
          r"|\bhttp request\b.*\bjavascript\b|\btry.*catch\b",
                                                     "fetch_async",      draw_fetch_async),
 
-        # ── CL03 — Python ─────────────────────────────────────────────────────
+        # ── CL03 – Python ─────────────────────────────────────────────────────
         # Python types
         (r"\bpython\b.*\btype\b|\bstr\b.*\bint\b|\bdict\b|\blist\b.*\bpython\b"
          r"|\bboolean\b.*\bpython\b",
@@ -160,7 +160,7 @@ def _get_patterns():
          r"|\bobject-oriented\b|\boop\b|\binheritance\b",
                                                     "oop_classes",      draw_oop_classes),
 
-        # ── CL04 — Databases / API ────────────────────────────────────────────
+        # ── CL04 – Databases / API ────────────────────────────────────────────
         # SQL
         (r"\bsql\b|\bselect\b.*\bfrom\b|\bjoin\b.*\btable\b|\bforeign key\b"
          r"|\brelational\b|\bentities?\b.*\btable\b|\bprimary key\b",
@@ -170,13 +170,13 @@ def _get_patterns():
          r"|\bcrud\b|\bstatus code\b|\b404\b|\b200\b.*\bapi\b",
                                                     "rest_api",         draw_rest_api),
 
-        # ── CL05 — React / Next.js ────────────────────────────────────────────
+        # ── CL05 – React / Next.js ────────────────────────────────────────────
         # React
         (r"\breact\b|\bcomponent\b.*\bprops?\b|\bjsx\b|\busestate\b|\buseeffect\b"
          r"|\brender\b.*\bcomponent\b|\bcomponent tree\b",
                                                     "react_component",  draw_react_component),
 
-        # ── CL06 — Professional engineering ──────────────────────────────────
+        # ── CL06 – Professional engineering ──────────────────────────────────
         # CI/CD
         (r"\bci/?cd\b|\bpipeline\b.*\bdeploy\b|\bgithub actions\b|\bbuild.*test.*deploy\b"
          r"|\bquality gate\b|\bartifact\b.*\bpipeline\b",
@@ -187,7 +187,7 @@ def _get_patterns():
         (r"\bdemonstrate\b|\bsmallest working slice\b|\bnarrate intent\b"
          r"|\bobservable (?:output|result|step)\b|\bstep by step\b",
                                                     "demo_overview",    None),
-        # Debugging (generic — fires when no specific debug diagram matched first)
+        # Debugging (generic – fires when no specific debug diagram matched first)
         (r"\bshow.*fail|\bfailure first\b|\bsymptom\b|\bdoes not behave\b",
                                                     "debug_failure",    draw_debug_failure),
         (r"\binspect.*evidence\b|\bevidence.*inspect\b|\bdevtools\b|\bhypothesis\b"
@@ -195,7 +195,7 @@ def _get_patterns():
                                                     "debug_evidence",   draw_debug_evidence),
         (r"\bone change\b|\bre-test\b|\bregression check\b|\bundo and try\b",
                                                     "debug_fix",        draw_debug_fix),
-        # Task handoff — requires stronger signals to avoid false matches
+        # Task handoff – requires stronger signals to avoid false matches
         (r"\battempt.*(?:task|independent)\b|\bindependent.*task\b"
          r"|\bdeliver(?:able)?\b.*(?:attempt|build now)\b"
          r"|\bbuild it yourself\b|\battempt before\b",

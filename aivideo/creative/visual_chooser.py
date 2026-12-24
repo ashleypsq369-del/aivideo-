@@ -1,4 +1,4 @@
-"""Visual type chooser — Section 5.4 of the guide.
+"""Visual type chooser – Section 5.4 of the guide.
 
 Maps content shape to one of 14 visual types, each with a trusted renderer
 in assets.py. The decision table is code, not a coin toss.

@@ -4,13 +4,31 @@ from html import unescape
 
 
 def sentences(text):
-    return re.split(r"(?<=[.!?])\s+(?=[A-Z0-9<])", (text or "").strip())
+    value = (text or "").strip()
+    if not value:
+        return []
+    # Sentence starts can be lowercase when they are commands, code names, or
+    # filenames ("ls lists…", "index.html contains…"). The old uppercase-only
+    # lookahead let repeated narration survive in those cases. Protect common
+    # written abbreviations, then split at sentence punctuation consistently.
+    protected = {}
+    for match in re.finditer(r"\b(?:e\.g|i\.e|mr|mrs|ms|dr|prof|vs|etc)\.", value, re.I):
+        token = match.group(0)
+        marker = f"__SENTENCE_ABBR_{len(protected)}__"
+        protected[marker] = token
+        value = value.replace(token, marker, 1)
+    result = re.split(r"(?<=[.!?])\s+", value)
+    for index, sentence in enumerate(result):
+        for marker, token in protected.items():
+            sentence = sentence.replace(marker, token)
+        result[index] = sentence
+    return result
 
 
 def key(text):
     # Preserve operators, case and numbers in code examples.
     text = " ".join(unescape(text).split()).rstrip(".!?")
-    return re.sub(r"^(The|This|That|An|A)\b", lambda m: m[0].lower(), text)
+    return re.sub(r"^(The|This|That|An|A)\b", lambda m: m[0].lower(), text).casefold()
 
 
 def diagram_explanation(diagram):
@@ -129,8 +147,8 @@ def prepare_teaching_speech(scene):
                 "Function call": "Let's call the function and follow what happens.",
                 "Loop": "Let's walk through one run together.",
                 "SQL": "Let's try that with a query.",
-            }.get(figure.get("file"), "Let's see how that works here.")
-            if not speech.startswith(("Let's", "Look at ", "Take ", "Try ", "Follow ")):
+            }.get(figure.get("file"), "")
+            if lead and not speech.startswith(("Let's", "Look at ", "Take ", "Try ", "Follow ")):
                 speech = lead + " " + speech
         diagrams = step.get("bd") or ([step["diagram"]] if step.get("diagram") else [])
         for diagram in diagrams:

@@ -1,4 +1,4 @@
-"""Certificate of completion generator — original design, no templates.
+"""Certificate of completion generator – original design, no templates.
 
 Generates a 1920x1358 PNG certificate per lesson completion, styled to
 match the lesson_studio visual identity (parchment, gold, steel blue).

@@ -1,6 +1,8 @@
 import threading
 import time
 
+import pytest
+
 from fastapi.testclient import TestClient
 
 import app as studio
@@ -57,3 +59,18 @@ def test_render_controls_and_file_removal(tmp_path, monkeypatch):
     (folder/"test.txt").write_text("test")
     assert control("delete").is_success
     assert not folder.exists() and db.get_job(job) is None
+
+
+def test_runtime_budget_stops_at_checkpoint_with_clear_error(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "_DB_PATH", str(tmp_path / "budget.db"))
+    db.init_db()
+    job = "9876543210"
+    db.create_job(job, state="running")
+    monkeypatch.setenv("AIVIDEO_JOB_TIMEOUT_SECONDS", "1")
+    monkeypatch.setenv("AIVIDEO_JOB_MEMORY_MB", "0")
+    studio._job_runtime_started[job] = time.monotonic() - 2
+    try:
+        with pytest.raises(studio.ResourceLimitExceeded, match="runtime limit"):
+            studio._checkpoint(job)
+    finally:
+        studio._job_runtime_started.pop(job, None)

@@ -1,38 +1,38 @@
-"""animation_primitives.py — Per-frame motion engine for Tier-2 animation
+"""animation_primitives.py – Per-frame motion engine for Tier-2 animation
 
 WHAT THIS IS
 ------------
 Every visual in the engine is a function of time t (0→1).
 This module provides the mathematical building blocks that make elements
-move, type, draw, travel, and morph — not just appear.
+move, type, draw, travel, and morph – not just appear.
 
 PRIMITIVES
 ----------
   Easing:
-    spring(t, stiffness, damping)         — natural settle with optional bounce
-    cubic_bezier(t, p1, p2)               — CSS-style cubic easing
-    ease_out(t), ease_in_out(t)           — standard curves
-    overshoot(t)                          — goes slightly past target, then back
-    elastic(t)                            — elastic snap
+    spring(t, stiffness, damping)         – natural settle with optional bounce
+    cubic_bezier(t, p1, p2)               – CSS-style cubic easing
+    ease_out(t), ease_in_out(t)           – standard curves
+    overshoot(t)                          – goes slightly past target, then back
+    elastic(t)                            – elastic snap
 
   Motion:
-    lerp(a, b, t)                         — linear interpolate scalar/tuple
-    spring_lerp(a, b, t, ...)             — spring-eased interpolation
-    sequence_offset(t, index, n, overlap) — stagger index items over total time
+    lerp(a, b, t)                         – linear interpolate scalar/tuple
+    spring_lerp(a, b, t, ...)             – spring-eased interpolation
+    sequence_offset(t, index, n, overlap) – stagger index items over total time
 
   Drawing:
-    typewriter(draw, text, x, y, font, color, t, cps)   — chars per second
-    stroke_line(draw, p0, p1, color, width, t)           — line draws itself
-    stroke_path(draw, points, color, width, t)           — polyline draws itself
-    bezier_curve(draw, p0, cp1, cp2, p1, color, w, t)   — smooth curve draws
-    travel_dot(img, path, color, size, t)                — dot travels path
-    particle_burst(draw, cx, cy, color, t, n)            — expanding particles
-    glow_rect(img, x, y, w, h, color, alpha, blur)       — soft glow behind rect
-    zoom_region(img, region, t)                          — camera zoom into region
-    highlight_line(draw, x, y, w, h, color, t)           — slide-in line marker
-    pulse_circle(draw, cx, cy, r, color, t)              — pulsing ring
-    morph_text(draw, text_a, text_b, font, color, t)     — text morphs between states
-    kinetic_word(draw, word, x, y, font, color, t, dir)  — word flies in from direction
+    typewriter(draw, text, x, y, font, color, t, cps)   – chars per second
+    stroke_line(draw, p0, p1, color, width, t)           – line draws itself
+    stroke_path(draw, points, color, width, t)           – polyline draws itself
+    bezier_curve(draw, p0, cp1, cp2, p1, color, w, t)   – smooth curve draws
+    travel_dot(img, path, color, size, t)                – dot travels path
+    particle_burst(draw, cx, cy, color, t, n)            – expanding particles
+    glow_rect(img, x, y, w, h, color, alpha, blur)       – soft glow behind rect
+    zoom_region(img, region, t)                          – camera zoom into region
+    highlight_line(draw, x, y, w, h, color, t)           – slide-in line marker
+    pulse_circle(draw, cx, cy, r, color, t)              – pulsing ring
+    morph_text(draw, text_a, text_b, font, color, t)     – text morphs between states
+    kinetic_word(draw, word, x, y, font, color, t, dir)  – word flies in from direction
 
 USAGE
 -----
@@ -97,14 +97,14 @@ def spring(t: float, stiffness: float = 180.0, damping: float = 20.0,
     omega = math.sqrt(stiffness / mass)
     zeta = damping / (2 * math.sqrt(stiffness * mass))
 
-    if zeta < 1.0:  # underdamped — bouncy
+    if zeta < 1.0:  # underdamped – bouncy
         omega_d = omega * math.sqrt(1 - zeta ** 2)
         envelope = math.exp(-zeta * omega * t)
         return 1.0 - envelope * (
             math.cos(omega_d * t) +
             (zeta / math.sqrt(1 - zeta ** 2)) * math.sin(omega_d * t)
         )
-    else:  # overdamped — no bounce
+    else:  # overdamped – no bounce
         r1 = -omega * (zeta - math.sqrt(zeta ** 2 - 1))
         r2 = -omega * (zeta + math.sqrt(zeta ** 2 - 1))
         c2 = 1.0 / (r1 - r2)
@@ -120,7 +120,7 @@ def overshoot(t: float, factor: float = 1.70158) -> float:
 
 
 def elastic(t: float, amplitude: float = 1.0, period: float = 0.4) -> float:
-    """Elastic snap — element stretches past target then snaps back."""
+    """Elastic snap – element stretches past target then snaps back."""
     t = clamp(t)
     if t == 0 or t == 1:
         return t
@@ -251,7 +251,7 @@ def typewriter(
     except Exception:
         cx = x + n_visible * 14
 
-    # Blinking cursor (blink at 1.5Hz — visible for first half of cycle)
+    # Blinking cursor (blink at 1.5Hz – visible for first half of cycle)
     if cursor and t < 0.98:
         blink = (t * duration * 3.0) % 1.0 < 0.6
         if blink:
@@ -544,7 +544,7 @@ def kinetic_word(
             new_w = max(1, int(tw * sc))
             new_h = max(1, int(th * sc))
             layer = layer.resize((new_w + 40, new_h + 20), Image.Resampling.LANCZOS)
-            # Paste onto the draw's image — this is awkward with ImageDraw,
+            # Paste onto the draw's image – this is awkward with ImageDraw,
             # so just fall through to plain text for now
         except Exception:
             pass
@@ -760,7 +760,7 @@ def spotlight(
     mask = Image.new("L", img.size, 255)
     md = ImageDraw.Draw(mask)
     md.ellipse([cx-actual_r, cy-actual_r, cx+actual_r, cy+actual_r], fill=0)
-    # Soft edge — feather the mask
+    # Soft edge – feather the mask
     mask = mask.filter(ImageFilter.GaussianBlur(radius // 6))
     overlay.putalpha(mask)
     if img.mode == "RGB":

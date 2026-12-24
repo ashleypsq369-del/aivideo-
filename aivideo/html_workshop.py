@@ -73,10 +73,10 @@ HTML_DOCUMENT = """<!DOCTYPE html>
 def link_scenes(row):
     examples = [
         ("attributes", "<a href=\"about/index.html\">About</a>", "Visible label: About\nDestination: about/index.html",
-         "Attributes are settings written inside an opening tag. Here, href gives the link its destination. About is the text a visitor sees. Change the label to Meet the team and the link still opens the same file. Change the destination and the same label can take the visitor somewhere else."),
-        ("anchor links", '<a href="index.html">Home</a>\n<a href="https://example.com">Example</a>',
-         "Click Home → open local index.html\nClick Example → open an external site",
-         "Anchor links are clickable elements that take a reader somewhere. The a tag creates the link. From a page in the same folder, Home opens index dot HTML. The second link starts with HTTPS and includes a domain, so the browser can find an external site without looking in the project folder."),
+         "Attributes are settings written inside an opening tag. Here, href gives the link its destination. About is the label the visitor sees. The source panel shows the attribute and its value; the result panel shows the matching destination."),
+        ("anchor links", '<a href="#research">Research</a>\n<section id="research">\n  <h2>Research</h2>\n</section>',
+         "Click Research → move to #research\nTarget: id=\"research\"",
+         "An anchor link points to a location on the same page. Here, href starts with a hash and names research. The section has the matching id, research. When a visitor clicks Research, the browser moves to that section. If those names do not match, the link cannot find the target."),
         ("href and src", '<a href="../index.html">Home</a>\n<img src="../images/team.jpg"\n     alt="Our design team">',
          "href → follow when clicked\nsrc → load the picture on the page",
          "Compare href and src on the same page. The link waits for the visitor to click before navigating. The image tells the browser where to load its picture as part of displaying the page. Both use addresses, but one is a destination for the reader and the other is a source for the page."),
@@ -86,8 +86,15 @@ def link_scenes(row):
         ("alt text", '<img src="../images/team.jpg"\n     alt="Our design team">', "Picture unavailable\nAlternative: Our design team",
          "Alt text is a short text alternative for an image. Imagine the browser cannot load the picture, or a visitor is using a screen reader. The words Our design team convey its purpose in this example. Use a description that helps the reader understand what the picture contributes in this context."),
     ]
+    panel_headings = {
+        "attributes": ["The opening tag", "Visible label and destination"],
+        "anchor links": ["Link and target in the source", "Where the browser moves"],
+        "href and src": ["Two address attributes", "Different browser actions"],
+        "relative paths": ["Project folders", "Resolve the image path"],
+        "alt text": ["Image source and alternative", "If the image is unavailable"],
+    }
     return [Scene("teaching",concept,narration=spoken,teaching_role="explain",source_excerpt=concept,
-                  visual={"type":"demo","panels":[code,result],"panel_headings":["Example","What happens"],
+                  visual={"type":"demo","panels":[code,result],"panel_headings":panel_headings[concept],
                           "explains_concepts":[concept],
                           **({"trace_path":True,"beat_phrases":["About page","go up one folder","images names"]}
                              if concept=="relative paths" else {})})

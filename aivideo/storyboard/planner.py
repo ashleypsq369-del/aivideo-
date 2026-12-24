@@ -1,4 +1,4 @@
-"""Storyboard planner — M3 of the guide.
+"""Storyboard planner – M3 of the guide.
 
 Turns analysis + creative direction into 03_storyboard.json.
 
@@ -37,7 +37,7 @@ Turn the analysis and creative direction into a storyboard for an explainer vide
 Teaching heuristics you MUST follow:
 - Concrete before abstract: show an example before the definition
 - One idea per scene: introduce at most one new concept per scene
-- Dual coding: narration and visual carry DIFFERENT information — never read the screen aloud
+- Dual coding: narration and visual carry DIFFERENT information – never read the screen aloud
 - Signalling: each beat highlights what is being discussed RIGHT NOW
 - Pacing: 15-45 seconds per scene; something visually changes every 6-8 seconds
 - Prediction hook: open with a question, then answer it
@@ -45,7 +45,7 @@ Teaching heuristics you MUST follow:
 - Spaced recap: summary uses different visuals from the introduction
 - Cognitive load: max 4 on-screen items, each under 12 words
 
-Return ONLY valid JSON — no markdown fences:
+Return ONLY valid JSON – no markdown fences:
 {
   "title": "string",
   "style": {"palette": "auto|classic|whiteboard|kawaii", "pace": "calm|medium|brisk"},
@@ -253,7 +253,7 @@ def _rules_storyboard(analysis: dict, creative: dict) -> dict:
         "visual_type":  "concept_map",
         "visual_spec":  {"center": topic, "concepts": summary_bullets},
         "narration":    "To summarise: " + ". ".join(
-                            f"{c.get('name','')} — {c.get('plain_definition','')[:50]}"
+                            f"{c.get('name','')} – {c.get('plain_definition','')[:50]}"
                             for c in concepts[:4]
                         ) + ".",
         "beats":        [{"at_phrase": "To summarise", "action": "reveal", "target": "center"}],

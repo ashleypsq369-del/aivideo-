@@ -1,4 +1,9 @@
-# aivideo Studio
+﻿# aivideo Studio
+
+## Review before generation
+
+The **Review, then generate** button first builds the narration and visual route for the selected source and settings. The review dialog shows each scene's narration, selected design route, and captured gallery image when available. It displays still design images only; no audio or animation is rendered during review. Choose **Keep editing** to return to settings, or **Generate this production** to start rendering. The reviewed plan is attached to the job when generation begins.
+
 
 An intelligent video generator that turns lesson text into a narrated explainer video with animated diagrams, charts, mind maps, flashcards, quizzes and a full HTML report.
 
@@ -75,9 +80,19 @@ ANTHROPIC_API_KEY=sk-ant-...   # optional: Claude-powered planning
 AIVIDEO_TTS_ENGINE=edge_tts    # edge_tts | kokoro | espeak
 AIVIDEO_TTS_VOICE=en-US-AriaNeural  # Microsoft Neural voice
 MAX_JOB_COST_USD=0.50          # per-job cost cap
+AIVIDEO_LLM_TIMEOUT_SECONDS=90 # per hosted LLM request, 5 to 300 seconds
+AIVIDEO_JOB_TIMEOUT_SECONDS=14400 # total render wall clock; 0 disables
+AIVIDEO_JOB_MEMORY_MB=8192     # Studio process RSS checked at render checkpoints; 0 disables
 MOCK_LLM=0                     # set to 1 for CI
 PORT=8080
 ```
+
+Document uploads are capped at 8 MB and ZIP-based documents are checked for
+unsafe paths and excessive expansion. Hosted planning is opt-in; choosing the
+Cloud planner sends source content to the configured provider. Selecting the
+Edge TTS engine sends narration text to Microsoft's speech service. See
+[`docs/PRODUCTION_GUARDS.md`](docs/PRODUCTION_GUARDS.md) for the full local-data,
+runtime, compatibility, and evaluation behavior.
 
 ## Voices (edge-tts)
 
@@ -296,13 +311,18 @@ a model there, and set AIVIDEO_LOCAL_MODEL to its installed name in the
 Studio process environment. The planner validates the returned scene plan
 before rendering.
 
-#### CPU planner with llama.cpp
+#### Local template planner
 
-The independent planner can use llama.cpp on loopback port 11435. Launch
-llama-server with an instruction-tuned GGUF model, then launch Studio with
-AIVIDEO_LOCAL_RUNTIME=llama.cpp and AIVIDEO_LOCAL_MODEL set to the model name
-or server alias. The lesson planner requests structured scenes, validates
-their teaching order, diagram labels and source excerpts, and retries once on
-validation failure. Animated scenes can use schematic symbols and numerical
-bar charts. The local model makes the teaching and layout decisions while the
-renderer draws diagrams using built-in primitives.
+The template-adaptation path uses the downloaded Qwen3-0.6B GGUF through the
+bundled llama.cpp CPU server. It starts on demand, binds only to loopback port
+11435, and does not require Ollama. Override `AIVIDEO_LOCAL_MODEL_PATH`,
+`AIVIDEO_LLAMA_SERVER`, or `AIVIDEO_LOCAL_MODEL_URL` only when using another
+local installation. The planner proposes a bounded edit plan; engine-side
+source evidence, HTML safety, asset, and narration-cue checks must accept it
+before rendering. The model is 397 MB on disk and this CPU is slow: a real
+L073-S06 adaptation exceeded the 90-second request limit during integration
+verification. Treat model-assisted planning as unavailable on this hardware
+until a faster inference setup is configured. Existing deterministic planning
+and authored scene routing remain available.
+
+

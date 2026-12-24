@@ -1,0 +1,50 @@
+{
+  "upstream": "https://github.com/anthropics/skills",
+  "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+  "license_note": "Each downloaded skill folder retains its upstream LICENSE.txt. Review the skill instructions before applying them. These packs are references and tools, not automatic guarantees of scene quality.",
+  "skills": [
+    {
+      "id": "algorithmic-art",
+      "local_path": "skills/upstream/anthropics/algorithmic-art",
+      "use": "Optional generative mathematical patterns for concepts where process and change are part of the lesson.",
+      "not_for": "Replacing factual diagrams with decorative randomness."
+    },
+    {
+      "id": "canvas-design",
+      "local_path": "skills/upstream/anthropics/canvas-design",
+      "use": "Visual composition principles and licensed type assets for custom illustration work.",
+      "not_for": "Long-form instructional slides that need complete readable explanations."
+    },
+    {
+      "id": "frontend-design",
+      "local_path": "skills/upstream/anthropics/frontend-design",
+      "use": "Subject-led layout, typography, hierarchy, responsive design, and critique guidance for HTML/SVG scenes.",
+      "not_for": "A source of lesson facts or an automatic teaching-method selector."
+    },
+    {
+      "id": "theme-factory",
+      "local_path": "skills/upstream/anthropics/theme-factory",
+      "use": "Reference palettes and font pairings. The engine maps chosen styles to its Auto, Light, and Dark theme controls.",
+      "not_for": "Overriding the user's selected theme or reducing text contrast."
+    },
+    {
+      "id": "web-artifacts-builder",
+      "local_path": "skills/upstream/anthropics/web-artifacts-builder",
+      "use": "Reference for building complex interactive HTML artifacts.",
+      "not_for": "A production video renderer. Its bundled setup scripts and dependencies are not run by the video pipeline."
+    },
+    {
+      "id": "webapp-testing",
+      "local_path": "skills/upstream/anthropics/webapp-testing",
+      "use": "Playwright-based rendered-page inspection and browser diagnostics for generated HTML scenes.",
+      "not_for": "Automatically running a test suite as part of every video job."
+    }
+  ],
+  "engine_skills": [
+    "source-understanding",
+    "design-retrieval",
+    "scene-composition",
+    "narration-motion-sync",
+    "design-quality-gate"
+  ]
+}

@@ -1,0 +1,41 @@
+<template id="design-join-venn-circles-with-result" data-design="join-venn-circles-with-result" data-legacy-id="d-65" data-family="sql_data" data-courses="CL04" data-roles="explain worked_example guided_practice debug"><div class="design-frame" data-design="join-venn-circles-with-result">
+<h2>JOIN: which rows make it into the result?</h2>
+<div class="join-venn-circles-with-result-L">
+  <div id="join-venn-circles-with-result-circles" class="join-venn-circles-with-result-venn rv" style="--i:0" role="img" aria-label="Venn diagram: users table and orders table">
+    <svg viewBox="0 0 470 330" width="470" height="330" aria-hidden="true">
+      <defs><clipPath id="join-venn-circles-with-result-clip"><circle cx="160" cy="165" r="158"/></clipPath></defs>
+      <circle class="join-venn-circles-with-result-cl" cx="160" cy="165" r="158"/>
+      <circle class="join-venn-circles-with-result-cr" cx="310" cy="165" r="158"/>
+      <circle class="join-venn-circles-with-result-ov" cx="310" cy="165" r="158" clip-path="url(#join-venn-circles-with-result-clip)"/>
+      <circle class="join-venn-circles-with-result-hl" cx="160" cy="165" r="158"/>
+    </svg>
+    <div class="join-venn-circles-with-result-cap" style="left:60px"><b>users</b><small data-slot="table_a">users table</small></div>
+    <div class="join-venn-circles-with-result-cap" style="left:260px"><b>orders</b><small data-slot="table_b">orders table</small></div>
+    <div class="join-venn-circles-with-result-z" style="left:12px;top:132px;width:128px"><span class="join-venn-circles-with-result-chip join-venn-circles-with-result-blue"><b>Kofi</b><small>no orders</small></span></div>
+    <div id="join-venn-circles-with-result-overlap" class="join-venn-circles-with-result-z rv" style="--i:1;left:164px;top:96px;width:142px"><div class="join-venn-circles-with-result-zt">match</div>
+      <span class="join-venn-circles-with-result-chip join-venn-circles-with-result-green"><b>Ama</b><small>Laptop</small></span><span class="join-venn-circles-with-result-chip join-venn-circles-with-result-green"><b>Ama</b><small>Mouse</small></span><span class="join-venn-circles-with-result-chip join-venn-circles-with-result-green"><b>Esi</b><small>Desk</small></span></div>
+    <div class="join-venn-circles-with-result-z" style="left:328px;top:132px;width:128px"><span class="join-venn-circles-with-result-chip join-venn-circles-with-result-muted"><b>no orphans</b><small>every order has a user</small></span></div>
+  </div>
+  <div class="join-venn-circles-with-result-pills">
+    <div id="join-venn-circles-with-result-inner" class="join-venn-circles-with-result-pill join-venn-circles-with-result-pg rv" style="--i:2"><b>INNER JOIN</b> overlap only</div>
+    <div id="join-venn-circles-with-result-left" class="join-venn-circles-with-result-pill join-venn-circles-with-result-pb rv" style="--i:3"><b>LEFT JOIN</b> all users + overlap</div>
+  </div>
+</div>
+<div class="join-venn-circles-with-result-R">
+  <div id="join-venn-circles-with-result-result" class="join-venn-circles-with-result-res rv" style="--i:4" role="table" aria-label="LEFT JOIN result">
+    <div class="join-venn-circles-with-result-rt">LEFT JOIN result <span>4 rows</span> <em>INNER JOIN gives 3</em></div>
+    <div class="join-venn-circles-with-result-g join-venn-circles-with-result-gh" role="row"><span>id</span><span>name</span><span>item</span><span>total</span></div>
+    <div class="join-venn-circles-with-result-g" role="row"><span>1</span><span>Ama</span><span>Laptop</span><span>€900</span></div>
+    <div class="join-venn-circles-with-result-g join-venn-circles-with-result-alt" role="row"><span>1</span><span>Ama</span><span>Mouse</span><span>€25</span></div>
+    <div class="join-venn-circles-with-result-g" role="row"><span>3</span><span>Esi</span><span>Desk</span><span>€240</span></div>
+    <div class="join-venn-circles-with-result-g join-venn-circles-with-result-nul" role="row"><span>2</span><span>Kofi</span><span class="join-venn-circles-with-result-null">NULL</span><span class="join-venn-circles-with-result-null">NULL</span></div>
+    <div class="join-venn-circles-with-result-note">Kofi has no orders, so LEFT JOIN keeps him and fills the gaps with NULL.</div>
+  </div>
+  <div id="join-venn-circles-with-result-sql" class="join-venn-circles-with-result-sql rv" style="--i:5" aria-label="SQL">
+    <div><b class="k1">SELECT</b> users.id, users.name, orders.item, orders.total</div>
+    <div><b class="k2">FROM</b> users</div>
+    <div><b class="k3">LEFT JOIN</b> orders</div>
+    <div><b class="k4">ON</b> <span data-slot="join_condition">users.id = orders.user_id</span>;</div>
+  </div>
+</div>
+</div></template>

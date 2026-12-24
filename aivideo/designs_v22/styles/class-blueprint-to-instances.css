@@ -1,0 +1,66 @@
+
+#design-stage [data-design="class-blueprint-to-instances"]{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:24px 28px;padding:24px 34px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-bp{width:440px;border-radius:6px;padding:16px 22px 18px;color:#fff;background:linear-gradient(rgba(255,255,255,.11) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.11) 1px,transparent 1px) 0 0/24px 24px,#1d4e89;border:4px solid #e8f0ff;box-shadow:0 16px 34px #000b}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-bt{display:flex;justify-content:space-between;font:800 15px var(--font-ui);color:#cfe3ff;margin-bottom:10px;border-bottom:2px solid #ffffff55;padding-bottom:6px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-code{font:700 17px/30px var(--font-mono);white-space:pre;color:#fff}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-i{padding-left:22px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-i2{padding-left:44px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-k{color:#ffd479}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-cn{color:#9cffb0}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-f{color:#9fd3ff}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-a{color:#ffe08a}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-c{color:#b8d4f5}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-ar{display:flex;flex-direction:column;align-items:center;gap:6px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-ar i{width:3px;height:26px;background:#ffffff77}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-ar code{font:800 17px var(--font-mono);color:var(--acc)}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-ar b{font:800 24px/1 var(--font-ui);color:#ffffffaa;text-align:center}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-hs{display:flex;flex-direction:column;gap:18px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-h{display:flex;align-items:flex-end;gap:18px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-home{position:relative;width:160px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-roof{display:block;width:160px;height:58px;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(#c45a3b,#7a2e1f)}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-wall{position:relative;height:84px;width:130px;margin:0 auto;background:linear-gradient(#f4e6c8,#d6c196);box-shadow:0 14px 20px #0009,inset 0 -6px 10px #0003}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-win{position:absolute;left:18px;top:20px;width:34px;height:34px;background:linear-gradient(135deg,#bfe6ff,#5aa9e6);border:4px solid #fff;box-shadow:0 0 0 2px #0003}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-door{position:absolute;right:22px;bottom:0;width:30px;height:52px;background:linear-gradient(90deg,#7a4a22,#5a3414);border-radius:4px 4px 0 0}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-door:after{content:"";position:absolute;left:5px;top:28px;width:5px;height:5px;border-radius:50%;background:#f6d365}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-flag{position:absolute;right:42px;top:-6px;width:3px;height:40px;background:#ddd}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-flag:after{content:"";position:absolute;left:3px;top:0;width:24px;height:16px;background:#22c55e}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-pq{min-width:250px;padding:10px 18px;border-radius:6px;background:linear-gradient(#e2c27a,#b88a3a);border:3px solid #6b4a14;box-shadow:0 10px 18px #000a,inset 0 1px #fff9;color:#2b1d07}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-pq small{display:block;font:800 14px var(--font-ui);margin-bottom:3px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-pq div{display:flex;gap:10px;align-items:baseline;font:800 17px var(--font-mono)}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-pq span{color:#5a3b05;font-size:15px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-s{color:#7a2e1f}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-no{color:#9b1c1c}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-yes{color:#0b6b2f}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-note{width:100%;text-align:center;font:600 18px var(--font-ui);color:#fff}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-note code{font:800 18px var(--font-mono);color:var(--acc)}
+
+
+
+
+#design-stage [data-design="python-notebook-cell-to-output"]{display:flex;flex-direction:column;justify-content:center;gap:16px;padding:26px 60px}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-tm{border-radius:10px;overflow:hidden;background:#300a24;box-shadow:0 14px 30px #000b}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-tb{display:flex;align-items:center;gap:12px;height:30px;padding:0 12px;background:#3a3a3c;font:600 13px var(--font-ui);color:#ddd}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-dots{display:flex;gap:6px}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-dots i{width:11px;height:11px;border-radius:50%;background:#FF5F57}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-dots i:nth-child(2){background:#FEBC2E}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-dots i:nth-child(3){background:#28C840}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-tl{display:flex;align-items:center;gap:10px;padding:12px 16px 4px;font:700 18px var(--font-mono)}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-vb{background:#0f3d24;color:#5CF28F;border:1.5px solid #5CF28F;border-radius:4px;padding:0 8px}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-pr{color:#8AE234}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-py{color:#FFC857}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-ht{padding:0 16px 12px;font:600 15px var(--font-ui);color:#DCE6F5}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-nb{border-radius:10px;overflow:hidden;background:#fff;color:#1b2430;box-shadow:0 14px 30px #000b}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-nh{display:flex;align-items:center;gap:16px;height:40px;padding:0 16px;background:#f5f5f5;border-bottom:1px solid #ddd;font:600 15px var(--font-ui)}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-nh b{color:#f37726;font-size:17px}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-nh em{margin-left:auto;font-style:normal;color:#555;font-size:13px}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-ce{padding:8px 16px;border-bottom:1px solid #eee}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-ci,#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-co{display:flex;align-items:center;gap:14px}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-pn{min-width:78px;text-align:right;font:600 15px var(--font-mono);color:#303F9F}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-po{color:#D84315}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-hid{visibility:hidden}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-cd{flex:1;padding:8px 14px;background:#f7f7f7;border:1px solid #cfcfcf;border-radius:3px;font:700 19px var(--font-mono);color:#1b2430}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-ci small{font:600 13px var(--font-ui);color:#666;white-space:nowrap}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-co{padding-top:6px}
+#design-stage [data-design="python-notebook-cell-to-output"] .python-notebook-cell-to-output-ot{font:700 19px var(--font-mono);color:#1b2430}
+
+

@@ -1,15 +1,15 @@
-"""Sound effects layer — original synthesized audio cues.
+"""Sound effects layer – original synthesized audio cues.
 
 All sounds are generated locally with math + wave (no external files, no
 licensing concerns).  Each returns a 24 kHz 16-bit mono WAV path.
 
 Cues
 ----
-  typing_click   — soft mechanical key press (for terminal/VS Code typing)
-  success_chime  — rising two-note confirmation (quiz correct, task done)
-  error_tone     — low soft buzz (quiz wrong, error shown)
-  page_turn      — short filtered noise sweep (scene transition)
-  intro_sting    — gentle three-note ascending motif (lesson opening)
+  typing_click   – soft mechanical key press (for terminal/VS Code typing)
+  success_chime  – rising two-note confirmation (quiz correct, task done)
+  error_tone     – low soft buzz (quiz wrong, error shown)
+  page_turn      – short filtered noise sweep (scene transition)
+  intro_sting    – gentle three-note ascending motif (lesson opening)
 
 Usage from the pipeline
 -----------------------
@@ -155,7 +155,7 @@ def mix_cue(clip_path: str, cue_wav: str, at_seconds: float,
             cue_gain: float = 0.6) -> str:
     """Mix a cue WAV into an MP4 at *at_seconds*. Returns the clip path.
 
-    Degrades silently — on any FFmpeg error the original clip is untouched.
+    Degrades silently – on any FFmpeg error the original clip is untouched.
     """
     try:
         with tempfile.TemporaryDirectory(
@@ -181,7 +181,7 @@ def mix_cue(clip_path: str, cue_wav: str, at_seconds: float,
 def add_typing_to_audio(wav_path: str, typing_seconds: float,
                          clicks_per_second: float = 6.0) -> str:
     """Append/overlay typing clicks onto a narration WAV during the first
-    *typing_seconds* — used for terminal/VS Code scenes so the learner
+    *typing_seconds* – used for terminal/VS Code scenes so the learner
     hears the keys while the code types on screen.
 
     Degrades silently.

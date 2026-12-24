@@ -1,0 +1,20 @@
+<template id="design-next-js-server-and-client-boundary" data-design="next-js-server-and-client-boundary" data-legacy-id="d-44" data-family="fullstack_rendering" data-courses="CL05" data-roles="explain worked_example guided_practice debug"><div class="design-frame" data-design="next-js-server-and-client-boundary">
+<div class="next-js-server-and-client-boundary-worlds">
+<div id="next-js-server-and-client-boundary-server" class="next-js-server-and-client-boundary-world next-js-server-and-client-boundary-s rv" style="--i:0" aria-label="Server world"><div class="next-js-server-and-client-boundary-bar"><span class="next-js-server-and-client-boundary-dots"><i></i><i></i><i></i></span><span>Server (Node.js)</span></div>
+<ul><li class="next-js-server-and-client-boundary-y">✓ Database access</li><li class="next-js-server-and-client-boundary-y">✓ Environment secrets</li><li class="next-js-server-and-client-boundary-y">✓ fs, crypto, fetch</li><li class="next-js-server-and-client-boundary-n">✗ useState</li><li class="next-js-server-and-client-boundary-n">✗ useEffect</li><li class="next-js-server-and-client-boundary-n">✗ onClick</li></ul>
+<pre><span class="next-js-server-and-client-boundary-c">// <span data-slot="server_comp">DataTable</span>.tsx</span>
+export default async function <b data-slot="server_comp">DataTable</b>() {
+  const rows = await db.project.findMany()
+  return &lt;Table rows={rows} /&gt;
+}</pre></div>
+<div id="next-js-server-and-client-boundary-gate" class="next-js-server-and-client-boundary-gate rv" style="--i:2" aria-label="use client boundary"><code>'use client'</code></div>
+<div id="next-js-server-and-client-boundary-client" class="next-js-server-and-client-boundary-world next-js-server-and-client-boundary-cl rv" style="--i:1" aria-label="Client world"><div class="next-js-server-and-client-boundary-bar"><span class="next-js-server-and-client-boundary-dots"><i></i><i></i><i></i></span><span>Client (browser)</span></div>
+<ul><li class="next-js-server-and-client-boundary-y">✓ useState</li><li class="next-js-server-and-client-boundary-y">✓ useEffect</li><li class="next-js-server-and-client-boundary-y">✓ onClick handlers</li><li class="next-js-server-and-client-boundary-n">✗ Database</li><li class="next-js-server-and-client-boundary-n">✗ Server secrets</li></ul>
+<pre><b class="next-js-server-and-client-boundary-uc">'use client'</b>
+export default function <b data-slot="client_comp">SearchInput</b>() {
+  const [q, setQ] = useState('')
+  return &lt;input value={q}
+    onChange={e =&gt; setQ(e.target.value)} /&gt;
+}</pre></div></div>
+<div id="next-js-server-and-client-boundary-chips" class="next-js-server-and-client-boundary-hint rv" style="--i:3">Default = server component · Add <code>'use client'</code> only when needed</div>
+</div></template>

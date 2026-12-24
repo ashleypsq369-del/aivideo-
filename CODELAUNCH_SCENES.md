@@ -1,11 +1,13 @@
 # CodeLaunch scene scripts and visual designs
 
-130 lessons · 2,398 scenes. Each lesson follows the current video-engine plan. The narration is the text supplied for speech synthesis. The numbered beats describe the planned visuals in playback order.
+130 lessons · 2,401 scenes. Each lesson follows the current video-engine plan. The narration is the text supplied for speech synthesis. The numbered beats describe the planned visuals in playback order.
+
+For a specific render, the generated job files `storyboard.md` and `03_storyboard.json` are authoritative: they are written from the same final scene plan as `transcript.txt` and the audio.
 
 | Lesson | Title | Scenes |
 |---|---|---:|
 | [L001](#l001) | How the Web Works, VS Code, Files & Terminal | 21 |
-| [L002](#l002) | HTML Structure, Elements & Nesting | 22 |
+| [L002](#l002) | HTML Structure, Elements & Nesting | 25 |
 | [L003](#l003) | Links, File Paths, Images & Navigation | 19 |
 | [L004](#l004) | CSS Foundations: Selectors, Properties & the Cascade | 19 |
 | [L005](#l005) | First JavaScript, DevTools & Week 1 Consolidation | 19 |
@@ -233,7 +235,7 @@ That brings us to pwd and ls. pwd (print working directory) prints the full path
 
 **Narration**
 
-Let's try mkdir in the terminal. mkdir creates a new folder. The name after mkdir becomes the folder name. Nothing is printed when it succeeds â€” silence confirms the folder was made. You will see no error message â€” that is the confirmation. What will appear in the terminal after mkdir? Predict now: nothing, an error, or a path? This is command 1 of 5 in the build sequence.
+Let's try mkdir in the terminal. mkdir creates a new folder. The name after mkdir becomes the folder name. Nothing is printed when it succeeds — silence confirms the folder was made. You will see no error message — that is the confirmation. What will appear in the terminal after mkdir? Predict now: nothing, an error, or a path? This is command 1 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -245,7 +247,7 @@ Let's try mkdir in the terminal. mkdir creates a new folder. The name after mkdi
 
 **Narration**
 
-The next command is cd. cd changes the terminal's current working directory into the named folder. After cd, every relative path you type starts from the new location. The prompt updates to show the new folder â€” that confirms you have moved into it. After cd, where will the terminal be? Predict the new working directory. This is command 2 of 5 in the build sequence.
+The next command is cd. cd changes the terminal's current working directory into the named folder. After cd, every relative path you type starts from the new location. The prompt updates to show the new folder — that confirms you have moved into it. After cd, where will the terminal be? Predict the new working directory. This is command 2 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -257,7 +259,7 @@ The next command is cd. cd changes the terminal's current working directory into
 
 **Narration**
 
-The next command is touch. touch creates empty files at the names you give it, separated by spaces. Three file names after touch creates three files at once. No output means success. You will see no error message â€” that is the confirmation. How many files will ls show after touch? Name them all before you run it. This is command 3 of 5 in the build sequence. These three files are the foundation of every web project: index.html holds the page content, style.css controls its appearance, and script.js adds behaviour.
+The next command is touch. touch creates empty files at the names you give it, separated by spaces. Three file names after touch creates three files at once. No output means success. You will see no error message — that is the confirmation. How many files will ls show after touch? Name them all before you run it. This is command 3 of 5 in the build sequence. These three files are the foundation of every web project: index.html holds the page content, style.css controls its appearance, and script.js adds behaviour.
 
 **Visual design and animation**
 
@@ -269,7 +271,7 @@ The next command is touch. touch creates empty files at the names you give it, s
 
 **Narration**
 
-The next command is pwd. pwd prints the full path of the working directory â€” the folder the terminal is currently inside. Use it to confirm you are in the right place before creating or editing files. The full folder path appears â€” that is exactly where the terminal is working right now. What path will pwd print? Predict the last folder name in the path.
+The next command is pwd. pwd prints the full path of the working directory — the folder the terminal is currently inside. Use it to confirm you are in the right place before creating or editing files. The full folder path appears — that is exactly where the terminal is working right now. What path will pwd print? Predict the last folder name in the path.
 
 **Visual design and animation**
 
@@ -323,7 +325,7 @@ Now it's your turn to try it. Your turn. Open the terminal and run pwd. The path
 
 **Narration**
 
-Let's move to step 2. Use mkdir to create your own project folder with any name you choose, then use cd to move into it. The prompt will update to show the new folder. Two separate commands â€” one to create, one to enter â€” so you can verify the folder exists before you start working inside it.
+Let's move to step 2. Use mkdir to create your own project folder with any name you choose, then use cd to move into it. The prompt will update to show the new folder. Two separate commands — one to create, one to enter — so you can verify the folder exists before you start working inside it.
 
 **Visual design and animation**
 
@@ -331,7 +333,7 @@ Let's move to step 2. Use mkdir to create your own project folder with any name 
 
 2. Lesson board · Reveal content 2 · Build teaching card {"k": "gp", "t": "Step 2: guided practice", "r": ["Your turn. Open the terminal and run pwd. The path on screen tells you exactly which folder the terminal is working in right now.", "Use mkdir to create your own project folder with any name you choose, then use cd to move into it. The prompt will update to show the new folder.", "Run touch to create index.html, style.css and script.js, then run ls. These three files are the standard set for every website: HTML for structure, CSS for appearance, JavaScript for behaviour.", "Run pwd to confirm your folder path, then ls to confirm all three files exist. That is the complete deliverable: Create a local project folder with index.html, style.css  · Spoken cue: The prompt will update to show the new folder.
 
-3. Reveal content all · Spoken cue: Two separate commands â€” one to create, one to enter â€” so you can verify the folder exists before you start working inside it.
+3. Reveal content all · Spoken cue: Two separate commands — one to create, one to enter — so you can verify the folder exists before you start working inside it.
 
 4. Check completed rows [0]
 
@@ -377,13 +379,13 @@ Let's move to step 4. Run pwd to confirm your folder path, then ls to confirm al
 
 **Narration**
 
-Let's move to step 5. index.html holds the page content, style.css controls its appearance, and script.js adds interactivity. pwd matters because files created outside the project folder may not be found at the relative URLs in the page. Being able to explain what each file does â€” without reading the screen â€” is proof that you understand the structure, not just the commands.
+Let's move to step 5. index.html holds the page content, style.css controls its appearance, and script.js adds interactivity. pwd matters because files created outside the project folder may not be found at the relative URLs in the page. Being able to explain what each file does — without reading the screen — is proof that you understand the structure, not just the commands.
 
 **Visual design and animation**
 
-1. Lesson board · Reveal content 1 · Build teaching card {"k": "out", "t": "Step 5: index.html holds the page", "r": [":code: index.html holds the page content, style.css controls its appearance, and script.js adds interactivity.", ":folder: pwd matters because files created outside the project folder may not be found at the relative URLs in the page.", ":terminal: Being able to explain what each file does â€” without reading the screen â€” is proof that you understand the structure, not just the commands."]} · Spoken cue: Let's move to step 5. index.html holds the page content, style.css controls its appearance, and script.js adds interactivity.
+1. Lesson board · Reveal content 1 · Build teaching card {"k": "out", "t": "Step 5: index.html holds the page", "r": [":code: index.html holds the page content, style.css controls its appearance, and script.js adds interactivity.", ":folder: pwd matters because files created outside the project folder may not be found at the relative URLs in the page.", ":terminal: Being able to explain what each file does — without reading the screen — is proof that you understand the structure, not just the commands."]} · Spoken cue: Let's move to step 5. index.html holds the page content, style.css controls its appearance, and script.js adds interactivity.
 
-2. Reveal content all · Spoken cue: pwd matters because files created outside the project folder may not be found at the relative URLs in the page. Being able to explain what each file does â€” without reading the screen â€” is proof that you understand the structure, not just the commands.
+2. Reveal content all · Spoken cue: pwd matters because files created outside the project folder may not be found at the relative URLs in the page. Being able to explain what each file does — without reading the screen — is proof that you understand the structure, not just the commands.
 
 **Manuscript reference** Part D - Guided practice
 
@@ -451,7 +453,7 @@ Before you try it yourself, let's bring the main ideas together. When you type a
 
 **Manuscript reference** Recap
 
-### 21. Independent task â€” attempt before solution
+### 21. Independent task — attempt before solution
 
 **Narration**
 
@@ -471,513 +473,582 @@ Now put the pieces together on your own. Your task is to create a local project 
 
 Manuscript: L002_HTML_Structure_Elements_Nesting.docx
 
-### 01. HTML Structure, Elements & Nesting
+Scenes: 25. Regenerated from the canonical manuscript pack and final L002 scene plan.
 
-**Narration**
+## 01. Page structure, elements, and nesting
 
-Welcome to lesson 2 of Web Development Foundations. In this lesson, we'll explore HTML Structure, Elements and Nesting. How will the browser show one HTML element nested inside another in the document tree? We have four main learning objectives for this lesson. Our first objective is to explain DOCTYPE in your own words. Next, you'll try html/head/body in a working example. Then we'll see how DOCTYPE and nesting fit together in the project. Finally, you'll track down a fault and use what you observe to check your fix. By the end, you'll have one project to show for your work. You'll build a valid single-page HTML document with header, main, sections, headings and paragraphs.
+Role: hook
 
-**Visual design and animation**
+#### Narration
 
-1. Show intro-course layout. Web Development Foundations L002 HTML Structure, Elements & Nesting · Spoken cue: Welcome to lesson 2 of Web Development Foundations. In this lesson, we'll explore HTML Structure, Elements and Nesting.
+Welcome to lesson 2 of Mayoba Codelaunch. In this lesson, we'll explore page structure, elements, and nesting. If this is new to you, that's fine. We'll name each part, see it in the editor and browser, and take one small step at a time.
 
-2. Show intro-predict layout. HTML Structure, Elements & Nesting How will the browser show one HTML element nested inside another in the document tree? Make a prediction. · Spoken cue: How will the browser show one HTML element nested inside another in the document tree?
+#### Visual design and animation
 
-3. Show intro-today layout. Learning objectives 1 Explain the purpose of DOCTYPE in plain technical language · Spoken cue: We have four main learning objectives for this lesson. Our first objective is to explain DOCTYPE in your own words.
+- Visual type: desktop lesson visual
+- Run visual step
+  - Spoken cue: Welcome to lesson 2 of Mayoba Codelaunch. In this lesson, we'll explore page structure, elements, and nesting. If this is new to you, that's fine. We'll name each part, see it in the editor and browser, and take one small step at a time.
 
-4. Show intro-today layout. Learning objectives 1 Explain the purpose of DOCTYPE in plain technical language 2 Use html/head/body correctly in a working example · Spoken cue: Next, you'll try html/head/body in a working example.
+---
 
-5. Show intro-today layout. Learning objectives 1 Explain the purpose of DOCTYPE in plain technical language 2 Use html/head/body correctly in a working example 3 Connect DOCTYPE to nesting within the lesson project · Spoken cue: Then we'll see how DOCTYPE and nesting fit together in the project.
+### 02. Learning objectives
 
-6. Show intro-today layout. Learning objectives 1 Explain the purpose of DOCTYPE in plain technical language 2 Use html/head/body correctly in a working example 3 Connect DOCTYPE to nesting within the lesson project 4 Diagnose one deliberately introduced defect using evidence instead of random trial and error · Spoken cue: Finally, you'll track down a fault and use what you observe to check your fix.
+Role: orientation
 
-7. Show intro-today project-brief layout. What you'll build 1 Build a valid single-page HTML document with header, main, sections, headings and paragraphs · Spoken cue: By the end, you'll have one project to show for your work. You'll build a valid single-page HTML document with header, main, sections, headings and paragraphs.
+#### Narration
 
-**Manuscript reference** Learning outcomes, Lesson deliverable
+We have four main learning objectives for this lesson. Our first objective is to explain in plain words what the document declaration tells the browser. Next, you'll organize page information and visible content in the right places. Then we'll connect the declaration and page elements in the project. Finally, you'll find and fix one misplaced heading using evidence and a one-change check.
 
-### 02. Recall how the page opens
+#### Visual design and animation
 
-**Narration**
+- Visual type: desktop lesson visual
+- Run visual step
+  - Spoken cue: We have four main learning objectives for this lesson. Our first objective is to explain in plain words what the document declaration tells the browser.
+- Run visual step
+  - Spoken cue: Next, you'll organize page information and visible content in the right places.
+- Run visual step
+  - Spoken cue: Then we'll connect the declaration and page elements in the project.
+- Run visual step
+  - Spoken cue: Finally, you'll find and fix one misplaced heading using evidence and a one-change check.
 
-Before we build, think back to what you already know. Which project file opens the page? Where can you inspect its elements after the browser loads it? Open index dot HTML from the project. The browser displays the page. The Elements panel shows the tree the browser built. Yesterday you created the project folder and its three files from the terminal. Today you open index dot HTML in the editor and give the page a valid structure, so the file you already know becomes the document you build on.
+---
 
-**Visual design and animation**
+### 03. What you'll build
 
-1. Lesson board · Reveal content 1 · Build teaching card {"k": "def", "t": "Before editing", "r": ["Which file opens the page?", "Where do you inspect its elements?"], "figure": {"file": "Project folder", "lines": ["index.html", "style.css", "script.js"]}} · Spoken cue: Before we build, think back to what you already know. Which project file opens the page? Where can you inspect its elements after the browser loads it?
+Role: orientation
 
-2. Lesson board · Reveal content 1 · Build teaching card {"k": "def", "t": "Check your prediction", "r": ["index.html", "DevTools > Elements"], "figure": {"root": "index.html", "branches": [["Browser tab", "Rendered page"], ["Elements panel", "Document tree"]]}} · Spoken cue: Open index dot HTML from the project. The browser displays the page. The Elements panel shows the tree the browser built.
+#### Narration
 
-3. Lesson board · Reveal content 1 · Build teaching card {"k": "def", "t": "From last lesson", "r": ["L001: project folder and files", "Today: valid page structure"], "figure": {"root": "Project folder", "branches": [["Files", "index.html, style.css, script.js"], ["Open index.html", "Edit the page structure"]]}} · Spoken cue: Yesterday you created the project folder and its three files from the terminal. Today you open index dot HTML in the editor and give the page a valid structure, so the file you already know becomes the document you build on.
+Those objectives describe the skills we will practise. Separately, the final deliverable is the project you will complete: build a valid single-page HTML document with header, main, sections, headings and paragraphs.
 
-**Manuscript reference** L002: Recall how the page opens
+#### Visual design and animation
 
-### 03. Concept: DOCTYPE
+- Visual type: desktop lesson visual
+- Run visual step
+  - Spoken cue: Those objectives describe the skills we will practise. Separately, the final deliverable is the project you will complete: build a valid single-page HTML document with header, main, sections, headings and paragraphs.
 
-**Narration**
+---
 
-Now let's look at DOCTYPE. The DOCTYPE declaration tells the browser to interpret the document using modern HTML rules. It appears once, before the opening html element, and is not a visible page element. The declaration tells the browser to use standards mode. In today's deliverable you build a valid single-page HTML document with header, main, sections, headings and paragraphs. Apply DOCTYPE alongside the other structure ideas as you build that page. Pause and predict. Where can you see DOCTYPE in the current project, and what observable change would prove that it is working?
+### 04. Preview the page we'll build
 
-**Visual design and animation**
+Role: worked_example
 
-1. Lesson board · Reveal content 1 · Build teaching card {"k": "def", "t": "DOCTYPE", "r": ["The DOCTYPE declaration tells the browser to interpret the document using modern HTML rules. It appears once, before the", "opening html element, and is not a visible page element."], "figure": {"root": "<!DOCTYPE html>", "branches": [["Browser mode", "Standards mode"]]}} · Spoken cue: Now let's look at DOCTYPE. The DOCTYPE declaration tells the browser to interpret the document using modern HTML rules. It appears once, before the opening html element, and is not a visible page element. The declaration tells the browser to use standards mode.
+#### Narration
 
-2. Animate template code {"file": "index.html", "code": "<!DOCTYPE html>", "marks": []} · Code editor · Display source index.html - <!DOCTYPE html> · Spoken cue: In today's deliverable you build a valid single-page HTML document with header, main, sections, headings and paragraphs. Apply DOCTYPE alongside the other structure ideas as you build that page.
+Before we write code, here is the page we are working toward. The tab says My Portfolio. The page has a main heading and a Projects section with a short paragraph. We will build the structure one visible piece at a time.
 
-3. Lesson board · Reveal content 1 · Build teaching card {"k": "def", "t": "Predict", "r": ["Where can you see DOCTYPE in the current project, and what observable change would prove that it is working?"], "figure": {"root": "<!DOCTYPE html>", "branches": [["Browser mode", "Standards mode"]]}} · Spoken cue: Pause and predict. Where can you see DOCTYPE in the current project, and what observable change would prove that it is working?
+#### Visual design and animation
 
-**Manuscript reference** L002: Concept: DOCTYPE
+- Visual type: html_lesson
+- Run reload
+  - Spoken cue: Before we write code, here is the page we are working toward. The tab says My Portfolio. The page has a main heading and a Projects section with a short paragraph. We will build the structure one visible piece at a time.
 
-### 04. Concept: html, head and body
+---
 
-**Narration**
+### 05. Recall the project file
 
-We've looked at DOCTYPE. Now let's turn to html, head and body. html/head/body. The html element contains the document. The head stores metadata and resource references; the body contains the content and interface rendered to the user. Follow the two branches. The title in the head labels the browser tab. The heading in the body appears on the page. In today's deliverable you build a valid single-page HTML document with header, main, sections, headings and paragraphs. Apply html/head/body alongside the other structure ideas as you build that page. Pause and predict. Where can you see html/head/body in the current project, and what observable change would prove that it is working?
+Role: orientation
 
-**Visual design and animation**
+#### Narration
 
-1. Lesson board · Reveal content 1 · Build teaching card {"k": "def", "t": "html, head and body", "r": ["The html element contains the document. The head stores metadata and resource references; the body contains the content", "and interface rendered to the user."], "figure": {"root": "html", "branches": [["head", "title: My Portfolio"], ["body", "h1: My Portfolio"]]}} · Spoken cue: We've looked at DOCTYPE. Now let's turn to html, head and body. html/head/body. The html element contains the document. The head stores metadata and resource references; the body contains the content and interface rendered to the user. Follow the two branches. The title in the head labels the browser tab. The heading in the body appears on the page.
+Before we open the editor, which file did we create for the page last lesson? It was index dot html. That file stores the page code.
 
-2. Animate template code {"file": "index.html", "code": "<html lang=\"en\">\n<head>\n</head>\n<body>\n <header><h1>My Portfolio</h1></header>\n</body>\n</html>", "marks": []} · Code editor · Display source index.html - <html lang="en"> / <head> / </head> / <body> / <header><h1>My Portfolio</h1></header> / </body> / </html> · Spoken cue: In today's deliverable you build a valid single-page HTML document with header, main, sections, headings and paragraphs. Apply html/head/body alongside the other structure ideas as you build that page.
+#### Visual design and animation
 
-3. Lesson board · Reveal content 1 · Build teaching card {"k": "def", "t": "Predict", "r": ["Where can you see html/head/body in the current project, and what observable change would prove that it is working?"], "figure": {"root": "html", "branches": [["head", "title: My Portfolio"], ["body", "h1: My Portfolio"]]}} · Spoken cue: Pause and predict. Where can you see html/head/body in the current project, and what observable change would prove that it is working?
+- Visual type: html_lesson
+- Run recall
+  - Spoken cue: Before we open the editor, which file did we create for the page last lesson?
+- Run board
+  - Spoken cue: It was index dot html. That file stores the page code.
 
-**Manuscript reference** L002: Concept: html, head and body
+---
 
-### 05. Concept: Elements and tags
+### 06. Recall where to check the page
 
-**Narration**
+Role: orientation
 
-Next, let's unpack Elements and tags. An HTML element is the meaningful unit in the document; tags mark its boundaries. Many elements have an opening and closing tag, while some elements such as img do not wrap content. Read this paragraph from left to right. The two tags wrap the words About me. In today's deliverable you build a valid single-page HTML document with header, main, sections, headings and paragraphs. Apply elements and tags alongside the other structure ideas as you build that page. Pause and predict. Where can you see elements and tags in the current project, and what observable change would prove that it is working?
+#### Narration
 
-**Visual design and animation**
+After saving the page file, where can you see what it looks like? Open it in a browser. The editor shows the instructions we wrote; the browser shows the page those instructions produce.
 
-1. Lesson board · Reveal content 1 · Build teaching card {"k": "def", "t": "Elements and tags", "r": ["An HTML element is the meaningful unit in the document; tags mark its boundaries. Many elements have an opening and", "closing tag, while some elements such as img do not wrap content."], "figure": {"root": "<p>About me</p>", "branches": [["Opening tag", "<p>"], ["Text", "About me"], ["Closing tag", "</p>"]]}} · Spoken cue: Next, let's unpack Elements and tags. An HTML element is the meaningful unit in the document; tags mark its boundaries. Many elements have an opening and closing tag, while some elements such as img do not wrap content. Read this paragraph from left to right. The two tags wrap the words About me.
+#### Visual design and animation
 
-2. Animate template code {"file": "index.html", "code": " <header><h1>My Portfolio</h1></header>\n <main><section><h2>About</h2><p>...</p></section></main>", "marks": []} · Code editor · Display source index.html - <header><h1>My Portfolio</h1></header> / <main><section><h2>About</h2><p>...</p></section></main> · Spoken cue: In today's deliverable you build a valid single-page HTML document with header, main, sections, headings and paragraphs. Apply elements and tags alongside the other structure ideas as you build that page.
+- Visual type: html_lesson
+- Run recall
+  - Spoken cue: After saving the page file, where can you see what it looks like?
+- Run board
+  - Spoken cue: Open it in a browser. The editor shows the instructions we wrote; the browser shows the page those instructions produce.
 
-3. Lesson board · Reveal content 1 · Build teaching card {"k": "def", "t": "Predict", "r": ["Where can you see elements and tags in the current project, and what observable change would prove that it is working?"], "figure": {"root": "<p>About me</p>", "branches": [["Opening tag", "<p>"], ["Text", "About me"], ["Closing tag", "</p>"]]}} · Spoken cue: Pause and predict. Where can you see elements and tags in the current project, and what observable change would prove that it is working?
+---
 
-**Manuscript reference** L002: Concept: Elements and tags
+### 07. HTML: the language of web pages
 
-### 06. Concept: Semantic hierarchy
+Role: explain
 
-**Narration**
+#### Narration
 
-That brings us to Semantic hierarchy. Semantic hierarchy uses headings and structural elements to communicate the organisation and meaning of content, not simply its visual size. The header introduces the page. Inside main, the About section has its own heading. In today's deliverable you build a valid single-page HTML document with header, main, sections, headings and paragraphs. Apply semantic hierarchy alongside the other structure ideas as you build that page. Pause and predict. Where can you see semantic hierarchy in the current project, and what observable change would prove that it is working?
+HTML stands for HyperText Markup Language. The name sounds formal. HyperText means text that can link to another page. Markup means labels placed around content. Together, HTML is the set of labels a browser uses to tell a heading from a paragraph. Here is a small excerpt from a page. Inside body, the h1 tag labels the main heading, and the p tag labels a paragraph. The browser uses those labels when it displays the words.
 
-**Visual design and animation**
+#### Visual design and animation
 
-1. Lesson board · Reveal content 1 · Build teaching card {"k": "def", "t": "Semantic hierarchy", "r": ["Semantic hierarchy uses headings and structural elements to communicate the organisation and meaning of content, not", "simply its visual size."], "figure": {"root": "Page structure", "branches": [["header", "h1: My Portfolio"], ["main", "section with h2: About"]]}} · Spoken cue: That brings us to Semantic hierarchy. Semantic hierarchy uses headings and structural elements to communicate the organisation and meaning of content, not simply its visual size. The header introduces the page. Inside main, the About section has its own heading.
+- Visual type: html_lesson
+- Run board
+  - Spoken cue: HTML stands for HyperText Markup Language.
+- Run board
+  - Spoken cue: The name sounds formal. HyperText means text that can link to another page. Markup means labels placed around content. Together, HTML is the set of labels a browser uses to tell a heading from a paragraph.
+- Run type
+  - Spoken cue: Here is a small excerpt from a page. Inside body, the h1 tag labels the main heading, and the p tag labels a paragraph. The browser uses those labels when it displays the words.
 
-2. Animate template code {"file": "index.html", "code": " <header><h1>My Portfolio</h1></header>\n <main><section><h2>About</h2><p>...</p></section></main>", "marks": []} · Code editor · Display source index.html - <header><h1>My Portfolio</h1></header> / <main><section><h2>About</h2><p>...</p></section></main> · Spoken cue: In today's deliverable you build a valid single-page HTML document with header, main, sections, headings and paragraphs. Apply semantic hierarchy alongside the other structure ideas as you build that page.
+---
 
-3. Lesson board · Reveal content 1 · Build teaching card {"k": "def", "t": "Predict", "r": ["Where can you see semantic hierarchy in the current project, and what observable change would prove that it is working?"], "figure": {"root": "Page structure", "branches": [["header", "h1: My Portfolio"], ["main", "section with h2: About"]]}} · Spoken cue: Pause and predict. Where can you see semantic hierarchy in the current project, and what observable change would prove that it is working?
+### 08. DOCTYPE: choose the document mode
 
-**Manuscript reference** L002: Concept: Semantic hierarchy
+Role: explain
 
-### 07. Concept: Nesting
+#### Narration
 
-**Narration**
+DOCTYPE stands for Document Type Declaration. It is a short instruction at the very top of the file. Before we change anything, I'll show you its exact line in the editor, then we'll connect it to the browser's response. The line is less-than sign, exclamation mark, DOCTYPE, html, greater-than sign. Now we can see the exact line in the editor. It comes before the opening html tag. It tells the browser to use standards mode: today's standard layout rules, rather than old compatibility rules. Some browser documentation calls this no-quirks mode. The declaration does not draw visible content on the page. Read from left to right. At the top of the source, the DOCTYPE declaration appears before html. It tells the browser to use standards mode. It is an instruction about parsing, not text drawn on the page. Now follow the second tree. At the document level, DocumentType and the html root element are separate items. The declaration is not nested inside html. The browser calls that separate item a DocumentType node; node means one item in the document tree. The diagram labels this node DOCTYPE. In developer tools it may appear as a row above html. Inside html, head and body are its children. Pause and decide: is the declaration inside html, or beside html at document level? It sits at document level beside the html root element, not inside it. The source places the line before html, and developer tools may show it as a separate DocumentType node. It is not an HTML element.
 
-We've looked at Semantic hierarchy. Now let's turn to Nesting. Nesting describes how elements sit inside other elements. Correct nesting keeps the document tree unambiguous and prevents the browser from repairing malformed markup in unexpected ways. The heading and paragraph share a parent. In the editor, look for both between the opening and closing section tags. In today's deliverable you build a valid single-page HTML document with header, main, sections, headings and paragraphs. Apply nesting alongside the other structure ideas as you build that page. Pause and predict. Where can you see nesting in the current project, and what observable change would prove that it is working?
+#### Visual design and animation
 
-**Visual design and animation**
+- Visual type: html_lesson
+- Selected template: `design-split`
+- hook: A source instruction changes browser mode
+- leftTag: In index.html, before html
+- leftIcon: code
+- leftLines: <!DOCTYPE html>; Document Type Declaration
+- rightTag: What the browser does
+- rightIcon: browser
+- rightLines: Uses standards mode; Does not draw page content
+- vs: Declaration to parsing mode
+- foot: DOCTYPE is at document level, not inside html.
+- Run board
+  - Spoken cue: DOCTYPE stands for Document Type Declaration. It is a short instruction at the very top of the file. Before we change anything, I'll show you its exact line in the editor, then we'll connect it to the browser's response. The line is less-than sign, exclamation mark, DOCTYPE, html, greater-than sign.
+- Run type
+  - Spoken cue: Now we can see the exact line in the editor. It comes before the opening html tag. It tells the browser to use standards mode: today's standard layout rules, rather than old compatibility rules. Some browser documentation calls this no-quirks mode. The declaration does not draw visible content on the page.
+- Run template
+  - Spoken cue: Read from left to right. At the top of the source, the DOCTYPE declaration appears before html. It tells the browser to use standards mode. It is an instruction about parsing, not text drawn on the page.
+- Run diagram
+  - Spoken cue: Now follow the second tree. At the document level, DocumentType and the html root element are separate items. The declaration is not nested inside html. The browser calls that separate item a DocumentType node; node means one item in the document tree. The diagram labels this node DOCTYPE. In developer tools it may appear as a row above html. Inside html, head and body are its children.
+- Run recall
+  - Spoken cue: Pause and decide: is the declaration inside html, or beside html at document level?
+- Run board
+  - Spoken cue: It sits at document level beside the html root element, not inside it. The source places the line before html, and developer tools may show it as a separate DocumentType node. It is not an HTML element.
 
-1. Lesson board · Reveal content 1 · Build teaching card {"k": "def", "t": "Nesting", "r": ["Nesting describes how elements sit inside other elements. Correct nesting keeps the document tree unambiguous and", "prevents the browser from repairing malformed markup in unexpected ways."], "figure": {"root": "section", "branches": [["h2", "About"], ["p", "Paragraph text"]]}} · Spoken cue: We've looked at Semantic hierarchy. Now let's turn to Nesting. Nesting describes how elements sit inside other elements. Correct nesting keeps the document tree unambiguous and prevents the browser from repairing malformed markup in unexpected ways. The heading and paragraph share a parent. In the editor, look for both between the opening and closing section tags.
+---
 
-2. Animate template code {"file": "index.html", "code": " <main><section><h2>About</h2><p>...</p></section></main>", "marks": []} · Code editor · Display source index.html - <main><section><h2>About</h2><p>...</p></section></main> · Spoken cue: In today's deliverable you build a valid single-page HTML document with header, main, sections, headings and paragraphs. Apply nesting alongside the other structure ideas as you build that page.
+### 09. HTML document: html, head and body
 
-3. Lesson board · Reveal content 1 · Build teaching card {"k": "def", "t": "Predict", "r": ["Where can you see nesting in the current project, and what observable change would prove that it is working?"], "figure": {"root": "section", "branches": [["h2", "About"], ["p", "Paragraph text"]]}} · Spoken cue: Pause and predict. Where can you see nesting in the current project, and what observable change would prove that it is working?
+Role: explain
 
-**Manuscript reference** L002: Concept: Nesting
+#### Narration
 
-### 08. Give the page a heading
+Next, let's open the page structure. The html element contains the document. Inside it, head holds information about the page, while body holds the content people see. Here is a small complete example in the editor. Lang is short for language. The value en tells the browser this page is written in English; an attribute is extra information inside an opening tag. The title in head names the browser tab. The h1 in body is the visible page heading. Closing tags show where the parts end. The h in h1 and h2 means heading; the number shows its level. This view zooms in on the html element hierarchy. html is the root element, meaning it is the outermost element. Its first branch is head, with title inside. Its second branch is body, with h1 beneath it. In the full document tree, the separate DocumentType item appears beside html, above this element hierarchy. Pause and decide: where does the browser get the tab title, head or body? The title element belongs in head, and it names the browser tab. The h1 element belongs in body, where it becomes the visible page heading.
 
-**Narration**
+#### Visual design and animation
 
-Before we build, think back to what you already know. Open index.html. These two lines display words, but neither one identifies a heading. Change the first div to h one. My Portfolio now has the role of the page heading. Before changing the first line, predict what the tree will look like once My Portfolio is a heading. Say the prediction out loud; hearing it makes the check easier to remember.
+- Visual type: html_lesson
+- Run board
+  - Spoken cue: Next, let's open the page structure. The html element contains the document. Inside it, head holds information about the page, while body holds the content people see.
+- Run type
+  - Spoken cue: Here is a small complete example in the editor. Lang is short for language. The value en tells the browser this page is written in English; an attribute is extra information inside an opening tag. The title in head names the browser tab. The h1 in body is the visible page heading. Closing tags show where the parts end. The h in h1 and h2 means heading; the number shows its level.
+- Run diagram
+  - Spoken cue: This view zooms in on the html element hierarchy. html is the root element, meaning it is the outermost element. Its first branch is head, with title inside. Its second branch is body, with h1 beneath it. In the full document tree, the separate DocumentType item appears beside html, above this element hierarchy.
+- Run recall
+  - Spoken cue: Pause and decide: where does the browser get the tab title, head or body?
+- Run board
+  - Spoken cue: The title element belongs in head, and it names the browser tab. The h1 element belongs in body, where it becomes the visible page heading.
 
-**Visual design and animation**
+---
 
-HTML workshop with synchronized editor, page preview, and document tree.
+### 10. Read the HTML tree like a folder tree
 
-1. Highlight div in the page and tree. Spoken cue: Before we build, think back to what you already know. Open index.html. These two lines display words, but neither one identifies a heading.
+Role: explain
 
-~~~~html
-<div>My Portfolio</div>
-<div>About</div>
-~~~~
+#### Narration
 
-2. Highlight h1 in the page and tree. Spoken cue: Change the first div to h one. My Portfolio now has the role of the page heading. Before changing the first line, predict what the tree will look like once My Portfolio is a heading. Say the prediction out loud; hearing it makes the check easier to remember.
+The two panels compare familiar project folders with the HTML elements in our page. In the folder tree, portfolio is the parent of Notes and Images. Those two folders are siblings. In the HTML tree, html is the parent of head and body. They are siblings, just like Notes and Images. The title sits inside head, like a file inside Notes. Indentation helps us read each tree; HTML tag placement establishes the element relationship.
 
-~~~~html
-<header><h1>My Portfolio</h1></header>
-<div>About</div>
-~~~~
+#### Visual design and animation
 
-**Manuscript reference** L002 portfolio demonstration
+- Visual type: html_lesson
+- Selected template: `design-split`
+- hook: One parent, several nested items
+- leftTag: Project folders
+- leftIcon: folder
+- leftLines: portfolio/;   Notes/ and Images/;     draft.html inside Notes/
+- rightTag: HTML elements
+- rightIcon: code
+- rightLines: <html>;   <head> and <body>;     <title> inside <head>
+- vs: Read both trees
+- foot: Spaces help us read; tags define HTML nesting.
+- Run template
+  - Spoken cue: The two panels compare familiar project folders with the HTML elements in our page. In the folder tree, portfolio is the parent of Notes and Images. Those two folders are siblings. In the HTML tree, html is the parent of head and body. They are siblings, just like Notes and Images. The title sits inside head, like a file inside Notes. Indentation helps us read each tree; HTML tag placement establishes the element relationship.
 
-### 09. Start a standards-mode document
+---
 
-**Narration**
+### 11. Elements and tags: opening, content, closing, and attributes
 
-Now let's look at Start a standards-mode document. Read the declaration above the root element. The browser uses it to select standards mode. Add the head and body inside html. Their common parent appears in the document tree. Predict what the browser would do without the declaration, then add it and reload to compare. Write the prediction down so you can compare it with what you actually observe.
+Role: explain
 
-**Visual design and animation**
+#### Narration
 
-HTML workshop with synchronized editor, page preview, and document tree.
+The opening tag is less-than p, class equals the quoted word intro, greater-than. The tag name p identifies a paragraph; class is an attribute name, and intro is its value. The complete element has its content and closing tag. The inner strong tag marks important text, so close it before the outer p tag. Now compare img, short for image. This is a void element: it has no child content and no closing tag. The card shows the tag name first. The example now adds attributes inside the opening tag. An attribute is a name and a value. src is short for source; it names the image file. alt means alternative text; its value describes the image for someone who cannot see it. Read this image example: less-than img, src equals team dot jpg, alt equals Team photo, greater-than. There is no closing img tag. Next, we will use real page code and see the result in a browser.
 
-1. Highlight html in the page and tree. Spoken cue: Now let's look at Start a standards-mode document. Read the declaration above the root element. The browser uses it to select standards mode.
+#### Visual design and animation
 
-~~~~html
+- Visual type: html_lesson
+- Selected template: `d-04`
+- s_tag_name: p
+- s_tag_attrs:  class="intro"
+- s_content: Projects <strong>today</strong>
+- s_attr_name: src
+- s_attr_value: team.jpg
+- s_alt_text: Team photo
+- Run template
+  - Spoken cue: The opening tag is less-than p, class equals the quoted word intro, greater-than. The tag name p identifies a paragraph; class is an attribute name, and intro is its value. The complete element has its content and closing tag. The inner strong tag marks important text, so close it before the outer p tag. Now compare img, short for image. This is a void element: it has no child content and no closing tag. The card shows the tag name first. The example now adds attributes inside the opening tag. An attribute is a name and a value. src is short for source; it names the image file. alt means alternative text; its value describes the image for someone who cannot see it. Read this image example: less-than img, src equals team dot jpg, alt equals Team photo, greater-than. There is no closing img tag. Next, we will use real page code and see the result in a browser.
+
+---
+
+### 12. A question about headings and page structure
+
+Role: knowledge_check
+
+#### Narration
+
+Look at the same word inside a generic div. If we style it to look like a heading, what information is still missing? It is missing a heading role and level. A div is short for division and is a generic container. The h2 element marks Projects as a level-two heading, so heading navigation can find it.
+
+#### Visual design and animation
+
+- Visual type: html_lesson
+- Run recall
+  - Spoken cue: Look at the same word inside a generic div. If we style it to look like a heading, what information is still missing?
+- Run board
+  - Spoken cue: It is missing a heading role and level. A div is short for division and is a generic container. The h2 element marks Projects as a level-two heading, so heading navigation can find it.
+
+---
+
+### 13. Same words, different HTML structure
+
+Role: explain
+
+#### Narration
+
+Here the word Projects is the same in both examples. Div is short for division; it creates a generic container. A style rule can make that generic text look large, but appearance alone does not give it a heading role. On the right, h2 means heading level two. A heading-navigation tool can find it in the document outline. The two lines could look equally large after styling, but h2 keeps its structural meaning. Use h1 for the page title and h2 for a section heading.
+
+#### Visual design and animation
+
+- Visual type: html_lesson
+- Selected template: `design-split`
+- hook: Same text · different structure
+- leftTag: Generic container
+- leftIcon: box
+- leftLines: <div>Projects</div>; Can be styled to look large; No heading role or level
+- rightTag: Semantic heading
+- rightIcon: heading
+- rightLines: <h2>Projects</h2>; Heading level two; Found by heading navigation
+- vs: Same words, different role
+- foot: The outline follows the element, not its font size.
+- Run template
+  - Spoken cue: Here the word Projects is the same in both examples. Div is short for division; it creates a generic container. A style rule can make that generic text look large, but appearance alone does not give it a heading role. On the right, h2 means heading level two. A heading-navigation tool can find it in the document outline. The two lines could look equally large after styling, but h2 keeps its structural meaning. Use h1 for the page title and h2 for a section heading.
+
+---
+
+### 14. Semantic hierarchy: headings and page regions
+
+Role: explain
+
+#### Narration
+
+Semantic means meaning; hierarchy means the levels that organize a page. Let's give the page meaningful sections. A header introduces the page. A main element marks its central content. A section groups related ideas. These names explain each region's purpose to browsers and tools that help people navigate. Browsers also have built-in default styles, so the way a heading looks is not the same thing as its structural meaning. Read the heading levels. h1 names the page, and h2 names the Projects section. The number shows the heading's level in the page outline. These levels are not simply a request to make one line bigger. Style rules can change how either heading looks without changing what it means. Follow the branches from body. Header and main are siblings. Inside main, section groups the Projects heading and its paragraph. The visual indent matches the parent-child relationships in the source.
+
+#### Visual design and animation
+
+- Visual type: html_lesson
+- Run board
+  - Spoken cue: Semantic means meaning; hierarchy means the levels that organize a page. Let's give the page meaningful sections. A header introduces the page. A main element marks its central content. A section groups related ideas. These names explain each region's purpose to browsers and tools that help people navigate. Browsers also have built-in default styles, so the way a heading looks is not the same thing as its structural meaning.
+- Run type
+  - Spoken cue: Read the heading levels. h1 names the page, and h2 names the Projects section. The number shows the heading's level in the page outline. These levels are not simply a request to make one line bigger. Style rules can change how either heading looks without changing what it means.
+- Run diagram
+  - Spoken cue: Follow the branches from body. Header and main are siblings. Inside main, section groups the Projects heading and its paragraph. The visual indent matches the parent-child relationships in the source.
+
+---
+
+### 15. Nesting: read the parent and children
+
+Role: explain
+
+#### Narration
+
+Now let's focus on nesting. When one element sits between another element's opening and closing tags, it is nested inside that parent. Indentation helps us read it, but the tags establish the relationship. Here the section opens first. The h2 and p both appear before the section closes, so they are its children. They are siblings because they share the same parent. The animation draws section first, then its two child boxes. The h2 and paragraph sit at the same level because neither is inside the other. Pause here: what is the parent of the Projects heading? The section is the parent's name. Both h2 and p are its children, so they are siblings in the tree.
+
+#### Visual design and animation
+
+- Visual type: html_lesson
+- Run board
+  - Spoken cue: Now let's focus on nesting. When one element sits between another element's opening and closing tags, it is nested inside that parent. Indentation helps us read it, but the tags establish the relationship.
+- Run type
+  - Spoken cue: Here the section opens first. The h2 and p both appear before the section closes, so they are its children. They are siblings because they share the same parent.
+- Run diagram
+  - Spoken cue: The animation draws section first, then its two child boxes. The h2 and paragraph sit at the same level because neither is inside the other.
+- Run recall
+  - Spoken cue: Pause here: what is the parent of the Projects heading?
+- Run board
+  - Spoken cue: The section is the parent's name. Both h2 and p are its children, so they are siblings in the tree.
+
+---
+
+### 16. Read the full HTML and watch its page render
+
+Role: worked_example
+
+#### Narration
+
+At the very top, this exact line is the Document Type Declaration. It tells the browser to use standards mode; it does not become visible page content. The html element is the outer container for the page. The lang attribute means language, and en identifies English. The opening head tag begins the area for information about the page. This information does not appear in the page body. Meta means information about the document. Charset is short for character set and names the text encoding. UTF-8 stands for Unicode Transformation Format, 8-bit. It encodes each Unicode code point using one to four bytes, and each byte contains eight bits. This viewport setting tells the browser to use the device screen width for the page layout. Initial scale one point zero starts at normal zoom. The title element names the browser tab. Watch the tab at the top right: My Portfolio appears there. The slash before head marks its closing tag. It ends the page-information area. The body begins the part that contains the visible page content. The browser preview will build that content on the right. Header marks the introductory area of this page. It is a structural label, so this tag itself does not print the word Header on the page. Here is h one, read as heading level one. Its text, My Portfolio, now appears as the main heading in the browser preview. This closing header tag ends that introductory group. It does not add another visible line. Main marks the central content of the page. It helps identify the page's primary content region. Section groups related content inside main. Next, its heading and paragraph will appear together in the browser. H two means heading level two. About appears beneath the main heading as a section heading; its level gives it meaning even if styling changes its size. The p tag means paragraph. Its sample text, ..., appears below About in the browser preview. The closing section tag ends the group containing About and its paragraph. They are children of section. The closing main tag ends the central content region, including that section. The closing body tag ends the visible page content. All of the displayed words came from elements inside body. The final closing tag ends the html root element. We have now read the complete source and its matching page; after saving, refresh the browser to verify your own result.
+
+#### Visual design and animation
+
+- Visual type: html_lesson
+- Selected template: `d-19`
+- s_filename: index.html
+- Editor source shown:
+```html
 <!DOCTYPE html>
 <html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Portfolio</title>
+</head>
+<body>
+  <header>
+    <h1>My Portfolio</h1>
+  </header>
+  <main>
+    <section>
+      <h2>About</h2>
+      <p>...</p>
+    </section>
+  </main>
+</body>
 </html>
-~~~~
+```
+- s_render_title: My Portfolio
+- s_render_h1: My Portfolio
+- s_render_h2: About
+- s_render_p: ...
+- Run template
+  - Spoken cue: At the very top, this exact line is the Document Type Declaration. It tells the browser to use standards mode; it does not become visible page content. The html element is the outer container for the page. The lang attribute means language, and en identifies English. The opening head tag begins the area for information about the page. This information does not appear in the page body. Meta means information about the document. Charset is short for character set and names the text encoding. UTF-8 stands for Unicode Transformation Format, 8-bit. It encodes each Unicode code point using one to four bytes, and each byte contains eight bits. This viewport setting tells the browser to use the device screen width for the page layout. Initial scale one point zero starts at normal zoom. The title element names the browser tab. Watch the tab at the top right: My Portfolio appears there. The slash before head marks its closing tag. It ends the page-information area. The body begins the part that contains the visible page content. The browser preview will build that content on the right. Header marks the introductory area of this page. It is a structural label, so this tag itself does not print the word Header on the page. Here is h one, read as heading level one. Its text, My Portfolio, now appears as the main heading in the browser preview. This closing header tag ends that introductory group. It does not add another visible line. Main marks the central content of the page. It helps identify the page's primary content region. Section groups related content inside main. Next, its heading and paragraph will appear together in the browser. H two means heading level two. About appears beneath the main heading as a section heading; its level gives it meaning even if styling changes its size. The p tag means paragraph. Its sample text, ..., appears below About in the browser preview. The closing section tag ends the group containing About and its paragraph. They are children of section. The closing main tag ends the central content region, including that section. The closing body tag ends the visible page content. All of the displayed words came from elements inside body. The final closing tag ends the html root element. We have now read the complete source and its matching page; after saving, refresh the browser to verify your own result.
 
-2. Highlight body in the page and tree. Spoken cue: Add the head and body inside html. Their common parent appears in the document tree. Predict what the browser would do without the declaration, then add it and reload to compare. Write the prediction down so you can compare it with what you actually observe.
+---
 
-~~~~html
-<!DOCTYPE html>
-<html lang="en">
-<head></head>
-<body></body>
-</html>
-~~~~
+### 17. Change one line and compare the browser result
 
-**Manuscript reference** L002 portfolio demonstration
+Role: worked_example
+
+#### Narration
 
-### 10. Test the DOCTYPE prediction
+Start with the tab and main heading reading My Portfolio, and About as the section heading. Change only the title element in head to Portfolio practice. After saving and refreshing, the tab changes while the page headings stay the same. Now restore the title and change only the h2 text from About to Projects. The section heading changes, but the tab still says My Portfolio. These two small tests show which output each source line controls. If you see no change, save and refresh the same file, then check that each element is in the right place.
 
-**Narration**
+#### Visual design and animation
 
-Let's see how that works in the example. Look above the opening HTML tag. Predict how you could check that the browser used standards mode even if the page looks unchanged. For this document, inspect document dot compat Mode in the Console. CSS one Compat confirms standards mode. Now inspect the section in Elements. The declaration selects a parsing mode. The placement of the section tags determines which children belong to it.
+- Visual type: html_lesson
+- Selected template: `design-split`
+- hook: Starting page | tab My Portfolio | section About
+- leftTag: Edit title in head
+- leftIcon: browser
+- leftLines: <title>Portfolio practice</title>; Tab: Portfolio practice; H1: My Portfolio
+- rightTag: Edit heading in body
+- rightIcon: browser
+- rightLines: Change <h2>About</h2> to <h2>Projects</h2>; Tab: My Portfolio; Section heading: Projects
+- vs: Two isolated edits
+- foot: Save and refresh after each edit; compare the tab and page.
+- Run template
+  - Spoken cue: Start with the tab and main heading reading My Portfolio, and About as the section heading. Change only the title element in head to Portfolio practice. After saving and refreshing, the tab changes while the page headings stay the same. Now restore the title and change only the h2 text from About to Projects. The section heading changes, but the tab still says My Portfolio. These two small tests show which output each source line controls. If you see no change, save and refresh the same file, then check that each element is in the right place.
 
-**Visual design and animation**
+---
 
-1. Animate template code {"file": "index.html", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n <meta charset=\"UTF-8\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n <title>My Portfolio</title>\n</head>\n<body>\n <header><h1>My Portfolio</h1></header>\n <main><section><h2>About</h2><p>...</p></section></main>\n</body>\n</html>", "marks": []} · Code editor · Display source index.html - <!DOCTYPE html> / <html lang="en"> / <head> / <meta charset="UTF-8"> / <meta name="viewport" content="width=device-width, initial-scale=1.0"> / <title>My Portfolio</title> / </head> / <body> / <header><h1>My Portfolio</h1></header> / <main><section><h2>About</h2><p>...</p></section></main> / </body> / </html> · Spoken cue: Let's see how that works in the example. Look above the opening HTML tag. Predict how you could check that the browser used standards mode even if the page looks unchanged.
+### 18. Guided practice: complete the Projects section
 
-2. Developer tools · Inspect developer tools {"tab": "Console", "l": ["document.compatMode", "+CSS1Compat"], "ms": 600} · Spoken cue: For this document, inspect document dot compat Mode in the Console. CSS one Compat confirms standards mode. Now inspect the section in Elements. The declaration selects a parsing mode. The placement of the section tags determines which children belong to it.
+Role: guided_practice
 
-**Manuscript reference** L002: Test the DOCTYPE prediction
+#### Narration
 
-### 11. Separate the tab from the page
+Now let's practise together with the actual starter file. It already has the document declaration, head and body, a page heading, a main area, a Projects section and its h2 heading. The comment inside that section is our cue for the next small change. Look at the starter and predict: what belongs under Projects before the section closes? A short paragraph belongs there. It goes after the Projects heading but before the closing section tag. We'll replace the comment and keep the outer document structure as it is. Watch the comment become a paragraph element. The opening p tag starts the paragraph, the sentence is its content, and the closing p tag ends it. Save the starter after this one small change. The browser now shows the heading with its description underneath. In the Elements tree, h2 and p should both be children of section. That is the evidence that our edit is in the right place.
 
-**Narration**
+#### Visual design and animation
 
-Now let's look at Separate the tab from the page. Set the title inside head. My Portfolio appears in the tab while the page is empty. Add a heading inside body. Now the page has visible content as well as a tab title. Name one item that belongs in head and one that belongs in body before you type either line.
+- Visual type: html_lesson
+- Run type
+  - Spoken cue: Now let's practise together with the actual starter file. It already has the document declaration, head and body, a page heading, a main area, a Projects section and its h2 heading. The comment inside that section is our cue for the next small change.
+- Run recall
+  - Spoken cue: Look at the starter and predict: what belongs under Projects before the section closes?
+- Run board
+  - Spoken cue: A short paragraph belongs there. It goes after the Projects heading but before the closing section tag. We'll replace the comment and keep the outer document structure as it is.
+- Run edit
+  - Spoken cue: Watch the comment become a paragraph element. The opening p tag starts the paragraph, the sentence is its content, and the closing p tag ends it.
+- Run save
+  - Spoken cue: Save the starter after this one small change.
+- Run reload
+  - Spoken cue: The browser now shows the heading with its description underneath. In the Elements tree, h2 and p should both be children of section. That is the evidence that our edit is in the right place.
 
-**Visual design and animation**
+---
 
-HTML workshop with synchronized editor, page preview, and document tree.
+### 19. Debug the misplaced heading
 
-1. Highlight title in the page and tree. Spoken cue: Now let's look at Separate the tab from the page. Set the title inside head. My Portfolio appears in the tab while the page is empty.
+Role: misconception
 
-~~~~html
-<head><title>My Portfolio</title></head>
-<body></body>
-~~~~
+#### Narration
 
-2. Highlight h1 in the page and tree. Spoken cue: Add a heading inside body. Now the page has visible content as well as a tab title. Name one item that belongs in head and one that belongs in body before you type either line.
+Here is the lesson's deliberately misplaced heading. The page still renders, but Projects is outside the section it is meant to name. We will inspect its parent before changing code. The browser displays the paragraph and then Projects below it. A page can render even when its grouping is wrong. Keep that result in mind; now we'll inspect the element relationships rather than guess from appearance. Open the browser's Developer Tools, often shortened to DevTools. The Elements tab is an inspector: it shows the structure the browser read from our code. When one row is indented under another, it is inside that parent. In the Elements panel, the indented tree shows Projects directly inside main, after the section has closed. So Projects is not a child of section. That tree is our evidence; the page's appearance alone did not prove the parent. Let's record the reasoning before editing. We saw Projects after the paragraph; we expected it inside section before that paragraph. Elements shows it under main instead. Our hypothesis is that the section closes too early. We will make one change, then check both the page and the tree again. Before I edit, take a moment: what one move will put Projects in the right place? Move the Projects heading above the paragraph, but keep both inside the section's opening and closing tags. That is the one change we will make, then verify in Elements.
 
-~~~~html
-<head><title>My Portfolio</title></head>
-<body><header><h1>My Portfolio</h1></header></body>
-~~~~
+#### Visual design and animation
 
-**Manuscript reference** L002 portfolio demonstration
+- Visual type: html_lesson
+- Run type
+  - Spoken cue: Here is the lesson's deliberately misplaced heading. The page still renders, but Projects is outside the section it is meant to name. We will inspect its parent before changing code.
+- Run reload
+  - Spoken cue: The browser displays the paragraph and then Projects below it. A page can render even when its grouping is wrong. Keep that result in mind; now we'll inspect the element relationships rather than guess from appearance.
+- Run board
+  - Spoken cue: Open the browser's Developer Tools, often shortened to DevTools. The Elements tab is an inspector: it shows the structure the browser read from our code. When one row is indented under another, it is inside that parent.
+- Run devtools
+  - Spoken cue: In the Elements panel, the indented tree shows Projects directly inside main, after the section has closed. So Projects is not a child of section. That tree is our evidence; the page's appearance alone did not prove the parent.
+- Run board
+  - Spoken cue: Let's record the reasoning before editing. We saw Projects after the paragraph; we expected it inside section before that paragraph. Elements shows it under main instead. Our hypothesis is that the section closes too early. We will make one change, then check both the page and the tree again.
+- Run recall
+  - Spoken cue: Before I edit, take a moment: what one move will put Projects in the right place?
+- Run board
+  - Spoken cue: Move the Projects heading above the paragraph, but keep both inside the section's opening and closing tags. That is the one change we will make, then verify in Elements.
 
-### 12. Read a paragraph element
+---
 
-**Narration**
+### 20. Fix it and verify the page
 
-We've looked at Separate the tab from the page. Now let's turn to Read a paragraph element. The opening p tag and its closing tag enclose the words My first website. Together they form one paragraph element. Change only the words between the tags. The paragraph stays in the tree while its text changes. Point to the opening tag, the content, and the closing tag, and say which element each part belongs to.
+Role: worked_example
 
-**Visual design and animation**
+#### Narration
 
-HTML workshop with synchronized editor, page preview, and document tree.
+Let's make only the change we predicted. I will move the h2 heading inside section and above its paragraph. That keeps the heading before its description, and leaves the rest of the page alone. Watch Projects move inside section and above the paragraph. We changed only that misplaced block. Save the corrected file before checking the browser again. Now both h2 and p appear beneath section in Elements. They share one parent, and the heading comes before its description in the source order. The browser now displays Projects before the paragraph. We checked both the page and the Elements tree, so the fix matches the intended structure. Finally, confirm the title, header and main area are still present. This regression check means making sure our fix did not break something that already worked. Let's finish the record. Our single change moved the heading into its section. After re-testing, both the visible page and Elements tree match. The title, header and main area still work, so the fix passed its regression check.
 
-1. Highlight p in the page and tree. Spoken cue: We've looked at Separate the tab from the page. Now let's turn to Read a paragraph element. The opening p tag and its closing tag enclose the words My first website. Together they form one paragraph element.
+#### Visual design and animation
 
-~~~~html
-<p>My first website.</p>
-~~~~
+- Visual type: html_lesson
+- Run type
+  - Spoken cue: Let's make only the change we predicted. I will move the h2 heading inside section and above its paragraph. That keeps the heading before its description, and leaves the rest of the page alone.
+- Run edit
+  - Spoken cue: Watch Projects move inside section and above the paragraph. We changed only that misplaced block.
+- Run save
+  - Spoken cue: Save the corrected file before checking the browser again.
+- Run devtools
+  - Spoken cue: Now both h2 and p appear beneath section in Elements. They share one parent, and the heading comes before its description in the source order.
+- Run reload
+  - Spoken cue: The browser now displays Projects before the paragraph. We checked both the page and the Elements tree, so the fix matches the intended structure. Finally, confirm the title, header and main area are still present. This regression check means making sure our fix did not break something that already worked.
+- Run board
+  - Spoken cue: Let's finish the record. Our single change moved the heading into its section. After re-testing, both the visible page and Elements tree match. The title, header and main area still work, so the fix passed its regression check.
 
-2. Highlight p in the page and tree. Spoken cue: Change only the words between the tags. The paragraph stays in the tree while its text changes. Point to the opening tag, the content, and the closing tag, and say which element each part belongs to.
+---
 
-~~~~html
-<p>My second project.</p>
-~~~~
+### 21. Independent practice: build and explain
 
-**Manuscript reference** L002 portfolio demonstration
+Role: independent_practice
 
-### 13. Which tags wrap content?
+#### Narration
 
-**Narration**
+Now it is your turn to build from the starter. It already contains the outer document, page heading, and Projects heading. Add a paragraph inside Projects, then create a second section with its own heading and paragraph. Open the page in a browser and inspect the element tree. Save your attempt before you compare it with the separate solution. When you finish, explain what you changed, what you expected, what the browser showed, and which element is the heading's parent. That explanation is how we know the structure makes sense to you. Also record what failed and what evidence helped you find the cause. Your work is reviewed out of ten points: four for correct structure, two for explaining your choices, two for debugging and test evidence, and two for clear project work that another person can reproduce from the starter. Use sample text and leave private information out of the page.
 
-Next, let's unpack Which tags wrap content?. The paragraph has an opening tag, text, and a closing tag. The element includes all three. Compare the meta element from the document head. It is a void element. The charset attribute is part of its opening tag, and it has no closing tag. The image element is also void. Its attributes carry the picture address and a description, and nothing can nest inside it. Predict which elements in your page are void before you check the tree in Elements.
+#### Visual design and animation
 
-**Visual design and animation**
+- Visual type: html_lesson
+- Run board
+  - Spoken cue: Now it is your turn to build from the starter. It already contains the outer document, page heading, and Projects heading. Add a paragraph inside Projects, then create a second section with its own heading and paragraph. Open the page in a browser and inspect the element tree. Save your attempt before you compare it with the separate solution.
+- Run board
+  - Spoken cue: When you finish, explain what you changed, what you expected, what the browser showed, and which element is the heading's parent. That explanation is how we know the structure makes sense to you. Also record what failed and what evidence helped you find the cause.
+- Run board
+  - Spoken cue: Your work is reviewed out of ten points: four for correct structure, two for explaining your choices, two for debugging and test evidence, and two for clear project work that another person can reproduce from the starter. Use sample text and leave private information out of the page.
 
-1. Animate template code {"file": "index.html", "code": "<p>My first website.</p>\n<meta charset=\"UTF-8\">", "marks": []} · Code editor · Display source index.html - <p>My first website.</p> / <meta charset="UTF-8"> · Spoken cue: Next, let's unpack Which tags wrap content?. The paragraph has an opening tag, text, and a closing tag. The element includes all three. Compare the meta element from the document head. It is a void element. The charset attribute is part of its opening tag, and it has no closing tag.
+---
 
-2. Animate template code {"file": "index.html", "code": "<img src=\"images/profile.jpg\" alt=\"Portrait of the site owner\">", "marks": []} · Code editor · Display source index.html - <img src="images/profile.jpg" alt="Portrait of the site owner"> · Spoken cue: The image element is also void. Its attributes carry the picture address and a description, and nothing can nest inside it. Predict which elements in your page are void before you check the tree in Elements.
+### 22. Final knowledge check: declaration and nesting
 
-**Manuscript reference** L002: Which tags wrap content?
+Role: knowledge_check
 
-### 14. Edit, save, and reload index.html
+#### Narration
 
-**Narration**
+One last check. How do DOCTYPE and nesting fit together in this page? DOCTYPE sits at document level before html, and selects the browser's standards mode. Inside html, head and body contain the page parts. Nesting then places each heading and paragraph inside its section. The Elements view lets us check those parent relationships.
 
-Let's see how that works in the example. Open index dot HTML in the project folder. Enter the page source. The head holds the tab title. The body holds the heading and the About section. The dot marks an unsaved edit. Press Control S. The dot disappears because the file on disk now matches the editor. Open the saved page. The tab reads My Portfolio. The file address identifies a local file. Back in the editor, change only the title to Portfolio projects. Look at the browser before saving. Which title do you expect? The browser still shows the previous version. Return to the editor and save the change. Reload. The tab now reads Portfolio projects. The page heading stays the same because the body did not change.
+#### Visual design and animation
 
-**Visual design and animation**
+- Visual type: html_lesson
+- Run recall
+  - Spoken cue: One last check. How do DOCTYPE and nesting fit together in this page?
+- Run board
+  - Spoken cue: DOCTYPE sits at document level before html, and selects the browser's standards mode. Inside html, head and body contain the page parts. Nesting then places each heading and paragraph inside its section. The Elements view lets us check those parent relationships.
 
-1. Animate template code {"file": "index.html", "code": "", "marks": []} · Code editor · Display source index.html - · Spoken cue: Let's see how that works in the example. Open index dot HTML in the project folder.
+---
 
-2. Animate template code {"file": "index.html", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n <meta charset=\"UTF-8\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n <title>My Portfolio</title>\n</head>\n<body>\n <header><h1>My Portfolio</h1></header>\n <main><section><h2>About</h2><p>...</p></section></main>\n</body>\n</html>", "marks": []} · Code editor · Display source index.html - <!DOCTYPE html> / <html lang="en"> / <head> / <meta charset="UTF-8"> / <meta name="viewport" content="width=device-width, initial-scale=1.0"> / <title>My Portfolio</title> / </head> / <body> / <header><h1>My Portfolio</h1></header> / <main><section><h2>About</h2><p>...</p></section></main> / </body> / </html> · Spoken cue: Enter the page source. The head holds the tab title. The body holds the heading and the About section. The dot marks an unsaved edit.
+### 23. Final knowledge check: test the nesting
 
-3. Code editor · Animate keystroke Ctrl+S · Spoken cue: Press Control S. The dot disappears because the file on disk now matches the editor.
+Role: knowledge_check
 
-4. Browser · Preview page {"u": "file:///index.html", "ti": "My Portfolio", "live": 1, "h": "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'\"><!DOCTYPE html>\n<html lang=\"en\">\n<head>\n <meta charset=\"UTF-8\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n <title>My Portfolio</title>\n</head>\n<body>\n <header><h1>My Portfolio</h1></header>\n <main><section><h2>About</h2><p>...</p></section></main>\n</body>\n</html>", "w": 900} · Spoken cue: Open the saved page. The tab reads My Portfolio. The file address identifies a local file.
+#### Narration
 
-5. Animate template code {"file": "index.html", "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n <meta charset=\"UTF-8\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n <title>Portfolio projects</title>\n</head>\n<body>\n <header><h1>My Portfolio</h1></header>\n <main><section><h2>About</h2><p>...</p></section></main>\n</body>\n</html>", "marks": []} · Code editor · Display source index.html - <!DOCTYPE html> / <html lang="en"> / <head> / <meta charset="UTF-8"> / <meta name="viewport" content="width=device-width, initial-scale=1.0"> / <title>Portfolio projects</title> / </head> / <body> / <header><h1>My Portfolio</h1></header> / <main><section><h2>About</h2><p>...</p></section></main> / </body> / </html> · Spoken cue: Back in the editor, change only the title to Portfolio projects.
+Now think about a small mistake. If the closing section tag moves above its heading, what might the Elements tree show? The heading could end up outside the section it is meant to describe. In Elements, check which row it is nested under. Then move just the closing tag and inspect the page and tree again. That is how we test a hypothesis instead of changing several things at once.
 
-6. Browser · Pause for prediction 5 · Preview page {"u": "file:///index.html", "ti": "My Portfolio", "live": 1, "h": "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'\"><!DOCTYPE html>\n<html lang=\"en\">\n<head>\n <meta charset=\"UTF-8\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n <title>My Portfolio</title>\n</head>\n<body>\n <header><h1>My Portfolio</h1></header>\n <main><section><h2>About</h2><p>...</p></section></main>\n</body>\n</html>", "w": 900} · Spoken cue: Look at the browser before saving. Which title do you expect? The browser still shows the previous version.
+#### Visual design and animation
 
-7. Code editor · Animate keystroke Ctrl+S · Spoken cue: Return to the editor and save the change.
+- Visual type: html_lesson
+- Run recall
+  - Spoken cue: Now think about a small mistake. If the closing section tag moves above its heading, what might the Elements tree show?
+- Run board
+  - Spoken cue: The heading could end up outside the section it is meant to describe. In Elements, check which row it is nested under. Then move just the closing tag and inspect the page and tree again. That is how we test a hypothesis instead of changing several things at once.
 
-8. Browser · Preview page {"u": "file:///index.html", "ti": "Portfolio projects", "live": 1, "h": "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'\"><!DOCTYPE html>\n<html lang=\"en\">\n<head>\n <meta charset=\"UTF-8\">\n <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n <title>Portfolio projects</title>\n</head>\n<body>\n <header><h1>My Portfolio</h1></header>\n <main><section><h2>About</h2><p>...</p></section></main>\n</body>\n</html>", "w": 900} · Spoken cue: Reload. The tab now reads Portfolio projects. The page heading stays the same because the body did not change.
+---
 
-**Manuscript reference** L002 portfolio demonstration
+### 24. Lesson summary: one page, clearly structured
 
-### 15. Give About a heading level
+Role: recap
 
-**Narration**
+#### Narration
 
-Now let's look at Give About a heading level. A generic div displays About. Inspect its element name in the tree. Change that div to h two. About now identifies a subsection below the page heading. Say which level the About heading should be, and why, before you switch the div. Level one names the whole page; level two names a part of it, and the tree should agree with that choice.
+The DOCTYPE declaration goes before html and tells the browser to use standards mode. The html element contains head for page information and body for visible content. Tags mark element boundaries; semantic regions and heading levels explain the page structure. Nesting places related elements inside their parent, and the browser's Elements view helps us verify that relationship. You now know how to build and check a complete page. Nice work taking it one small step at a time.
 
-**Visual design and animation**
+#### Visual design and animation
 
-HTML workshop with synchronized editor, page preview, and document tree.
+- Visual type: html_lesson
+- Selected template: `lv-recap`
+- title: What you learned
+- html: <p>The DOCTYPE declaration goes before html and tells the browser to use standards mode.</p><p>The html element contains head for page information and body for visible content.</p><p>Tags mark element boundaries; semantic regions and heading levels explain the page structure.</p><p>Nesting places related elements inside their parent, and the browser's Elements view helps us verify that relationship.</p><p>You now know how to build and check a complete page. Nice work taking it one small step at a time.</p>
+- exh: L002 · Page structure, elements, and nesting
+- Run template
+  - Spoken cue: The DOCTYPE declaration goes before html and tells the browser to use standards mode. The html element contains head for page information and body for visible content. Tags mark element boundaries; semantic regions and heading levels explain the page structure. Nesting places related elements inside their parent, and the browser's Elements view helps us verify that relationship. You now know how to build and check a complete page. Nice work taking it one small step at a time.
 
-1. Highlight div in the page and tree. Spoken cue: Now let's look at Give About a heading level. A generic div displays About. Inspect its element name in the tree.
+---
 
-~~~~html
-<header><h1>My Portfolio</h1></header>
-<main>
-<section>
-  <div>About</div>
-  <p>My first website.</p>
-</section>
-</main>
-~~~~
+### 25. Next lesson: links, file paths, images, and navigation
 
-2. Highlight h2 in the page and tree. Spoken cue: Change that div to h two. About now identifies a subsection below the page heading. Say which level the About heading should be, and why, before you switch the div. Level one names the whole page; level two names a part of it, and the tree should agree with that choice.
+Role: recap
 
-~~~~html
-<header><h1>My Portfolio</h1></header>
-<main>
-<section>
-  <h2>About</h2>
-  <p>My first website.</p>
-</section>
-</main>
-~~~~
+#### Narration
 
-**Manuscript reference** L002 portfolio demonstration
+You have built the structure for one complete page. We can now build on that same project. In Lesson 3, Links, File Paths, Images and Navigation, we will connect pages and help visitors move between them. We will also locate image files from different folders and check the result in the browser. Keep your L002 page ready; next time, we will add the links and images that turn it into a small site.
 
-### 16. Predict the next paragraph
+#### Visual design and animation
 
-**Narration**
+- Visual type: html_lesson
+- Selected template: `design-split`
+- hook: Next lesson · Links, File Paths, Images & Navigation
+- leftTag: Connect pages
+- leftIcon: link
+- leftLines: Link the home page to another page; Choose clear link text; Navigate back to the home page
+- rightTag: Find and show images
+- rightIcon: image
+- rightLines: Follow a path from the current folder; Load an image from another folder; Describe the image for readers
+- vs: Pages and resources
+- foot: Next, we will turn one page into a small connected site.
+- Run template
+  - Spoken cue: You have built the structure for one complete page. We can now build on that same project. In Lesson 3, Links, File Paths, Images and Navigation, we will connect pages and help visitors move between them. We will also locate image files from different folders and check the result in the browser. Keep your L002 page ready; next time, we will add the links and images that turn it into a small site.
 
-Now it's your turn to try it. Pause here. Where will a second paragraph appear if you insert it before the closing section tag? Insert the paragraph and reload. Both paragraphs now share the same parent. Predict the parent of the new paragraph before you insert it, then verify it in Elements. If your prediction and the tree disagree, trust the tree and find out why before editing again.
-
-**Visual design and animation**
-
-HTML workshop with synchronized editor, page preview, and document tree.
-
-1. Highlight section in the page and tree. Spoken cue: Now it's your turn to try it. Pause here. Where will a second paragraph appear if you insert it before the closing section tag?
-
-~~~~html
-<header><h1>My Portfolio</h1></header>
-<main>
-<section>
-  <h2>About</h2>
-  <p>My first website.</p>
-</section>
-</main>
-~~~~
-
-2. Highlight p:last-of-type in the page and tree. Spoken cue: Insert the paragraph and reload. Both paragraphs now share the same parent. Predict the parent of the new paragraph before you insert it, then verify it in Elements. If your prediction and the tree disagree, trust the tree and find out why before editing again.
-
-~~~~html
-<header><h1>My Portfolio</h1></header>
-<main>
-<section>
-  <h2>About</h2>
-  <p>My first website.</p>
-  <p>My next project.</p>
-</section>
-</main>
-~~~~
-
-**Manuscript reference** L002 portfolio demonstration
-
-### 17. Find the misplaced heading
-
-**Narration**
-
-Next, let's find the misplaced heading. About is visible, but it follows the paragraph. Select its heading in the document tree. Trace its parent. The closing section tag came too early, so main owns this heading. Trace the parents first. The tree decides the fix, not the visual order alone. Evidence before edits is the debugging habit this lesson keeps asking you to practise.
-
-**Visual design and animation**
-
-HTML workshop with synchronized editor, page preview, and document tree.
-
-1. Highlight h2 in the page and tree. Spoken cue: Next, let's find the misplaced heading. About is visible, but it follows the paragraph. Select its heading in the document tree.
-
-~~~~html
-<header><h1>My Portfolio</h1></header>
-<main>
-<section>
-  
-  <p>My first website.</p>
-</section>
-<h2>About</h2>
-</main>
-~~~~
-
-2. Highlight main in the page and tree. Spoken cue: Trace its parent. The closing section tag came too early, so main owns this heading. Trace the parents first. The tree decides the fix, not the visual order alone. Evidence before edits is the debugging habit this lesson keeps asking you to practise.
-
-~~~~html
-<header><h1>My Portfolio</h1></header>
-<main>
-<section>
-  
-  <p>My first website.</p>
-</section>
-<h2>About</h2>
-</main>
-~~~~
-
-**Manuscript reference** L002 portfolio demonstration
-
-### 18. Repair and verify the tree
-
-**Narration**
-
-Next, let's repair and verify the tree. Move the heading inside section, above the paragraph. Watch the page order change. Inspect section. The heading and paragraph are now siblings beneath it. A reviewer trusts the tree, not the screenshot. Expand the section and confirm both children are inside it. Then reload the page and confirm the reading order matches the repaired tree.
-
-**Visual design and animation**
-
-HTML workshop with synchronized editor, page preview, and document tree.
-
-1. Highlight h2 in the page and tree. Spoken cue: Next, let's repair and verify the tree. Move the heading inside section, above the paragraph. Watch the page order change.
-
-~~~~html
-<header><h1>My Portfolio</h1></header>
-<main>
-<section>
-  <h2>About</h2>
-  <p>My first website.</p>
-</section>
-</main>
-~~~~
-
-2. Highlight section in the page and tree. Spoken cue: Inspect section. The heading and paragraph are now siblings beneath it. A reviewer trusts the tree, not the screenshot. Expand the section and confirm both children are inside it. Then reload the page and confirm the reading order matches the repaired tree.
-
-~~~~html
-<header><h1>My Portfolio</h1></header>
-<main>
-<section>
-  <h2>About</h2>
-  <p>My first website.</p>
-</section>
-</main>
-~~~~
-
-**Manuscript reference** L002 portfolio demonstration
-
-### 19. Record the debugging evidence
-
-**Narration**
-
-Next, let's record the debugging evidence. Write down the observed parent and the expected parent. The page can display About in both cases, so its appearance alone cannot establish the relationship. Record one change. Move the heading inside the section and inspect its parent again. Verify that the paragraph remains its sibling and the page heading still appears. Save the evidence with your work.
-
-**Visual design and animation**
-
-1. Lesson board · Reveal content 1 · Build teaching card {"k": "dbg", "t": "Before the change", "r": ["Observed: h2 is a child of main", "Expected: h2 belongs to section"]} · Spoken cue: Next, let's record the debugging evidence. Write down the observed parent and the expected parent. The page can display About in both cases, so its appearance alone cannot establish the relationship.
-
-2. Lesson board · Reveal content 2 · Build teaching card {"k": "dbg", "t": "After the change", "r": ["Move the heading inside section", "Inspect its parent", "Check the paragraph and page heading"]} · Spoken cue: Record one change. Move the heading inside the section and inspect its parent again. Verify that the paragraph remains its sibling and the page heading still appears. Save the evidence with your work.
-
-**Manuscript reference** L002: Record the debugging evidence
-
-### 20. Knowledge check: How would you explain elements and tags?
-
-**Narration**
-
-Before we move on, try this from memory. How would you explain elements and tags? An HTML element is the meaningful unit in the document; tags mark its boundaries. Many elements have an opening and closing tag, while some elements such as img do not wrap content.
-
-**Visual design and animation**
-
-1. Lesson board · Pause for prediction 4 · Build teaching card {"k": "q", "open": true, "t": "How would you explain elements and tags?", "r": ["An HTML element is the meaningful unit in the document; tags mark its boundaries. Many elements have an opening and closing tag, while some elements such as img do not wrap content."]} · Spoken cue: Before we move on, try this from memory. How would you explain elements and tags?
-
-2. Reveal content all · Spoken cue: An HTML element is the meaningful unit in the document; tags mark its boundaries. Many elements have an opening and closing tag, while some elements such as img do not wrap content.
-
-**Manuscript reference** Section 10 - Knowledge check
-
-### 21. Build a Notes section
-
-**Narration**
-
-Next, let's build a Notes section. In your own copy, add a Notes section inside main. Predict where its heading will appear before you reload. Compare your result. Notes has its own heading and paragraph. Verify their parent before calling the page complete. Your deliverable: build a valid single-page document with header, main, sections, headings and paragraphs.
-
-**Visual design and animation**
-
-HTML workshop with synchronized editor, page preview, and document tree.
-
-1. Highlight main in the page and tree. Spoken cue: Next, let's build a Notes section. In your own copy, add a Notes section inside main. Predict where its heading will appear before you reload.
-
-~~~~html
-<header><h1>My Portfolio</h1></header>
-<main>
-<section>
-  <h2>About</h2>
-  <p>My first website.</p>
-</section>
-</main>
-~~~~
-
-2. Highlight section:last-of-type in the page and tree. Spoken cue: Compare your result. Notes has its own heading and paragraph. Verify their parent before calling the page complete. Your deliverable: build a valid single-page document with header, main, sections, headings and paragraphs.
-
-~~~~html
-<header><h1>My Portfolio</h1></header>
-<main>
-<section>
-  <h2>About</h2>
-  <p>My first website.</p>
-</section>
-<section><h2>Notes</h2><p>Next steps.</p></section>
-</main>
-~~~~
-
-**Manuscript reference** L002 portfolio demonstration
-
-### 22. Independent build and evidence
-
-**Narration**
-
-Now put the pieces together on your own. Build a fresh single-page document with a header, main content, sections, headings, and paragraphs. Start from the lesson starter or your current project. Open the saved page. Show the title in its tab, then the page heading. In Elements, expand a section and explain why its heading and paragraph are children of that section. Save the final source and your debugging record.
-
-**Visual design and animation**
-
-1. Lesson board · Reveal content 1 · Build teaching card {"k": "sum", "t": "Build independently", "r": ["Build a valid single-page HTML document with header, main, sections, headings and paragraphs.", "Start from L002_starter/"]} · Spoken cue: Now put the pieces together on your own. Build a fresh single-page document with a header, main content, sections, headings, and paragraphs. Start from the lesson starter or your current project.
-
-2. Lesson board · Reveal content 2 · Build teaching card {"k": "sum", "t": "Show your evidence", "r": ["Tab title and page heading", "Section with heading and paragraph", "Saved source and debugging record"]} · Spoken cue: Open the saved page. Show the title in its tab, then the page heading. In Elements, expand a section and explain why its heading and paragraph are children of that section. Save the final source and your debugging record.
-
-**Manuscript reference** L002: Independent build and evidence
-
-<a id="l003"></a>
+---
 
 ## L003 · Links, File Paths, Images & Navigation
 
@@ -1213,7 +1284,7 @@ Before you try it yourself, let's bring the main ideas together. An href names a
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -1491,7 +1562,7 @@ Before you try it yourself, let's bring the main ideas together. A CSS selector 
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -1753,7 +1824,7 @@ Before you try it yourself, let's bring the main ideas together. The script sour
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -2021,7 +2092,7 @@ Before you try it yourself, let's bring the main ideas together. header, nav, ma
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -2315,7 +2386,7 @@ Before you try it yourself, let's bring the main ideas together. A form element 
 
 **Manuscript reference** Recap
 
-### 20. Independent task â€” attempt before solution
+### 20. Independent task — attempt before solution
 
 **Narration**
 
@@ -2595,7 +2666,7 @@ Before you try it yourself, let's bring the main ideas together. A multi-page we
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -2881,7 +2952,7 @@ Before you try it yourself, let's bring the main ideas together. A responsive im
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -3165,7 +3236,7 @@ Before you try it yourself, let's bring the main ideas together. Validation chec
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -3443,7 +3514,7 @@ Before you try it yourself, let's bring the main ideas together. In the CSS box 
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -3725,7 +3796,7 @@ Before you try it yourself, let's bring the main ideas together. A font stack is
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -4009,7 +4080,7 @@ Before you try it yourself, let's bring the main ideas together. An element beco
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -4303,7 +4374,7 @@ Before you try it yourself, let's bring the main ideas together. An element beco
 
 **Manuscript reference** Recap
 
-### 20. Independent task â€” attempt before solution
+### 20. Independent task — attempt before solution
 
 **Narration**
 
@@ -4589,7 +4660,7 @@ Before you try it yourself, let's bring the main ideas together. The viewport is
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -4863,7 +4934,7 @@ Before you try it yourself, let's bring the main ideas together. The DOM (Docume
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -5129,7 +5200,7 @@ Before you try it yourself, let's bring the main ideas together. An event listen
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -5271,7 +5342,7 @@ We've looked at commit. Now let's turn to status/log/diff. This is VS Code. Let'
 
 **Narration**
 
-Let's try git in the terminal. Running git init asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 1 of 5 in the build sequence.
+Let's try git in the terminal. Running git init asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 1 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -5283,7 +5354,7 @@ Let's try git in the terminal. Running git init asks the terminal to do exactly 
 
 **Narration**
 
-The next command is git. Running git status asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 2 of 5 in the build sequence.
+The next command is git. Running git status asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 2 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -5295,7 +5366,7 @@ The next command is git. Running git status asks the terminal to do exactly one 
 
 **Narration**
 
-The next command is git. Running git add index.html style.css script.js asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 3 of 5 in the build sequence.
+The next command is git. Running git add index.html style.css script.js asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 3 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -5307,7 +5378,7 @@ The next command is git. Running git add index.html style.css script.js asks the
 
 **Narration**
 
-The next command is git. Running git commit -m "Build initial portfolio structure" asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 4 of 5 in the build sequence.
+The next command is git. Running git commit -m "Build initial portfolio structure" asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 4 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -5319,7 +5390,7 @@ The next command is git. Running git commit -m "Build initial portfolio structur
 
 **Narration**
 
-The next command is git. Running git log --oneline asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 5 of 5 in the build sequence.
+The next command is git. Running git log --oneline asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 5 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -5465,7 +5536,7 @@ Before you try it yourself, let's bring the main ideas together. A Git repositor
 
 **Manuscript reference** Recap
 
-### 22. Independent task â€” attempt before solution
+### 22. Independent task — attempt before solution
 
 **Narration**
 
@@ -5571,7 +5642,7 @@ That brings us to static deployment. Deployment moves a tested build into an env
 
 **Narration**
 
-Let's try git in the terminal. Running git remote add origin https://github.com/USERNAME/portfolio.git asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 1 of 3 in the build sequence.
+Let's try git in the terminal. Running git remote add origin https://github.com/USERNAME/portfolio.git asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 1 of 3 in the build sequence.
 
 **Visual design and animation**
 
@@ -5583,7 +5654,7 @@ Let's try git in the terminal. Running git remote add origin https://github.com/
 
 **Narration**
 
-The next command is git. Running git branch -M main asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 2 of 3 in the build sequence.
+The next command is git. Running git branch -M main asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 2 of 3 in the build sequence.
 
 **Visual design and animation**
 
@@ -5595,7 +5666,7 @@ The next command is git. Running git branch -M main asks the terminal to do exac
 
 **Narration**
 
-The next command is git. Running git push -u origin main asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 3 of 3 in the build sequence.
+The next command is git. Running git push -u origin main asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 3 of 3 in the build sequence.
 
 **Visual design and animation**
 
@@ -5741,7 +5812,7 @@ Before you try it yourself, let's bring the main ideas together. A remote reposi
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -6017,7 +6088,7 @@ Before you try it yourself, let's bring the main ideas together. A domain name i
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -6289,7 +6360,7 @@ Before you try it yourself, let's bring the main ideas together. let and const d
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -6569,7 +6640,7 @@ Before you try it yourself, let's bring the main ideas together. An if statement
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -6847,7 +6918,7 @@ Before you try it yourself, let's bring the main ideas together. A for loop runs
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -7129,7 +7200,7 @@ Before you try it yourself, let's bring the main ideas together. Functions packa
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -7401,7 +7472,7 @@ Before you try it yourself, let's bring the main ideas together. This Git concep
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -7681,7 +7752,7 @@ Before you try it yourself, let's bring the main ideas together. An array stores
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -7963,7 +8034,7 @@ Before you try it yourself, let's bring the main ideas together. A JavaScript ob
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -8243,7 +8314,7 @@ Before you try it yourself, let's bring the main ideas together. Array.prototype
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -8515,7 +8586,7 @@ Before you try it yourself, let's bring the main ideas together. Modules split a
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -8789,7 +8860,7 @@ Before you try it yourself, let's bring the main ideas together. A breakpoint is
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -9079,7 +9150,7 @@ Before you try it yourself, let's bring the main ideas together. This SQL concep
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -9345,7 +9416,7 @@ Before you try it yourself, let's bring the main ideas together. When an event f
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -9613,7 +9684,7 @@ Before you try it yourself, let's bring the main ideas together. State is data t
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -9901,7 +9972,7 @@ Before you try it yourself, let's bring the main ideas together. Every HTTP requ
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -10173,7 +10244,7 @@ Before you try it yourself, let's bring the main ideas together. A Promise repre
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -10447,7 +10518,7 @@ Before you try it yourself, let's bring the main ideas together. Documentation e
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -10717,7 +10788,7 @@ Before you try it yourself, let's bring the main ideas together. State is data t
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -10991,7 +11062,7 @@ Before you try it yourself, let's bring the main ideas together. Accessibility m
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -11263,7 +11334,7 @@ Before you try it yourself, let's bring the main ideas together. Planning conver
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -11527,7 +11598,7 @@ Before you try it yourself, let's bring the main ideas together. Testing compare
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -11651,7 +11722,7 @@ We've looked at project folder. Now let's turn to REPL. The Python REPL is an in
 
 **Narration**
 
-Let's try python3 in the terminal. Running python3 -m venv .venv asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 1 of 5 in the build sequence.
+Let's try python3 in the terminal. Running python3 -m venv .venv asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 1 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -11663,7 +11734,7 @@ Let's try python3 in the terminal. Running python3 -m venv .venv asks the termin
 
 **Narration**
 
-The next command is source. Running source .venv/bin/activate asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 2 of 5 in the build sequence.
+The next command is source. Running source .venv/bin/activate asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 2 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -11675,7 +11746,7 @@ The next command is source. Running source .venv/bin/activate asks the terminal 
 
 **Narration**
 
-The next command is python. Running python -m pip install requests asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 3 of 5 in the build sequence.
+The next command is python. Running python -m pip install requests asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 3 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -11687,7 +11758,7 @@ The next command is python. Running python -m pip install requests asks the term
 
 **Narration**
 
-The next command is python. Running python --version asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 4 of 5 in the build sequence.
+The next command is python. Running python --version asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 4 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -11699,7 +11770,7 @@ The next command is python. Running python --version asks the terminal to do exa
 
 **Narration**
 
-The next command is pip. Running pip list asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 5 of 5 in the build sequence.
+The next command is pip. Running pip list asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 5 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -11845,7 +11916,7 @@ Before you try it yourself, let's bring the main ideas together. This Git concep
 
 **Manuscript reference** Recap
 
-### 22. Independent task â€” attempt before solution
+### 22. Independent task — attempt before solution
 
 **Narration**
 
@@ -12135,7 +12206,7 @@ Before you try it yourself, let's bring the main ideas together. Accessibility m
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -12421,7 +12492,7 @@ Before you try it yourself, let's bring the main ideas together. Python's if/eli
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -12705,7 +12776,7 @@ Before you try it yourself, let's bring the main ideas together. Functions packa
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -12975,7 +13046,7 @@ Before you try it yourself, let's bring the main ideas together. This Git concep
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -13263,7 +13334,7 @@ Before you try it yourself, let's bring the main ideas together. A Python list i
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -13553,7 +13624,7 @@ Before you try it yourself, let's bring the main ideas together. A Python dictio
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -13825,7 +13896,7 @@ Before you try it yourself, let's bring the main ideas together. Python strings 
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -14115,7 +14186,7 @@ Before you try it yourself, let's bring the main ideas together. pathlib represe
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -14405,7 +14476,7 @@ Before you try it yourself, let's bring the main ideas together. Modules split a
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -14679,7 +14750,7 @@ Before you try it yourself, let's bring the main ideas together. Exceptions repr
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -14957,7 +15028,7 @@ Before you try it yourself, let's bring the main ideas together. A class defines
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -15245,7 +15316,7 @@ Before you try it yourself, let's bring the main ideas together. A unit test che
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -15539,7 +15610,7 @@ Before you try it yourself, let's bring the main ideas together. HTTP is the req
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -15829,7 +15900,7 @@ Before you try it yourself, let's bring the main ideas together. A pandas DataFr
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -16109,7 +16180,7 @@ Before you try it yourself, let's bring the main ideas together. pathlib represe
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -16383,7 +16454,7 @@ Before you try it yourself, let's bring the main ideas together. A workflow or p
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -16659,7 +16730,7 @@ Before you try it yourself, let's bring the main ideas together. argparse turns 
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -16933,7 +17004,7 @@ Before you try it yourself, let's bring the main ideas together. This Git concep
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -17205,7 +17276,7 @@ Before you try it yourself, let's bring the main ideas together. Planning conver
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -17491,7 +17562,7 @@ Before you try it yourself, let's bring the main ideas together. In a web applic
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -17767,7 +17838,7 @@ Before you try it yourself, let's bring the main ideas together. This SQL concep
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -18039,7 +18110,7 @@ Before you try it yourself, let's bring the main ideas together. An entity is a 
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -18327,7 +18398,7 @@ Before you try it yourself, let's bring the main ideas together. This SQL concep
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -18599,7 +18670,7 @@ Before you try it yourself, let's bring the main ideas together. A SQL JOIN comb
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -18711,7 +18782,7 @@ That brings us to database client. A database client is a tool for connecting to
 
 **Narration**
 
-Let's try export in the terminal. Running export DATABASE_URL="postgresql://app_user:...@localhost/codelaunch" asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 1 of 5 in the build sequence.
+Let's try export in the terminal. Running export DATABASE_URL="postgresql://app_user:...@localhost/codelaunch" asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 1 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -18723,7 +18794,7 @@ Let's try export in the terminal. Running export DATABASE_URL="postgresql://app_
 
 **Narration**
 
-The next command is psql. Running psql "$DATABASE_URL" asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 2 of 5 in the build sequence.
+The next command is psql. Running psql "$DATABASE_URL" asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 2 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -18735,7 +18806,7 @@ The next command is psql. Running psql "$DATABASE_URL" asks the terminal to do e
 
 **Narration**
 
-The next command is #. Running # Inside psql asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 3 of 5 in the build sequence.
+The next command is #. Running # Inside psql asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 3 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -18747,7 +18818,7 @@ The next command is #. Running # Inside psql asks the terminal to do exactly one
 
 **Narration**
 
-The next command is \dt. Running \dt asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 4 of 5 in the build sequence.
+The next command is \dt. Running \dt asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 4 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -18759,7 +18830,7 @@ The next command is \dt. Running \dt asks the terminal to do exactly one thing. 
 
 **Narration**
 
-The next command is \d. Running \d project asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 5 of 5 in the build sequence.
+The next command is \d. Running \d project asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 5 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -18905,7 +18976,7 @@ Before you try it yourself, let's bring the main ideas together. PostgreSQL is a
 
 **Manuscript reference** Recap
 
-### 21. Independent task â€” attempt before solution
+### 21. Independent task — attempt before solution
 
 **Narration**
 
@@ -19177,7 +19248,7 @@ Before you try it yourself, let's bring the main ideas together. An ORM (Object-
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -19451,7 +19522,7 @@ Before you try it yourself, let's bring the main ideas together. CRUD stands for
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -19723,7 +19794,7 @@ Before you try it yourself, let's bring the main ideas together. Validation chec
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -19995,7 +20066,7 @@ Before you try it yourself, let's bring the main ideas together. An API is a def
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -20283,7 +20354,7 @@ Before you try it yourself, let's bring the main ideas together. A data model de
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -20555,7 +20626,7 @@ Before you try it yourself, let's bring the main ideas together. User registrati
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -20827,7 +20898,7 @@ Before you try it yourself, let's bring the main ideas together. Ownership means
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -21097,7 +21168,7 @@ Before you try it yourself, let's bring the main ideas together. Cross-Origin Re
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -21367,7 +21438,7 @@ Before you try it yourself, let's bring the main ideas together. A database tran
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -21637,7 +21708,7 @@ Before you try it yourself, let's bring the main ideas together. An index is an 
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -21911,7 +21982,7 @@ Before you try it yourself, let's bring the main ideas together. A file upload e
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -22185,7 +22256,7 @@ Before you try it yourself, let's bring the main ideas together. Testing compare
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -22459,7 +22530,7 @@ Before you try it yourself, let's bring the main ideas together. Integration tes
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -22741,7 +22812,7 @@ Before you try it yourself, let's bring the main ideas together. This Git concep
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -23025,7 +23096,7 @@ Before you try it yourself, let's bring the main ideas together. A type describe
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -23297,7 +23368,7 @@ Before you try it yourself, let's bring the main ideas together. A React compone
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -23569,7 +23640,7 @@ Before you try it yourself, let's bring the main ideas together. Props are read-
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -23841,7 +23912,7 @@ Before you try it yourself, let's bring the main ideas together. useState is a R
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -24105,7 +24176,7 @@ Before you try it yourself, let's bring the main ideas together. A controlled in
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -24377,7 +24448,7 @@ Before you try it yourself, let's bring the main ideas together. useEffect synch
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -24635,7 +24706,7 @@ Before you try it yourself, let's bring the main ideas together. Data fetching i
 
 **Manuscript reference** Recap
 
-### 17. Independent task â€” attempt before solution
+### 17. Independent task — attempt before solution
 
 **Narration**
 
@@ -24913,7 +24984,7 @@ Before you try it yourself, let's bring the main ideas together. Routing maps UR
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -25185,7 +25256,7 @@ Before you try it yourself, let's bring the main ideas together. An API is a def
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -25459,7 +25530,7 @@ Before you try it yourself, let's bring the main ideas together. Accessibility m
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -25741,7 +25812,7 @@ Before you try it yourself, let's bring the main ideas together. Routing maps UR
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -26009,7 +26080,7 @@ Before you try it yourself, let's bring the main ideas together. Server Componen
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -26279,7 +26350,7 @@ Before you try it yourself, let's bring the main ideas together. In Next.js App 
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -26537,7 +26608,7 @@ Before you try it yourself, let's bring the main ideas together. NextAuth.js or 
 
 **Manuscript reference** Recap
 
-### 17. Independent task â€” attempt before solution
+### 17. Independent task — attempt before solution
 
 **Narration**
 
@@ -26811,7 +26882,7 @@ Before you try it yourself, let's bring the main ideas together. An API is a def
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -27083,7 +27154,7 @@ Before you try it yourself, let's bring the main ideas together. State is data t
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -27355,7 +27426,7 @@ Before you try it yourself, let's bring the main ideas together. Bundle awarenes
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -27613,7 +27684,7 @@ Before you try it yourself, let's bring the main ideas together. Testing compare
 
 **Manuscript reference** Recap
 
-### 17. Independent task â€” attempt before solution
+### 17. Independent task — attempt before solution
 
 **Narration**
 
@@ -27885,7 +27956,7 @@ Before you try it yourself, let's bring the main ideas together. A critical jour
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -28149,7 +28220,7 @@ Before you try it yourself, let's bring the main ideas together. A build step tr
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -28415,7 +28486,7 @@ Before you try it yourself, let's bring the main ideas together. Planning conver
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -28691,7 +28762,7 @@ Before you try it yourself, let's bring the main ideas together. A vertical slic
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -28949,7 +29020,7 @@ Before you try it yourself, let's bring the main ideas together. Feature integra
 
 **Manuscript reference** Recap
 
-### 17. Independent task â€” attempt before solution
+### 17. Independent task — attempt before solution
 
 **Narration**
 
@@ -29217,7 +29288,7 @@ Before you try it yourself, let's bring the main ideas together. Accessibility m
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -29485,7 +29556,7 @@ Before you try it yourself, let's bring the main ideas together. Documentation e
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -29759,7 +29830,7 @@ Before you try it yourself, let's bring the main ideas together. Modules split a
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -30031,7 +30102,7 @@ Before you try it yourself, let's bring the main ideas together. A code smell is
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -30301,7 +30372,7 @@ Before you try it yourself, let's bring the main ideas together. Good names comm
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -30557,7 +30628,7 @@ Before you try it yourself, let's bring the main ideas together. Testing compare
 
 **Manuscript reference** Recap
 
-### 17. Independent task â€” attempt before solution
+### 17. Independent task — attempt before solution
 
 **Narration**
 
@@ -30833,7 +30904,7 @@ Before you try it yourself, let's bring the main ideas together. Test coverage m
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -31107,7 +31178,7 @@ Before you try it yourself, let's bring the main ideas together. This Git concep
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -31217,7 +31288,7 @@ That brings us to merge/conflicts. This Git concept supports traceable change. T
 
 **Narration**
 
-Let's try git in the terminal. Running git switch -c feature/add-search asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 1 of 5 in the build sequence.
+Let's try git in the terminal. Running git switch -c feature/add-search asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 1 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -31229,7 +31300,7 @@ Let's try git in the terminal. Running git switch -c feature/add-search asks the
 
 **Narration**
 
-The next command is #. Running # edit + test asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 2 of 5 in the build sequence.
+The next command is #. Running # edit + test asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 2 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -31241,7 +31312,7 @@ The next command is #. Running # edit + test asks the terminal to do exactly one
 
 **Narration**
 
-The next command is git. Running git add . asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 3 of 5 in the build sequence.
+The next command is git. Running git add . asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 3 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -31253,7 +31324,7 @@ The next command is git. Running git add . asks the terminal to do exactly one t
 
 **Narration**
 
-The next command is git. Running git commit -m "Add searchable project list" asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 4 of 5 in the build sequence.
+The next command is git. Running git commit -m "Add searchable project list" asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 4 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -31265,7 +31336,7 @@ The next command is git. Running git commit -m "Add searchable project list" ask
 
 **Narration**
 
-The next command is git. Running git push -u origin feature/add-search asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 5 of 5 in the build sequence.
+The next command is git. Running git push -u origin feature/add-search asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 5 of 5 in the build sequence.
 
 **Visual design and animation**
 
@@ -31411,7 +31482,7 @@ Before you try it yourself, let's bring the main ideas together. This Git concep
 
 **Manuscript reference** Recap
 
-### 21. Independent task â€” attempt before solution
+### 21. Independent task — attempt before solution
 
 **Narration**
 
@@ -31699,7 +31770,7 @@ Before you try it yourself, let's bring the main ideas together. In a threat mod
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -31809,7 +31880,7 @@ That brings us to least privilege. Least privilege grants only the permissions r
 
 **Narration**
 
-Let's try # in the terminal. Running # Never commit .env asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 1 of 4 in the build sequence.
+Let's try # in the terminal. Running # Never commit .env asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 1 of 4 in the build sequence.
 
 **Visual design and animation**
 
@@ -31821,7 +31892,7 @@ Let's try # in the terminal. Running # Never commit .env asks the terminal to do
 
 **Narration**
 
-The next command is echo. Running echo ".env" >> .gitignore asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 2 of 4 in the build sequence.
+The next command is echo. Running echo ".env" >> .gitignore asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 2 of 4 in the build sequence.
 
 **Visual design and animation**
 
@@ -31833,7 +31904,7 @@ The next command is echo. Running echo ".env" >> .gitignore asks the terminal to
 
 **Narration**
 
-The next command is #. Running # Rotate any exposed credential; deleting the line is not enough. asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 3 of 4 in the build sequence.
+The next command is #. Running # Rotate any exposed credential; deleting the line is not enough. asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 3 of 4 in the build sequence.
 
 **Visual design and animation**
 
@@ -31845,7 +31916,7 @@ The next command is #. Running # Rotate any exposed credential; deleting the lin
 
 **Narration**
 
-The next command is #. Running # Review dependency advisories and lockfile changes before merging. asks the terminal to do exactly one thing. No output means the command worked â€” the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show â€” then check. This is command 4 of 4 in the build sequence.
+The next command is #. Running # Review dependency advisories and lockfile changes before merging. asks the terminal to do exactly one thing. No output means the command worked — the terminal only speaks when something goes wrong. Before you run it, predict what the terminal will show — then check. This is command 4 of 4 in the build sequence.
 
 **Visual design and animation**
 
@@ -31887,7 +31958,7 @@ Now it's your turn to try it. Your turn. Open the terminal and run pwd. The path
 
 **Narration**
 
-Let's move to step 2. Use mkdir to create your own project folder with any name you choose, then use cd to move into it. The prompt will update to show the new folder. Two separate commands â€” one to create, one to enter â€” so you can verify the folder exists before you start working inside it.
+Let's move to step 2. Use mkdir to create your own project folder with any name you choose, then use cd to move into it. The prompt will update to show the new folder. Two separate commands — one to create, one to enter — so you can verify the folder exists before you start working inside it.
 
 **Visual design and animation**
 
@@ -31895,7 +31966,7 @@ Let's move to step 2. Use mkdir to create your own project folder with any name 
 
 2. Lesson board · Reveal content 2 · Build teaching card {"k": "gp", "t": "Step 2: guided practice", "r": ["Your turn. Open the terminal and run pwd. The path on screen tells you exactly which folder the terminal is working in right now.", "Use mkdir to create your own project folder with any name you choose, then use cd to move into it. The prompt will update to show the new folder.", "Run touch to create index.html, style.css and script.js, then run ls. These three files are the standard set for every website: HTML for structure, CSS for appearance, JavaScript for behaviour.", "Run pwd to confirm your folder path, then ls to confirm all three files exist. That is the complete deliverable: Audit a repository for exposed secrets and risky dependen · Spoken cue: The prompt will update to show the new folder.
 
-3. Reveal content all · Spoken cue: Two separate commands â€” one to create, one to enter â€” so you can verify the folder exists before you start working inside it.
+3. Reveal content all · Spoken cue: Two separate commands — one to create, one to enter — so you can verify the folder exists before you start working inside it.
 
 4. Check completed rows [0]
 
@@ -31941,13 +32012,13 @@ Let's move to step 4. Run pwd to confirm your folder path, then ls to confirm al
 
 **Narration**
 
-Let's move to step 5. index.html holds the page content, style.css controls its appearance, and script.js adds interactivity. pwd matters because files created outside the project folder may not be found at the relative URLs in the page. Being able to explain what each file does â€” without reading the screen â€” is proof that you understand the structure, not just the commands.
+Let's move to step 5. index.html holds the page content, style.css controls its appearance, and script.js adds interactivity. pwd matters because files created outside the project folder may not be found at the relative URLs in the page. Being able to explain what each file does — without reading the screen — is proof that you understand the structure, not just the commands.
 
 **Visual design and animation**
 
-1. Lesson board · Reveal content 1 · Build teaching card {"k": "out", "t": "Step 5: index.html holds the page", "r": [":code: index.html holds the page content, style.css controls its appearance, and script.js adds interactivity.", ":folder: pwd matters because files created outside the project folder may not be found at the relative URLs in the page.", ":terminal: Being able to explain what each file does â€” without reading the screen â€” is proof that you understand the structure, not just the commands."]} · Spoken cue: Let's move to step 5. index.html holds the page content, style.css controls its appearance, and script.js adds interactivity.
+1. Lesson board · Reveal content 1 · Build teaching card {"k": "out", "t": "Step 5: index.html holds the page", "r": [":code: index.html holds the page content, style.css controls its appearance, and script.js adds interactivity.", ":folder: pwd matters because files created outside the project folder may not be found at the relative URLs in the page.", ":terminal: Being able to explain what each file does — without reading the screen — is proof that you understand the structure, not just the commands."]} · Spoken cue: Let's move to step 5. index.html holds the page content, style.css controls its appearance, and script.js adds interactivity.
 
-2. Reveal content all · Spoken cue: pwd matters because files created outside the project folder may not be found at the relative URLs in the page. Being able to explain what each file does â€” without reading the screen â€” is proof that you understand the structure, not just the commands.
+2. Reveal content all · Spoken cue: pwd matters because files created outside the project folder may not be found at the relative URLs in the page. Being able to explain what each file does — without reading the screen — is proof that you understand the structure, not just the commands.
 
 **Manuscript reference** Part D - Guided practice
 
@@ -32003,7 +32074,7 @@ Before you try it yourself, let's bring the main ideas together. Secret scanning
 
 **Manuscript reference** Recap
 
-### 20. Independent task â€” attempt before solution
+### 20. Independent task — attempt before solution
 
 **Narration**
 
@@ -32277,7 +32348,7 @@ Before you try it yourself, let's bring the main ideas together. Measurement in 
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -32549,7 +32620,7 @@ Before you try it yourself, let's bring the main ideas together. A timeout sets 
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -32819,7 +32890,7 @@ Before you try it yourself, let's bring the main ideas together. A workflow or p
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -33077,7 +33148,7 @@ Before you try it yourself, let's bring the main ideas together. A workflow or p
 
 **Manuscript reference** Recap
 
-### 17. Independent task â€” attempt before solution
+### 17. Independent task — attempt before solution
 
 **Narration**
 
@@ -33367,7 +33438,7 @@ Before you try it yourself, let's bring the main ideas together. A container ima
 
 **Manuscript reference** Recap
 
-### 19. Independent task â€” attempt before solution
+### 19. Independent task — attempt before solution
 
 **Narration**
 
@@ -33633,7 +33704,7 @@ Before you try it yourself, let's bring the main ideas together. A Docker health
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -33905,7 +33976,7 @@ Before you try it yourself, let's bring the main ideas together. AI coding assis
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -34181,7 +34252,7 @@ Before you try it yourself, let's bring the main ideas together. Task decomposit
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -34455,7 +34526,7 @@ Before you try it yourself, let's bring the main ideas together. An API is a def
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -34729,7 +34800,7 @@ Before you try it yourself, let's bring the main ideas together. A definition-of
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -34999,7 +35070,7 @@ Before you try it yourself, let's bring the main ideas together. A technical exp
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -35273,7 +35344,7 @@ Before you try it yourself, let's bring the main ideas together. A user problem 
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -35545,7 +35616,7 @@ Before you try it yourself, let's bring the main ideas together. Software archit
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -35817,7 +35888,7 @@ Before you try it yourself, let's bring the main ideas together. Incremental del
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -36081,7 +36152,7 @@ Before you try it yourself, let's bring the main ideas together. Deployment move
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 
@@ -36353,7 +36424,7 @@ Before you try it yourself, let's bring the main ideas together. A technical def
 
 **Manuscript reference** Recap
 
-### 18. Independent task â€” attempt before solution
+### 18. Independent task — attempt before solution
 
 **Narration**
 

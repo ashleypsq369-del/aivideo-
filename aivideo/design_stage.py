@@ -1,20 +1,10 @@
-"""design_stage.py — Python-side HTML builders for the four v2 hero designs.
+"""design_stage.py – Python-side HTML builders for the v2 hero designs.
 
 NO hardcoded lesson content.  Every piece of text that appears on screen
 (project names, filenames, URLs, paths, challenge steps, card labels) is
 extracted from the scene narration, visual dict, or the keyword/icon tables.
 
-Step sequences (must match lesson_studio.html exactly):
-  design-vscode   {hero c:"dz des-vscode" h:...  w:900} + N×{reveal:i w:900}
-  design-split    {hero c:"dz des-split"  h:...  w:900} + reveal:1 w:1400
-                                                         + reveal:2 w:1400
-                                                         + reveal:3 w:600
-  design-paths    {hero c:"dz des-tree"   h:...  w:900} + reveal:1 w:900
-                                                         + reveal:2 w:900
-                                                         + reveal:3 w:1600
-                                                         + reveal:4 w:600
-  design-countdown{hero c:"dz des-count"  h:...  w:700} + {cd:{n,done} w:300}
-                                                         + reveal:1   w:600
+The Python bridge now emits only single-canvas, subject-specific designs.
 """
 
 import html as _html
@@ -134,17 +124,17 @@ def _extract_project_name(narration: str, title: str = "", fallback: str = "my-p
     return fallback
 
 
-def _extract_url(narration: str, fallback: str = "example.com") -> str:
+def _extract_url(narration: str, fallback: str = "") -> str:
     m = re.search(r"\b([\w-]+\.(?:com|net|org|io|dev|app|co))\b", narration or "", re.I)
     return m.group(1) if m else fallback
 
 
 def _extract_http_method(narration: str):
     m = re.search(r"\b(GET|POST|PUT|DELETE|PATCH)\b", narration or "")
-    return m.group(1) if m else "GET"
+    return m.group(1) if m else ""
 
 
-def _extract_path_target(narration: str, fallback: str = "/") -> str:
+def _extract_path_target(narration: str, fallback: str = "") -> str:
     m = re.search(r"\b(GET|POST)\s+(/[\w./%-]+)", narration or "")
     return m.group(2) if m else fallback
 
@@ -163,7 +153,7 @@ def _x_no_icon(s):
     """HTML-escape and strip any leading :icon: token (safe for raw HTML injection
     into hero h: fields where icn() is not called on the outer string)."""
     text = str(s or "")
-    # Remove :name: tokens — they don't render in raw innerHTML
+    # Remove :name: tokens – they don't render in raw innerHTML
     text = re.sub(r':[a-z][a-z0-9-]*:', '', text).strip()
     return _html.escape(text, quote=False)
 
@@ -213,8 +203,8 @@ def _vscode_where(text: str) -> str:
 
 def build_vscode_hero(
     title:    str,
-    parts:    list,           # [(label, note)] — up to 6; extracted from scene
-    project:  str = "",       # extracted from narration — no default fallback
+    parts:    list,           # [(label, note)] – up to 6; extracted from scene
+    project:  str = "",       # extracted from narration – no default fallback
     filename: str = "",       # first file mentioned in narration
     code_lines: list = None,  # from scene visual or inferred
     tree_lines: list = None,  # from scene visual or inferred
@@ -222,18 +212,19 @@ def build_vscode_hero(
 ) -> list:
     """Build a design-vscode step list from actual scene content.
 
-    All arguments must come from the scene data — no L001 defaults here.
+    All arguments must come from the scene data – no L001 defaults here.
     The caller (desktop_lesson._steps_explain) is responsible for extraction.
     """
     parts    = list(parts)[:6]
     n        = max(1, len(parts))
-    project  = project or "my-project"
-    filename = filename or (parts[0][0].lower().replace(" ", "-") + ".html" if parts else "main.html")
+    project  = project.strip()
+    filename = filename.strip()
 
-    # Build tree from actual files, or fall back to just the filename
-    tree = tree_lines or ([f"{project}/", f"  {filename}"] if project else [filename])
-    code = code_lines or [f"<!-- {filename} -->", "<html>", "  <body>", "  </body>", "</html>"]
-    term = terminal_lines or [f"$ pwd", f"/{project}", "$ ls", filename]
+    # This module must not fill an empty lesson with a made-up project, file,
+    # code sample, or terminal output. Empty panels use explicit placeholders.
+    tree = tree_lines or []
+    code = code_lines or []
+    term = terminal_lines or []
 
     ext  = filename.rsplit(".", 1)[-1].upper() if "." in filename else "TXT"
 
@@ -252,8 +243,9 @@ def build_vscode_hero(
             f'</div>'
         )
 
-    # Build code rows (syntax-aware? No — just show, the HTML does its own hl())
-    code_rows_html = "".join(f"<div>{_x(l)}</div>" for l in code[:14])
+    # Build code rows (syntax-aware? No – just show, the HTML does its own hl())
+    code_rows_html = ("".join(f"<div>{_x(l)}</div>" for l in code[:14])
+                      or '<div class="dz-empty">Select a lesson file to view its contents.</div>')
     line_nums = "<br>".join(str(i + 1) for i in range(min(len(code), 14)))
 
     # Build terminal rows
@@ -280,7 +272,7 @@ def build_vscode_hero(
             f'<div class="dz-bg rv" data-k="{k}" '
             f'style="left:{g[4]-15-dup*34}px;top:{g[5]-15}px">{k}</div>'
         )
-        # Callout card — number badge + label + note (no icon tokens)
+        # Callout card – number badge + label + note (no icon tokens)
         cards_html += (
             f'<div class="dz-cc rv" data-k="{k}">'
             f'<span class="dz-cn">{k}</span>'
@@ -289,20 +281,26 @@ def build_vscode_hero(
             f'</div></div>'
         )
 
+    tree_content_html = tree_rows_html or (
+        '<div class="dz-empty">Lesson files appear here.</div>'
+    )
+
     mock = (
         f'<div class="dz-vw">'
-        f'<div class="dz-vt">{_x(filename)} — {_x(project)} — Visual Studio Code</div>'
+        f'<div class="dz-vt">{_x(filename or "Lesson file")} – '
+        f'{_x(project or "Project workspace")} – Visual Studio Code</div>'
         f'<div class="dz-vm"><span>File</span><span>Edit</span><span>View</span>'
         f'<span>Go</span><span>Run</span><span>Terminal</span></div>'
         f'<div class="dz-va"></div>'
-        f'<div class="dz-vx"><h4>EXPLORER</h4>{tree_rows_html}</div>'
-        f'<div class="dz-tabs"><span class="dz-tab">📄 {_x(filename)} <span>●</span></span></div>'
+        f'<div class="dz-vx"><h4>EXPLORER</h4>'
+        f'{tree_content_html}</div>'
+        f'<div class="dz-tabs"><span class="dz-tab">📄 {_x(filename or "Lesson file")}</span></div>'
         f'<div class="dz-ed">'
         f'<div class="dz-gut">{line_nums}</div>'
         f'<div class="dz-cd">{code_rows_html}</div>'
         f'</div>'
         f'<div class="dz-tm"><h4>TERMINAL</h4><div class="dz-term">{term_rows_html}</div></div>'
-        f'<div class="dz-st"><span>{_x(project)}</span>'
+        f'<div class="dz-st"><span>{_x(project or "Project workspace")}</span>'
         f'<span>Ln {len(code)}, Col 1 &nbsp; Spaces: 2 &nbsp; UTF-8 &nbsp; {_x(ext)}</span></div>'
         f'{highlights_html}'
         f'</div>'
@@ -311,78 +309,18 @@ def build_vscode_hero(
 
     h = f'<h1 class="dz-h">{_x_no_icon(title)}</h1>' + mock
 
-    steps = [{"hero": {"c": "dz des-vscode", "h": h}, "w": 900}]
+    steps = [{"hero": {"c": "design des-vscode", "h": h}, "w": 900}]
     for i in range(1, n + 1):
         steps.append({"reveal": i, "w": 900})
     return steps
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 2.  design-split  (split-screen contrast)
-#     Content extracted from narration — left/right inferred from keywords.
-# ─────────────────────────────────────────────────────────────────────────────
-
-def build_split_hero(
-    hook:         str,
-    left_tag:     str,
-    left_lines:   list,
-    right_tag:    str,
-    right_lines:  list,
-    left_icon:    str = "",   # inferred from tag if empty
-    right_icon:   str = "",
-    vs_badge:     str = "vs",
-    footer:       str = "",
-) -> list:
-    """Build a design-split step list from actual scene content."""
-    left_icon  = left_icon  or icon_for(left_tag + " " + " ".join(left_lines[:2]))
-    right_icon = right_icon or icon_for(right_tag + " " + " ".join(right_lines[:2]))
-
-    def side(cls, tag, icon, lines_, k):
-        items = "".join(
-            f'<li style="--i:{i}"><span>{_x_no_icon(s)}</span></li>'
-            for i, s in enumerate(lines_[:8])
-        )
-        return (
-            f'<div class="dz-half {cls}">'
-            f'<div class="dz-in rv" data-k="{k}">'
-            f'<div class="dz-tg">{_x_no_icon(tag)}</div>'
-            f'<ul class="dz-ul">{items}</ul>'
-            f'</div></div>'
-        )
-
-    seam = '<div class="dz-seam"></div>'
-    vs   = f'<div class="dz-vsb">{_x(vs_badge)}</div>' if vs_badge.strip() else ""
-    foot = (f'<div class="dz-foot"><span class="rv" data-k="3">'
-            f'{_x_no_icon(footer)}</span></div>'
-            if footer.strip() else "")
-
-    h = (
-        f'<div class="dz-top"><h1>{_x_no_icon(hook)}</h1></div>'
-        + side("dz-l", left_tag,  left_icon,  left_lines,  1)
-        + side("dz-r", right_tag, right_icon, right_lines, 2)
-        + seam + vs + foot
-    )
-
-    steps = [
-        {"hero": {"c": "dz des-split", "h": h}, "w": 900},
-        {"reveal": 1, "w": 1400},
-        {"reveal": 2, "w": 1400},
-    ]
-    if footer.strip():
-        steps.append({"reveal": 3, "w": 600})
-    return steps
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 3.  design-paths  (annotated file-path tree)
-#     All filenames, folder names and path pieces from narration.
-# ─────────────────────────────────────────────────────────────────────────────
-
 def build_paths_hero(
     title:        str,
     project:      str   = "",
-    here:         str   = "",   # file @ (you are here) — extracted from narration
-    target:       str   = "",   # file > (target)       — extracted from narration
+    here:         str   = "",   # file @ (you are here) – extracted from narration
+    target:       str   = "",   # file > (target)       – extracted from narration
     tree_entries: list  = None, # [(name, is_folder, depth, mark, note)]
     attr:         str   = "src",
 ) -> list:
@@ -469,7 +407,7 @@ def build_paths_hero(
     )
 
     return [
-        {"hero": {"c": "dz des-tree", "h": h}, "w": 900},
+        {"hero": {"c": "design des-tree", "h": h}, "w": 900},
         {"reveal": 1, "w": 900},
         {"reveal": 2, "w": 900},
         {"reveal": 3, "w": 1600},
@@ -479,7 +417,7 @@ def build_paths_hero(
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 4.  design-countdown  (timed challenge with ring)
-#     All text from narration — no lesson-specific defaults.
+#     All text from narration – no lesson-specific defaults.
 # ─────────────────────────────────────────────────────────────────────────────
 
 def build_countdown_hero(
@@ -532,7 +470,7 @@ def build_countdown_hero(
     )
 
     return [
-        {"hero": {"c": "dz des-count", "h": h}, "w": 700},
+        {"hero": {"c": "design des-count", "h": h}, "w": 700},
         {"cd": {"n": n, "done": done_text}, "w": 300},
         {"reveal": 1, "w": 600},
     ]
@@ -561,48 +499,49 @@ def build_browser_server_steps(
     """
     if narration:
         if not url:
-            url = _extract_url(narration, fallback="the server")
+            url = _extract_url(narration, fallback="")
         if not req:
             method = _extract_http_method(narration)
-            path   = _extract_path_target(narration, fallback="/")
-            req    = f"{method} {path}"
+            path   = _extract_path_target(narration, fallback="")
+            req    = f"{method} {path}".strip() if method and path else ""
         if not res:
             m = re.search(r"\b(200|201|301|302|404|500)\b", narration)
-            res = m.group(0) + " — files sent back" if m else "response sent back"
-        if not work:
-            # Look for the verb phrase after "server" in the narration
-            m = re.search(r"server\s+(\w+s?\s+\w+)", narration, re.I)
-            work = m.group(1) if m else "finds and returns the file"
+            res = m.group(0) if m else ""
         if not client:
             m = re.search(r"\b(browser|client|your\s+computer)\b", narration, re.I)
-            client = m.group(1).capitalize() if m else "Client"
+            client = m.group(1).capitalize() if m else "Browser"
         if not server:
             m = re.search(r"\b(web\s+server|back.?end|origin|server)\b", narration, re.I)
             server = m.group(0).capitalize() if m else "Server"
 
     client = client or "Client"
     server = server or "Server"
-    url    = url    or "example.com"
-    req    = req    or "GET /"
-    work   = work   or "finds the file"
-    res    = res    or "200 OK"
+    url    = url    or "the requested web address"
+    req    = req    or "HTTP request"
+    # Do not infer what a server does from nearby narration words. That often
+    # turns a topic mention into a false, lesson-specific claim.
+    work   = work   or "receives and handles the request"
+    res    = res    or "HTTP response"
     head   = head   or f"{client} ↔ {server}"
-    page   = page   or _extract_files(narration)[:3] or ["response"]
+    page   = page   or _extract_files(narration)[:3] or []
 
     return [
-        # Beat 0 — show the network board
+        # Beat 0 – show the network board
         {"win": "wb",
          "clr": head,
          "bd":  [["net", 150, [client, "Network", server], "#1F5FBF"]],
          "w":   1800},
-        # Beat 1 — request arrow
-        {"say": f"You type {url}. {client} sends a request: {req}.",
+        # Beat 1 – request arrow
+        {"say": f"URL means Uniform Resource Locator, the address of a web resource. "
+                 f"The {client.lower()} sends an HTTP request. HTTP means HyperText Transfer Protocol. "
+                 f"{f'The request shown is {req}.' if req != 'HTTP request' else 'The request asks for a web resource.'}",
          "w":   1600},
-        # Beat 2 — server works
-        {"say": f"The server {work}.",
+        # Beat 2 – server works
+        {"say": f"The server {work} according to the resource or operation requested.",
          "w":   1200},
-        # Beat 3 — response
-        {"say": f"The server sends back: {res}. {client} draws the page.",
+        # Beat 3 – response
+        {"say": f"The server sends back an HTTP response{f' with status {res}' if res not in ('HTTP response', 'response sent back') else ''}. "
+                 f"The browser can use the returned content to display or update the page.",
          "w":   1800},
     ]
 

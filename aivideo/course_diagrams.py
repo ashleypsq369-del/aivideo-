@@ -1,23 +1,24 @@
 ﻿"""course_diagrams.py
 Purpose-built illustrated diagrams for every concept type across the
-130-lesson CodeLaunch course. CL01â€“CL06 coverage.
+130-lesson CodeLaunch course. CL01-CL06 coverage.
 
-Each function returns a 1920Ã—1080 PIL Image.RGB.
-Progress 0â†’1 controls animation.
+Each function returns a 1920 by 1080 PIL Image.RGB.
+Progress 0 to 1 controls animation.
 
 Covers:
-  CL01 Web Foundations   â€” HTML structure, CSS box model, Flexbox, Grid,
+  CL01 Web Foundations   -> HTML structure, CSS box model, Flexbox, Grid,
                            Responsive, Git/GitHub, DNS/HTTPS
-  CL02 JavaScript        â€” Variables/types, conditions, loops, functions,
+  CL02 JavaScript        -> Variables/types, conditions, loops, functions,
                            arrays, objects, DOM, events, fetch/async
-  CL03 Python            â€” Variables, conditions, loops, functions, OOP,
+  CL03 Python            -> Variables, conditions, loops, functions, OOP,
                            files, APIs, pandas
-  CL04 Databases/API     â€” SQL, relationships, FastAPI, auth, migrations
-  CL05 Full Stack        â€” React, Next.js, TypeScript, state management
-  CL06 Professional      â€” Architecture, testing, CI/CD, Docker, observability
+  CL04 Databases/API     -> SQL, relationships, FastAPI, auth, migrations
+  CL05 Full Stack        -> React, Next.js, TypeScript, state management
+  CL06 Professional      -> Architecture, testing, CI/CD, Docker, observability
 """
 from __future__ import annotations
 import math
+import re
 import textwrap
 
 from PIL import Image, ImageDraw
@@ -33,27 +34,34 @@ from .lesson_diagrams import (
 )
 
 
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-# CL01 â€” WEB FOUNDATIONS
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# -----------------------------------------------------------------------------
+# CL01 -> WEB FOUNDATIONS
+# -----------------------------------------------------------------------------
 
 def draw_html_structure(progress, style="auto", title="HTML structure") -> Image.Image:
-    """DOCTYPE â†’ html â†’ head/body tree with element labels."""
+    """DOCTYPE -> html -> head/body tree with element labels."""
     T = _theme(style)
     img = _bg(T)
     draw = ImageDraw.Draw(img)
     _title(draw, title, T, _phase(progress, 0, 0.15, 0.3))
     ac, ac2 = T["accent"], T["accent2"]
 
+    declaration_p = _phase(progress, 0.08, 0.32, 0.25)
+    _card(draw, 360, 132, W-720, 96, _col(T["card"], declaration_p), 18,
+          outline=_col(T["accent2"], declaration_p), ow=2)
+    draw.text((W//2, 163), "<!doctype html>  -  DOCTYPE declaration",
+              font=code_font(28), fill=_col(T["accent2"], declaration_p), anchor="mm")
+    draw.text((W//2, 198), "Before <html>; not an element in the document tree.",
+              font=_f(25), fill=_col(T["text"], declaration_p), anchor="mm")
+
     nodes = [
-        (W//2, 190, "<!DOCTYPE>", T["muted"], None),
-        (W//2, 310, "<html>", ac, W//2),
-        (480, 450, "<head>", ac2, W//2),
-        (W-480, 450, "<body>", ac, W//2),
-        (280, 590, "<title>", T["muted"], 480),
-        (680, 590, "<meta>", T["muted"], 480),
-        (W-680, 590, "<header>", ac2, W-480),
-        (W-280, 590, "<main>", ac, W-480),
+        (W//2, 335, "<html>", ac, None),
+        (480, 475, "<head>", ac2, W//2),
+        (W-480, 475, "<body>", ac, W//2),
+        (280, 615, "<title>", T["muted"], 480),
+        (680, 615, "<meta>", T["muted"], 480),
+        (W-680, 615, "<header>", ac2, W-480),
+        (W-280, 615, "<main>", ac, W-480),
     ]
     for ni, (nx, ny, label, col, parent_x) in enumerate(nodes):
         np2 = _phase(progress, 0.1 + ni*0.07, 0.4 + ni*0.06)
@@ -82,7 +90,7 @@ def draw_html_structure(progress, style="auto", title="HTML structure") -> Image
 
 
 def draw_css_box_model(progress, style="auto", title="CSS box model") -> Image.Image:
-    """Nested rectangles: content â†’ padding â†’ border â†’ margin."""
+    """Nested rectangles: content -> padding -> border -> margin."""
     T = _theme(style)
     img = _bg(T)
     draw = ImageDraw.Draw(img)
@@ -166,12 +174,12 @@ def draw_flexbox(progress, style="auto", title="Flexbox") -> Image.Image:
     # Axis arrows
     ax_p = _phase(progress, 0.60, 0.85, 0.3)
     if ax_p > 0:
-        # Main axis â†’
+        # Main axis
         ay = cy + ch + 50
         arrow(draw, (cx, ay), (cx+cw, ay), ac, ax_p)
-        draw.text((cx+cw//2, ay+28), "main axis â†’  (justify-content)",
+        draw.text((cx+cw//2, ay+28), "main axis ->  (justify-content)",
                   font=_f(28), fill=tuple(int(c*ax_p) for c in ac), anchor="mt")
-        # Cross axis â†“
+        # Cross axis
         ax2 = cx - 60
         arrow(draw, (ax2, cy), (ax2, cy+ch), ac2, ax_p)
         draw.text((ax2-12, cy+ch//2), "cross\naxis", font=_f(24),
@@ -280,7 +288,7 @@ def draw_responsive_design(progress, style="auto", title="Responsive design") ->
 
 
 def draw_git_workflow(progress, style="auto", title="Git workflow") -> Image.Image:
-    """Working tree â†’ staging â†’ commit â†’ remote flow."""
+    """Working tree -> staging -> commit -> remote flow."""
     T = _theme(style)
     img = _bg(T)
     draw = ImageDraw.Draw(img)
@@ -319,7 +327,7 @@ def draw_git_workflow(progress, style="auto", title="Git workflow") -> Image.Ima
     # Status/log annotation
     ann_p = _phase(progress, 0.70, 1.0, 0.3)
     if ann_p > 0:
-        draw.text((W//2, 680), "git status Â· git log Â· git diff â€” check before every commit",
+        draw.text((W//2, 680), "git status | git log | git diff - inspect changes before commit",
                   font=_f(32), fill=tuple(int(c*ann_p) for c in T["muted"]), anchor="mm")
 
     _progress_bar(draw, progress, T)
@@ -327,7 +335,7 @@ def draw_git_workflow(progress, style="auto", title="Git workflow") -> Image.Ima
 
 
 def draw_dns_https(progress, style="auto", title="DNS and HTTPS") -> Image.Image:
-    """Domain â†’ DNS lookup â†’ IP â†’ HTTPS encrypted connection."""
+    """Domain lookup to an IP address, then an HTTPS connection."""
     T = _theme(style)
     img = _bg(T)
     draw = ImageDraw.Draw(img)
@@ -354,7 +362,7 @@ def draw_dns_https(progress, style="auto", title="DNS and HTTPS") -> Image.Image
                                outline=tuple(int(c*s2p) for c in ac2), width=2)
         draw.text((960, 265), "DNS Server", font=_f(32, True),
                   fill=tuple(int(c*s2p) for c in ac2), anchor="mm")
-        draw.text((960, 310), "codelaunch.io â†’ 93.184.216.34", font=code_font(24),
+        draw.text((960, 310), "domain -> IP", font=code_font(24),
                   fill=tuple(int(c*s2p) for c in T["muted"]), anchor="mm")
         draw.text((960, 360), "2. DNS resolves domain to IP", font=_f(28),
                   fill=tuple(int(c*s2p) for c in T["muted"]), anchor="mm")
@@ -366,26 +374,39 @@ def draw_dns_https(progress, style="auto", title="DNS and HTTPS") -> Image.Image
         draw.rounded_rectangle([1320, 210, 1840, 330], 16,
                                fill=tuple(int(c*0.1) for c in grn),
                                outline=tuple(int(c*s3p) for c in grn), width=2)
-        _paste_icon(img, "bootstrap/server", 1580, 268, grn, 50)
-        draw.text((1580, 350), "3. HTTPS connection", font=_f(28),
+        rack_fill = tuple(int(c * 0.16) for c in grn)
+        draw.rounded_rectangle([1514, 224, 1646, 314], 8,
+                               fill=rack_fill, outline=tuple(int(c*s3p) for c in grn), width=3)
+        for rack_row in range(3):
+            row_top = 232 + rack_row * 26
+            draw.rounded_rectangle([1523, row_top, 1637, row_top + 20], 4,
+                                   fill=tuple(int(c * 0.08) for c in grn),
+                                   outline=tuple(int(c*s3p) for c in grn), width=2)
+            draw.ellipse([1530, row_top + 7, 1536, row_top + 13],
+                         fill=tuple(int(c*s3p) for c in grn))
+            draw.line([1547, row_top + 10, 1627, row_top + 10],
+                      fill=tuple(int(c * 0.55*s3p) for c in grn), width=2)
+        draw.text((1580, 350), "3. Web server", font=_f(28, True),
+                  fill=tuple(int(c*s3p) for c in grn), anchor="mm")
+        draw.text((1580, 388), "Browser connects over HTTPS", font=_f(22),
                   fill=tuple(int(c*s3p) for c in grn), anchor="mm")
 
     # HTTPS lock
     lock_p = _phase(progress, 0.68, 0.92, 0.3)
     if lock_p > 0:
-        draw.text((W//2, 480), "ðŸ”’  HTTPS encrypts all data between browser and server",
+        draw.text((W//2, 480), "HTTPS encrypts data in transit between browser and server",
                   font=_f(36, True),
                   fill=tuple(int(c*lock_p) for c in grn), anchor="mm")
-        draw.text((W//2, 540), "HTTP sends data in plain text â€” anyone on the network can read it",
+        draw.text((W//2, 540), "HTTP does not encrypt data; a network observer could read it",
                   font=_f(30), fill=tuple(int(c*lock_p) for c in T["red"]), anchor="mm")
 
     _progress_bar(draw, progress, T)
     return img
 
 
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-# CL02 â€” JAVASCRIPT
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# -----------------------------------------------------------------------------
+# CL02 -> JAVASCRIPT
+# -----------------------------------------------------------------------------
 
 def draw_js_variables(progress, style="auto", title="Variables and types") -> Image.Image:
     """Three variable boxes: string, number, boolean with let/const labels."""
@@ -424,7 +445,7 @@ def draw_js_variables(progress, style="auto", title="Variables and types") -> Im
     # typeof annotation
     ann_p = _phase(progress, 0.68, 1.0, 0.3)
     if ann_p > 0:
-        draw.text((W//2, 700), 'typeof name   â†’   "string"',
+        draw.text((W//2, 700), 'typeof name   ->   "string"',
                   font=code_font(34),
                   fill=tuple(int(c*ann_p) for c in ac), anchor="mm")
         draw.text((W//2, 756), "typeof tells you which type a value is at runtime",
@@ -435,7 +456,7 @@ def draw_js_variables(progress, style="auto", title="Variables and types") -> Im
 
 
 def draw_js_dom(progress, style="auto", title="DOM and querySelector") -> Image.Image:
-    """HTML tree on left â†’ JS querySelector on right â†’ highlighted element."""
+    """HTML tree on left -> JS querySelector on right -> highlighted element."""
     T = _theme(style)
     img = _bg(T)
     draw = ImageDraw.Draw(img)
@@ -561,7 +582,7 @@ def draw_js_array_methods(progress, style="auto", title="Array methods") -> Imag
 
 
 def draw_fetch_async(progress, style="auto", title="fetch and async/await") -> Image.Image:
-    """async function â†’ fetch â†’ await â†’ response â†’ data flow."""
+    """async function -> fetch -> await -> response -> data flow."""
     T = _theme(style)
     img = _bg(T)
     draw = ImageDraw.Draw(img)
@@ -594,7 +615,7 @@ def draw_fetch_async(progress, style="auto", title="fetch and async/await") -> I
     if tl_p > 0:
         events = [
             ("Call fetch()",      0.0,  ac),
-            ("Request sent â†’",    0.2,  T["muted"]),
+            ("Request sent",    0.2,  T["muted"]),
             ("Waiting...",        0.45, T["muted"]),
             ("Response received", 0.65, grn),
             ("await .json()",     0.78, ac),
@@ -614,16 +635,16 @@ def draw_fetch_async(progress, style="auto", title="fetch and async/await") -> I
 
     ann_p = _phase(progress, 0.80, 1.0, 0.3)
     if ann_p > 0:
-        draw.text((W//2, 920), "async/await is syntax sugar over Promises â€” the code pauses at each await",
+        draw.text((W//2, 920), "async/await is syntax sugar over Promises -> the code pauses at each await",
                   font=_f(32), fill=tuple(int(c*ann_p) for c in T["muted"]), anchor="mm")
 
     _progress_bar(draw, progress, T)
     return img
 
 
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-# CL03 â€” PYTHON
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# -----------------------------------------------------------------------------
+# CL03 -> PYTHON
+# -----------------------------------------------------------------------------
 
 def draw_python_data_types(progress, style="auto", title="Python data types") -> Image.Image:
     """str, int, float, bool, list, dict shown as labelled boxes."""
@@ -658,7 +679,7 @@ def draw_python_data_types(progress, style="auto", title="Python data types") ->
 
     ann_p = _phase(progress, 0.74, 1.0, 0.3)
     if ann_p > 0:
-        draw.text((W//2, 780), 'type(name)  â†’  <class "str">   |   type(age)  â†’  <class "int">',
+        draw.text((W//2, 780), 'type(name)  ->  <class "str">   |   type(age)  ->  <class "int">',
                   font=code_font(30),
                   fill=tuple(int(c*ann_p) for c in ac), anchor="mm")
 
@@ -667,7 +688,7 @@ def draw_python_data_types(progress, style="auto", title="Python data types") ->
 
 
 def draw_oop_classes(progress, style="auto", title="Classes and objects") -> Image.Image:
-    """Class definition on left â†’ two instances on right."""
+    """Class definition on left -> two instances on right."""
     T = _theme(style)
     img = _bg(T)
     draw = ImageDraw.Draw(img)
@@ -687,7 +708,7 @@ def draw_oop_classes(progress, style="auto", title="Classes and objects") -> Ima
     if class_p > 0:
         draw.rounded_rectangle([80, 220, 820, 620], 16, fill=(10,20,34),
                                outline=tuple(int(c*class_p) for c in ac), width=3)
-        draw.text((90, 236), "class definition â€” blueprint", font=_f(26, True),
+        draw.text((90, 236), "class definition -> blueprint", font=_f(26, True),
                   fill=tuple(int(c*class_p) for c in T["muted"]))
         for li, (line, col) in enumerate(class_lines):
             lp = _phase(progress, 0.14+li*0.05, 0.44+li*0.04, 0.3)
@@ -707,8 +728,8 @@ def draw_oop_classes(progress, style="auto", title="Classes and objects") -> Ima
     inst_p = _phase(progress, 0.56, 0.82, 0.3)
     if inst_p > 0:
         for ii, (var, name, col, iy) in enumerate([
-            ('buddy = Dog("Buddy")', "buddy.speak() â†’ 'Buddy says Woof'", ac2, 280),
-            ('rex = Dog("Rex")',     "rex.speak()   â†’ 'Rex says Woof'",   grn, 480),
+            ('buddy = Dog("Buddy")', "buddy.speak() -> 'Buddy says Woof'", ac2, 280),
+            ('rex = Dog("Rex")',     "rex.speak()   -> 'Rex says Woof'",   grn, 480),
         ]):
             ip = _phase(progress, 0.56+ii*0.10, 0.84+ii*0.08, 0.3)
             if ip < 0.05:
@@ -730,9 +751,9 @@ def draw_oop_classes(progress, style="auto", title="Classes and objects") -> Ima
     return img
 
 
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-# CL04 â€” DATABASES / API
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# -----------------------------------------------------------------------------
+# CL04 -> DATABASES / API
+# -----------------------------------------------------------------------------
 
 def draw_sql_relations(progress, style="auto", title="SQL relationships") -> Image.Image:
     """Two tables (users, posts) with foreign key arrow."""
@@ -787,7 +808,7 @@ def draw_sql_relations(progress, style="auto", title="SQL relationships") -> Ima
         draw.text((950, 340), "FOREIGN KEY (user_id) REFERENCES users(id)",
                   font=code_font(26),
                   fill=tuple(int(c*fk_p) for c in T["line"]), anchor="mm")
-        draw.text((950, 420), "one user â†’ many posts",
+        draw.text((950, 420), "one user -> many posts",
                   font=_f(30), fill=tuple(int(c*fk_p) for c in T["muted"]), anchor="mm")
 
     ann_p = _phase(progress, 0.84, 1.0, 0.3)
@@ -801,7 +822,7 @@ def draw_sql_relations(progress, style="auto", title="SQL relationships") -> Ima
 
 
 def draw_rest_api(progress, style="auto", title="REST API design") -> Image.Image:
-    """HTTP verbs Ã— resource table (GET/POST/PUT/DELETE)."""
+    """HTTP verbs by resource table (GET/POST/PUT/DELETE)."""
     T = _theme(style)
     img = _bg(T)
     draw = ImageDraw.Draw(img)
@@ -848,19 +869,19 @@ def draw_rest_api(progress, style="auto", title="REST API design") -> Image.Imag
 
     ann_p = _phase(progress, 0.82, 1.0, 0.3)
     if ann_p > 0:
-        draw.text((W//2, 790), "URL = resource name  Â·  HTTP method = what to do with it",
+        draw.text((W//2, 790), "URL names the resource; method states the action",
                   font=_f(34), fill=tuple(int(c*ann_p) for c in T["muted"]), anchor="mm")
 
     _progress_bar(draw, progress, T)
     return img
 
 
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-# CL05 â€” REACT / NEXT.JS
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# -----------------------------------------------------------------------------
+# CL05 -> REACT / NEXT.JS
+# -----------------------------------------------------------------------------
 
 def draw_react_component(progress, style="auto", title="React components") -> Image.Image:
-    """Component tree: App â†’ Header + Main â†’ Card Ã— 3."""
+    """Component tree: App -> Header + Main -> three Cards."""
     T = _theme(style)
     img = _bg(T)
     draw = ImageDraw.Draw(img)
@@ -904,12 +925,12 @@ def draw_react_component(progress, style="auto", title="React components") -> Im
     return img
 
 
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-# CL06 â€” PROFESSIONAL ENGINEERING
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# -----------------------------------------------------------------------------
+# CL06 -> PROFESSIONAL ENGINEERING
+# -----------------------------------------------------------------------------
 
 def draw_cicd_pipeline(progress, style="auto", title="CI/CD pipeline") -> Image.Image:
-    """Push â†’ build â†’ test â†’ deploy flow."""
+    """Push -> build -> test -> deploy flow."""
     T = _theme(style)
     img = _bg(T)
     draw = ImageDraw.Draw(img)
@@ -945,7 +966,7 @@ def draw_cicd_pipeline(progress, style="auto", title="CI/CD pipeline") -> Image.
     # Gate annotation
     gate_p = _phase(progress, 0.70, 0.95, 0.3)
     if gate_p > 0:
-        draw.text((W//2, 680), "Each stage is a gate: test fails â†’ deploy is blocked",
+        draw.text((W//2, 680), "Each stage is a gate: test fails -> deploy is blocked",
                   font=_f(34, True),
                   fill=tuple(int(c*gate_p) for c in red), anchor="mm")
 
@@ -953,13 +974,13 @@ def draw_cicd_pipeline(progress, style="auto", title="CI/CD pipeline") -> Image.
     return img
 
 
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# -----------------------------------------------------------------------------
 # GENERIC CONCEPT DIAGRAMS (used when no specific diagram exists)
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# -----------------------------------------------------------------------------
 
 def draw_before_after(progress, style="auto", title="Before and after",
                       before="Before", after="After") -> Image.Image:
-    """Generic before/after comparison â€” works for any concept."""
+    """Generic before/after comparison -> works for any concept."""
     T = _theme(style)
     img = _bg(T)
     draw = ImageDraw.Draw(img)
@@ -1037,13 +1058,13 @@ def draw_concept_card(progress, style="auto", title="Concept",
     return img
 
 
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-# DISPATCH TABLE â€” keyword â†’ diagram function
+# -----------------------------------------------------------------------------
+# DISPATCH TABLE - keyword to diagram function
 # Maps concept name fragments to the right diagram renderer.
-# â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+# -----------------------------------------------------------------------------
 
 CONCEPT_DIAGRAM_MAP: list[tuple[str, callable]] = [
-    # CL01 â€” Web foundations
+    # CL01 -> Web foundations
     ("browser/server",          draw_browser_server),   # from lesson_diagrams
     ("browser server",          draw_browser_server),
     ("vs code",                 draw_vscode_interface), # from lesson_diagrams
@@ -1077,7 +1098,7 @@ CONCEPT_DIAGRAM_MAP: list[tuple[str, callable]] = [
     ("dns",                     draw_dns_https),
     ("https",                   draw_dns_https),
     ("domain",                  draw_dns_https),
-    # CL02 â€” JavaScript
+    # CL02 -> JavaScript
     ("variables",               draw_js_variables),
     ("strings/numbers",         draw_js_variables),
     ("data types",              draw_js_variables),
@@ -1093,7 +1114,7 @@ CONCEPT_DIAGRAM_MAP: list[tuple[str, callable]] = [
     ("async",                   draw_fetch_async),
     ("try/catch",               draw_fetch_async),
     ("request/response",        draw_fetch_async),
-    # CL03 â€” Python
+    # CL03 -> Python
     ("python",                  draw_python_data_types),
     ("strings/numbers/booleans",draw_python_data_types),
     ("lists",                   draw_python_data_types),
@@ -1101,7 +1122,7 @@ CONCEPT_DIAGRAM_MAP: list[tuple[str, callable]] = [
     ("instances",               draw_oop_classes),
     ("class",                   draw_oop_classes),
     ("oop",                     draw_oop_classes),
-    # CL04 â€” Databases/API
+    # CL04 -> Databases/API
     ("sql",                     draw_sql_relations),
     ("entities",                draw_sql_relations),
     ("relationships",           draw_sql_relations),
@@ -1111,13 +1132,13 @@ CONCEPT_DIAGRAM_MAP: list[tuple[str, callable]] = [
     ("resource design",         draw_rest_api),
     ("404/400",                 draw_rest_api),
     ("status codes",            draw_rest_api),
-    # CL05 â€” React/Next.js
+    # CL05 -> React/Next.js
     ("react",                   draw_react_component),
     ("component",               draw_react_component),
     ("props",                   draw_react_component),
     ("data flow",               draw_react_component),
     ("children",                draw_react_component),
-    # CL06 â€” Professional
+    # CL06 -> Professional
     ("ci/cd",                   draw_cicd_pipeline),
     ("pipeline",                draw_cicd_pipeline),
     ("build",                   draw_cicd_pipeline),
@@ -1129,87 +1150,57 @@ CONCEPT_DIAGRAM_MAP: list[tuple[str, callable]] = [
 
 
 def diagram_for_concept(concept_name: str, progress: float,
-                        style: str = "auto") -> Image.Image | None:
-    """Return the best diagram for a concept name, or None if no match.
-
-    Checks CONCEPT_DIAGRAM_MAP in order â€” first keyword match wins.
-    """
-    key = concept_name.lower().strip()
-    for keyword, fn in CONCEPT_DIAGRAM_MAP:
-        if keyword in key:
-            return fn(progress, style, concept_name)
-    return None
+                        style: str = "auto", visual: dict | None = None) -> Image.Image | None:
+    """Return a diagram only when the scene title names its subject clearly."""
+    key = " ".join(re.sub(r"[^a-z0-9]+", " ", concept_name.lower()).split())
+    ambiguous = {
+        "element", "padding", "margin", "border", "git", "commit", "domain",
+        "variables", "data types", "fetch", "async", "python", "lists", "key/value",
+        "instances", "class", "entities", "relationships", "crud", "rest",
+        "component", "props", "data flow", "children", "pipeline", "build", "deploy",
+        "responsive", "viewport", "https", "sql",
+    }
+    matches = []
+    for phrase, fn in CONCEPT_DIAGRAM_MAP:
+        if phrase in ambiguous:
+            continue
+        normalized = " ".join(re.sub(r"[^a-z0-9]+", " ", phrase.lower()).split())
+        if normalized and re.search(rf"(?:^| ){re.escape(normalized)}(?:$| )", key):
+            matches.append((len(normalized.split()), len(normalized), fn))
+    if not matches:
+        return None
+    specificity = max((words, chars) for words, chars, _fn in matches)
+    winners = {fn for words, chars, fn in matches if (words, chars) == specificity}
+    if len(winners) != 1:
+        return None
+    fn = next(iter(winners))
+    if fn in {draw_browser_server, draw_vscode_interface, draw_folder_tree, draw_pwd_ls}:
+        return fn(progress, style, concept_name, visual or {})
+    return fn(progress, style, concept_name)
 
 
 def diagram_for_scene(role: str, title: str, visual: dict,
                       progress: float, style: str = "auto") -> Image.Image | None:
-    """Full dispatch: role + concept title â†’ best diagram or None."""
-    # 2. Role-specific diagrams that don't depend on concept name
-    from .lesson_diagrams import (
-        draw_project_overview, draw_guided_step,
-        draw_debug_failure, draw_debug_evidence, draw_debug_fix,
-        draw_lesson_route,
-    )
+    """Choose a registered diagram from an explicit subject title only.
 
-    # Role checks come BEFORE concept-name matching so hook/orientation/
-    # guided/misconception/recap always get their role-specific diagram
-    # regardless of what keywords appear in the title.
-    if role == "hook":
-        return draw_project_overview(progress, style,
-                                     visual.get("deliverable", ""), title)
-
-    if role == "orientation":
-        return draw_lesson_route(progress, style, title)
-
-    if role == "guided_practice":
-        return draw_guided_step(
-            progress,
-            visual.get("_step_num", 1),
-            visual.get("_total_steps", 5),
-            title,
-            visual.get("_all_steps", [title]),
-            style,
-        )
-
-    if role == "misconception":
-        t = title.lower()
-        panels = visual.get("panels", [""])
-        symptom = panels[0] if panels else ""
-        if "failure" in t or "show" in t:
-            return draw_debug_failure(progress, symptom[:200], style, title)
-        if "evidence" in t or "inspect" in t:
-            return draw_debug_evidence(progress, style, title)
-        if "fix" in t or "verify" in t:
-            return draw_debug_fix(progress, style, title)
-
-    if role == "recap":
-        from .lesson_diagrams import draw_project_overview as _po
-        # Show checklist / task handoff
-        deliverable = visual.get("panels", [""])[0] if visual.get("panels") else title
-        return draw_recap_task(progress, style, title, deliverable, visual)
-
-    if role in ("worked_example", "explain") and not any(
-        kw in title.lower() for kw in
-        ("hook","orientation","step","debug","failure","evidence","fix","recap","independent")
-    ):
-        # Try concept-name match first
-        result = diagram_for_concept(title, progress, style)
-        if result is not None:
-            return result
-
-        # Command scenes: use the terminal renderer from scene_visuals
-        if role == "worked_example" and "command:" in title.lower():
-            from .scene_visuals import draw_terminal_scene
-            from .models import Scene as _Scene
-            # Build a minimal scene object for the renderer
-            class _FakeScene:
-                teaching_role = "worked_example"
-                title = title
-                narration = visual.get("narration", title)
-                visual = dict(visual)
-            return draw_terminal_scene(_FakeScene(), progress, style)
-
-        # Generic worked example / explain
-        result = diagram_for_concept(title, progress, style)
+    Role-based stock diagrams caused off-topic visuals to mask authored scenes.
+    Practice, debugging, recap, and introductions now remain with their authored
+    renderer unless their own title names a supported concept design.
+    """
+    result = diagram_for_concept(title, progress, style, visual)
+    if result is not None:
         return result
+
+    if role == "worked_example" and re.search(r"\bcommand\s*:", title, re.I):
+        from .scene_visuals import draw_terminal_scene
+
+        class _CommandScene:
+            teaching_role = "worked_example"
+
+            def __init__(self):
+                self.title = title
+                self.narration = visual.get("narration", title)
+                self.visual = dict(visual)
+
+        return draw_terminal_scene(_CommandScene(), progress, style)
 

@@ -1,0 +1,23 @@
+
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-dots{display:flex;gap:6px}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-dots i{width:11px;height:11px;border-radius:50%;background:#FF5F57}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-dots i:nth-child(2){background:#FEBC2E}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-dots i:nth-child(3){background:#28C840}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-bar{display:flex;align-items:center;gap:14px;height:34px;padding:0 14px;background:#3a3a3c;font:600 14px var(--font-ui);color:#ddd}
+#design-stage [data-design="next-js-server-and-client-boundary"]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-worlds{display:flex;align-items:stretch;justify-content:center}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-world{width:470px;border-radius:10px;overflow:hidden;background:#fff;color:#1b2430;box-shadow:0 18px 40px #000b;border-bottom:7px solid #1F5FBF}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-cl{border-color:#15803D;order:3}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-s{order:1}
+#design-stage [data-design="next-js-server-and-client-boundary"] ul{list-style:none;margin:0;box-sizing:content-box;padding:14px 20px;height:156px;font:700 17px/26px var(--font-ui)}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-y{color:#15803D}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-n{color:#B91C1C}
+#design-stage [data-design="next-js-server-and-client-boundary"] pre{margin:0;height:156px;padding:12px 16px;background:#1e1e1e;color:#D4D4D4;font:600 14px/23px var(--font-mono)}
+#design-stage [data-design="next-js-server-and-client-boundary"] pre b{color:#9fd3ff}
+#design-stage [data-design="next-js-server-and-client-boundary"] pre .next-js-server-and-client-boundary-uc{color:#F2B84B}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-c{color:#6A9955}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-gate{order:2;position:relative;width:96px;display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(#F2B84B 0 14px,transparent 14px 24px) center/4px 100% no-repeat}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-gate code{writing-mode:vertical-rl;transform:rotate(180deg);padding:16px 9px;border-radius:8px;border:3px solid #F2B84B;background:#10203A;color:#F2B84B;font:800 17px var(--font-mono)}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-hint{font:700 18px var(--font-ui);color:#fff}
+#design-stage [data-design="next-js-server-and-client-boundary"] .next-js-server-and-client-boundary-hint code{font:800 17px var(--font-mono);color:#F2B84B}
+

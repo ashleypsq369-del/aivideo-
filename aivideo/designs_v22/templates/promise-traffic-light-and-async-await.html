@@ -1,0 +1,19 @@
+<template id="design-promise-traffic-light-and-async-await" data-design="promise-traffic-light-and-async-await" data-legacy-id="d-23" data-family="javascript_async" data-courses="CL02" data-roles="explain worked_example guided_practice debug"><div class="design-frame" data-design="promise-traffic-light-and-async-await">
+<div class="promise-traffic-light-and-async-await-sg" aria-label="Promise state traffic signal">
+<div class="promise-traffic-light-and-async-await-hs"><div class="promise-traffic-light-and-async-await-ls"><i class="promise-traffic-light-and-async-await-vs"></i><i class="promise-traffic-light-and-async-await-ln promise-traffic-light-and-async-await-lr"></i></div><div class="promise-traffic-light-and-async-await-ls"><i class="promise-traffic-light-and-async-await-vs"></i><i class="promise-traffic-light-and-async-await-ln promise-traffic-light-and-async-await-ly"></i></div><div class="promise-traffic-light-and-async-await-ls"><i class="promise-traffic-light-and-async-await-vs"></i><i class="promise-traffic-light-and-async-await-ln promise-traffic-light-and-async-await-lg"></i></div></div>
+<div class="promise-traffic-light-and-async-await-lb">
+<div id="promise-traffic-light-and-async-await-rejected" class="promise-traffic-light-and-async-await-rw rv" style="--i:2"><b>.catch(err)</b><small>request failed ✗</small></div>
+<div id="promise-traffic-light-and-async-await-pending" class="promise-traffic-light-and-async-await-rw rv" style="--i:0"><b>pending</b><small>request in-flight…</small></div>
+<div id="promise-traffic-light-and-async-await-fulfilled" class="promise-traffic-light-and-async-await-rw rv" style="--i:1"><b>.then(data)</b><small>data arrived ✓</small></div></div>
+</div>
+<div class="promise-traffic-light-and-async-await-aw">
+<div class="promise-traffic-light-and-async-await-tt rv" style="--i:3">async / await: same states, cleaner syntax</div>
+<div id="promise-traffic-light-and-async-await-await" class="promise-traffic-light-and-async-await-ed rv" style="--i:3"><div class="promise-traffic-light-and-async-await-eb"><span class="promise-traffic-light-and-async-await-dots"><i></i><i></i><i></i></span><span>loadData.js</span></div>
+<div class="promise-traffic-light-and-async-await-bd"><div class="promise-traffic-light-and-async-await-gt">1<br>2<br>3<br>4<br>5</div><div class="promise-traffic-light-and-async-await-cd">
+<div><span class="promise-traffic-light-and-async-await-k">async function</span> <span class="promise-traffic-light-and-async-await-n">loadData</span>() {</div>
+<div class="promise-traffic-light-and-async-await-i"><span class="promise-traffic-light-and-async-await-k">const</span> data = <span class="promise-traffic-light-and-async-await-aw2">await</span> <span class="promise-traffic-light-and-async-await-n">fetch</span>(<span class="promise-traffic-light-and-async-await-s">"<span data-slot="url">https://api.example.com/data</span>"</span>);</div>
+<div class="promise-traffic-light-and-async-await-i"><span class="promise-traffic-light-and-async-await-pz">⏸ pauses here</span> <span class="promise-traffic-light-and-async-await-c">// resumes when settled</span></div>
+<div class="promise-traffic-light-and-async-await-i"><span class="promise-traffic-light-and-async-await-k">return</span> data;</div><div>}</div></div></div></div>
+<div id="promise-traffic-light-and-async-await-pause-note" class="promise-traffic-light-and-async-await-pn rv" style="--i:4"><span class="chip chip-amber">⏸ pauses this function only</span><small>Other code, such as animations and other fetches, keeps running.</small></div>
+</div>
+</div></template>

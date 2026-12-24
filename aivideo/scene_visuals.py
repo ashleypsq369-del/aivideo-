@@ -239,7 +239,7 @@ def draw_terminal_scene(scene, progress: float, style: str = "auto") -> Image.Im
     # Traffic lights
     for i, col in enumerate([(220, 80, 80), (220, 180, 80), (80, 180, 100)]):
         draw.ellipse([116 + i * 36, 165, 144 + i * 36, 193], fill=col)
-    draw.text((240, 160), scene.visual.get("demo_language", "bash").upper() + "  —  Terminal",
+    draw.text((240, 160), scene.visual.get("demo_language", "bash").upper() + "  –  Terminal",
               font=_tfont(30, True), fill=(148, 163, 184))
 
     # Command output
@@ -248,7 +248,7 @@ def draw_terminal_scene(scene, progress: float, style: str = "auto") -> Image.Im
     expected = panels[1] if len(panels) > 1 else ""
     lines = code.strip().splitlines()
 
-    # Phase 1: commands appear immediately — all visible from first frame
+    # Phase 1: commands appear immediately – all visible from first frame
     cmd_p = _phase(progress, 0.0, 0.5)
     visible_cmds = max(1, int(len(lines) * min(1.0, progress * 1.5 + 0.3)))
 
@@ -615,18 +615,29 @@ def draw_hook_scene(scene, progress: float, style: str = "auto") -> Image.Image:
 
 # ── dispatch ──────────────────────────────────────────────────────────────────
 
-def draw_scene_visual(scene, progress: float, style: str = "auto") -> Image.Image:
-    """Route to the best illustrated diagram for this scene.
+def draw_scene_visual(scene, progress: float, style: str = "auto") -> Image.Image | None:
+    """Render a registered diagram only when its named subject matches.
 
-    Priority:
-    1. course_diagrams.diagram_for_scene — full course visual library
-       (600+ concept mappings across CL01–CL06)
-    2. scene role renderers in this file (hook, recall, guided, etc.)
-    3. Existing teaching_visuals / slides renderers (fallthrough → None)
+    Scene role alone is not evidence for a visual. Hooks, practice, debugging,
+    and recap must use their authored scene data or the matching type renderer;
+    this dispatcher does not substitute generic boards for them.
     """
-    # 1. Full course visual library
+    visual = scene.visual or {}
+    vtype = str(visual.get("type") or "")
+    role = scene.teaching_role or ""
+
+    # A scene-authored visual type or desktop animation is more specific than
+    # a title-level fallback diagram. Let its dedicated renderer own the frame.
+    if vtype and vtype != "recall":
+        return None
+    if visual.get("desktop_steps"):
+        return None
+    if vtype == "recall" or role == "knowledge_check":
+        return draw_recall_scene(scene, progress, style)
+
     try:
         from .course_diagrams import diagram_for_scene
+
         result = diagram_for_scene(
             scene.teaching_role or "",
             scene.title,
@@ -637,44 +648,9 @@ def draw_scene_visual(scene, progress: float, style: str = "auto") -> Image.Imag
         if result is not None:
             return result
     except Exception:
-        pass  # Never let a diagram error block the render
-    role = scene.teaching_role or ""
-    vtype = scene.visual.get("type", "")
+        # The type-specific renderer still gets a chance to use scene.visual.
+        pass
 
-    # Always use specialised renderers for specific visual types
-    if vtype in ("recall",) or role == "knowledge_check":
-        return draw_recall_scene(scene, progress, style)
-
-    if role in ("hook", "orientation") and vtype not in (
-        "demo", "foundation_workspace", "code_workbench", "sketch_collage"
-    ):
-        return draw_hook_scene(scene, progress, style)
-
-    if role == "explain" and vtype not in (
-        "demo", "code_workbench", "web_concept", "technical_workflow",
-        "iteration_trace", "html_anatomy", "html_semantics", "html_tree",
-        "console_trace", "javascript_workbench", "browser_navigation",
-        "browser_title_demo", "image_path_repair", "mechanism",
-        "layered_explainer",
-    ):
-        return draw_concept_scene(scene, progress, style)
-
-    if role == "worked_example" and vtype in ("demo",):
-        # Check if it's a code demo (not HTML/CSS panels)
-        panels = scene.visual.get("panels", [])
-        code = panels[0] if panels else ""
-        if any(cmd in code for cmd in ("mkdir", "cd", "touch", "git", "npm", "pip",
-                                       "python", "node", "const ", "def ", "class ")):
-            return draw_terminal_scene(scene, progress, style)
-
-    if role == "misconception":
-        return draw_debug_scene(scene, progress, style)
-
-    if role == "guided_practice" and vtype in ("sequence", "demo"):
-        return draw_guided_scene(scene, progress, style)
-
-    if role == "recap":
-        return draw_recap_scene(scene, progress, style)
-
-    # Fall through to existing renderer
+    # No confident match: let render_hero_frame use this scene's concrete,
+    # authored code, browser, terminal, or visual-type payload.
     return None

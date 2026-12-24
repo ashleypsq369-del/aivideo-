@@ -1,14 +1,14 @@
 """Ingest sources and produce stable chunks.
 
 Each chunk has:
-  id       — stable string like "s1_p3_c2" (source_index, page/heading, chunk)
-  source   — original filename or URL
-  text     — 300-500 word excerpt
-  page     — page number or heading (for citations)
-  meta     — {"source_type": "txt"|"pdf"|"docx"|"url", "char_start": int}
+  id       – stable string like "s1_p3_c2" (source_index, page/heading, chunk)
+  source   – original filename or URL
+  text     – 300-500 word excerpt
+  page     – page number or heading (for citations)
+  meta     – {"source_type": "txt"|"pdf"|"docx"|"url", "char_start": int}
 
 Output: 00_sources/chunks.json
-Limits: 20 MB per file, 50,000 words total — rejected with a clear message.
+Limits: 20 MB per file, 50,000 words total – rejected with a clear message.
 """
 
 import hashlib
@@ -67,7 +67,7 @@ def _split_into_chunks(text: str, source_idx: int, source_name: str,
         if len(words) == 0:
             continue
 
-        # Very long paragraph — split at sentence boundaries
+        # Very long paragraph – split at sentence boundaries
         if len(words) > CHUNK_WORDS_MAX:
             sentences = re.split(r"(?<=[.!?])\s+", para)
             for sent in sentences:
@@ -193,7 +193,7 @@ def ingest_sources(sources: list, outdir: str) -> dict:
             p = Path(src_str)
             if p.exists() and p.stat().st_size > MAX_FILE_BYTES:
                 raise ValueError(
-                    f"Source '{p.name}' is {p.stat().st_size/1e6:.1f} MB — "
+                    f"Source '{p.name}' is {p.stat().st_size/1e6:.1f} MB – "
                     f"limit is {MAX_FILE_BYTES/1e6:.0f} MB."
                 )
 

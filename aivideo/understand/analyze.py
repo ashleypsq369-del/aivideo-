@@ -1,15 +1,15 @@
-"""Understand stage — produces 01_analysis.json from source chunks.
+"""Understand stage – produces 01_analysis.json from source chunks.
 
 Output schema (Analysis):
-  audience       — who, prior knowledge, reading level
-  goal           — what the learner can do after watching
-  tone           — formal | conversational | technical | inspirational
-  concepts[]     — each with id, name, plain_definition, why_it_matters,
+  audience       – who, prior knowledge, reading level
+  goal           – what the learner can do after watching
+  tone           – formal | conversational | technical | inspirational
+  concepts[]     – each with id, name, plain_definition, why_it_matters,
                    prerequisites[], difficulty 1-5, abstractness 1-5, source_refs[]
-  misconceptions[] — likely wrong beliefs, one per concept
-  facts[]        — atomic claims, each with source_ref + short exact quote
-  numbers[]      — statistics with units and source_ref
-  outline        — ordered concept ids forming hook → build → apply → recap arc
+  misconceptions[] – likely wrong beliefs, one per concept
+  facts[]        – atomic claims, each with source_ref + short exact quote
+  numbers[]      – statistics with units and source_ref
+  outline        – ordered concept ids forming hook → build → apply → recap arc
 
 Grounding rules (enforced in code, not just prompt):
   - Every fact's source_ref must exist in chunks
@@ -87,7 +87,7 @@ If something is not in the text, do not include it.
 
 Produce a structured analysis via the output tool with:
 - audience: who is this for, what do they already know, what reading level
-- goal: one sentence — what the learner can DO or UNDERSTAND after watching
+- goal: one sentence – what the learner can DO or UNDERSTAND after watching
 - tone: conversational | formal | technical | inspirational
 - concepts: each key idea with a plain English definition, why it matters,
   prerequisites, difficulty (1=easy, 5=hard), abstractness (1=concrete, 5=abstract),
@@ -136,7 +136,7 @@ def _verify_grounding(analysis_dict: dict, chunks: list[dict]) -> dict:
     clean_nums = []
     for n in analysis_dict.get("numbers", []):
         ref   = n.get("source_ref", "")
-        # Numbers don't require exact quote match — just chunk existence
+        # Numbers don't require exact quote match – just chunk existence
         if ref and any(c["id"] == ref for c in chunks):
             clean_nums.append(n)
         else:
@@ -309,7 +309,7 @@ def analyze(chunks_data: dict, outdir: str,
             result["_fallback"] = True
             result["_fallback_reason"] = str(e)
 
-    # Grounding verification — drop any unverified facts
+    # Grounding verification – drop any unverified facts
     result, violations = _verify_grounding(result, chunks)
     result["_violations"] = violations
     result["_chunk_count"] = len(chunks)

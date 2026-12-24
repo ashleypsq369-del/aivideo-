@@ -1,0 +1,23 @@
+
+#design-stage [data-design="erd-with-crow-s-foot"]{display:flex;align-items:center;justify-content:center}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-board{position:relative;width:900px;height:380px}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-tb{position:absolute;width:300px;border-radius:10px;overflow:hidden;background:#fff;color:#1b2430;box-shadow:0 16px 30px #000b}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-t1{left:0;top:60px}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-t2{left:600px;top:60px}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-th{height:60px;padding:0 18px;display:flex;align-items:center;font:800 22px var(--font-ui);color:#fff;background:#1F5FBF}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-t2 .erd-with-crow-s-foot-th{background:#6D28D9}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-r{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border-bottom:1px solid #e3e6ea;font:700 17px var(--font-mono)}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-r.erd-with-crow-s-foot-fk{background:#f3ecff}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-r small{margin-left:auto;font:600 13px var(--font-mono);color:#5b6472}
+#design-stage [data-design="erd-with-crow-s-foot"] em{display:inline-block;min-width:28px;text-align:center;border-radius:4px;font:800 11px/19px var(--font-ui);font-style:normal;color:#fff}
+#design-stage [data-design="erd-with-crow-s-foot"] em.erd-with-crow-s-foot-pk{background:#1F5FBF}
+#design-stage [data-design="erd-with-crow-s-foot"] em.erd-with-crow-s-foot-fk{background:#6D28D9}
+#design-stage [data-design="erd-with-crow-s-foot"] svg{position:absolute;left:0;top:0;pointer-events:none;stroke:#F2B84B;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-wire{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s ease}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-ln.on .erd-with-crow-s-foot-wire{stroke-dashoffset:0}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-card{position:absolute;font:800 22px var(--font-ui);color:#F2B84B}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-one{left:312px;top:98px}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-many{left:566px;top:206px}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-say{position:absolute;left:300px;top:260px;width:300px;text-align:center;font:700 18px var(--font-ui);color:#fff}
+#design-stage [data-design="erd-with-crow-s-foot"] .erd-with-crow-s-foot-leg{position:absolute;left:0;top:322px;width:900px;display:flex;justify-content:center;gap:34px;font:600 17px var(--font-ui);color:#fff}
+

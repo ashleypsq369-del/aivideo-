@@ -1,0 +1,7 @@
+<template id="design-rbac-permission-matrix" data-design="rbac-permission-matrix" data-legacy-id="d-35" data-family="auth_security" data-courses="CL04" data-roles="explain worked_example guided_practice debug"><div class="design-frame kx" data-design="rbac-permission-matrix"><h2>Who may do what</h2><div class="cd rv" style="--i:0"><div class="in"><table class="m"><tr><th>Role</th><th>Read</th><th>Write</th><th>Delete</th><th>Admin</th></tr>
+<tr><td>Admin</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td><td class="ok">✓</td></tr>
+<tr class="er"><td>Editor</td><td class="ok r1">✓</td><td class="ok">✓</td><td class="bad r2">✗</td><td class="bad">✗</td></tr>
+<tr><td>Viewer</td><td class="ok">✓</td><td class="bad">✗</td><td class="bad">✗</td><td class="bad">✗</td></tr></table></div></div>
+<div class="row"><div class="cd rv" style="--i:1"><b>Editor asks to read</b><div class="in"><code>GET /projects/7</code><div class="ok" style="font:800 20px var(--font-mono)">200 ✓ allowed</div></div></div>
+<div class="cd rv" style="--i:2"><b>Editor asks to delete</b><div class="in"><code>DELETE /projects/7</code><div class="bad" style="font:800 20px var(--font-mono)">403 ✗ Forbidden</div></div></div></div>
+<div class="nt rv" style="--i:3">The server checks the role on every request, not just in the interface.</div></div></template>

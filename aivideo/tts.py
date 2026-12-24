@@ -1,25 +1,25 @@
 """Narration engines.
 
-Production default is Kokoro (D003).  Engine is locked per lesson — mid-lesson
+Production default is Kokoro (D003).  Engine is locked per lesson – mid-lesson
 voice switches are a hard error, not a silent fallback.
 
 Priority / fallback chain (auto mode):
-  1. kokoro    — offline Kokoro-82M, Apache 2.0  ← production default (D003)
+  1. kokoro    – offline Kokoro-82M, Apache 2.0  ← production default (D003)
                  pip install kokoro soundfile misaki[en]
-  2. espeak    — robotic fallback, GPL, never ship in proprietary builds
-  3. mock      — silent click-track, TEST ONLY — never use in production
+  2. espeak    – robotic fallback, GPL, never ship in proprietary builds
+  3. mock      – silent click-track, TEST ONLY – never use in production
 
 edge_tts is available when AIVIDEO_TTS_ENGINE=edge_tts is set explicitly, but
 verify Microsoft's terms before using it for paid course delivery.
 
 Edge TTS voices (if explicitly enabled):
-  en-US-AriaNeural       — warm American female  (default)
-  en-US-GuyNeural        — natural American male
-  en-US-JennyNeural      — friendly American female
-  en-GB-SoniaNeural      — British female
-  en-GB-RyanNeural       — British male
-  en-AU-NatashaNeural    — Australian female
-  en-IN-NeerjaNeural     — Indian female
+  en-US-AriaNeural       – warm American female  (default)
+  en-US-GuyNeural        – natural American male
+  en-US-JennyNeural      – friendly American female
+  en-GB-SoniaNeural      – British female
+  en-GB-RyanNeural       – British male
+  en-AU-NatashaNeural    – Australian female
+  en-IN-NeerjaNeural     – Indian female
 
 Set AIVIDEO_TTS_ENGINE=kokoro or edge_tts or espeak in .env
 Set AIVIDEO_TTS_VOICE=en-US-GuyNeural (etc.) to change voice
@@ -65,7 +65,7 @@ def synth_mock(text: str, path: str, **_) -> str:
     return path
 
 
-# ── edge_tts (Microsoft Neural — primary production engine) ──────────────────
+# ── edge_tts (Microsoft Neural – primary production engine) ──────────────────
 
 def synth_edge_tts(text: str, path: str,
                    voice: str = "en-US-AriaNeural", **_) -> str:
@@ -143,7 +143,15 @@ def synth_kokoro(text: str, path: str, voice: str = "af_heart", speed: float = 0
     with _KOKORO_LOCK:
         key = (lang, directory)
         if key not in _KOKORO_PIPES:
-            torch.set_num_threads(min(4, torch.get_num_threads()))
+            # Keep local lesson rendering stable beside Chromium and FFmpeg.
+            # Multiple Torch workers substantially increase the peak memory
+            # footprint of repeated scene synthesis on CPU-only machines.
+            torch.set_num_threads(1)
+            try:
+                torch.set_num_interop_threads(1)
+            except RuntimeError:
+                # Torch permits this setting only before parallel work starts.
+                pass
             model = (KModel(config=str(directory / "config.json"), model=str(model_path)).eval()
                      if model_path.is_file() and (directory / "config.json").is_file() else True)
             _KOKORO_PIPES[key] = KPipeline(lang_code=lang, repo_id="hexgrad/Kokoro-82M", model=model)
@@ -191,7 +199,7 @@ def synth_espeak(text: str, path: str, voice: str = "en-us", **_) -> str:
 # ── auto-detect ───────────────────────────────────────────────────────────────
 
 def _detect_engine() -> str:
-    """Return best available engine — never imports the package itself.
+    """Return best available engine – never imports the package itself.
 
     Order follows D003: Kokoro is the production default.
     edge_tts is only selected when AIVIDEO_TTS_ENGINE=edge_tts is set
@@ -204,14 +212,14 @@ def _detect_engine() -> str:
 
     import importlib.metadata
 
-    # 1. kokoro — production default (D003, Apache 2.0)
+    # 1. kokoro – production default (D003, Apache 2.0)
     try:
         importlib.metadata.version("kokoro")
         return "kokoro"
     except Exception:
         pass
 
-    # 2. espeak — robotic fallback (GPL; never ship in proprietary builds)
+    # 2. espeak – robotic fallback (GPL; never ship in proprietary builds)
     if shutil.which("espeak-ng") or shutil.which("espeak"):
         return "espeak"
 
@@ -264,7 +272,7 @@ def synthesize(text: str, path: str,
     engine: "kokoro" | "edge_tts" | "espeak" | "mock" | "auto"
     voice:  engine-specific voice name; None = use default
 
-    The engine is resolved once and locked — no silent mid-lesson fallback.
+    The engine is resolved once and locked – no silent mid-lesson fallback.
     If the chosen engine fails, the job fails with a clear error.
     """
     automatic = engine in ("", None, "auto")
@@ -276,7 +284,7 @@ def synthesize(text: str, path: str,
             return synth_mock(text, path)
         raise RuntimeError("No speech engine found. Install Kokoro or eSpeak NG.")
 
-    # Single engine per call — no silent fallback to a different voice.
+    # Single engine per call – no silent fallback to a different voice.
     # If you want a fallback chain, set AIVIDEO_TTS_ENGINE explicitly in .env
     # and handle the failure at the job level, not here.
     candidate_voice = voice or DEFAULT_VOICES[selected]
@@ -299,8 +307,8 @@ def synthesize(text: str, path: str,
 
 
 
-RECALL_PAUSE_MIN = 3   # seconds — from the manuscript production cues
-RECALL_PAUSE_MAX = 5   # seconds — single authoritative range; lesson_designer checks this too
+RECALL_PAUSE_MIN = 3   # seconds – from the manuscript production cues
+RECALL_PAUSE_MAX = 5   # seconds – single authoritative range; lesson_designer checks this too
 RECALL_PAUSE_SECONDS = 4  # default midpoint used when no explicit value is supplied
 
 

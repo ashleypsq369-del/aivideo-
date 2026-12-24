@@ -1,16 +1,16 @@
-"""visual_renderers.py — Clean, purposeful visual design system v2
+"""visual_renderers.py – Clean, purposeful visual design system v2
 
 Every renderer: fn(t, style, **ctx) → PIL.Image (1920×1080)
 
 Design principles
 -----------------
-- Each visual type has its own background color — no universal dark gradient
-- Solid colors with real contrast — no stacking alpha layers
-- Proper text wrapping — never truncates mid-word
+- Each visual type has its own background color – no universal dark gradient
+- Solid colors with real contrast – no stacking alpha layers
+- Proper text wrapping – never truncates mid-word
 - Code uses exact VSCode/GitHub Dark token colors
 - Diagrams use white/light backgrounds like Figma/Miro
 - Terminals use deep navy with Dracula-inspired colors
-- NO glow halos on every element — only purposeful highlights
+- NO glow halos on every element – only purposeful highlights
 """
 from __future__ import annotations
 import math
@@ -45,7 +45,7 @@ from .animation_primitives import (
 W, H = 1920, 1080
 
 # ══════════════════════════════════════════════════════════════════════════════
-# DESIGN SYSTEM — per-visual-type backgrounds and palettes
+# DESIGN SYSTEM – per-visual-type backgrounds and palettes
 # ══════════════════════════════════════════════════════════════════════════════
 
 # GitHub Dark / Fireship-style code theme
@@ -242,7 +242,7 @@ def _scene_title_bar(img: Image.Image, title: str, t: float,
     draw.rectangle([0, 0, W, bar_h], fill=bg[:3])
     # Left accent stripe
     draw.rectangle([0, 0, 6, bar_h], fill=accent[:3])
-    # Title text — truncate at 90 chars max, single line
+    # Title text – truncate at 90 chars max, single line
     display = title[:90]
     f = _tf(42, True)
     draw.text((28, bar_h // 2), display, font=f, fill=text_color[:3], anchor="lm")
@@ -341,14 +341,14 @@ def _draw_code_block(img: Image.Image,
         is_typing = (animate_mode == "typewriter" and i == visible - 1 and t < 0.97)
         is_hi = (i == highlight_line_idx)
 
-        # Highlight background — subtle blue tint, not glowing
+        # Highlight background – subtle blue tint, not glowing
         if is_hi:
             draw.rectangle([x + gutter_w, ly - 1, x + w, ly + line_h - 1],
                            fill=C["line_hi"])
             draw.rectangle([x + gutter_w, ly - 1, x + gutter_w + 3, ly + line_h - 1],
                            fill=(*C["accent"][:3], 200))
 
-        # Current typing line — barely perceptible tint
+        # Current typing line – barely perceptible tint
         if is_typing:
             draw.rectangle([x + gutter_w, ly - 1, x + w, ly + line_h - 1],
                            fill=(255, 255, 255, 8))
@@ -393,7 +393,7 @@ def _draw_code_block(img: Image.Image,
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 1. CODE EDITOR — GitHub Dark / VSCode style
+# 1. CODE EDITOR – GitHub Dark / VSCode style
 # ══════════════════════════════════════════════════════════════════════════════
 
 def render_code_editor(t: float, style: str = "auto", *,
@@ -432,11 +432,11 @@ def render_code_editor(t: float, style: str = "auto", *,
 
     draw2 = ImageDraw.Draw(img, "RGBA")
 
-    # Main editor background — solid dark, no gradient
+    # Main editor background – solid dark, no gradient
     draw2.rounded_rectangle([editor_x, ey, editor_x + editor_w, ey + editor_h],
                             12, fill=C["editor_bg"])
 
-    # Title bar — slightly lighter than editor
+    # Title bar – slightly lighter than editor
     title_bar_h = 44
     draw2.rounded_rectangle([editor_x, ey,
                              editor_x + editor_w, ey + title_bar_h], 12,
@@ -452,12 +452,12 @@ def render_code_editor(t: float, style: str = "auto", *,
     tab_w = len(fname) * 11 + 24
     draw2.rounded_rectangle([tab_x, ey + 4, tab_x + tab_w, ey + title_bar_h - 2], 6,
                             fill=C["tab_bg"])
-    # Active tab indicator — 2px line at top
+    # Active tab indicator – 2px line at top
     draw2.rectangle([tab_x, ey + 4, tab_x + tab_w, ey + 6], fill=C["accent"])
     draw2.text((tab_x + tab_w // 2, ey + 24), fname, font=_tf(22),
                fill=C["title_text"], anchor="mm")
 
-    # Gutter — same bg as editor, dividing line
+    # Gutter – same bg as editor, dividing line
     gutter_w = 56
     content_y = ey + title_bar_h
     draw2.rectangle([editor_x, content_y, editor_x + gutter_w, ey + editor_h],
@@ -481,7 +481,7 @@ def render_code_editor(t: float, style: str = "auto", *,
             animate_mode="typewriter"
         )
 
-    # ── Annotation callout — clean, no glow ──────────────────────────────
+    # ── Annotation callout – clean, no glow ──────────────────────────────
     if annotation and t > 0.65:
         ann_t = phase(t, 0.65, 0.9)
         ann_draw = ImageDraw.Draw(img, "RGBA")
@@ -498,7 +498,7 @@ def render_code_editor(t: float, style: str = "auto", *,
     return img
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 2. TREE DIAGRAM — white background, solid color nodes
+# 2. TREE DIAGRAM – white background, solid color nodes
 # ══════════════════════════════════════════════════════════════════════════════
 
 def _node_color_for(label: str, color_hint: str, D: dict) -> tuple[tuple, tuple]:
@@ -711,11 +711,11 @@ def render_tree_diagram(t: float, style: str = "auto", *,
                 width=2)
 
             if box_t > 0.5 and alpha > 60:
-                # Text inside node — monospace, centered
+                # Text inside node – monospace, centered
                 draw.text((nx, ny), label_text, font=cf,
                           fill=(*text_col[:3], alpha), anchor="mm")
 
-    # Definition annotation — dark text, no glow
+    # Definition annotation – dark text, no glow
     if definition and t > 0.75:
         ann_t = phase(t, 0.75, 1.0)
         draw_def = ImageDraw.Draw(img)
@@ -727,7 +727,7 @@ def render_tree_diagram(t: float, style: str = "auto", *,
     return img
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 3. FLOW DIAGRAM — light gray bg, clean boxes
+# 3. FLOW DIAGRAM – light gray bg, clean boxes
 # ══════════════════════════════════════════════════════════════════════════════
 
 def _default_flow_steps(title: str, definition: str) -> list[str]:
@@ -829,7 +829,7 @@ def render_flow_diagram(t: float, style: str = "auto", *,
                 draw.text((bx_s, by_s), str(si + 1),
                           font=_tf(18, True), fill=(255, 255, 255), anchor="mm")
 
-            # Label — dark text, proper wrapping
+            # Label – dark text, proper wrapping
             if box_t > 0.4 and alpha > 60:
                 label_draw = ImageDraw.Draw(img)
                 label_lines = textwrap.wrap(step_text, width=max(1, bw_s // 14))
@@ -840,7 +840,7 @@ def render_flow_diagram(t: float, style: str = "auto", *,
                                    font=_tf(26 if len(label_lines) > 1 else 28, li == 0),
                                    fill=(*F["text"][:3], alpha), anchor="mm")
 
-        # Arrow to next step — simple line + arrowhead
+        # Arrow to next step – simple line + arrowhead
         if si < n - 1:
             arr_t = sequence_offset(t, si + 0.6, n, overlap=0.4)
             if arr_t > 0.02:
@@ -853,7 +853,7 @@ def render_flow_diagram(t: float, style: str = "auto", *,
                     arrowhead(draw, (ax1, ay), (ax0, ay),
                              F["arrow"][:3], 10, (arr_t - 0.6) / 0.4)
 
-    # Traveling dot — solid circle, no glow trail
+    # Traveling dot – solid circle, no glow trail
     if animate_packet and t > 0.65 and len(centers) >= 2:
         pkt_t = phase(t, 0.65, 1.0)
         # Simple interpolation along path
@@ -883,7 +883,7 @@ def render_flow_diagram(t: float, style: str = "auto", *,
     return img
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 4. TERMINAL — Dracula-inspired deep navy
+# 4. TERMINAL – Dracula-inspired deep navy
 # ══════════════════════════════════════════════════════════════════════════════
 
 def render_terminal(t: float, style: str = "auto", *,
@@ -918,7 +918,7 @@ def render_terminal(t: float, style: str = "auto", *,
     draw.rounded_rectangle([bx, aby, bx + bw, aby + tb_h], 12, fill=T["title_bar"])
     draw.rectangle([bx, aby + 24, bx + bw, aby + tb_h], fill=T["title_bar"])
 
-    # Traffic lights — correct spacing (14px diameter, 8px gap)
+    # Traffic lights – correct spacing (14px diameter, 8px gap)
     tl_data = [(255, 95, 86), (255, 189, 46), (39, 201, 63)]
     for ci, tc in enumerate(tl_data):
         cx2 = bx + 18 + ci * 24
@@ -927,7 +927,7 @@ def render_terminal(t: float, style: str = "auto", *,
         draw.ellipse([cx2 - r, cy2 - r, cx2 + r, cy2 + r], fill=tc)
 
     # Window title
-    draw.text((bx + bw // 2, aby + 22), f"bash — {title or 'terminal'}  —  120×30",
+    draw.text((bx + bw // 2, aby + 22), f"bash – {title or 'terminal'}  –  120×30",
               font=_tf(22), fill=(160, 165, 180), anchor="mm")
 
     # Content area
@@ -1004,7 +1004,7 @@ def render_terminal(t: float, style: str = "auto", *,
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 5. ERROR / FIX — Ant Design semantic light panels
+# 5. ERROR / FIX – Ant Design semantic light panels
 # ══════════════════════════════════════════════════════════════════════════════
 
 def render_error_fix(t: float, style: str = "auto", *,
@@ -1020,7 +1020,7 @@ def render_error_fix(t: float, style: str = "auto", *,
 
     Left: pink/red tinted panel. Right: green tinted panel.
     Code inside uses dark editor on light background.
-    Readable text everywhere — dark on light, not white on dark-red.
+    Readable text everywhere – dark on light, not white on dark-red.
     """
     E = THEME_ERROR
     img = solid_bg((255, 255, 255))
@@ -1051,7 +1051,7 @@ def render_error_fix(t: float, style: str = "auto", *,
 
         panel_t = ease_out(clamp(t * 3 - pi * 0.3))
 
-        # Panel body — light tinted bg, solid border
+        # Panel body – light tinted bg, solid border
         draw.rounded_rectangle(
             [actual_x, panel_y, actual_x + panel_w, panel_y + panel_h], 12,
             fill=pbg[:3])
@@ -1059,7 +1059,7 @@ def render_error_fix(t: float, style: str = "auto", *,
             [actual_x, panel_y, actual_x + panel_w, panel_y + panel_h], 12,
             outline=pbdr[:3], width=3)
 
-        # Header strip — solid header_color, white text
+        # Header strip – solid header_color, white text
         hdr_h = 56
         draw.rounded_rectangle(
             [actual_x, panel_y, actual_x + panel_w, panel_y + hdr_h], 12,
@@ -1071,7 +1071,7 @@ def render_error_fix(t: float, style: str = "auto", *,
                   f"{icon_char}  {panel_label}",
                   font=_tf(36, True), fill=(255, 255, 255), anchor="mm")
 
-        # Message text — dark readable text, proper wrapping
+        # Message text – dark readable text, proper wrapping
         content_y = panel_y + hdr_h + 16
         if pmsg:
             msg_t = phase(t, 0.1 + pi * 0.08, 0.6)
@@ -1083,7 +1083,7 @@ def render_error_fix(t: float, style: str = "auto", *,
                 line_height=44, max_lines=5)
             content_y += 16
 
-        # Code block — dark editor on the light panel
+        # Code block – dark editor on the light panel
         if pcode and content_y < panel_y + panel_h - 60:
             code_t2 = phase(t, 0.15 + pi * 0.08, 0.95)
             code_lines = _tokenize(pcode, language)
@@ -1114,7 +1114,7 @@ def render_error_fix(t: float, style: str = "auto", *,
     return img
 
 # ══════════════════════════════════════════════════════════════════════════════
-# 6. KINETIC DEFINITION — clean white bg
+# 6. KINETIC DEFINITION – clean white bg
 # ══════════════════════════════════════════════════════════════════════════════
 
 def render_kinetic_definition(t: float, style: str = "auto", *,
@@ -1141,7 +1141,7 @@ def render_kinetic_definition(t: float, style: str = "auto", *,
     draw.text((W // 2, title_y), title, font=_tf(88, True),
               fill=(*L["accent"][:3], alpha), anchor="mm")
 
-    # Solid underline — no wave, no glow
+    # Solid underline – no wave, no glow
     if title_t > 0.6:
         ul_t = phase(t, 0.2, 0.55)
         # Measure title width roughly
@@ -1156,7 +1156,7 @@ def render_kinetic_definition(t: float, style: str = "auto", *,
                  W // 2 + ul_w // 2, title_y + 62],
                 fill=L["accent2"][:3])
 
-    # Definition — word-by-word reveal, proper dark text
+    # Definition – word-by-word reveal, proper dark text
     if definition and t > 0.15:
         words = definition.split()
         n_words = len(words)
@@ -1589,7 +1589,7 @@ def render_concept_map(t: float, style: str = "auto", *,
                        satellites: list[str] | None = None,
                        definition: str = "",
                        **_) -> Image.Image:
-    """Clean concept map on white background — no glow, solid colors."""
+    """Clean concept map on white background – no glow, solid colors."""
     L = THEME_LIGHT
     D = THEME_DIAGRAM
     img = solid_bg(L["bg"])
@@ -1604,7 +1604,7 @@ def render_concept_map(t: float, style: str = "auto", *,
     cx2, cy2 = W // 2, H // 2 + 20
     core_r = 80
 
-    # Core springs in — solid fill, no glow
+    # Core springs in – solid fill, no glow
     core_t = spring(clamp(t * 5), 200, 20)
     cr2 = int(core_r * core_t)
     if cr2 > 8:
@@ -1641,12 +1641,12 @@ def render_concept_map(t: float, style: str = "auto", *,
 
         col = sat_colors[si % len(sat_colors)]
 
-        # Connection line — thin, no glow
+        # Connection line – thin, no glow
         line_t2 = sequence_offset(t, si, n_sat, overlap=0.4)
         stroke_line(draw, (cx2, cy2), (sat_x, sat_y),
                    (*D["connector_dark"][:3], int(160 * line_t2)), 2, line_t2)
 
-        # Satellite node — solid fill, no glow
+        # Satellite node – solid fill, no glow
         sat_r2 = max(4, int(44 * sat_ease))
         node_alpha = int(255 * ease_out(clamp(sat_t * 2)))
         if sat_r2 > 8:
@@ -1862,7 +1862,7 @@ def render_timeline(t: float, style: str = "auto", *,
         else:
             col = tuple(raw_col[:3])
 
-        # Dot pops in — solid fill, no glow
+        # Dot pops in – solid fill, no glow
         dot_t = spring(clamp(ev_t * 1.5), 300, 20)
         dr = max(2, int(16 * dot_t))
         draw.ellipse([ex - dr, tl_y - dr, ex + dr, tl_y + dr],
@@ -1959,7 +1959,7 @@ def render_checklist(t: float, style: str = "auto", *,
         col = item_colors[ii % len(item_colors)]
 
         if item_t > 0.1:
-            # Row card — white bg with colored left border
+            # Row card – white bg with colored left border
             draw.rounded_rectangle(
                 [ix, iy + 4, ix + iw, iy + item_h - 4], 10,
                 fill=(248, 250, 252), outline=(226, 232, 240), width=1)
@@ -1980,7 +1980,7 @@ def render_checklist(t: float, style: str = "auto", *,
                 tick_pts = [(bx2 - 9, by2 + 2), (bx2 - 2, by2 + 9), (bx2 + 9, by2 - 7)]
                 stroke_path(draw, tick_pts, (*col, int(255 * tick_t)), 3, tick_t)
 
-            # Text — dark, properly wrapped
+            # Text – dark, properly wrapped
             if alpha > 40:
                 item_draw = ImageDraw.Draw(img)
                 wrap_text(item_draw, item_text,
@@ -2041,7 +2041,7 @@ def render_particle_intro(t: float, style: str = "auto", *,
         except Exception:
             lx += len(word) * 46 + 14
 
-    # Underline — solid 4px
+    # Underline – solid 4px
     if t > 0.45:
         ul_t = phase(t, 0.45, 0.72)
         try:
@@ -2104,7 +2104,7 @@ def render_spotlight_zoom(t: float, style: str = "auto", *,
     return base_img
 
 # ══════════════════════════════════════════════════════════════════════════════
-# INTELLIGENCE ENGINE — auto_visual() picks the right type
+# INTELLIGENCE ENGINE – auto_visual() picks the right type
 # ══════════════════════════════════════════════════════════════════════════════
 
 # Decision table: (content_pattern, section_pattern, role_pattern, visual_type)
@@ -2117,7 +2117,7 @@ _DECISION_TABLE: list[tuple[str, str, str, str]] = [
     (r".*",           r".*", r"knowledge_check","checklist"),
     (r".*",           r".*", r"misconception",  "error_fix"),
 
-    # Concept NAME patterns — structural type (beats code content)
+    # Concept NAME patterns – structural type (beats code content)
     (r"\bbox model\b|\bbox-sizing\b", r".*", r".*", "box_model"),
     # DOCTYPE specifically = code_editor (show the actual declaration syntax)
     (r"\bdoctype\b",                            r".*", r".*", "code_editor"),
@@ -2273,7 +2273,7 @@ def render_visual(
     except Exception:
         if strict:
             raise
-        # Never crash the pipeline — return plain fallback
+        # Never crash the pipeline – return plain fallback
         img = solid_bg(THEME_LIGHT["bg"])
         draw = ImageDraw.Draw(img)
         draw.text((W // 2, H // 2), ctx.get("title", visual_type),

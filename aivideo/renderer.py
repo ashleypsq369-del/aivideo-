@@ -1,7 +1,7 @@
 """Rich animated frame renderer.
 
 Generates one numpy frame array per time-step using pure Pillow + NumPy.
-Each scene type gets a fully bespoke animated treatment — not a generic slide.
+Each scene type gets a fully bespoke animated treatment – not a generic slide.
 
 Animation vocabulary (consistent, not random):
   - Text reveals: characters appear left-to-right (typewriter)
@@ -367,6 +367,32 @@ class TitleRenderer(SceneRenderer):
         return np.array(img, dtype=np.uint8)
 
 
+def _apply_adaptive_animated_overlays(img, draw, scene, T, t, duration):
+    """Render time-aware adaptive cues on animated scene frames."""
+    visual = getattr(scene, "visual", {}) or {}
+    if not any(str(key).startswith("adaptive_") for key in visual):
+        return
+    accent = T.get("accent2", T.get("accent", (56, 189, 248)))
+    level = visual.get("adaptive_animation_level", "moderate")
+    pulse = 1.0
+    if level == "high":
+        pulse = 0.65 + 0.35 * abs(math.sin(float(t) * 3.0))
+    color = tuple(int(channel * pulse) for channel in accent)
+    if visual.get("adaptive_pause_prompt"):
+        y = H - 108
+        draw.rounded_rectangle([72, y, 430, y + 52], 14,
+                               fill=T.get("card", (20, 32, 55)), outline=color, width=2)
+        draw.text((251, y + 26), "Pause here", font=_font(25, bold=True),
+                  fill=color, anchor="mm")
+    if visual.get("adaptive_show_checklist"):
+        items = [str(item).strip() for item in (getattr(scene, "bullets", []) or []) if str(item).strip()][:3]
+        visible = len(items) if level in ("none", "minimal") else min(len(items), int(max(0.0, float(t)) / max(float(duration), 0.1) * len(items)) + 1)
+        for index, item in enumerate(items[:visible]):
+            x, y = 1040, 820 + index * 42
+            draw.ellipse([x, y + 5, x + 22, y + 27], outline=color, width=2)
+            draw.text((x + 36, y), item[:66], font=_font(23), fill=T.get("text", (235, 241, 248)))
+
+
 class BulletsRenderer(SceneRenderer):
     def __init__(self, scene, T, duration, fps=24):
         super().__init__(scene, T, duration, fps)
@@ -471,6 +497,7 @@ class BulletsRenderer(SceneRenderer):
                 img.paste(blended, (1020, VIS_Y))
                 draw = ImageDraw.Draw(img)
 
+        _apply_adaptive_animated_overlays(img, draw, self.scene, self.T, t, self.duration)
         draw_progress_bar(draw, t, self.duration, self.T)
         return np.array(img, dtype=np.uint8)
 

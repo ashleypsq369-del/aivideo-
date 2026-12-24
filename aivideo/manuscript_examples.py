@@ -39,7 +39,12 @@ def example_steps(scene, pack, actions):
     script = pack.get("teaching_script", {})
     concept = next((c for c in script.get("part_b_concepts", [])
                     if c["name"].casefold() == topic.casefold()), {})
-    meaning = concept.get("definition") or scene.narration
+    # The scene builder may have repaired or specialized a source definition
+    # for this exact concept. Its final learner-facing narration is therefore
+    # authoritative for both speech and cards. Re-reading the raw manuscript
+    # definition here can silently replace corrected narration with a
+    # cross-topic definition while the scene still carries the right title.
+    meaning = scene.narration or concept.get("definition")
     # Keep complete sentences on screen. The voice reads the same words.
     phases = []
     def add(label, text, sample=None):
@@ -65,16 +70,8 @@ def example_steps(scene, pack, actions):
         excerpt = [line for line in excerpt if line.strip() and len(line)<=130]
         add(demo.get("language") or "Lesson example",
             f"Look at this part of the lesson example.", excerpt)
-    if not any("figure" in step["card"] for step in phases):
-        # Keep the lesson context explicit when the sample doesn't name the
-        # concept. Never present the first line as evidence that proves it.
-        import textwrap
-        excerpt = [line for line in code if line.strip()][:3]
-        if excerpt:
-            sample = [part for line in excerpt for part in textwrap.wrap(line, 62)]
-            for start in range(0, len(sample), 5):
-                add("Project example", f"Here is the example from {pack['title']}."
-                    if not start else "Follow the next part of the same example.", sample[start:start+5])
+    # Do not fill a missing concept example with the first lines of the lesson's
+    # demo. That creates a sidebar which may be unrelated to the narration.
     # Use the manuscript's own diagnostic evidence and correction when relevant.
     pairs = [(e.get("error",""), e.get("response","")) for e in pack.get("common_errors", [])]
     matches = [(len(keys & words(err)), err, fix) for err, fix in pairs if err and fix]

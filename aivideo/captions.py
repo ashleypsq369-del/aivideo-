@@ -3,22 +3,23 @@
 Produces SRT and VTT caption files from the timeline + audio.
 
 Two strategies:
-  1. faster-whisper (best) — word-level timestamps from real transcription
-  2. Rule-based (fallback) — distribute words evenly across audio duration
+  1. faster-whisper (best) – word-level timestamps from real transcription
+  2. Rule-based (fallback) – distribute words evenly across audio duration
 
 Output files per job:
-  captions.srt   — standard SubRip
-  captions.vtt   — WebVTT for HTML5 video track
-  words.json     — [{word, start, end}] for beat sync
+  captions.srt   – standard SubRip
+  captions.vtt   – WebVTT for HTML5 video track
+  words.json     – [{word, start, end}] for beat sync
 
 The guide requires median word offset < 120 ms. With faster-whisper this is
-easily achieved. The rule-based fallback is accurate to ~200 ms on average —
+easily achieved. The rule-based fallback is accurate to ~200 ms on average –
 acceptable for educational content without a GPU.
 """
 import json
 import os
 import re
 import wave
+from difflib import SequenceMatcher
 from functools import lru_cache
 
 
@@ -105,12 +106,12 @@ def phrase_cues(phrases, words, duration):
     if not duration:
         return []
     tokens = [(part, item["start"]) for item in words
-              for part in re.findall(r"\w+", item["word"].casefold())]
+              for part in _spoken_tokens(item.get("word", ""))]
     values = [part for part, _ in tokens]
     cues = []
     cursor = 0
     for phrase in phrases:
-        parts = re.findall(r"\w+", phrase.casefold())
+        parts = _spoken_tokens(phrase)
         if not parts:
             return []
         for i in range(cursor, len(values) - len(parts) + 1):
@@ -119,17 +120,91 @@ def phrase_cues(phrases, words, duration):
                 cursor = i + len(parts)
                 break
         else:
-            return []
+            # The visual plan can paraphrase a spoken line (for example,
+            # "the request-response cycle" while the voice says "the request
+            # and response complete one round trip"). Anchor the transition
+            # to the closest later sentence that shares the important words.
+            # This uses real synthesis timestamps, rather than falling back to
+            # equal-duration estimates or advancing a label before it is said.
+            content = [token for token in parts if token not in _CUE_STOP_WORDS]
+            best = None
+            max_window = max(2, min(18, len(content) + 5))
+            for start in range(cursor, len(values)):
+                for end in range(start + 1, min(len(values), start + max_window) + 1):
+                    window = [token for token in values[start:end]
+                              if token not in _CUE_STOP_WORDS]
+                    if not window:
+                        continue
+                    score = SequenceMatcher(None, content, window, autojunk=False).ratio()
+                    if best is None or score > best[0]:
+                        best = (score, start, end)
+            if best is None or best[0] < 0.38:
+                return []
+            _, start, end = best
+            cues.append(min(1.0, tokens[start][1] / duration))
+            cursor = end
     return cues
 
 
+_CUE_STOP_WORDS = {"a", "an", "and", "are", "as", "at", "be", "before", "by",
+                   "for", "from", "here", "in", "is", "it", "of", "on", "or",
+                   "the", "this", "to", "we", "when", "where", "with", "you"}
+
+
+def _spoken_tokens(value):
+    """Tokenize the words the voice actually speaks, including expanded acronyms."""
+    try:
+        from .tts import _apply_pronunciation
+        value = _apply_pronunciation(str(value or ""))
+    except ImportError:
+        value = str(value or "")
+    return re.findall(r"\w+", value.casefold())
+
+
 def script_word_timings(script, words):
-    """Use synthesis timings only when they can preserve the entire script."""
+    """Align synthesis token timings back to the visible script words.
+
+    TTS expands items such as HTML, URL, and ``index.html`` into several
+    spoken tokens. Keep those real timings while restoring one timing entry
+    per visible script word for captions and scene scheduling.
+    """
     original = script.split()
-    normalize = lambda value: re.sub(r"[^\w]", "", value.casefold())
-    if len(original) != len(words) or any(normalize(a) != normalize(b["word"]) for a, b in zip(original, words)):
+    if not words:
         return []
-    return [{**item, "word": value} for value, item in zip(original, words)]
+    normalize = lambda value: re.sub(r"[^\w]", "", str(value).casefold())
+    if len(original) == len(words) and all(
+            normalize(value) == normalize(item.get("word", ""))
+            for value, item in zip(original, words)):
+        return [{**item, "word": value} for value, item in zip(original, words)]
+
+    actual = []
+    for item in words:
+        parts = _spoken_tokens(item.get("word", ""))
+        actual.extend((part, item) for part in parts)
+
+    aligned = []
+    cursor = 0
+    for value in original:
+        expected = _spoken_tokens(value)
+        # Symbol-only source tokens (for example an ampersand in a lesson
+        # title) are not spoken by Kokoro and therefore have no timing token.
+        # Skipping them keeps all later words aligned and restores punctuation
+        # from the written script onto each caption word.
+        if not expected:
+            continue
+        group = actual[cursor:cursor + len(expected)]
+        if (len(group) != len(expected)
+                or [part for part, _ in group] != expected):
+            return []
+        first, last = group[0][1], group[-1][1]
+        aligned.append({**first, "word": value,
+                        "start": min(float(entry[1]["start"]) for entry in group),
+                        "end": max(float(entry[1]["end"]) for entry in group),
+                        "timing_source": "script-aligned"})
+        cursor += len(expected)
+    if cursor != len(actual):
+        return []
+    return aligned
 
 
 # ── caption line builder ──────────────────────────────────────────────────────

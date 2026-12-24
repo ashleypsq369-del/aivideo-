@@ -36,7 +36,7 @@ _CATALOG: list[tuple[tuple[str, ...], list[tuple[str, str]], str]] = [
     (("html", "doctype", "document", "structure", "head", "body", "tag"),
      [("Wikipedia",  "Every article page is one HTML document with head and body"),
       ("GitHub",     "README files are converted to HTML with the same tag structure"),
-      ("BBC News",   "Each story uses semantic HTML tags — header, main, article, footer")],
+      ("BBC News",   "Each story uses semantic HTML tags – header, main, article, footer")],
      "HTML knowledge is required in every front-end and full-stack job posting"),
 
     # CSS & layout
@@ -49,7 +49,7 @@ _CATALOG: list[tuple[tuple[str, ...], list[tuple[str, str]], str]] = [
     # JavaScript fundamentals
     (("javascript", "variable", "function", "loop", "array", "event", "dom"),
      [("Google Search", "Autocomplete predictions are powered by JavaScript events"),
-      ("YouTube",       "Video player controls — play, pause, seek — are all JS functions"),
+      ("YouTube",       "Video player controls – play, pause, seek – are all JS functions"),
       ("Amazon",        "Add-to-cart button runs a JavaScript event listener")],
      "JavaScript is the most-used programming language on GitHub for 10+ years"),
 
@@ -76,7 +76,7 @@ _CATALOG: list[tuple[tuple[str, ...], list[tuple[str, str]], str]] = [
 
     # Python
     (("python", "def ", "list", "dict", "loop", "import", "script", "class"),
-     [("Instagram", "Back-end built in Python/Django — serving 2 billion users"),
+     [("Instagram", "Back-end built in Python/Django – serving 2 billion users"),
       ("Netflix",   "Uses Python for its recommendation engine and data pipelines"),
       ("NASA",      "Scientists write Python scripts to process spacecraft data")],
      "Python tops the TIOBE index and is the entry language for most data roles"),
@@ -90,10 +90,10 @@ _CATALOG: list[tuple[tuple[str, ...], list[tuple[str, str]], str]] = [
 
     # React / components
     (("react", "component", "props", "state", "hook", "jsx"),
-     [("Facebook",    "React was invented at Facebook — the whole UI is components"),
-      ("Airbnb",      "Rebuilt their front-end in React — faster development cycles"),
+     [("Facebook",    "React was invented at Facebook – the whole UI is components"),
+      ("Airbnb",      "Rebuilt their front-end in React – faster development cycles"),
       ("Atlassian",   "Jira and Trello UIs are built entirely with React components")],
-     "React is the most popular front-end framework — used in 40 % of web apps"),
+     "React is the most popular front-end framework – used in 40 % of web apps"),
 
     # Deployment & DevOps
     (("deploy", "ci", "cd", "pipeline", "docker", "cloud", "aws", "heroku"),

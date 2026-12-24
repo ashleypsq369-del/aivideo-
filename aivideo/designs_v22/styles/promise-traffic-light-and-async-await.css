@@ -1,0 +1,41 @@
+
+#design-stage [data-design="promise-traffic-light-and-async-await"]{display:flex;align-items:center;justify-content:center;gap:40px;padding:30px 36px}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-sg{display:flex;align-items:center;gap:18px}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-hs{display:flex;flex-direction:column;gap:14px;padding:16px 18px;border-radius:18px;background:linear-gradient(90deg,#15171a,#2b2f35 45%,#15171a);border:3px solid #050607;box-shadow:0 20px 34px #000c,inset 0 2px #ffffff22;position:relative}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-hs:after{content:"";position:absolute;left:50%;top:100%;width:20px;height:60px;margin-left:-10px;background:linear-gradient(90deg,#3b4048,#8b929c,#3b4048)}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-ls{position:relative;width:104px;height:104px;display:grid;place-items:center}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-vs{position:absolute;left:-2px;right:-2px;top:-3px;height:46px;border-radius:60px 60px 0 0;background:#0a0b0c;box-shadow:0 4px 6px #0008}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-ln{position:relative;width:88px;height:88px;border-radius:50%;box-shadow:inset 0 5px 12px #000,0 0 0 5px #08090a;transition:box-shadow .4s,background .4s}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-lr{background:radial-gradient(circle at 35% 30%,#5a2a2a,#220a0a 75%)}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-ly{background:radial-gradient(circle at 35% 30%,#5d4f1d,#241d08 75%)}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-lg{background:radial-gradient(circle at 35% 30%,#1f5a37,#0a2415 75%)}
+#design-stage [data-design="promise-traffic-light-and-async-await"]:has(#promise-traffic-light-and-async-await-rejected.on):not(:has(#promise-traffic-light-and-async-await-await.on)) .promise-traffic-light-and-async-await-lr{background:radial-gradient(circle at 35% 30%,#fff9,#ff5a52 30%,#c91d16 80%);box-shadow:inset 0 0 12px #fff6,0 0 0 5px #08090a,0 0 34px 10px #ff3b30aa}
+#design-stage [data-design="promise-traffic-light-and-async-await"]:has(#promise-traffic-light-and-async-await-pending.on):not(:has(#promise-traffic-light-and-async-await-fulfilled.on)) .promise-traffic-light-and-async-await-ly{background:radial-gradient(circle at 35% 30%,#fff9,#ffd23f 30%,#e0a100 80%);box-shadow:inset 0 0 12px #fff6,0 0 0 5px #08090a,0 0 34px 10px #fbbf24aa}
+#design-stage [data-design="promise-traffic-light-and-async-await"]:has(#promise-traffic-light-and-async-await-fulfilled.on):not(:has(#promise-traffic-light-and-async-await-rejected.on)) .promise-traffic-light-and-async-await-lg{background:radial-gradient(circle at 35% 30%,#fff9,#4ade80 30%,#15a34a 80%);box-shadow:inset 0 0 12px #fff6,0 0 0 5px #08090a,0 0 34px 10px #34d399aa}
+#design-stage [data-design="promise-traffic-light-and-async-await"]:has(#promise-traffic-light-and-async-await-await.on) .promise-traffic-light-and-async-await-ly{background:radial-gradient(circle at 35% 30%,#fff9,#ffd23f 30%,#e0a100 80%);box-shadow:inset 0 0 12px #fff6,0 0 0 5px #08090a,0 0 34px 10px #fbbf24aa;animation:d23pulse 1.4s ease-in-out infinite}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-lb{display:flex;flex-direction:column;gap:14px}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-rw{height:104px;display:flex;flex-direction:column;justify-content:center;padding-left:16px;border-left:4px solid #ffffff55}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-rw b{font:800 22px var(--font-mono);color:#fff}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-rw small{font:600 15px var(--font-ui);color:#DCE6F5;white-space:nowrap}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-aw{flex:1;display:flex;flex-direction:column;gap:16px;min-width:0}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-tt{font:800 18px var(--font-ui);color:var(--acc)}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-ed{border-radius:10px;overflow:hidden;background:#1e1e1e;box-shadow:0 16px 34px #000b}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-eb{display:flex;align-items:center;gap:12px;height:34px;padding:0 12px;background:#3a3a3c;font:600 13px var(--font-ui);color:#ddd}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-dots{display:flex;gap:6px}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-dots i{width:11px;height:11px;border-radius:50%;background:#FF5F57}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-dots i:nth-child(2){background:#FEBC2E}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-dots i:nth-child(3){background:#28C840}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-bd{display:flex;padding:14px 0;font:600 16px/32px var(--font-mono);color:#D4D4D4}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-gt{width:44px;text-align:right;padding-right:14px;color:#6E7681}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-cd{flex:1;min-width:0;white-space:nowrap}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-i{padding-left:26px}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-k{color:#569CD6}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-n{color:#DCDCAA}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-s{color:#CE9178}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-c{color:#6A9955}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-aw2{color:#C586C0;font-weight:800}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-pz{background:#4A3A12;border:1.5px solid #FFC857;border-radius:5px;padding:1px 10px;font:800 13px var(--font-ui);color:#FFC857}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-pn{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+#design-stage [data-design="promise-traffic-light-and-async-await"] .promise-traffic-light-and-async-await-pn small{font:600 17px var(--font-ui);color:#fff}
+@keyframes d23pulse{50%{opacity:.55}}
+

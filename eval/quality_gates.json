@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "media": {
+    "min_width": 1280,
+    "min_height": 720,
+    "min_fps": 23.5,
+    "integrated_lufs": [-19.0, -16.0],
+    "true_peak_dbtp_max": -1.0,
+    "silence_share": [0.04, 0.12],
+    "speech": "confirmed"
+  },
+  "authoring": {
+    "errors_allowed": 0,
+    "stable_ids_required": true,
+    "html_required_when_report_present": true
+  }
+}

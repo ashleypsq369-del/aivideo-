@@ -1,0 +1,7 @@
+#design-stage [data-design="owasp-radial-threat-map"]{position:relative;
+& .ct{position:absolute;left:530px;top:250px;width:140px;height:140px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#F8717155,#B91C1C22);border:3px solid #F87171;box-shadow:0 0 40px #F8717155}
+& .ct b{font:800 20px var(--font-ui)}& .ct small{font:600 12px var(--font-mono);color:#FCA5A5}
+& .sp{position:absolute;width:260px;height:104px;padding:9px 14px;border-radius:12px;background:#0B1526ee;border:2px solid var(--k);box-shadow:0 10px 24px #0008;display:flex;flex-direction:column;gap:2px}
+& .sp small{font:700 11px var(--font-mono);color:var(--k)}& .sp b{font:800 16px var(--font-ui)}
+& .sp span{font:600 12.5px var(--font-ui);color:#CBD5E1}
+& .sp em{margin-top:auto;font:700 12.5px var(--font-ui);font-style:normal;color:#86EFAC;background:#15803D33;padding:2px 8px;border-radius:6px;align-self:flex-start}}

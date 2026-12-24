@@ -147,7 +147,7 @@ def develop_unit(row, plan, progress=None):
                     used_panels.add(tuple(panels))
                     spoken_examples.append(phrases)
                     plan.scenes = list(candidate.scenes)
-                    if minimum*165 <= count <= maximum*135:
+                    if count >= minimum*165 and (maximum is None or count <= maximum*135):
                         plan.scenes = candidate.scenes
                         report(f"Lesson script checked · {len(plan.scenes)} scenes")
                         return

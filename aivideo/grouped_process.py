@@ -59,7 +59,7 @@ def grouped_lesson(source, topic, fmt, length, focus=""):
     phases = ", then ".join(g["name"] for g in groups)
     title_voice = f"{first} " if first else ""
     conversion = re.fullmatch(r"(.+?) is the process of (.+?) that (?:translates|converts) (.+?) "
-                              r"into (.+?)[—–]such as (.+?)[—–]while (.+?)[.]?", first, re.I)
+                              r"into (.+?)[––]such as (.+?)[––]while (.+?)[.]?", first, re.I)
     if conversion:
         subject, activity, start, result, examples, constraints = conversion.groups()
         title_voice = (f"{subject} involves {activity}. Start with {start}. "

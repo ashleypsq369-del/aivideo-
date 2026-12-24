@@ -1,0 +1,34 @@
+
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-dots{display:flex;gap:6px}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-dots i{width:11px;height:11px;border-radius:50%;background:#FF5F57}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-dots i:nth-child(2){background:#FEBC2E}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-dots i:nth-child(3){background:#28C840}
+#design-stage [data-design="three-tier-architecture-stack"]{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-tier{width:700px;border-radius:12px;overflow:hidden;background:#fff;color:#1b2430;box-shadow:0 14px 28px #000b;border-left:8px solid #1F5FBF}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-srv{border-color:#15803D;background:#1e1e1e;color:#fff}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-db{border-color:#6D28D9}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-bar{display:flex;align-items:center;gap:14px;height:30px;padding:0 14px;background:#e4e7eb}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-url{flex:1;padding:1px 12px;border-radius:10px;background:#fff;font:600 13px var(--font-ui);color:#444}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-in{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:104px;padding:10px 22px}
+#design-stage [data-design="three-tier-architecture-stack"] h3{margin:0;font:800 22px var(--font-ui)}
+#design-stage [data-design="three-tier-architecture-stack"] p{margin:4px 0 0;font:600 14px var(--font-ui);opacity:.75}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-mini{width:190px;display:flex;flex-direction:column;gap:4px}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-mini span{padding:1px 10px;border-radius:4px;background:#e8f0fc;font:600 14px var(--font-ui)}
+#design-stage [data-design="three-tier-architecture-stack"] code{width:340px;padding:10px 12px;border-radius:6px;background:#000;font:600 13px/22px var(--font-mono);color:#ddd;white-space:nowrap}
+#design-stage [data-design="three-tier-architecture-stack"] code b{color:#5CF28F}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-cyl{width:96px;display:flex;flex-direction:column}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-cyl i{display:block;height:28px;margin-top:-6px;border-radius:50%/40%;background:linear-gradient(90deg,#4c1d95,#8b5cf6 45%,#4c1d95);border-bottom:3px solid #c4b5fd}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-pipe{position:relative;display:grid;grid-template-columns:130px 40px 130px;align-items:center;gap:12px;height:68px;font:700 14px var(--font-mono);color:#fff}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-pipe>span:first-child{text-align:right}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-pipe>b{position:absolute;left:calc(100% + 14px);white-space:nowrap;padding:4px 12px;border-radius:6px;background:#F2B84B;color:#10203A}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-tube{position:relative;height:68px;margin:0 auto;width:14px;background:#ffffff2e}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-tube i{position:absolute;left:1px;top:0;width:12px;height:12px;border-radius:50%;background:#F2B84B;box-shadow:0 0 12px #F2B84B}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-tube i.three-tier-architecture-stack-up{background:#5CF28F;box-shadow:0 0 12px #5CF28F}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-pipe.on i{animation:d60dn 1.6s linear infinite}
+#design-stage [data-design="three-tier-architecture-stack"] .three-tier-architecture-stack-pipe.on i.three-tier-architecture-stack-up{animation:d60dn 1.6s linear .8s infinite reverse}
+
+
+
+@keyframes d25press{50%{transform:translateY(3px);box-shadow:0 0 0 #0b4a23}}
+@keyframes d60dn{from{top:0}to{top:56px}}
+

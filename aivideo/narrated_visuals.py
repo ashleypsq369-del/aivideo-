@@ -8,7 +8,7 @@ def narrated_visuals(speech):
     for phrase in phrases:
         array = re.search(r"\b(?:array|list)\b[^.?!\[]*\[([\d\s.,-]+)\]", phrase, re.I)
         grid = re.search(r"\b([1-6])[- ]columns?\b", phrase, re.I)
-        stages = re.search(r"\b(?:cycle|process|sequence)\s*[:—]\s*(.+)", phrase, re.I)
+        stages = re.search(r"\b(?:cycle|process|sequence)\s*[:–]\s*(.+)", phrase, re.I)
         if array:
             values=[v.strip() for v in array[1].split(",")]
             if 1<=len(values)<=9 and all(re.fullmatch(r"-?\d+(?:\.\d+)?",v) for v in values):

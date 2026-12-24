@@ -1,0 +1,30 @@
+
+#design-stage [data-design="try-except-and-finally-dual-path"]{display:flex;align-items:center;justify-content:center}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-fl{position:relative;width:900px;height:580px}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-fl>svg{position:absolute;left:0}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-sv1{top:128px}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-sv2{top:376px}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-bk{position:absolute;border-radius:10px;overflow:hidden;background:#1e1e1e;box-shadow:0 14px 28px #000b;border-top:4px solid}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-tb{display:flex;align-items:center;gap:12px;height:34px;padding:0 12px;background:#3a3a3c;font:800 15px var(--font-mono);color:#fff}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-tb code{color:#FF7B72}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-tb em{margin-left:auto;font:800 12px var(--font-ui);color:#FFC857;background:#4A3A12;padding:2px 10px;border-radius:4px;font-style:normal}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-dots{display:flex;gap:6px}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-dots i{width:11px;height:11px;border-radius:50%;background:#FF5F57}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-dots i:nth-child(2){background:#FEBC2E}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-dots i:nth-child(3){background:#28C840}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-cd{padding:10px 16px;font:600 17px/30px var(--font-mono);color:#D4D4D4}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-cd div{display:flex;gap:12px}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-cd u{text-decoration:none;color:#6E7681;min-width:14px}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-try{left:170px;top:0;width:560px;border-color:#7DB8FF}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-exc{left:485px;top:218px;width:390px;border-color:#FF7B72}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-fin{left:170px;top:462px;width:560px;border-color:#FFC857}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-ok{position:absolute;left:55px;top:226px;width:340px;text-align:center;padding:12px;border-radius:10px;background:#0F3D24;border:3px solid #5CF28F;box-shadow:0 10px 20px #000a}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-ok b{display:block;font:800 20px var(--font-ui);color:#5CF28F}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-ok span{font:600 16px var(--font-ui);color:#fff}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-nr{position:absolute;left:485px;top:326px;width:390px;text-align:center;padding:6px;border-radius:6px;background:#451515;border:2px solid #FF7B72;font:700 16px var(--font-ui);color:#FF7B72}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-tok{position:absolute;left:0;top:0;width:18px;height:18px;border-radius:50%;offset-anchor:50% 50%}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-tg{background:radial-gradient(circle at 35% 30%,#fff9,#4ade80 40%,#15a34a);box-shadow:0 0 16px 4px #34d399aa;offset-path:path("M450 120V138C450 178 225 168 225 218V344C225 394 450 384 450 464")}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-tr{background:radial-gradient(circle at 35% 30%,#fff9,#f87171 40%,#c91d16);box-shadow:0 0 16px 4px #ff3b30aa;offset-path:path("M450 120V138C450 178 675 168 675 218V344C675 394 450 384 450 464")}
+#design-stage [data-design="try-except-and-finally-dual-path"] .try-except-and-finally-dual-path-tok.on{animation:d41run 2.4s ease-in-out .3s both}
+@keyframes d41run{from{offset-distance:0%}to{offset-distance:100%}}
+

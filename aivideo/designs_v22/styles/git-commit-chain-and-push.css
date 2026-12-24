@@ -1,0 +1,47 @@
+
+#design-stage .nx[data-design="git-commit-chain-and-push"] #git-commit-chain-and-push-branch{position:relative}
+#design-stage .nx[data-design="git-commit-chain-and-push"] .git-commit-chain-and-push-head{position:absolute;left:50%;bottom:100%;margin-bottom:6px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;line-height:1}
+#design-stage .nx[data-design="git-commit-chain-and-push"] .git-commit-chain-and-push-head b{background:#141F37;color:#F2B84B;border:2px solid #F2B84B;border-radius:6px;padding:3px 10px;font:800 14px var(--font-mono)}
+#design-stage .nx[data-design="git-commit-chain-and-push"] .git-commit-chain-and-push-head i{font:800 20px/16px var(--font-ui);color:#F2B84B}
+#design-stage .nx[data-design="git-commit-chain-and-push"] .git-commit-chain-and-push-tip{position:relative;box-shadow:0 0 0 3px #4ADE80,0 0 22px #4ADE8099}
+#design-stage .nx[data-design="git-commit-chain-and-push"] .git-commit-chain-and-push-dot{position:absolute;right:10px;top:10px;width:14px;height:14px;border-radius:50%;background:#15C15D;box-shadow:0 0 0 3px #15C15D44}
+#design-stage .nx[data-design="git-commit-chain-and-push"] .git-commit-chain-and-push-origin{background:#38BDF8;color:#06223A;margin-left:4px}
+#design-stage .nx[data-design="git-commit-chain-and-push"] .remote .chain{gap:14px}
+#design-stage .nx[data-design="git-commit-chain-and-push"] #git-commit-chain-and-push-branch:before,#design-stage .nx[data-design="git-commit-chain-and-push"] .git-commit-chain-and-push-origin:before{content:"←";position:absolute;left:-26px;top:50%;margin-top:-16px;font:700 28px var(--font-ui);color:#fff}
+#design-stage .nx[data-design="git-commit-chain-and-push"] .git-commit-chain-and-push-origin{position:relative;margin-left:30px}
+#design-stage .nx[data-design="git-commit-chain-and-push"] #git-commit-chain-and-push-branch{margin-left:16px}
+
+
+
+#design-stage .nx{position:relative}
+#design-stage .nx h2{position:absolute;left:40px;top:20px;margin:0;font-size:34px}
+#design-stage .nx h3{margin:12px 0;font-size:22px}
+#design-stage .nx .win2{position:absolute;top:100px;height:450px;border-radius:12px;overflow:hidden;background:#fff;color:#1B2430;box-shadow:0 18px 40px #0008}
+#design-stage .nx .left{left:40px;width:530px}
+#design-stage .nx .right{left:630px;width:530px}
+#design-stage .nx .wide{left:100px;width:1000px}
+#design-stage .nx header{padding:10px 16px;background:#DADCE0;color:#202124;font-weight:700}
+#design-stage .nx main{padding:24px}
+#design-stage .nx .dark{background:#1F1F1F;color:#D4D4D4}
+#design-stage .nx code{display:block;font:600 18px/1.9 var(--font-mono)}
+#design-stage .nx button{font-size:20px;padding:12px 28px;border:0;border-radius:8px;background:#1F5FBF;color:#fff}
+#design-stage .nx .target{margin:22px 0;padding:18px;border:2px dashed #94A3B8;font:18px var(--font-mono)}
+#design-stage .nx .ring{margin-top:12px;padding:8px 14px;border:3px solid #B45309;border-radius:8px;color:#B45309;font-weight:700}
+#design-stage .nx .result{margin-top:20px;padding:14px;border-radius:8px;background:#DCFCE7;color:#14532D;font-size:22px;font-weight:700}
+#design-stage .nx .chain{position:absolute;left:0;top:50px;display:flex;align-items:center;gap:14px}
+#design-stage .nx .pair{display:flex;align-items:center;gap:14px}
+#design-stage .nx i{font:700 28px var(--font-ui);font-style:normal}
+#design-stage .nx .commit{width:190px;padding:18px;border-radius:12px;background:#fff;color:#1B2430;text-align:center}
+#design-stage .nx .commit b{display:block;font:700 22px var(--font-mono);color:#1F5FBF}
+#design-stage .nx .tag{padding:8px 14px;border-radius:20px;background:#F2B84B;color:#141F37;font-weight:700}
+#design-stage .nx .line{padding:8px 0;border-bottom:1px solid #333}
+#design-stage .nx .out{color:#8AB4F8}
+#design-stage .nx .bad .out{color:#FF8A8A}
+#design-stage .nx .tr{display:grid;grid-template-columns:3fr 1fr 2fr 1fr;padding:16px 8px;border-bottom:1px solid #DDD;font-size:19px}
+#design-stage .nx .tr.bad{background:#FEE2E2;color:#991B1B}
+#design-stage .nx[data-design="git-commit-chain-and-push"]>h3{position:absolute;left:60px;top:90px}
+#design-stage .nx[data-design="git-commit-chain-and-push"]>.chain{left:60px;top:150px}
+#design-stage .nx .remote{position:absolute;left:60px;top:310px;width:1080px;height:260px}
+#design-stage .nx .remote .chain{top:100px}
+#design-stage .nx .remote code{color:#F2B84B}
+

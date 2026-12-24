@@ -64,6 +64,22 @@ reference assets include [Earthrise](https://science.nasa.gov/resource/image-ear
 (NASA Scientific Visualization Studio / Ernie Wright). See
 [NASA media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/).
 
+## Authored scene rendering
+
+Generated HTML/SVG scenes use these locally bundled assets from
+`visual_library/authoring_vendor/`. Each job copies them once into its
+`authoring/vendor/` folder and includes the corresponding license notices.
+
+| Asset | Version | License | Use |
+|---|---:|---|---|
+| Rough.js | 4.6.6 | MIT | Hand-drawn SVG outlines for marker-board compositions |
+| Anime.js | 4.5.0 | MIT | Narration-cued DOM/SVG reveal, focus, and stroke motion |
+| Caveat Latin WOFF2 | 5.2.8 | SIL Open Font License 1.1 | Handwritten scene labels |
+| Kalam Latin WOFF2 | 5.2.8 | SIL Open Font License 1.1 | Handwritten scene labels |
+
+The vendored source files and license notices are kept together in
+`visual_library/authoring_vendor/`.
+
 ---
 
 ## Music / audio

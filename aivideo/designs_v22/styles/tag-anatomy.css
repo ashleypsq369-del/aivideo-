@@ -1,0 +1,16 @@
+
+#design-stage [data-design="tag-anatomy"] h2{position:absolute;left:40px;top:16px;margin:0;font-size:34px}
+#design-stage [data-design="tag-anatomy"] .line{position:absolute;left:30px;right:30px;top:100px;display:flex;justify-content:center;align-items:flex-start;gap:8px;padding:26px 10px;background:#101722;border-radius:14px;box-shadow:0 16px 36px #0008}
+#design-stage [data-design="tag-anatomy"] .two{top:310px}
+#design-stage [data-design="tag-anatomy"] .col{display:flex;flex-direction:column;align-items:center;gap:12px}
+#design-stage [data-design="tag-anatomy"] code{font:700 32px var(--font-mono);padding:6px 10px;border-radius:8px;background:#ffffff12;white-space:nowrap}
+#design-stage [data-design="tag-anatomy"] .two code{font-size:25px}
+#design-stage [data-design="tag-anatomy"] .k{color:#8CC8FF}
+#design-stage [data-design="tag-anatomy"] .t{color:#fff}
+#design-stage [data-design="tag-anatomy"] .a{color:#FFC14D}
+#design-stage [data-design="tag-anatomy"] .s{color:#F0A98A}
+#design-stage [data-design="tag-anatomy"] em{font-style:normal;color:#FF7B7B}
+#design-stage [data-design="tag-anatomy"] .lab{text-align:center;font-size:15px;color:#C9D4E3;border-top:3px solid var(--acc);padding-top:8px;max-width:190px}
+#design-stage [data-design="tag-anatomy"] .lab b{display:block;color:#fff;font-size:17px}
+#design-stage [data-design="tag-anatomy"] .warn{position:absolute;left:300px;width:600px;top:530px;padding:18px;text-align:center;font-size:21px;border-radius:10px;background:#7F1D1D;border:2px solid #FCA5A5}
+

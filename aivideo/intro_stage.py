@@ -41,7 +41,7 @@ def intro_course(brand, code, title, course_name, when, narration=None, w=2600):
         code: Lesson code (e.g., "L001")
         title: Lesson title (e.g., "How the Web Works, VS Code, Files & Terminal")
         course_name: Course name (e.g., "Web Development Foundations")
-        when: Timing info (e.g., "Week 1 Â· Day 1")
+        when: Timing info (e.g., "Week 1 · Day 1")
         narration: Optional custom narration (auto-generated if None)
     
     Returns:
@@ -269,7 +269,7 @@ L001_INTRO_SCENES = [
         code="L001",
         title="How the Web Works, VS Code, Files & Terminal",
         course_name="Web Development Foundations",
-        when="Week 1 Â· Day 1"
+        when="Week 1 · Day 1"
     ),
     
     # Scene 2: Learning objectives

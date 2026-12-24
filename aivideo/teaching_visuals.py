@@ -1,6 +1,7 @@
 """Illustrated teaching scenes rendered from trusted diagram primitives."""
 from functools import lru_cache
 import math
+import os
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -264,6 +265,13 @@ def render_demo(title, panels, progress, spec=None, style="auto"):
 
 
 def save_visual_guide(previews, path):
+    # The guide is supplementary. A failed/interrupted scene may leave one
+    # thumbnail missing even when the remaining clips are reusable on retry.
+    # Do not turn that optional artifact into a fatal video-render error.
+    previews = [preview for preview in previews
+                if os.path.isfile(preview) and os.path.getsize(preview) > 0]
+    if not previews:
+        return None
     width, height, gutter = 960, 540, 24
     rows = (len(previews) + 1) // 2
     guide = Image.new("RGB", (width * 2 + gutter * 3, height * rows + gutter * (rows + 1)), "#101b30")
@@ -612,78 +620,50 @@ def render_hero_frame(scene, progress, style="auto"):
             phrase = spec["beat_phrases"][min(beat,len(spec["beat_phrases"]))-1]
             fitting_label(draw,phrase,960,886,1630,ink,45)
         return frame
-    if spec.get("tool_workflow"):
-        from .composition import composition_surface
-        frame, ink = composition_surface(spec, style)
-        draw = ImageDraw.Draw(frame)
-        tool = spec["tool_workflow"]
-        fitting_label(draw,scene.title,960,90,1720,ink,68)
-        draw.rounded_rectangle((120,250,1800,902),26,fill="#17283e")
-        title = {"editor":"VS Code · editor walkthrough","terminal":"PowerShell · example session",
-                 "network":"Browser DevTools · Network"}[tool]
-        label(draw,164,282,title,44,"#ecf5ff",True)
-        draw.line((154,354,1768,354),fill="#6b869c",width=3)
-        if tool=="editor":
-            draw.rectangle((152,380,590,843),fill="#213650")
-            label(draw,182,408,"EXPLORER",34,"#81e5d2",True)
-            labels = ["File → Open Folder","site/","index.html","style.css","script.js"]
-            for index,value in enumerate(labels[:min(5,1+int(progress*6))]):
-                label(draw,182,474+index*61,value,37,"#fff")
-            label(draw,652,412,"index.html   ·   Editor tab",39,"#81e5d2",True)
-            label(draw,652,530,"<h1>My site</h1>",42,"#f4c082")
-            label(draw,652,770,"Terminal panel opens below the editor",35,"#c9d9eb")
-        elif tool=="terminal":
-            commands = (["PS> pwd","C:\\Users\\Learner\\site","PS> ls","index.html   style.css   script.js"]
-                        if scene.title.startswith("Match") else
-                        ["PS> mkdir site","PS> cd site","PS> New-Item index.html,style.css,script.js","PS> pwd",
-                         "C:\\Users\\Learner\\site","PS> ls","index.html   style.css   script.js"])
-            position=min(len(commands)-1,int(progress*len(commands)))
-            for index,command in enumerate(commands[:position+1]):
-                visible=command
-                if index==position and command.startswith("PS>"):
-                    fraction=progress*len(commands)-position
-                    visible=command[:max(4,int(len(command)*fraction))]
-                draw.text((180,394+index*62),visible,font=code_font(37),fill="#81e5d2" if command.startswith("PS>") else "#fff")
-        else:
-            fixed=progress>=.62
-            label(draw,180,414,"Name",39,"#81e5d2",True)
-            label(draw,1030,414,"Result",39,"#81e5d2",True)
-            label(draw,180,515,"index.html",43,"#fff")
-            label(draw,1030,515,"Loaded",43,"#fff")
-            label(draw,180,646,"style.css" if fixed else "styles.css",43,"#fff")
-            label(draw,1030,646,"Loaded · heading turns teal" if fixed else "File missing",43,
-                  "#81e5d2" if fixed else "#ff9b99")
-        return frame
     if spec.get("css_preview"):
         return draw_css_lesson(scene, progress, style)
-    if kind == "image_path_repair":
+    if kind == "image_path_repair" and all(
+        str(spec.get(key) or "").strip()
+        for key in ("page_path", "broken_src", "fixed_src", "broken_resolved", "fixed_resolved")
+    ):
         from .composition import composition_surface
         frame, ink = composition_surface(spec, style)
         draw = ImageDraw.Draw(frame)
         fixed = progress >= .68
+        page_path = str(spec["page_path"])
+        source = str(spec["fixed_src"] if fixed else spec["broken_src"])
+        resolved = str(spec["fixed_resolved"] if fixed else spec["broken_resolved"])
+        image_name = str(spec.get("image_name") or "image file")
+        alt_text = str(spec.get("alt_text") or "Descriptive alternative text")
         fitting_label(draw, scene.title, 960, 85, 1700, ink, 68)
-        path = "../images/team.jpg" if fixed else "images/team.jpg"
-        resolved = "/images/team.jpg" if fixed else "/about/images/team.jpg"
-        fitting_label(draw, f'src="{path}"', 960, 236, 1700, ink, 48)
-        draw.rounded_rectangle((150,365,1770,900),30,fill="#eef5f3")
-        draw.rounded_rectangle((150,365,1770,458),26,fill="#253c50")
-        label(draw,220,395,"Browser   /about/index.html",38,"#ffffff",True)
-        label(draw,225,515,"About our team",57,"#1a3145",True)
-        draw.rounded_rectangle((216,605,1165,825),16,fill="#deebe9")
-        label(draw,246,621,"DevTools · Network",33,"#1a3145",True)
-        label(draw,246,684,resolved,37,"#1a3145",True)
-        label(draw,246,747,"Loaded" if fixed else "Failed · file missing",33,
-              "#185746" if fixed else "#8a353e",True)
+        draw.rounded_rectangle((145, 245, 1775, 856), 26, fill="#eef5f3")
+        draw.rounded_rectangle((145, 245, 1775, 330), 24, fill="#253c50")
+        label(draw, 205, 275, f"Browser  ?  {page_path}", 36, "#ffffff", True)
+        label(draw, 220, 378, f'<img src="{source}">', 39, "#21364b", True)
+        draw.rounded_rectangle((220, 438, 1050, 735), 18,
+                               fill="#ffffff", outline="#a7b7c0", width=3)
         if fixed:
-            draw.rounded_rectangle((1230,506,1630,787),18,fill="#c3dfd6")
-            for x,y,color in ((1325,610,"#277368"),(1535,610,"#315979"),(1430,575,"#a86134")):
-                draw.ellipse((x-34,y-34,x+34,y+34),fill="#e2a788")
-                draw.rounded_rectangle((x-62,y+39,x+62,y+138),30,fill=color)
+            draw.rounded_rectangle((270, 485, 1000, 688), 14,
+                                   fill="#e8f0ef", outline="#527d76", width=3)
+            draw.text((635, 552), "IMAGE FILE", font=code_font(31),
+                      fill="#315b56", anchor="mm")
+            fitting_label(draw, image_name, 635, 612, 650, "#203b39", 35)
+            label(draw, 270, 706, f"Alt text: {alt_text}", 29, "#3d5551")
         else:
-            draw.rounded_rectangle((1230,506,1630,787),18,outline="#9a4449",width=5)
-            draw.line((1350,573,1510,717),fill="#9a4449",width=10)
-            draw.line((1510,573,1350,717),fill="#9a4449",width=10)
-        fitting_label(draw,"Image loaded" if fixed else "Image missing",960,945,1600,ink,48)
+            draw.rounded_rectangle((270, 485, 1000, 688), 14,
+                                   fill="#fbf4ed", outline="#a04449", width=3)
+            draw.line((565, 520, 705, 655), fill="#a04449", width=8)
+            draw.line((705, 520, 565, 655), fill="#a04449", width=8)
+            fitting_label(draw, "Image not found at this relative path", 635, 696, 670,
+                          "#87363b", 32)
+        draw.rounded_rectangle((1110, 378, 1690, 735), 18, fill="#17283e")
+        label(draw, 1150, 420, "Resolved from this page", 31, "#81e5d2", True)
+        fitting_label(draw, resolved, 1400, 514, 500, "#ffffff", 36)
+        label(draw, 1150, 640, "Path lookup", 29, "#b7cadb")
+        label(draw, 1150, 688, "Found" if fixed else "No file at this location",
+              31, "#81e5d2" if fixed else "#ff9b99", True)
+        fitting_label(draw, "The browser can load the image" if fixed else "The browser cannot load the image",
+                      960, 918, 1600, ink, 43)
         return frame
     if kind == "iteration_trace":
         return draw_iteration(scene, progress, style)
@@ -740,10 +720,11 @@ def render_hero_frame(scene, progress, style="auto"):
         "cause_effect": ("#f8efe7", "#f2d9c7", "#92522c"),
     }
     background, panel, accent = PALETTE[theme] if theme in PALETTE else colors[theme]
-    if style in ("whiteboard", "classic", "kawaii"):
+    if style in ("whiteboard", "classic", "kawaii", "anime"):
         background, panel = {"whiteboard": ("#fbfaf4", "#eeebe0"),
                              "classic": ("#eff2f6", "#dce4ed"),
-                             "kawaii": ("#fff0f5", "#f8ddec")}[style]
+                             "kawaii": ("#fff0f5", "#f8ddec"),
+                             "anime": ("#f6f4ff", "#e4defc")}[style]
     tokens = spec.get("teacher_tokens") if style == "auto" else None
     ink, muted = INK, MUTED
     minimum, radius = 28, 25

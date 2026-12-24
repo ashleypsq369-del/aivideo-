@@ -6,7 +6,7 @@ from aivideo.browser_recorder import _capture_template
 
 def test_capture_cannot_select_a_legacy_renderer():
     active = _capture_template()
-    assert active.name == "design_stage_v18.html"
+    assert active.name == "design_stage_v28.html"
     assert _capture_template("lesson_studio.html") == active
     assert _capture_template("lesson_template_studio_old.html") == active
 

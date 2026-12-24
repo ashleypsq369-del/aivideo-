@@ -1,0 +1,7 @@
+<template id="design-dictionaries" data-design="dictionaries" data-legacy-id="d-55" data-family="python_runtime" data-courses="CL03" data-roles="explain worked_example guided_practice debug"><div class="design-frame kx" data-design="dictionaries"><h2>Look things up by key</h2><div class="row"><div class="cd rv" style="--i:0"><b>dictionary</b><div class="in"><div class="dictionaries-tw"><table><tr><th>key</th><th>value</th></tr><tr class="dictionaries-r1"><td class="am">"name"</td><td>"<span data-slot="name">Ama</span>"</td></tr><tr class="dictionaries-r2"><td class="am">"age"</td><td class="ok">19</td></tr><tr class="dictionaries-r3"><td class="am">"city"</td><td>"Accra"</td></tr></table><div class="dictionaries-ptr" aria-hidden="true">▶</div></div><div class="dictionaries-hash"><code>hash("age")</code> → slot <b>1</b> → <b class="ok">19</b></div><div class="dictionaries-note">Python hashes the key and jumps straight to it. The pointer is a simplification.</div></div></div>
+<div id="dictionaries-read" class="cd rv" style="--i:1"><b>read</b><div class="in"><pre>user["age"]
+<span class="ok">→ 19</span></pre></div></div>
+<div class="cd rv" style="--i:2"><b>safe read</b><div class="in"><pre>user.get("phone", "n/a")
+<span class="ok">→ "n/a"</span></pre></div></div>
+<div class="cd rv" style="--i:3"><b>loop</b><div class="in"><pre>for k, v in user.items():
+    print(k, v)</pre></div></div></div></div></template>

@@ -1,0 +1,40 @@
+#design-stage [data-design="index-versus-table-scan"]{& .bl{display:grid;grid-template-columns:repeat(15,1fr);gap:4px}& .bl i{height:22px;border-radius:3px;background:#ffffff22}& .bl i:nth-child(-n+37){background:#F8717155}& .bl i.h{background:#4ADE80}
+& .tr{display:flex;flex-direction:column;align-items:center;gap:8px}& .tr span{display:flex;gap:10px}& .tr u{text-decoration:none;padding:6px 14px;border-radius:8px;background:#ffffff1a;font:700 14px var(--font-mono)}& .tr u.h{background:#15803D}}
+
+
+#design-stage [data-design="class-blueprint-to-instances"]{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:24px 28px;padding:24px 34px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-bp{width:440px;border-radius:6px;padding:16px 22px 18px;color:#fff;background:linear-gradient(rgba(255,255,255,.11) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(255,255,255,.11) 1px,transparent 1px) 0 0/24px 24px,#1d4e89;border:4px solid #e8f0ff;box-shadow:0 16px 34px #000b}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-bt{display:flex;justify-content:space-between;font:800 15px var(--font-ui);color:#cfe3ff;margin-bottom:10px;border-bottom:2px solid #ffffff55;padding-bottom:6px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-code{font:700 17px/30px var(--font-mono);white-space:pre;color:#fff}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-i{padding-left:22px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-i2{padding-left:44px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-k{color:#ffd479}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-cn{color:#9cffb0}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-f{color:#9fd3ff}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-a{color:#ffe08a}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-c{color:#b8d4f5}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-ar{display:flex;flex-direction:column;align-items:center;gap:6px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-ar i{width:3px;height:26px;background:#ffffff77}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-ar code{font:800 17px var(--font-mono);color:var(--acc)}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-ar b{font:800 24px/1 var(--font-ui);color:#ffffffaa;text-align:center}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-hs{display:flex;flex-direction:column;gap:18px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-h{display:flex;align-items:flex-end;gap:18px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-home{position:relative;width:160px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-roof{display:block;width:160px;height:58px;clip-path:polygon(50% 0,100% 100%,0 100%);background:linear-gradient(#c45a3b,#7a2e1f)}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-wall{position:relative;height:84px;width:130px;margin:0 auto;background:linear-gradient(#f4e6c8,#d6c196);box-shadow:0 14px 20px #0009,inset 0 -6px 10px #0003}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-win{position:absolute;left:18px;top:20px;width:34px;height:34px;background:linear-gradient(135deg,#bfe6ff,#5aa9e6);border:4px solid #fff;box-shadow:0 0 0 2px #0003}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-door{position:absolute;right:22px;bottom:0;width:30px;height:52px;background:linear-gradient(90deg,#7a4a22,#5a3414);border-radius:4px 4px 0 0}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-door:after{content:"";position:absolute;left:5px;top:28px;width:5px;height:5px;border-radius:50%;background:#f6d365}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-flag{position:absolute;right:42px;top:-6px;width:3px;height:40px;background:#ddd}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-flag:after{content:"";position:absolute;left:3px;top:0;width:24px;height:16px;background:#22c55e}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-pq{min-width:250px;padding:10px 18px;border-radius:6px;background:linear-gradient(#e2c27a,#b88a3a);border:3px solid #6b4a14;box-shadow:0 10px 18px #000a,inset 0 1px #fff9;color:#2b1d07}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-pq small{display:block;font:800 14px var(--font-ui);margin-bottom:3px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-pq div{display:flex;gap:10px;align-items:baseline;font:800 17px var(--font-mono)}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-pq span{color:#5a3b05;font-size:15px}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-s{color:#7a2e1f}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-no{color:#9b1c1c}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-yes{color:#0b6b2f}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-note{width:100%;text-align:center;font:600 18px var(--font-ui);color:#fff}
+#design-stage [data-design="class-blueprint-to-instances"] .class-blueprint-to-instances-note code{font:800 18px var(--font-mono);color:var(--acc)}
+
+
