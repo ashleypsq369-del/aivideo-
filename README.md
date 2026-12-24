@@ -244,6 +244,226 @@ Controls how the scene plan is built.
 
 ---
 
+## Manuscript structure
+
+The engine reads `.docx` files with a strict heading structure. Every section must be present with the exact heading name shown. The ingestor (`manuscript_ingest.py`) walks every paragraph and assigns it to a section by heading style.
+
+```
+Lesson ID:          L001
+Title:              How the Web Works, VS Code, Files & Terminal
+Lesson purpose:     (1–3 sentences — why this lesson matters)
+Learning outcomes:  (bulleted list — what the learner can do after)
+Lesson deliverable: (one sentence — the hands-on task they complete)
+
+PART A — HOOK
+  Hook content and lesson entry point
+
+PART B — CONCEPTS
+  Concept 1: (name)
+    Definition:
+    Example:
+    Why it matters:
+  Concept 2: ...
+
+PART C — DEMONSTRATION
+  Commands or worked examples with expected output
+
+PART D — GUIDED PRACTICE
+  Step 1: (instruction)
+  Step 2: ...
+
+PART E — DEBUG SCENARIO
+  Scenario: (what goes wrong)
+  Evidence: (what the learner sees)
+  Fix: (what to do)
+  Retest: (how to confirm it's fixed)
+
+PART F — KNOWLEDGE CHECK
+  Question: (multiple-choice question)
+  Options: A) ... B) ... C) ... D) ...
+  Answer: (correct option)
+
+PART G — RECAP
+  (Summary sentences)
+
+Glossary:
+  term: definition
+  ...
+```
+
+Missing sections fall back to generated content. The ingestor strips instructor-speak patterns ("ask the learner", "expected output:", "predict before") automatically.
+
+---
+
+## Scene card types
+
+Each scene is rendered as one of these card types inside `lesson_studio.html`:
+
+| Card key | What it shows | Used for |
+|---|---|---|
+| `def` | Definition card — term + explanation | Concept introduction |
+| `how` | Numbered steps | Procedures, setup instructions |
+| `ex` | Worked example with code or output | Demonstrations |
+| `demo` | Demo walkthrough rows | Command sequences |
+| `rec` | Recap running summary | End-of-lesson summary |
+| `task` | Independent task card | Lesson deliverable |
+| `gp` | Guided practice checklist | Step-by-step practising |
+| `dw` | Debug workflow — Failure, Evidence, Fix, Retest rows | Debug scenarios |
+| `dbg` | Numbered debug record | Debug tracking |
+| `q` | Multiple-choice question with countdown timer | Knowledge check |
+| `out` | Learning outcomes list | Lesson objectives |
+| `hook` | Lesson hook + deliverable preview | Opening |
+| `cmp` | Comparison / wrong-vs-right | Misconception correction |
+| `tb` | Table | Reference data |
+| `fm` | Formula card | Equations |
+| `sum` | Summary with checkmarks | Section summaries |
+
+In addition to cards, scenes can render live windows:
+
+| Window | What it shows |
+|---|---|
+| `win:"vs"` | VS Code editor with syntax-highlighted code |
+| `win:"tm"` | Terminal (bash / PowerShell / Python / cmd) with typed commands |
+| `win:"br"` | Browser window (static or live responsive) |
+| `win:"wb"` | Whiteboard with animated diagrams |
+| `win:"dt"` | Chrome DevTools (Elements / Console / Network tabs) |
+| `win:"xw"` | Tool windows (Explorer, Git, GitHub, Lighthouse, Validator) |
+
+---
+
+## Learner profile presets
+
+12 named presets can be passed directly by name. Each combines learning style + skill level + pace:
+
+| Preset name | Style | Skill | Pace |
+|---|---|---|---|
+| `visual_beginner` | Visual | Beginner | Moderate |
+| `visual_intermediate` | Visual | Intermediate | Moderate |
+| `visual_advanced` | Visual | Advanced | Fast |
+| `auditory_beginner` | Auditory | Beginner | Slow |
+| `auditory_intermediate` | Auditory | Intermediate | Moderate |
+| `auditory_advanced` | Auditory | Advanced | Moderate |
+| `kinesthetic_beginner` | Kinesthetic | Beginner | Moderate |
+| `kinesthetic_intermediate` | Kinesthetic | Intermediate | Moderate |
+| `kinesthetic_advanced` | Kinesthetic | Advanced | Fast |
+| `reading_beginner` | Reading/Writing | Beginner | Slow |
+| `reading_intermediate` | Reading/Writing | Intermediate | Moderate |
+| `reading_advanced` | Reading/Writing | Advanced | Fast |
+| `visual_kinesthetic_beginner` | Visual 60% + Kinesthetic 40% | Beginner | Moderate |
+
+Blended profiles mix two styles with explicit ratios. You can also build a custom profile:
+
+```python
+from aivideo.adaptive.profiles import LearnerProfile
+profile = LearnerProfile(
+    learning_style="visual",
+    skill_level="intermediate",
+    pace_preference="fast",
+    prefer_animations=True,
+    prefer_quizzes=False,
+    pause_frequency="minimal",
+    repetition_level="low",
+)
+```
+
+---
+
+## Review before generating
+
+Before committing to a full render, you can request a preview-only pass. The engine runs the full scene plan, adaptive pass, and narration director — but stops before TTS and Chromium. It returns:
+
+- The complete scene plan with titles, narration, and visual routes
+- The teaching treatment (format, visual detail, theme)
+- The selected teacher persona
+- Gallery images where available
+
+In the Studio UI, click **Review** to see this before clicking **Generate**. The reviewed plan is attached to the job so rendering uses exactly the same plan you approved.
+
+---
+
+## Quality report
+
+Every video job writes `qa_report.json`. It checks:
+
+| Check | Pass threshold |
+|---|---|
+| Silence % | 4–12% of total audio duration |
+| Scene length | Each scene 5–120 seconds |
+| Concept coverage | Every manuscript concept mentioned in at least one explain scene |
+| Visual variety | No 3 consecutive scenes with the same visual type |
+| Changed pixel share | > 0 per animated scene (confirms animation ran) |
+| Continuous motion | True for all animated scenes |
+| Source ledger complete | Every manuscript sentence accounted for |
+
+A job marked **Needs review** still produces a watchable video — it means at least one check didn't pass threshold. Read the quality report and watch the video before using it.
+
+---
+
+## Job system
+
+Jobs are stored in SQLite (`output/jobs.db`). Each job has:
+
+- **Checkpoint file** (`render_checkpoint.json`) — saves each scene's clip, audio, and fingerprint as it completes. If a render crashes mid-way, restarting the same job skips already-rendered scenes.
+- **Stage record** — every pipeline stage (ingest, planning, TTS, render, QA) is recorded with status `ok` / `degraded` / `failed`.
+- **Cost log** (`cost_log.json`) — tracks cloud API spend per job, capped by `MAX_JOB_COST_USD`.
+- **Queue** — jobs run one at a time to limit memory pressure. Additional submitted jobs wait in the queue.
+
+Output files per job are written to `output/jobs/<job_id>/`:
+
+```
+lesson.mp4              final video
+lesson.srt              captions
+lesson.vtt              captions (WebVTT)
+audio/                  per-scene .wav files
+clips/                  per-scene .mp4 clips
+slides/                 per-scene preview PNGs
+learning_workspace/     study guide, flashcards, quiz, visual summary
+transcript.txt          plain narration text
+scene_plan.json         full scene plan
+presentation_contracts.json  per-scene design contracts
+source_design_report.json    design layer resolution results
+curriculum_review.json  concept coverage report
+qa_report.json          quality checks
+cost_log.json           API spend
+teaching_treatment.json  format/persona/theme used
+```
+
+---
+
+## Design library — adding custom scenes
+
+The engine resolves scenes through three HTML player files in `visual_library/custom_designs/`. To add your own designed scenes:
+
+1. Create an HTML file following the v118 or general-player scene contract
+2. Copy it to `visual_library/custom_designs/my_design.html`
+3. Add an entry to `visual_library/design_sources.json`:
+   ```json
+   { "layer": "v68", "path": "visual_library/custom_designs/my_design.html", "active": true }
+   ```
+4. Scene IDs must follow the `L###-S##` format (e.g. `L001-S06`)
+5. Restart the server — the source catalog is rebuilt automatically
+
+The **Scene Design Playground** at `http://127.0.0.1:8080/design-playground` lets you preview how the design compiler routes any source text — paste a lesson sentence, and it shows the detected subject, visual route, design selection, and any warnings.
+
+---
+
+## Curriculum — batch generation
+
+The 130-lesson curriculum is stored in `curriculum/CodeLaunch/`:
+
+- `10_lesson_metadata.json` — lesson IDs, titles, deliverables for all 130 lessons
+- `09_course_metadata.json` — course structure (CL01 Web Foundations → CL09 Capstone)
+- `CL01_*.docx` through `CL09_*.docx` — course documents with all lesson briefs
+
+To generate a batch from a multi-lesson DOCX:
+1. Upload a DOCX with numbered headings (`Lesson 1: HTML Structure`, etc.) in the Studio UI
+2. Set the lesson count
+3. The engine queues one video per lesson and processes them sequentially
+
+The curriculum API (`/api/curriculum/lesson`) returns the full lesson pack for any lesson ID, including the brief, learning outcomes, checkpoints, and worked examples drawn from the course documents.
+
+---
+
 ## Environment variables
 
 ```env
