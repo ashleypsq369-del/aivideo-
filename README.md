@@ -1,277 +1,215 @@
 ﻿# Mayoba CodeLaunch — AI Video Generation Engine
 
-An automated video production engine that turns lesson manuscripts (`.docx`) into fully narrated, animated `.mp4` lesson videos. Built for the Mayoba CodeLaunch 130-lesson coding curriculum.
+An automated video production engine that turns lesson manuscripts (`.docx`) into fully narrated, animated `.mp4` lesson videos for the Mayoba CodeLaunch 130-lesson coding curriculum.
 
 ---
 
-## What it does
+## Quick start
 
-Feed it a lesson manuscript. It produces a narrated, animated lesson video with:
+```bash
+pip install -r requirements.txt
+playwright install chromium
+# copy .env.example to .env and fill in your settings
 
-- Animated concept diagrams, code walkthroughs, browser demos, terminal sessions
-- Voice narration via Microsoft Edge TTS (or offline Kokoro)
-- Synchronized captions
-- Adaptive visual design per teacher persona and learner style
-- Quality report with silence %, motion continuity, and concept coverage checks
+python -m uvicorn app:app --host 127.0.0.1 --port 8080
+# open http://127.0.0.1:8080
+```
 
 ---
 
-## System architecture
+## How the engine works — end to end
+
+You give it a `.docx` lesson manuscript. It does this:
 
 ```
 .docx manuscript
       │
       ▼
-manuscript_ingest.py        ← parse DOCX into lesson_pack dict
+1. INGEST (manuscript_ingest.py)
+   Parse DOCX into a lesson_pack dict:
+   lesson_id, title, learning_outcomes, teaching_script
+   (hook, concepts, demo commands, guided steps, debug scenarios, recap)
       │
       ▼
-manuscript_scene_builder.py ← build ScenePlan (21+ scenes: hook → explain → demo → practice → debug → recap)
+2. SCENE BUILDER (manuscript_scene_builder.py)
+   Convert lesson_pack → ScenePlan: an ordered list of Scene objects.
+   21 scenes for a standard lesson:
+     S01 hook/title → S02-S05 explain concepts → S06-S10 command demos
+     → S11-S15 guided practice → S16-S18 debug → S19 recap → S20 task
+   Each Scene has: title, teaching_role, narration, visual dict
       │
       ▼
-design_orchestrator.py      ← stamp presentation contracts (source layer, teacher, learner, visual density)
+3. OPENING BUILDER (lesson_with_intro.py)
+   Prepend 3 reusable scenes: welcome card → learning objectives → deliverable
+   These pull from the general design library (not lesson-specific art).
       │
       ▼
-desktop_lesson.py           ← generate step JSON for each scene (card types, terminal, VS Code, browser, whiteboard)
+4. DESIGN RESOLUTION (design_orchestrator.py + source_design_bridge.py)
+   For each scene, find the best matching visual design:
+     → Exact v118 authored scene for this lesson/scene ID?  Use it.
+     → Subject-matched general scene?  Use it.
+     → Basic general scene?  Use it.
+     → No match?  Fall back to v28 animated renderer.
+   Stamp a PresentationContract onto every scene recording:
+   source_layer, visual_density, illustration_level, animation_profile,
+   narration_variant, pace_scale, hold_scale
       │
       ▼
-design_narration.py         ← shape narration to design beats, lock visual assignments
+5. STEP GENERATION (desktop_lesson.py)
+   Convert each scene's teaching_role + content into a step list:
+   [ {card: "def", title: "...", body: "..."}, {run: "mkdir my-site"}, ... ]
+   This is the JSON that lesson_studio.html executes in Chromium.
       │
       ▼
-pipeline.py                 ← per-scene loop: TTS audio → pack_capture.cjs (Chromium render) → MP4 clip
+6. ADAPTIVE PASS (adaptive/scene_adapter.py)
+   If a learner profile is set, adjust scenes:
+   - visual learner → richer diagrams, more animated reveals
+   - auditory → extend narration, reduce motion
+   - kinesthetic → add pause-and-try prompts, prefer live code
+   - reading/writing → annotated text, dense labels, slower pace
+   Also applies difficulty scaling per lesson_id.
       │
       ▼
-video.py                    ← concat all clips → lesson.mp4
+7. NARRATION DIRECTOR (adaptive_presentation.py)
+   For each scene: select visual route, compile VisualContract,
+   shape narration with teacher-persona cues.
+   Routes: source_native · tool_surface · worked_sequence · diagnostic_board
+           process_flow · comparison · diagram · timeline · equation_board
+           graph · fact_grid · practice · recap · orientation · text_board
+      │
+      ▼
+8. TTS (tts.py)  — per scene, interleaved with render
+   Send narration text → Microsoft Edge TTS → .wav audio file
+   Fallback chain: Edge TTS → Kokoro (offline) → eSpeak → mock
+      │
+      ▼
+9. CHROMIUM RENDER (pack_capture.cjs via Playwright)
+   Open lesson_studio.html in headless Chromium.
+   Load the scene's step JSON.
+   Rehearsal pass: measure total animation time per beat.
+   Capture pass: record frames at the correct rate → .mp4 clip per scene.
+      │
+      ▼
+10. CONCAT (video.py)
+    Join all scene clips → lesson.mp4
+    Apply loudness normalisation (-16.5 LUFS)
+    Generate captions (.srt / .vtt)
+    Write quality report (silence %, motion continuity, concept coverage)
 ```
 
 ---
 
-## Design system (five-pass compiler)
+## All settings explained
 
-Every scene goes through `design_skills.py` + `adaptive_presentation.py`:
+### Teaching format
 
-1. **Source understanding** — extract teaching role, evidence, visual route from scene text
-2. **Design retrieval** — exact v118 scene → general subject player → v28 fallback
-3. **Scene composition** — layout, density, surface per treatment (Basic / Detailed)
-4. **Narration-motion sync** — animation beats tied to spoken explanation, pacing per learner style
-5. **Quality gate** — grounding validation, placeholder detection, fallback warnings
+Controls the overall lesson structure — how long, how deep, and how visual.
 
-### Source design layers (precedence order)
+| Setting | What it does |
+|---|---|
+| **Quick Explanation** | Short brief-style lesson. Minimal scenes, 5–8 minutes. Good for concept overviews. Uses basic visual design (no authored illustrations). |
+| **Detailed Text Lesson** | Full deep-dive lesson with extended narration. Text-first presentation. No animated custom illustrations — uses text boards and subject designs. |
+| **Visual Summary** | Short visual lesson. Brief narration, diagram-heavy. Uses the general subject design player. Good for recap or overview videos. |
+| **Animated Explainer** | Full production lesson (default for manuscripts). Long, deep narration. Uses authored v118 illustrations, animated diagrams, full five-pass design compiler. This is the main mode for CodeLaunch lessons. |
 
-| Layer | File | When used |
+---
+
+### Teacher persona
+
+Controls how the narration is written and delivered — the voice, tone, and teaching approach.
+
+| Persona | Narration style | When to use |
 |---|---|---|
-| v118 | `visual_library/custom_designs/scene_visuals_v118.html` | Exact authored lesson/scene match |
-| general_subject_v26 | `visual_library/custom_designs/general_scenes_subject_v26.html` | Subject-matched reusable scenes |
-| general_basic_v26 | `visual_library/custom_designs/general_scenes_basic_v26.html` | Basic treatment fallback |
-| v28 | `aivideo/designs_v28/studio_library.json` | Adaptive animated renderer |
+| **Guide** (default) | Step-by-step, "we" language, simple metaphors. Checks in between steps. | Most lessons, beginners. |
+| **Mapper** | Shows the full picture first, then zooms in. Connects every concept back to the wider curriculum ("you'll see this again in L034…"). | When learners need context, overview-first teaching. |
+| **Challenger** | Poses a question before revealing the answer. Narration includes `[PAUSE]` beats — the learner is prompted to predict before seeing the result. | Active recall, intermediate learners who benefit from being challenged. |
+| **Coach** | One tight point followed by an immediate quiz or recall question. Fast-paced. | Drilling, knowledge checks, advanced learners. |
+| **Storyteller** | Opens with a real-world situation, names the concept, returns to the situation. Uses analogies (restaurant for HTTP, gift box for box model, building site for Git). | Concepts that feel abstract without grounding in a familiar context. |
+
+The persona does not change the lesson facts — only the narration shape, pace, and cues.
 
 ---
 
-## Studio UI
+### Learner style (adaptive layer)
 
-```bash
-python -m uvicorn app:app --host 127.0.0.1 --port 8080
-# open http://127.0.0.1:8080
-```
+When a learner profile is set, the adaptive pass reshapes scenes before rendering.
 
-The web UI lets you:
-- Upload a `.docx` manuscript or paste lesson text
-- Select teaching format, teacher persona, learner style, visual detail, theme
-- Review the scene plan before rendering
-- Watch the video and download quality report, scene plan, captions
-
----
-
-## Requirements
-
-- **Python 3.11** (64-bit)
-- **FFmpeg** on PATH — `winget install Gyan.FFmpeg`
-- **Google Chrome** — for Chromium frame capture via Playwright
-- **Internet access** — for Edge TTS narration (Microsoft speech service)
-
-```bash
-pip install -r requirements.txt
-playwright install chromium
-```
-
----
-
-## Configuration
-
-Copy `.env.example` to `.env`:
-
-```env
-# TTS
-AIVIDEO_TTS_ENGINE=edge_tts          # edge_tts | kokoro | espeak | mock
-AIVIDEO_TTS_VOICE=en-US-AriaNeural   # any Microsoft Neural voice
-
-# Optional: Claude-powered planning
-ANTHROPIC_API_KEY=sk-ant-...
-
-# Optional: local Qwen model planning (llama.cpp)
-AIVIDEO_LOCAL_MODEL_PATH=models/Qwen3-0.6B-Q4_K_M.gguf
-
-# Server
-PORT=8080
-
-# Limits
-MAX_JOB_COST_USD=0.50
-AIVIDEO_JOB_TIMEOUT_SECONDS=14400
-AIVIDEO_JOB_MEMORY_MB=8192
-
-# CI / offline testing
-MOCK_LLM=0
-```
-
----
-
-## Generating a lesson video
-
-### From the Studio UI
-
-1. Start the server: `python -m uvicorn app:app --host 127.0.0.1 --port 8080`
-2. Open `http://127.0.0.1:8080`
-3. Go to **Create**, upload your `.docx` manuscript
-4. Choose treatment (Detailed animated explainer), teacher persona, theme
-5. Click **Review** to see the scene plan, then **Generate**
-6. Monitor progress in **Jobs** — download the `.mp4` when complete
-
-### From the CLI
-
-```bash
-python -m aivideo samples/lesson.txt -o output/my_lesson
-```
-
-### Manuscript video (direct API)
-
-```bash
-curl -X POST http://127.0.0.1:8080/api/manuscript/video \
-  -F "file=@curriculum/manuscripts/L001.docx" \
-  -F "voice=en-US-AriaNeural"
-```
-
----
-
-## Curriculum
-
-Lesson manuscripts live in `curriculum/manuscripts/`. Metadata in `curriculum/CodeLaunch/`:
-
-- `10_lesson_metadata.json` — lesson IDs, titles, deliverables for all 130 lessons
-- `09_course_metadata.json` — course structure (CL01–CL09 + CAP)
-- `CL01_*.docx` through `CL09_*.docx` — course documents
-
-The engine reads manuscripts, validates them against metadata, and generates scene plans automatically.
-
----
-
-## Teacher personas
-
-| ID | Style |
+| Style | What changes in the video |
 |---|---|
-| `guide` | Step-by-step, "we" language, simple metaphors |
-| `mapper` | Complete map first, cross-lesson connections |
-| `challenger` | Question before reveal, `[PAUSE]` prompts |
-| `coach` | One point then immediate recall question |
-| `storyteller` | Situation → concept → back to situation |
-
-Each persona has distinct narration patterns, visual density, and motion pacing.
+| **Visual** | Richer diagrams, more animated reveals, higher visual density. Icons and diagrams are prioritised over text boards. |
+| **Auditory** | Extended narration with more explanation per concept. Animation is slowed or reduced so it doesn't compete with the voice. Analogies injected. |
+| **Kinesthetic** | Live code typing preferred over static code slides. Pause-and-try prompts added after demonstrations. Quiz scenes inserted. |
+| **Reading/Writing** | Dense annotated text. Code and definitions shown as labelled text surfaces. Animations quieter. Pacing slower to allow reading. |
 
 ---
 
-## Learner styles
+### Skill level
 
-The adaptive layer (`aivideo/adaptive/`) adjusts visual density, animation speed, narration cues, and diagram complexity for:
+Adjusts scaffolding — how much the engine assumes the learner already knows.
 
-- `visual` — diagram-heavy, animated reveals
-- `auditory` — extended narration, minimal motion
-- `kinesthetic` — live coding, pause-and-try prompts
-- `reading_writing` — annotated text, dense labels
-
----
-
-## Visual routes
-
-The scene compiler selects one of these routes per scene based on source content:
-
-`source_native` · `tool_surface` · `worked_sequence` · `diagnostic_board` · `process_flow` · `comparison` · `diagram` · `timeline` · `equation_board` · `graph` · `fact_grid` · `practice` · `recap` · `orientation` · `text_board`
-
----
-
-## Key modules
-
-| File | Purpose |
+| Level | Effect |
 |---|---|
-| `aivideo/pipeline.py` | End-to-end build: ingest → plan → adapt → TTS → render → concat |
-| `aivideo/manuscript_scene_builder.py` | `.docx` → ScenePlan with 21 scenes |
-| `aivideo/desktop_lesson.py` | Scene role → step JSON for lesson_studio.html |
-| `aivideo/design_skills.py` | Five-pass design compiler |
-| `aivideo/adaptive_presentation.py` | Visual route selection, narration director |
-| `aivideo/design_orchestrator.py` | Presentation contract stamping |
-| `aivideo/source_design_bridge.py` | v118/general/v28 source resolution |
-| `aivideo/visual_authoring.py` | HTML/SVG scene generation with stable IDs |
-| `aivideo/design_template_library.py` | Template slot blanking + grounded fill |
-| `aivideo/teaching_treatment.py` | Teaching format resolver |
-| `aivideo/subject_library.py` | Subject profile + visual grammar detection |
-| `aivideo/lesson_with_intro.py` | Opening sequence: title → objectives → deliverable |
-| `aivideo/lesson_closing.py` | Recap + task closing scenes |
-| `aivideo/tts.py` | TTS engine: Edge TTS → Kokoro → eSpeak → mock |
-| `aivideo/pack_capture.cjs` | Chromium frame capture via Playwright |
-| `aivideo/captions.py` | SRT/VTT caption generation |
-| `aivideo/adaptive/scene_adapter.py` | Learner-profile scene transformation |
-| `aivideo/local_design_model.py` | Local Qwen/llama.cpp structured planning |
-| `aivideo/curriculum.py` | Curriculum library loader (manuscripts + metadata) |
+| **Beginner** | Maximum scaffolding. High repetition (key concepts restated). Moderate pausing. Quiz scenes included. Full narration on every step. |
+| **Intermediate** | Moderate scaffolding. Normal repetition and pacing. |
+| **Advanced** | Minimal scaffolding. Low repetition. Fast pace. Pause prompts reduced. Assumes prior context. |
 
 ---
 
-## Visual assets
+### Pace preference
 
-| Location | Contents |
+Controls TTS speaking rate and scene duration.
+
+| Pace | TTS speed | Scene length |
+|---|---|---|
+| **Slow** | 0.85× | 1.3× longer |
+| **Moderate** (default) | 1.0× | 1.0× |
+| **Fast** | 1.15× | 0.75× shorter |
+
+---
+
+### Visual detail
+
+Controls which design layer is used.
+
+| Setting | What it does |
 |---|---|
-| `visual_library/custom_designs/` | v118, v68, v41, general_subject_v26, general_basic_v26 HTML players |
-| `visual_library/design_sources.json` | Active source layer manifest |
-| `visual_library/authoring_vendor/` | Rough.js, anime.js, Caveat + Kalam fonts |
-| `visual_library/twemoji-computing/` | Extracted Twemoji icons for code subjects |
-| `aivideo/assets/music/stock/` | 8 background music tracks |
-| `aivideo/assets/music/lesson_stock/` | 6 lesson-specific lofi tracks |
-| `aivideo/designs_v28/` | v28 animated template library |
-| `aivideo/designs_v22/` | v22 legacy templates |
+| **Basic** | Uses the basic general scene player only. No authored v118 illustrations. Faster to render. Good for drafts or text-only lessons. |
+| **Detailed** (default) | Uses authored v118 scenes when an exact match exists, falls back to subject-general player, then v28. Enables the full five-pass design compiler. Required for Animated Explainer production. |
 
 ---
 
-## Design specifications
+### Theme
 
-Detailed visual specs for all 130 lessons live in `designs/`:
+Controls the visual colour scheme of all scenes.
 
-| File | Covers |
+| Theme | Effect |
 |---|---|
-| `PART_1_SHARED_SYSTEM.md` | Stage geometry, design tokens, integration contract |
-| `PART_2_WEB_FOUNDATIONS_I.md` | L001–L010 (HTML, terminal, paths, browser/server) |
-| `PART_3_CSS.md` | L011–L015 (box model, flexbox, grid, responsive) |
-| `PART_4_DOM_EVENTS_GIT.md` | L016–L020 (DOM, events, git, DevTools) |
-| `PART_5_PROGRAMMING_CORE.md` | L021–L030 (variables, loops, functions, scope) |
-| `PART_6_PYTHON.md` | L041–L055 (Python fundamentals) |
-| `PART_7_BACKEND.md` | L061–L075 (SQL, APIs, auth, FastAPI) |
-| `PART_8_REACT_FULLSTACK.md` | L082–L098 (React, Next.js, state, CSR/SSR) |
-| `PART_9_PROFESSIONAL.md` | L107–L120 (CI/CD, Docker, observability) |
-| `PART_10_ADDITIONS_AND_UPGRADES.md` | venv, JOIN Venn, animation upgrades |
-| `DESIGN_LIBRARY_MASTER.md` | Full 43-slot visual gap audit |
+| **Auto** (default) | Respects the learner's OS dark/light preference. |
+| **Light** | White backgrounds, dark text. Good for projected presentations. |
+| **Dark** | Dark backgrounds, light text. Better for screen viewing. |
 
 ---
 
-## Running tests
+### Output format (what gets generated)
 
-```bash
-# All tests (uses mock TTS, no internet needed)
-MOCK_LLM=1 python -m pytest tests/ -v
+You can select one or more outputs per job:
 
-# Specific area
-python -m pytest tests/test_adaptive_presentation.py -v
-python -m pytest tests/test_source_design_bridge.py -v
-python -m pytest tests/test_visual_authoring.py -v
-```
+| Output | What it is |
+|---|---|
+| **Video** | The main `.mp4` lesson file with narration, animation, and captions. |
+| **Audio explanation** | Narration audio only, no video. |
+| **Study guide** | Structured text summary of the lesson. |
+| **Flashcards** | Question/answer cards per concept. |
+| **Quiz** | Multiple-choice questions with scored answers. |
+| **Visual summary** | A single-image infographic of the lesson. |
+| **Slides** | Static PNG frames for each scene. |
+| **Infographic** | High-density single-frame overview. |
 
 ---
 
-## Voices (Edge TTS)
+### TTS voice
+
+Which voice reads the narration. All are Microsoft Neural voices (require internet).
 
 | Voice | Character |
 |---|---|
@@ -283,7 +221,120 @@ python -m pytest tests/test_visual_authoring.py -v
 | `en-AU-NatashaNeural` | Australian female |
 | `en-IN-NeerjaNeural` | Indian female |
 
-For offline narration, install Kokoro: `pip install kokoro soundfile misaki[en]` and place model files in `output/kokoro/`.
+For offline narration: install Kokoro (`pip install kokoro soundfile misaki[en]`), place model files in `output/kokoro/`, and set `AIVIDEO_TTS_ENGINE=kokoro`.
+
+---
+
+### Planning mode
+
+Controls how the scene plan is built.
+
+| Mode | What it does |
+|---|---|
+| **Manuscript** (default for `.docx` uploads) | Reads the structured lesson manuscript directly. Deterministic — produces the same scene plan from the same manuscript every time. No AI model needed. |
+| **Basic** | Rule-based local planner. Groups source text into scenes by structure (headings, bullets, etc.). Works offline. |
+| **Local AI** | Uses the bundled Qwen3-0.6B GGUF through llama.cpp (loopback only). Proposes a bounded edit plan. Requires the model file in `models/`. Slow on CPU — plan to run on a faster machine. |
+| **Cloud (Claude)** | Uses Anthropic Claude for scene planning. Requires `ANTHROPIC_API_KEY`. Sends source text to Anthropic's API. Most capable but costs money. |
+
+---
+
+## Environment variables
+
+```env
+# TTS engine
+AIVIDEO_TTS_ENGINE=edge_tts        # edge_tts | kokoro | espeak | mock
+AIVIDEO_TTS_VOICE=en-US-AriaNeural # any Microsoft Neural voice name
+
+# Optional: Claude-powered planning
+ANTHROPIC_API_KEY=sk-ant-...
+
+# Optional: local Qwen model planning (llama.cpp)
+AIVIDEO_LOCAL_MODEL_PATH=models/Qwen3-0.6B-Q4_K_M.gguf
+AIVIDEO_LLAMA_SERVER=tools/llama.cpp/bin/llama-server.exe
+AIVIDEO_LOCAL_MODEL_URL=http://127.0.0.1:11435  # loopback only
+
+# Optional: Ollama local planning
+AIVIDEO_LOCAL_RUNTIME=ollama
+AIVIDEO_LOCAL_MODEL=qwen3-0.6b-q4_k_m
+
+# Source design overrides (usually not needed)
+AIVIDEO_V68_SOURCE=path/to/scene_visuals_v118.html
+AIVIDEO_GENERAL_SUBJECT_SOURCE=path/to/general_scenes_subject_v26.html
+AIVIDEO_GENERAL_BASIC_SOURCE=path/to/general_scenes_basic_v26.html
+
+# Server
+PORT=8080
+
+# Safety limits
+MAX_JOB_COST_USD=0.50          # cloud API cost cap per job
+AIVIDEO_JOB_TIMEOUT_SECONDS=14400  # max render time (4 hours)
+AIVIDEO_JOB_MEMORY_MB=8192     # RSS memory limit checked at render checkpoints
+
+# Strict mode (stops on any degraded stage)
+AIVIDEO_STRICT=1
+
+# Testing/CI
+MOCK_LLM=0                     # set 1 to skip real LLM calls in tests
+AIVIDEO_ENV=test               # enables mock narration (silent tones)
+```
+
+---
+
+## Project structure
+
+```
+aivideo/              Core engine package (145+ Python modules)
+  pipeline.py         End-to-end build orchestrator
+  manuscript_*.py     Manuscript ingestion and scene building
+  desktop_lesson.py   Scene role → Chromium step JSON
+  design_*.py         Design compiler, orchestrator, registry, grammar
+  adaptive_*.py       Adaptive presentation compiler
+  source_design_*.py  Source design layer resolution
+  visual_authoring.py HTML/SVG scene generation
+  teaching_*.py       Teacher persona, treatment, speech
+  adaptive/           Learner profile, scene adapter, difficulty scaling
+  teacher/            Teacher profile definitions and persona files
+  ingest/             Source text chunking
+  understand/         Content analysis
+  storyboard/         Scene planning
+  qa/                 Quality analysis
+  pack_capture.cjs    Chromium frame capture (Node.js)
+
+curriculum/           Lesson manuscripts and metadata
+  CodeLaunch/         All 130 lesson metadata + course .docx files
+  manuscripts/        Uploaded/active manuscripts
+
+visual_library/       Design assets
+  custom_designs/     HTML player files (v118, general_subject_v26, general_basic_v26)
+  design_sources.json Active source layer manifest
+  authoring_vendor/   Rough.js, anime.js, fonts
+  twemoji-computing/  Code subject icons
+
+aivideo/assets/music/ Background music tracks
+aivideo/designs_v28/  v28 animated template library
+designs/              Visual design specifications (PART_1 through PART_10)
+
+static/               Web UI (index.html, curriculum.html)
+app.py                FastAPI server
+tests/                Test suite
+scripts/              Audit and preview utilities
+tools/                Build tools (visual pack, music plan)
+```
+
+---
+
+## Running tests
+
+```bash
+# All tests (mock TTS, no internet needed)
+MOCK_LLM=1 python -m pytest tests/ -v
+
+# Key module tests
+python -m pytest tests/test_adaptive_presentation.py -v
+python -m pytest tests/test_source_design_bridge.py -v
+python -m pytest tests/test_visual_authoring.py -v
+python -m pytest tests/test_teaching_treatment.py -v
+```
 
 ---
 
@@ -291,20 +342,23 @@ For offline narration, install Kokoro: `pip install kokoro soundfile misaki[en]`
 
 See `DECISIONS.md`. Key choices:
 
-- **Interleaved render loop** — TTS then render per scene immediately (not batch), for visible progress and no black-frame issues
-- **SQLite job store** — zero-infrastructure persistence, upgradeable to Postgres
-- **Port 8080** — port 8000 is in use on the development machine
-- **Edge TTS as default** — no model download, natural speech, requires internet
-- **Source-grounded design** — the compiler never invents labels, diagrams, or code; every visual element comes from scene source text
+| Decision | Why |
+|---|---|
+| Interleaved render loop (TTS then render per scene) | Visible progress; avoids black-frame issue from batch rendering |
+| SQLite job store | Zero infrastructure on dev machine; SQLAlchemy means Postgres swap is one config line |
+| Port 8080 | Port 8000 is in use by another service |
+| Edge TTS as default | No model download, natural speech; internet required |
+| Source-grounded design | The compiler never invents labels, diagrams, or code — every visual element comes from scene source text |
+| Soft reset on junk files | node_modules, release ZIPs, binary tools excluded from git via .gitignore |
 
 ---
 
 ## Licenses
 
-See `LICENSES.md` for all models, fonts, icon packs, and music.
+See `LICENSES.md`.
 
-Notable:
-- Music: Mixkit Stock Music (free license) + independent lofi artists (credited in `aivideo/assets/music/MIXKIT_STOCK_MUSIC_CREDITS.md`)
-- Icons: Tabler (MIT), Lucide (ISC), Bootstrap Icons (MIT), Twemoji (CC BY 4.0 graphics, MIT code)
-- Fonts: JetBrains Mono (OFL), Caveat (OFL), Kalam (OFL)
-- Rough.js (MIT), anime.js (MIT)
+- **Music**: Mixkit Stock Music (free license) + independent lofi artists (`aivideo/assets/music/MIXKIT_STOCK_MUSIC_CREDITS.md`)
+- **Icons**: Tabler (MIT), Lucide (ISC), Bootstrap Icons (MIT), Twemoji (CC BY 4.0 graphics, MIT code)
+- **Fonts**: JetBrains Mono (OFL), Caveat (OFL), Kalam (OFL)
+- **JS**: Rough.js (MIT), anime.js (MIT)
+- **Maps**: Natural Earth 1:110m (public domain)
